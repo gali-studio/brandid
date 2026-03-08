@@ -12,7 +12,6 @@ const TopBar = () => {
   const t = useT("nav");
   const navItems = [
     { icon: LayoutDashboard, label: t("dashboard"), href: "/dashboard" },
-    { icon: Gem, label: t("projects"), href: "/brand" },
     { icon: Settings, label: t("settings"), href: "/settings" },
   ];
 
