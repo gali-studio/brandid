@@ -9,14 +9,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { cn } from "@/lib/utils";
-
-const settingsTabs = [
-  { id: "workspace", label: "Workspace", icon: Building2 },
-  { id: "members", label: "Membres", icon: Users },
-  { id: "billing", label: "Abonnement", icon: CreditCard },
-  { id: "integrations", label: "Intégrations", icon: Puzzle },
-  { id: "api", label: "API", icon: Code },
-];
+import { useT } from "@/lib/i18n/LanguageContext";
 
 interface Integration {
   id: string;

@@ -4,91 +4,94 @@ import { Check, ArrowRight, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PricingJsonLd } from "@/components/shared/PricingJsonLd";
-
-const plans = [
-  {
-    name: "Starter",
-    price: "Gratuit",
-    period: "",
-    description: "Pour démarrer et tester BrandId",
-    color: "hsl(var(--border))",
-    recommended: false,
-    features: [
-      "5 brand books",
-      "3 collaborateurs",
-      "Templates de base",
-      "Commentaires",
-      "Lien public partageable",
-      "Support email",
-    ],
-    cta: "Commencer gratuitement",
-    ctaAction: "register",
-  },
-  {
-    name: "Pro",
-    price: "8 000",
-    period: "FCFA/mois",
-    description: "Pour les agences et freelances",
-    color: "hsl(var(--primary))",
-    recommended: true,
-    features: [
-      "Brand books illimités",
-      "5 collaborateurs",
-      "Live CDN Links",
-      "Analytics visiteurs",
-      "Mode Présentation",
-      "Comparaison versions",
-      "Figma + Canva",
-      "Gestion des expirations",
-    ],
-    cta: "Essai 14 jours gratuits",
-    ctaAction: "upgrade-pro",
-  },
-  {
-    name: "Studio",
-    price: "22 000",
-    period: "FCFA/mois",
-    description: "Pour les studios et grandes agences",
-    color: "#7C3AED",
-    recommended: false,
-    features: [
-      "Tout Pro +",
-      "Collaborateurs illimités",
-      "API REST & Webhooks",
-      "Marque blanche",
-      "Adobe Creative Cloud",
-      "Support prioritaire",
-    ],
-    cta: "Contacter les ventes",
-    ctaAction: "contact",
-  },
-  {
-    name: "Bespoke",
-    price: "Sur devis",
-    period: "",
-    description: "Entreprises et groupes multi-marques",
-    color: "hsl(var(--foreground))",
-    recommended: false,
-    features: [
-      "Tout Studio +",
-      "SLA garanti",
-      "Onboarding dédié",
-      "Développement sur mesure",
-      "SSO & audit logs",
-    ],
-    cta: "Contacter les ventes",
-    ctaAction: "contact",
-  },
-];
+import { useT } from "@/lib/i18n/LanguageContext";
+import LanguageSwitch from "@/components/shared/LanguageSwitch";
 
 const PricingPage = () => {
   const navigate = useNavigate();
+  const t = useT("pricing");
 
   usePageMeta({
     title: "Plans BrandId — Tarifs FCFA",
     description: "Comparez les plans Starter, Pro et Studio de BrandId. Tarifs en FCFA pour les agences africaines.",
     robots: "index, follow",
   });
+
+  const plans = [
+    {
+      name: t("starter_name"),
+      price: t("starter_price"),
+      period: "",
+      description: t("starter_desc"),
+      color: "hsl(var(--border))",
+      recommended: false,
+      features: [
+        `5 ${t("feature_books")}`,
+        t("feature_members_3"),
+        t("feature_templates"),
+        t("feature_comments"),
+        t("feature_public_link"),
+        t("feature_email_support"),
+      ],
+      cta: t("cta_free"),
+      ctaAction: "register",
+    },
+    {
+      name: t("pro_name"),
+      price: t("pro_price"),
+      period: t("pro_period"),
+      description: t("pro_desc"),
+      color: "hsl(var(--primary))",
+      recommended: true,
+      features: [
+        t("feature_books_unlimited"),
+        t("feature_members_5"),
+        t("feature_cdn"),
+        t("feature_analytics"),
+        t("feature_presentation"),
+        t("feature_versions"),
+        t("feature_figma_canva"),
+        t("feature_expirations"),
+      ],
+      cta: t("cta_upgrade"),
+      ctaAction: "upgrade-pro",
+    },
+    {
+      name: t("studio_name"),
+      price: t("studio_price"),
+      period: t("studio_period"),
+      description: t("studio_desc"),
+      color: "#7C3AED",
+      recommended: false,
+      features: [
+        t("feature_all_pro"),
+        t("feature_members_unlimited"),
+        t("feature_api"),
+        t("feature_whitelabel"),
+        t("feature_adobe"),
+        t("feature_priority_support"),
+      ],
+      cta: t("cta_contact"),
+      ctaAction: "contact",
+    },
+    {
+      name: t("bespoke_name"),
+      price: t("bespoke_price"),
+      period: "",
+      description: t("bespoke_desc"),
+      color: "hsl(var(--foreground))",
+      recommended: false,
+      features: [
+        t("feature_all_studio"),
+        t("feature_sla"),
+        t("feature_onboarding"),
+        t("feature_custom_dev"),
+        t("feature_sso"),
+      ],
+      cta: t("cta_contact"),
+      ctaAction: "contact",
+    },
+  ];
 
   const handleCta = (action: string) => {
     if (action === "register") navigate("/register");
@@ -110,15 +113,16 @@ const PricingPage = () => {
               Brand<span className="text-primary">Id</span>
             </span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Link to="/login">
-              <Button variant="ghost" size="sm">Connexion</Button>
+              <Button variant="ghost" size="sm">{t("login")}</Button>
             </Link>
             <Link to="/register">
               <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                Commencer
+                {t("register")}
               </Button>
             </Link>
+            <LanguageSwitch size="sm" />
           </div>
         </div>
       </header>
@@ -127,10 +131,10 @@ const PricingPage = () => {
         {/* Header */}
         <div className="text-center mb-8 md:mb-10 animate-slideUp">
           <h1 className="text-[24px] sm:text-[28px] md:text-[32px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
-            Plans simples, sans surprise
+            {t("title")}
           </h1>
           <p className="mt-2 text-[13px] md:text-[15px] text-muted-foreground">
-            Paiement en FCFA · Wave · Orange Money · MTN MoMo · Carte bancaire
+            {t("payment_sub")}
           </p>
         </div>
 
@@ -149,7 +153,7 @@ const PricingPage = () => {
             >
               {plan.recommended && (
                 <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[10px] font-bold text-primary-foreground">
-                  Recommandé
+                  {t("recommended")}
                 </span>
               )}
 
@@ -193,9 +197,9 @@ const PricingPage = () => {
 
         {/* Contact section */}
         <div className="text-center animate-slideUp border-t border-border pt-8 md:pt-10">
-          <h2 className="text-[18px] md:text-[20px] font-bold text-foreground mb-2">Questions ?</h2>
+          <h2 className="text-[18px] md:text-[20px] font-bold text-foreground mb-2">{t("questions")}</h2>
           <p className="text-[13px] text-muted-foreground mb-5 max-w-[400px] mx-auto">
-            Notre équipe est disponible pour vous accompagner dans le choix du plan adapté à vos besoins.
+            {t("questions_sub")}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button
@@ -204,11 +208,11 @@ const PricingPage = () => {
               className="h-9 gap-1.5 text-[13px] w-full sm:w-auto"
             >
               <Mail className="h-3.5 w-3.5" />
-              Nous écrire
+              {t("contact_us")}
             </Button>
             <Link to="/register">
               <Button className="h-9 gap-1.5 text-[13px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto">
-                Commencer gratuitement
+                {t("cta_free")}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
@@ -218,7 +222,7 @@ const PricingPage = () => {
 
       <footer className="border-t border-border py-6">
         <p className="text-center text-[11px] text-muted-foreground">
-          © 2026 BrandId. Tous droits réservés.
+          {t("footer")}
         </p>
       </footer>
     </div>
