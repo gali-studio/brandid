@@ -21,7 +21,7 @@ const UpgradeModal = ({ open, onClose }: UpgradeModalProps) => {
         </button>
 
         <div className="flex items-center gap-2 mb-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent">
             <Sparkles className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -34,11 +34,11 @@ const UpgradeModal = ({ open, onClose }: UpgradeModalProps) => {
 
         <ul className="space-y-2.5 mb-6">
           {[
-            "Projets illimités",
-            "Assets HD & exports",
-            "Liens CDN personnalisés",
-            "Collaboration équipe",
-            "Analytics avancés",
+            "Brand books illimités",
+            "Live CDN Links",
+            "Analytics visiteurs",
+            "Mode Présentation",
+            "Figma + Canva",
           ].map((feat) => (
             <li key={feat} className="flex items-center gap-2 text-[13px] text-foreground">
               <div className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -49,17 +49,17 @@ const UpgradeModal = ({ open, onClose }: UpgradeModalProps) => {
 
         <div className="flex items-baseline gap-1 mb-4">
           <span className="text-[32px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
-            29€
+            8 000
           </span>
-          <span className="text-[13px] text-muted-foreground">/mois</span>
+          <span className="text-[13px] text-muted-foreground">FCFA/mois</span>
         </div>
 
-        <Button className="w-full h-10 gap-1.5 rounded-lg bg-primary text-[13px] font-semibold text-primary-foreground hover:bg-primary/90">
+        <Button className="w-full h-10 gap-1.5 rounded-lg bg-primary text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 btn-press">
           <Sparkles className="h-4 w-4" />
           Commencer l'essai gratuit
         </Button>
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
-          14 jours d'essai · Sans engagement
+          14 jours d'essai · Sans engagement · Wave / Orange Money / Carte
         </p>
       </div>
     </div>

@@ -1,17 +1,21 @@
+import { useState, useEffect, useCallback } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import TopBar from "@/components/shared/TopBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { User, Bell, Shield, CreditCard, LogOut, Puzzle, Download } from "lucide-react";
-import { useState } from "react";
+import { Building2, Users, CreditCard, Puzzle, Code, LogOut, Download, Sparkles, Trash2, Eye, EyeOff, Copy, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "@/hooks/useUser";
+import { cn } from "@/lib/utils";
 
 const settingsTabs = [
-  { id: "profile", label: "Profil", icon: User },
+  { id: "workspace", label: "Workspace", icon: Building2 },
+  { id: "members", label: "Membres", icon: Users },
+  { id: "billing", label: "Abonnement", icon: CreditCard },
   { id: "integrations", label: "Intégrations", icon: Puzzle },
-  { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "security", label: "Sécurité", icon: Shield },
-  { id: "billing", label: "Facturation", icon: CreditCard },
+  { id: "api", label: "API", icon: Code },
 ];
 
 interface Integration {
@@ -43,27 +47,59 @@ const EXPORTS = [
   { label: "◈ Brand Book PDF", format: "PDF" },
 ];
 
+const mockMembers = [
+  { id: "1", name: "Jean Dupont", email: "jean@agence.com", role: "Owner", initials: "JD" },
+  { id: "2", name: "Marie Laurent", email: "marie@agence.com", role: "Editor", initials: "ML" },
+  { id: "3", name: "Serge Roux", email: "serge@agence.com", role: "Viewer", initials: "SR" },
+];
+
+const plans = [
+  { name: "Starter", price: "Gratuit", current: true, features: ["5 brand books", "3 collaborateurs", "Templates de base", "Lien public"] },
+  { name: "Pro", price: "8 000 FCFA/mois", current: false, features: ["Brand books illimités", "5 collaborateurs", "Live CDN Links", "Analytics", "Figma + Canva", "Expirations"] },
+  { name: "Studio", price: "22 000 FCFA/mois", current: false, features: ["Tout Pro +", "Collaborateurs illimités", "API & Webhooks", "Marque blanche", "Support prioritaire"] },
+  { name: "Bespoke", price: "Sur devis", current: false, features: ["Tout Studio +", "SLA", "Onboarding dédié", "Développement sur mesure"] },
+];
+
 const SettingsPage = () => {
-  const [activeTab, setActiveTab] = useState("profile");
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { user, workspace } = useUser();
+  const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "workspace");
   const [integrations, setIntegrations] = useState(INTEGRATIONS);
   const [fieldValues, setFieldValues] = useState<Record<string, Record<string, string>>>({});
+  const [workspaceName, setWorkspaceName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [savingWs, setSavingWs] = useState(false);
+  const [showApiKey, setShowApiKey] = useState(false);
+
+  useEffect(() => {
+    if (workspace) {
+      setWorkspaceName(workspace.name);
+    }
+    if (user?.email) {
+      setContactEmail(user.email);
+    }
+  }, [workspace, user]);
+
+  const handleSaveWorkspace = async () => {
+    if (!workspace) return;
+    setSavingWs(true);
+    const { error } = await supabase
+      .from("workspaces")
+      .update({ name: workspaceName })
+      .eq("id", workspace.id);
+    setSavingWs(false);
+    if (error) toast.error(error.message);
+    else toast.success("Workspace mis à jour ✓");
+  };
 
   const handleConnect = (id: string) => {
     const integ = integrations.find((i) => i.id === id);
     if (!integ) return;
-
-    if (id === "adobe") {
-      window.open("https://exchange.adobe.com/", "_blank");
-      return;
-    }
-
+    if (id === "adobe") { window.open("https://exchange.adobe.com/", "_blank"); return; }
     if (["figma", "canva", "drive"].includes(id)) {
       toast(`Redirection OAuth ${integ.name}…`);
-      setIntegrations((prev) => prev.map((i) => i.id === id ? { ...i, connected: true } : i));
-      return;
     }
-
-    // For field-based integrations
     setIntegrations((prev) => prev.map((i) => i.id === id ? { ...i, connected: true } : i));
     toast.success(`${integ.name} connecté`);
   };
@@ -74,184 +110,328 @@ const SettingsPage = () => {
   };
 
   const handleTest = (id: string) => {
-    const integ = integrations.find((i) => i.id === id);
     if (id === "slack") toast.success("Message de test envoyé ✓");
-    else if (id === "zapier") toast.success("Webhook testé ✓");
-    else if (id === "webhook") toast.success("Webhook Custom testé ✓");
     else if (id === "notion") toast("Export Notion en cours…");
-    else if (id === "canva") toast("Sync Brand Kit en cours…");
-    else if (id === "drive") toast("Sync du dossier en cours…");
-    else if (id === "figma") toast("Sync Figma en cours…");
+    else toast.success("Webhook testé ✓");
   };
 
   const setField = (integId: string, key: string, value: string) => {
-    setFieldValues((prev) => ({
-      ...prev,
-      [integId]: { ...prev[integId], [key]: value },
-    }));
+    setFieldValues((prev) => ({ ...prev, [integId]: { ...prev[integId], [key]: value } }));
   };
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    navigate("/login");
+  };
+
+  const mockApiKey = "brid_sk_live_••••••••••••••••••••••••";
 
   return (
     <div className="min-h-screen bg-background">
       <TopBar />
-      <main className="mx-auto max-w-4xl px-4 py-8 lg:px-6">
-        <div className="mb-8 animate-slideUp">
-          <h1 className="font-display text-2xl font-bold text-foreground">Paramètres</h1>
-          <p className="text-sm text-muted-foreground">Gérez votre compte et vos préférences</p>
-        </div>
-
-        <div className="flex gap-8">
-          {/* Sidebar */}
-          <nav className="hidden sm:flex w-48 shrink-0 flex-col gap-1">
-            {settingsTabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-                  activeTab === tab.id
-                    ? "bg-secondary text-foreground font-medium"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-                }`}
-              >
-                <tab.icon className="h-4 w-4" />
-                {tab.label}
-              </button>
-            ))}
-            <button className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/5 mt-4">
+      <div className="grid" style={{ gridTemplateColumns: "220px 1fr", height: "calc(100vh - 52px)" }}>
+        {/* Sidebar */}
+        <nav className="border-r border-border bg-card p-3 space-y-1 overflow-y-auto">
+          {settingsTabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors",
+                activeTab === tab.id
+                  ? "bg-muted font-bold text-foreground"
+                  : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+              )}
+            >
+              <tab.icon className="h-4 w-4" />
+              {tab.label}
+            </button>
+          ))}
+          <div className="pt-4">
+            <button
+              onClick={handleSignOut}
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-destructive hover:bg-destructive/5 transition-colors"
+            >
               <LogOut className="h-4 w-4" />
               Déconnexion
             </button>
-          </nav>
+          </div>
+        </nav>
 
-          {/* Content */}
-          <div className="flex-1 animate-slideUp">
-            {activeTab === "profile" && (
-              <div className="rounded-xl border border-border bg-card p-6 space-y-6">
-                <h2 className="font-display text-lg font-semibold text-foreground">Profil</h2>
-                <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                    <span className="font-display text-xl font-bold text-primary">JD</span>
-                  </div>
-                  <Button variant="secondary" size="sm">Changer la photo</Button>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2"><Label>Prénom</Label><Input defaultValue="Jean" /></div>
-                  <div className="space-y-2"><Label>Nom</Label><Input defaultValue="Dupont" /></div>
-                  <div className="space-y-2 sm:col-span-2"><Label>Email</Label><Input defaultValue="jean@entreprise.com" type="email" /></div>
-                </div>
-                <Button variant="premium">Sauvegarder</Button>
+        {/* Content */}
+        <main className="overflow-y-auto p-6 max-w-3xl">
+          {/* WORKSPACE */}
+          {activeTab === "workspace" && (
+            <div className="animate-slideUp space-y-6">
+              <div>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">Workspace</h2>
+                <p className="text-[13px] text-muted-foreground">Paramètres généraux de votre espace de travail</p>
               </div>
-            )}
+              <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-[12px]">Nom du workspace</Label>
+                  <Input
+                    value={workspaceName}
+                    onChange={(e) => setWorkspaceName(e.target.value)}
+                    className="h-9 text-[13px]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[12px]">Email de contact</Label>
+                  <Input
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
+                    type="email"
+                    className="h-9 text-[13px]"
+                  />
+                </div>
+                <Button
+                  onClick={handleSaveWorkspace}
+                  disabled={savingWs}
+                  className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  {savingWs ? "Enregistrement…" : "Enregistrer"}
+                </Button>
+              </div>
+            </div>
+          )}
 
-            {activeTab === "integrations" && (
-              <div className="space-y-6">
-                {/* Integrations */}
-                <div className="space-y-3">
-                  <h2 className="font-display text-lg font-semibold text-foreground">Intégrations</h2>
-                  {integrations.map((integ) => (
-                    <div key={integ.id} className="rounded-xl border border-border bg-card p-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl flex items-center justify-center text-[20px]" style={{ backgroundColor: integ.color + "15" }}>
-                          {integ.emoji}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <p className="text-[13px] font-semibold text-foreground">{integ.name}</p>
-                            {integ.tier === "pro" && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-bold text-accent-foreground">Pro</span>}
-                          </div>
-                          <p className="text-[11px] text-muted-foreground">{integ.description}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {integ.connected && (
-                            <span className="text-[10px] font-medium text-success">● Connecté</span>
-                          )}
-                          {integ.connected ? (
-                            <button
-                              onClick={() => handleDisconnect(integ.id)}
-                              className="rounded-lg bg-secondary px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary/80 transition-colors"
-                            >
-                              Déconnecter
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => handleConnect(integ.id)}
-                              className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:opacity-90"
-                              style={{ backgroundColor: integ.color }}
-                            >
-                              Connecter
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Fields */}
-                      {integ.connected && integ.fields && (
-                        <div className="mt-3 pt-3 border-t border-border space-y-2">
-                          {integ.fields.map((field) => (
-                            <div key={field.key}>
-                              <label className="text-[10px] font-medium text-muted-foreground mb-1 block">{field.label}</label>
-                              <input
-                                value={fieldValues[integ.id]?.[field.key] || ""}
-                                onChange={(e) => setField(integ.id, field.key, e.target.value)}
-                                placeholder={field.placeholder}
-                                className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary"
-                              />
-                            </div>
-                          ))}
-                          <button
-                            onClick={() => handleTest(integ.id)}
-                            className="rounded-lg border border-border px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors mt-1"
-                          >
-                            {integ.id === "notion" ? "Exporter les guidelines →" : integ.id === "canva" ? "Sync Brand Kit →" : integ.id === "drive" ? "Sync le dossier →" : integ.id === "figma" ? "Sync Figma →" : "Tester"}
-                          </button>
-                        </div>
-                      )}
+          {/* MEMBERS */}
+          {activeTab === "members" && (
+            <div className="animate-slideUp space-y-6">
+              <div>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">Membres</h2>
+                <p className="text-[13px] text-muted-foreground">Gérez les accès de votre équipe</p>
+              </div>
+              <div className="space-y-2">
+                {mockMembers.map((m) => (
+                  <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                      {m.initials}
                     </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-medium text-foreground">{m.name}</p>
+                      <p className="text-[11px] text-muted-foreground">{m.email}</p>
+                    </div>
+                    <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5">
+                      {m.role}
+                    </span>
+                    {m.role !== "Owner" && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 text-destructive hover:bg-destructive/5"
+                        onClick={() => toast.success(`${m.name} retiré`)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const link = `${window.location.origin}/invite/${workspace?.id || "xxx"}`;
+                  navigator.clipboard.writeText(link);
+                  toast.success("Lien d'invitation copié !");
+                }}
+                className="h-8 gap-1.5 text-[12px]"
+              >
+                <Copy className="h-3 w-3" />
+                + Inviter par lien
+              </Button>
+            </div>
+          )}
+
+          {/* BILLING */}
+          {activeTab === "billing" && (
+            <div className="animate-slideUp space-y-6">
+              <div>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">Abonnement</h2>
+                <p className="text-[13px] text-muted-foreground">Gérez votre plan et votre facturation</p>
+              </div>
+
+              {/* Current plan */}
+              <div className="rounded-xl border border-border bg-card p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <p className="text-[14px] font-semibold text-foreground">Plan Starter</p>
+                    <p className="text-[12px] text-muted-foreground">Gratuit — 5 projets max</p>
+                  </div>
+                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                    Actuel
+                  </span>
+                </div>
+                <div className="mb-3">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
+                    <span>2 / 5 projets utilisés</span>
+                    <span>40%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-border overflow-hidden">
+                    <div className="h-full rounded-full bg-primary" style={{ width: "40%" }} />
+                  </div>
+                </div>
+                <Button
+                  className="h-8 gap-1.5 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90"
+                  onClick={() => toast("Ouverture de la page de mise à niveau…")}
+                >
+                  <Sparkles className="h-3 w-3" />
+                  Passer au Pro — 8 000 FCFA/mois
+                </Button>
+              </div>
+
+              {/* Plans table */}
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {plans.map((plan) => (
+                  <div
+                    key={plan.name}
+                    className={cn(
+                      "rounded-xl border p-4 transition-all",
+                      plan.name === "Pro"
+                        ? "border-primary shadow-[0_4px_16px_hsl(24_100%_50%/0.12)]"
+                        : "border-border bg-card"
+                    )}
+                  >
+                    <p className="text-[13px] font-bold text-foreground mb-0.5">{plan.name}</p>
+                    <p className="text-[11px] text-muted-foreground mb-3">{plan.price}</p>
+                    <ul className="space-y-1.5">
+                      {plan.features.map((f) => (
+                        <li key={f} className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
+                          <div className="h-1 w-1 rounded-full bg-primary mt-1.5 shrink-0" />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* INTEGRATIONS */}
+          {activeTab === "integrations" && (
+            <div className="animate-slideUp space-y-6">
+              <div>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">Intégrations</h2>
+                <p className="text-[13px] text-muted-foreground">Connectez vos outils préférés</p>
+              </div>
+              <div className="space-y-3">
+                {integrations.map((integ) => (
+                  <div key={integ.id} className="rounded-xl border border-border bg-card p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-xl flex items-center justify-center text-[20px]" style={{ backgroundColor: integ.color + "15" }}>
+                        {integ.emoji}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-[13px] font-semibold text-foreground">{integ.name}</p>
+                          {integ.tier === "pro" && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-bold text-accent-foreground">Pro</span>}
+                        </div>
+                        <p className="text-[11px] text-muted-foreground">{integ.description}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {integ.connected && <span className="text-[10px] font-medium text-success">● Connecté</span>}
+                        {integ.connected ? (
+                          <button onClick={() => handleDisconnect(integ.id)} className="rounded-lg bg-secondary px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary/80 transition-colors">
+                            Déconnecter
+                          </button>
+                        ) : (
+                          <button onClick={() => handleConnect(integ.id)} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:opacity-90" style={{ backgroundColor: integ.color }}>
+                            Connecter
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {integ.connected && integ.fields && (
+                      <div className="mt-3 pt-3 border-t border-border space-y-2">
+                        {integ.fields.map((field) => (
+                          <div key={field.key}>
+                            <label className="text-[10px] font-medium text-muted-foreground mb-1 block">{field.label}</label>
+                            <input
+                              value={fieldValues[integ.id]?.[field.key] || ""}
+                              onChange={(e) => setField(integ.id, field.key, e.target.value)}
+                              placeholder={field.placeholder}
+                              className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary"
+                            />
+                          </div>
+                        ))}
+                        <button onClick={() => handleTest(integ.id)} className="rounded-lg border border-border px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors mt-1">
+                          Tester
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Exports */}
+              <div>
+                <h3 className="text-[15px] font-semibold text-foreground mb-3">Exports</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {EXPORTS.map((exp) => (
+                    <button
+                      key={exp.format}
+                      onClick={() => toast(`${exp.format} en cours de génération…`)}
+                      className="rounded-xl border border-border bg-card p-3 flex items-center gap-2 text-[12px] font-medium text-foreground hover:bg-secondary/50 transition-colors"
+                    >
+                      <Download className="h-4 w-4 text-muted-foreground" />
+                      {exp.label}
+                    </button>
                   ))}
                 </div>
+              </div>
+            </div>
+          )}
 
-                {/* Exports */}
-                <div className="space-y-3">
-                  <h2 className="font-display text-lg font-semibold text-foreground">Exports</h2>
-                  <div className="grid grid-cols-2 gap-2">
-                    {EXPORTS.map((exp) => (
-                      <button
-                        key={exp.format}
-                        onClick={() => toast(`${exp.format} en cours de génération…`)}
-                        className="rounded-xl border border-border bg-card p-3 flex items-center gap-2 text-[12px] font-medium text-foreground hover:bg-secondary/50 transition-colors"
-                      >
-                        <Download className="h-4 w-4 text-muted-foreground" />
-                        {exp.label}
-                      </button>
-                    ))}
+          {/* API */}
+          {activeTab === "api" && (
+            <div className="animate-slideUp space-y-6">
+              <div>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">API</h2>
+                <p className="text-[13px] text-muted-foreground">Accédez à BrandId via l'API REST</p>
+              </div>
+
+              {/* Plan gate for non-Studio */}
+              <div className="relative rounded-xl border border-border bg-card p-6 overflow-hidden">
+                <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center">
+                  <span className="text-[32px] mb-2">🔒</span>
+                  <p className="text-[14px] font-semibold text-foreground mb-1">Disponible à partir du plan Studio</p>
+                  <p className="text-[12px] text-muted-foreground mb-3">Accédez à l'API REST pour automatiser vos workflows.</p>
+                  <Button className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90">
+                    <Sparkles className="h-3 w-3 mr-1.5" />
+                    Passer au Studio
+                  </Button>
+                </div>
+
+                <div className="space-y-4 opacity-40">
+                  <div className="space-y-2">
+                    <Label className="text-[12px]">Clé API</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        value={showApiKey ? "brid_sk_live_abc123def456ghi789jkl012" : mockApiKey}
+                        readOnly
+                        className="h-9 text-[12px] font-mono"
+                      />
+                      <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" onClick={() => setShowApiKey(!showApiKey)}>
+                        {showApiKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      </Button>
+                    </div>
+                  </div>
+                  <Button variant="outline" className="h-8 gap-1.5 text-[12px]">
+                    <RefreshCw className="h-3 w-3" />
+                    Régénérer
+                  </Button>
+                  <div className="space-y-2">
+                    <Label className="text-[12px]">Webhooks configurés</Label>
+                    <p className="text-[12px] text-muted-foreground">Aucun webhook configuré.</p>
                   </div>
                 </div>
               </div>
-            )}
-
-            {activeTab === "notifications" && (
-              <div className="rounded-xl border border-border bg-card p-6">
-                <h2 className="font-display text-lg font-semibold text-foreground mb-4">Notifications</h2>
-                <p className="text-sm text-muted-foreground">Configuration des notifications bientôt disponible.</p>
-              </div>
-            )}
-
-            {activeTab === "security" && (
-              <div className="rounded-xl border border-border bg-card p-6">
-                <h2 className="font-display text-lg font-semibold text-foreground mb-4">Sécurité</h2>
-                <p className="text-sm text-muted-foreground">Gestion du mot de passe et 2FA bientôt disponible.</p>
-              </div>
-            )}
-
-            {activeTab === "billing" && (
-              <div className="rounded-xl border border-border bg-card p-6">
-                <h2 className="font-display text-lg font-semibold text-foreground mb-4">Facturation</h2>
-                <p className="text-sm text-muted-foreground">Gestion de l'abonnement bientôt disponible.</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </main>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 };

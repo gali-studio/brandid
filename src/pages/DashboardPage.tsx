@@ -6,6 +6,7 @@ import DashboardRightPanel from "@/components/dashboard/DashboardRightPanel";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import ShareModal from "@/components/dashboard/ShareModal";
 import DeleteModal from "@/components/dashboard/DeleteModal";
+import OnboardingModal from "@/components/OnboardingModal";
 import ProjectCard, { type Project } from "@/components/dashboard/ProjectCard";
 import MetricCard from "@/components/dashboard/MetricCard";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
@@ -16,12 +17,24 @@ import { useUser } from "@/hooks/useUser";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
-  const { workspace } = useUser();
+  const { user, workspace } = useUser();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [shareProject, setShareProject] = useState<Project | null>(null);
   const [deleteProject, setDeleteProject] = useState<Project | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  // Check for first login
+  useEffect(() => {
+    if (!user) return;
+    const done = localStorage.getItem("brandid_onboarding_done");
+    if (done) return;
+    const createdAt = new Date(user.created_at || 0).getTime();
+    if (Date.now() - createdAt < 120000) {
+      setShowOnboarding(true);
+    }
+  }, [user]);
 
   const fetchProjects = useCallback(async () => {
     if (!workspace) return;
@@ -145,6 +158,7 @@ const DashboardPage = () => {
       <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
       <ShareModal project={shareProject} onClose={() => setShareProject(null)} onPublished={fetchProjects} />
       <DeleteModal project={deleteProject} onClose={() => setDeleteProject(null)} onDeleted={fetchProjects} />
+      <OnboardingModal open={showOnboarding} onClose={() => setShowOnboarding(false)} />
     </div>
   );
 };

@@ -117,6 +117,67 @@ export type Database = {
           },
         ]
       }
+      brand_book_invitations: {
+        Row: {
+          accepted_at: string | null
+          brand_book_id: string
+          created_at: string
+          email: string
+          expires_at: string | null
+          id: string
+          invited_by: string | null
+          role: string
+          token: string
+          workspace_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          brand_book_id: string
+          created_at?: string
+          email: string
+          expires_at?: string | null
+          id?: string
+          invited_by?: string | null
+          role?: string
+          token?: string
+          workspace_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          brand_book_id?: string
+          created_at?: string
+          email?: string
+          expires_at?: string | null
+          id?: string
+          invited_by?: string | null
+          role?: string
+          token?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_book_invitations_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: false
+            referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_book_invitations_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_book_invitations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brand_books: {
         Row: {
           assets_count: number
@@ -178,6 +239,41 @@ export type Database = {
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_score_history: {
+        Row: {
+          assets_score: number | null
+          brand_book_id: string
+          id: string
+          score: number
+          sections_score: number | null
+          snapshot_at: string
+        }
+        Insert: {
+          assets_score?: number | null
+          brand_book_id: string
+          id?: string
+          score?: number
+          sections_score?: number | null
+          snapshot_at?: string
+        }
+        Update: {
+          assets_score?: number | null
+          brand_book_id?: string
+          id?: string
+          score?: number
+          sections_score?: number | null
+          snapshot_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_score_history_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: false
+            referencedRelation: "brand_books"
             referencedColumns: ["id"]
           },
         ]
@@ -319,6 +415,47 @@ export type Database = {
             columns: ["brand_book_id"]
             isOneToOne: false
             referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          link_page: string | null
+          link_param: string | null
+          read: boolean
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          link_page?: string | null
+          link_param?: string | null
+          read?: boolean
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          link_page?: string | null
+          link_param?: string | null
+          read?: boolean
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -515,7 +652,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      calc_brand_score: { Args: { p_brand_book_id: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never
