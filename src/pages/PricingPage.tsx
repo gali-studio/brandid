@@ -2,6 +2,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Check, ArrowRight, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { PricingJsonLd } from "@/components/shared/PricingJsonLd";
 
 const plans = [
   {
@@ -82,6 +84,12 @@ const plans = [
 const PricingPage = () => {
   const navigate = useNavigate();
 
+  usePageMeta({
+    title: "Plans BrandId — Tarifs FCFA",
+    description: "Comparez les plans Starter, Pro et Studio de BrandId. Tarifs en FCFA pour les agences africaines.",
+    robots: "index, follow",
+  });
+
   const handleCta = (action: string) => {
     if (action === "register") navigate("/register");
     else if (action === "upgrade-pro") navigate("/register");
@@ -90,6 +98,7 @@ const PricingPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <PricingJsonLd />
       {/* Nav */}
       <header className="border-b border-border bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
