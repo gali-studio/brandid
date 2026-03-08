@@ -14,8 +14,7 @@ import type { ValidationStatus } from "@/components/viewer/SectionStatusBadge";
 const BrandViewerPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { workspace } = useUser();
-  const contentRef = useRef<HTMLDivElement>(null);
+  const { workspace, loading: userLoading } = useUser();
 
   const [brandBook, setBrandBook] = useState<any>(null);
   const [chapters, setChapters] = useState<ChapterWithSections[]>([]);
@@ -25,9 +24,13 @@ const BrandViewerPage = () => {
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
 
+  const contentRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    if (userLoading) return;
+    if (!workspace) { setLoading(false); return; }
+
     const fetchBrand = async () => {
-      if (!workspace) return;
       const { data: bb } = await supabase
         .from("brand_books")
         .select("*")
@@ -72,7 +75,7 @@ const BrandViewerPage = () => {
       setLoading(false);
     };
     fetchBrand();
-  }, [workspace, slug]);
+  }, [userLoading, workspace, slug]);
 
   const allSections = useMemo(() => chapters.flatMap((ch) => ch.sections), [chapters]);
   const approvedCount = allSections.filter((s) => s.validation_status === "approved").length;
