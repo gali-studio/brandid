@@ -6,8 +6,9 @@ import ViewerTopBar from "@/components/viewer/ViewerTopBar";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
 import PublishPanel from "@/components/viewer/PublishPanel";
-import { generateChapterData } from "@/components/viewer/chapterData";
-import { Palette, Image } from "lucide-react";
+import { ChapterHeader, SectionBlock, getChapterIcon } from "@/components/viewer/SectionContent";
+import type { ChapterWithSections, SectionData } from "@/components/viewer/SectionContent";
+import type { ValidationStatus } from "@/components/viewer/SectionStatusBadge";
 
 const BrandViewerPage = () => {
   const { slug } = useParams();
@@ -16,7 +17,7 @@ const BrandViewerPage = () => {
   const contentRef = useRef<HTMLDivElement>(null);
 
   const [brandBook, setBrandBook] = useState<any>(null);
-  const [chapterTitles, setChapterTitles] = useState<string[]>([]);
+  const [chapters, setChapters] = useState<ChapterWithSections[]>([]);
   const [loading, setLoading] = useState(true);
   const [showComments, setShowComments] = useState(false);
   const [showPublish, setShowPublish] = useState(false);
@@ -36,28 +37,63 @@ const BrandViewerPage = () => {
       if (!bb) { setLoading(false); return; }
       setBrandBook(bb);
 
+      // Fetch chapters
       const { data: chs } = await supabase
         .from("chapters")
-        .select("title, sort_order")
+        .select("*")
         .eq("brand_book_id", (bb as any).id)
         .order("sort_order");
 
-      setChapterTitles(chs?.map((c: any) => c.title) || []);
+      if (!chs || chs.length === 0) { setLoading(false); return; }
+
+      // Fetch all sections for these chapters
+      const chapterIds = chs.map((c: any) => c.id);
+      const { data: secs } = await supabase
+        .from("sections")
+        .select("*")
+        .in("chapter_id", chapterIds)
+        .order("sort_order");
+
+      const sectionsMap: Record<string, SectionData[]> = {};
+      (secs || []).forEach((s: any) => {
+        if (!sectionsMap[s.chapter_id]) sectionsMap[s.chapter_id] = [];
+        sectionsMap[s.chapter_id].push(s);
+      });
+
+      setChapters(chs.map((ch: any) => ({
+        id: ch.id,
+        title: ch.title,
+        sort_order: ch.sort_order,
+        icon: getChapterIcon(ch.title),
+        sections: sectionsMap[ch.id] || [],
+      })));
+
       setLoading(false);
     };
     fetchBrand();
   }, [workspace, slug]);
 
-  const chapters = useMemo(() => generateChapterData(chapterTitles), [chapterTitles]);
-
   const allSections = useMemo(() => chapters.flatMap((ch) => ch.sections), [chapters]);
-  const approvedCount = allSections.filter((s) => s.approved).length;
-  const commentCount = allSections.reduce((s, sec) => s + sec.comments, 0);
+  const approvedCount = allSections.filter((s) => s.validation_status === "approved").length;
+  const commentCount = allSections.reduce((s, sec) => s + sec.comments_count, 0);
+
+  // Sidebar data for ViewerSidebar
+  const sidebarChapters = useMemo(() => chapters.map((ch) => ({
+    id: ch.id,
+    title: ch.title,
+    icon: ch.icon,
+    sections: ch.sections.map((s) => ({
+      id: s.id,
+      title: s.title,
+      approved: s.validation_status === "approved",
+      comments: s.comments_count,
+    })),
+  })), [chapters]);
 
   // Scroll spy
   useEffect(() => {
     const container = contentRef.current;
-    if (!container) return;
+    if (!container || allSections.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -67,18 +103,33 @@ const BrandViewerPage = () => {
           }
         }
       },
-      { root: container, threshold: 0.5 }
+      { root: container, threshold: 0.3 }
     );
 
-    const els = container.querySelectorAll("[data-sid]");
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [chapters]);
+    // Small delay so DOM has rendered
+    const timer = setTimeout(() => {
+      const els = container.querySelectorAll("[data-sid]");
+      els.forEach((el) => observer.observe(el));
+    }, 100);
+
+    return () => { clearTimeout(timer); observer.disconnect(); };
+  }, [allSections]);
 
   const scrollToSection = useCallback((sectionId: string) => {
     const el = contentRef.current?.querySelector(`[data-sid="${sectionId}"]`);
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
+
+  const handleStatusChange = (sectionId: string, newStatus: ValidationStatus) => {
+    setChapters((prev) =>
+      prev.map((ch) => ({
+        ...ch,
+        sections: ch.sections.map((s) =>
+          s.id === sectionId ? { ...s, validation_status: newStatus } : s
+        ),
+      }))
+    );
+  };
 
   const handleToggleComments = () => { setShowComments(!showComments); setShowPublish(false); };
   const handleTogglePublish = () => { setShowPublish(!showPublish); setShowComments(false); };
@@ -129,67 +180,43 @@ const BrandViewerPage = () => {
       </div>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
         <ViewerSidebar
           slug={slug!}
           projectName={bb.name}
           primaryColor={bb.primary_color}
           sector={bb.sector}
-          chapters={chapters}
+          chapters={sidebarChapters}
           activeSectionId={activeSectionId}
           onSectionClick={scrollToSection}
         />
 
         {/* Main content */}
         <main ref={contentRef} className="flex-1 overflow-y-auto">
-          <div className="max-w-3xl mx-auto px-8 py-10">
-            {/* Hero */}
-            <div className="mb-12 animate-slideUp">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl text-[18px] font-bold text-white" style={{ backgroundColor: bb.primary_color }}>
-                  {bb.name.charAt(0)}
-                </div>
-                <div>
-                  <h1 className="text-[24px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>{bb.name}</h1>
-                  <p className="text-[13px] text-muted-foreground">Brand Guidelines</p>
-                </div>
-              </div>
+          {chapters.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full text-center">
+              <p className="text-[14px] font-medium text-foreground mb-1">Aucune section</p>
+              <p className="text-[12px] text-muted-foreground">Ce projet n'a pas encore de contenu</p>
             </div>
-
-            {/* Sections */}
-            {chapters.map((ch) => (
-              <div key={ch.id} className="mb-12">
-                <h2 className="text-[18px] font-bold text-foreground mb-6 flex items-center gap-2" style={{ letterSpacing: "-0.01em" }}>
-                  <span className="text-[16px]">{ch.icon}</span> {ch.title}
-                </h2>
+          ) : (
+            chapters.map((ch) => (
+              <div key={ch.id}>
+                <ChapterHeader chapter={ch} />
                 {ch.sections.map((sec) => (
-                  <section
+                  <SectionBlock
                     key={sec.id}
-                    data-sid={sec.id}
-                    className="mb-8 animate-slideUp"
-                  >
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="h-[5px] w-[5px] rounded-full" style={{ backgroundColor: sec.approved ? "hsl(var(--success))" : "hsl(var(--border))" }} />
-                      <h3 className="text-[15px] font-semibold text-foreground">{sec.title}</h3>
-                    </div>
-                    {/* Placeholder content */}
-                    <div className="rounded-xl border border-border bg-card p-6">
-                      <div className="flex items-center justify-center h-32 text-muted-foreground/30">
-                        <div className="text-center">
-                          <div className="text-[28px] mb-2">{ch.icon}</div>
-                          <p className="text-[12px] text-muted-foreground">Contenu de "{sec.title}"</p>
-                          <p className="text-[11px] text-muted-foreground/50">Section éditable — P-07</p>
-                        </div>
-                      </div>
-                    </div>
-                  </section>
+                    section={sec}
+                    chapterLabel={ch.title}
+                    primaryColor={bb.primary_color}
+                    projectName={bb.name}
+                    onStatusChange={handleStatusChange}
+                    onOpenComments={() => { setShowComments(true); setShowPublish(false); }}
+                  />
                 ))}
               </div>
-            ))}
-          </div>
+            ))
+          )}
         </main>
 
-        {/* Conditional panels */}
         {showComments && <CommentsPanel onClose={() => setShowComments(false)} />}
         {showPublish && (
           <PublishPanel
@@ -202,21 +229,20 @@ const BrandViewerPage = () => {
         )}
       </div>
 
-      {/* Presentation mode overlay */}
       {presenting && (
-        <div className="fixed inset-0 z-[300] bg-foreground flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-[300] bg-foreground flex items-center justify-center cursor-pointer"
+          onClick={() => setPresenting(false)}
+          onKeyDown={(e) => e.key === "Escape" && setPresenting(false)}
+          tabIndex={0}
+        >
           <div className="text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl mx-auto mb-4 text-[28px] font-bold text-foreground" style={{ backgroundColor: bb.primary_color + "33", color: bb.primary_color }}>
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl mx-auto mb-4 text-[28px] font-bold" style={{ backgroundColor: bb.primary_color + "33", color: bb.primary_color }}>
               {bb.name.charAt(0)}
             </div>
             <h1 className="text-[28px] font-bold text-background mb-2">{bb.name}</h1>
             <p className="text-[14px] text-background/50 mb-8">Brand Guidelines</p>
-            <button
-              onClick={() => setPresenting(false)}
-              className="text-[12px] text-background/40 hover:text-background transition-colors"
-            >
-              Appuyer sur Échap ou cliquer pour quitter
-            </button>
+            <p className="text-[12px] text-background/40">Cliquer ou Échap pour quitter</p>
           </div>
         </div>
       )}

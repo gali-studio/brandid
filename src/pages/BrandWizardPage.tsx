@@ -114,14 +114,50 @@ const BrandWizardPage = () => {
       return;
     }
 
+    // Section definitions per chapter
+    const sectionsByChapter: Record<string, { title: string; type: string }[]> = {
+      "Identité": [{ title: "Vision & Mission", type: "default" }, { title: "Valeurs", type: "default" }, { title: "Positionnement", type: "default" }],
+      "Logo": [{ title: "Logo principal", type: "logo" }, { title: "Versions", type: "logo" }, { title: "Zone de protection", type: "default" }, { title: "Usages interdits", type: "default" }],
+      "Couleurs": [{ title: "Palette principale", type: "colors" }, { title: "Couleurs secondaires", type: "colors" }, { title: "Dégradés", type: "default" }, { title: "Applications couleur", type: "default" }],
+      "Typographie": [{ title: "Police primaire", type: "typography" }, { title: "Police secondaire", type: "typography" }, { title: "Hiérarchie", type: "default" }],
+      "Iconographie": [{ title: "Style d'icônes", type: "default" }, { title: "Grille", type: "default" }],
+      "Photographie": [{ title: "Direction artistique", type: "default" }, { title: "Cadrage", type: "default" }],
+      "Mise en page": [{ title: "Grille de mise en page", type: "default" }, { title: "Marges", type: "default" }],
+      "Papeterie": [{ title: "Carte de visite", type: "default" }, { title: "En-tête", type: "default" }],
+      "Digital": [{ title: "Site web", type: "default" }, { title: "App mobile", type: "default" }],
+      "Réseaux sociaux": [{ title: "Templates posts", type: "default" }, { title: "Stories", type: "default" }],
+      "Ton de voix": [{ title: "Personnalité", type: "default" }, { title: "Do & Don't", type: "default" }],
+      "Applications": [{ title: "Signalétique", type: "default" }, { title: "Goodies", type: "default" }],
+    };
+
     // Insert chapters
-    const chapters = template.chapters.map((title, i) => ({
+    const chaptersToInsert = template.chapters.map((title, i) => ({
       brand_book_id: (bb as any).id,
       title,
       sort_order: i,
     }));
 
-    await supabase.from("chapters").insert(chapters as any);
+    const { data: insertedChapters } = await supabase
+      .from("chapters")
+      .insert(chaptersToInsert as any)
+      .select();
+
+    // Insert sections for each chapter
+    if (insertedChapters) {
+      const sectionsToInsert: any[] = [];
+      (insertedChapters as any[]).forEach((ch) => {
+        const defs = sectionsByChapter[ch.title] || [{ title: "Introduction", type: "default" }];
+        defs.forEach((def, j) => {
+          sectionsToInsert.push({
+            chapter_id: ch.id,
+            title: def.title,
+            sort_order: j,
+            content_type: def.type,
+          });
+        });
+      });
+      await supabase.from("sections").insert(sectionsToInsert as any);
+    }
 
     toast.success("Projet créé !");
     navigate(`/brand/${slug}`);

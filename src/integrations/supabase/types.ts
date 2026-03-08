@@ -138,6 +138,53 @@ export type Database = {
         }
         Relationships: []
       }
+      sections: {
+        Row: {
+          chapter_id: string
+          comments_count: number
+          content_json: Json
+          content_type: string
+          created_at: string
+          id: string
+          sort_order: number
+          title: string
+          updated_at: string
+          validation_status: string
+        }
+        Insert: {
+          chapter_id: string
+          comments_count?: number
+          content_json?: Json
+          content_type?: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+          validation_status?: string
+        }
+        Update: {
+          chapter_id?: string
+          comments_count?: number
+          content_json?: Json
+          content_type?: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          validation_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sections_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspaces: {
         Row: {
           created_at: string
