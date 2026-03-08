@@ -8,11 +8,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n/LanguageContext";
 import LanguageSwitch from "@/components/shared/LanguageSwitch";
 
-const navItems = [
-  { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
-  { icon: Gem, label: "Projets", href: "/brand" },
-  { icon: Settings, label: "Paramètres", href: "/settings" },
-];
+const TopBar = () => {
+  const t = useT("nav");
+  const navItems = [
+    { icon: LayoutDashboard, label: t("dashboard"), href: "/dashboard" },
+    { icon: Gem, label: t("projects"), href: "/brand" },
+    { icon: Settings, label: t("settings"), href: "/settings" },
+  ];
 
 interface Notification {
   id: string;
