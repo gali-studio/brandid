@@ -149,6 +149,8 @@ function timeAgo(date: string) {
 
           {/* Right */}
           <div className="flex items-center gap-1.5 md:gap-2">
+            {/* Language switch */}
+            <LanguageSwitch size="sm" />
             {/* Notifications */}
             <div className="relative" ref={notifRef}>
               <button
