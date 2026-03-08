@@ -222,6 +222,57 @@ export type Database = {
           },
         ]
       }
+      live_cdn_links: {
+        Row: {
+          asset_id: string | null
+          brand_book_id: string
+          created_at: string
+          format: string
+          hits: number
+          id: string
+          referers: Json
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          asset_id?: string | null
+          brand_book_id: string
+          created_at?: string
+          format?: string
+          hits?: number
+          id?: string
+          referers?: Json
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          asset_id?: string | null
+          brand_book_id?: string
+          created_at?: string
+          format?: string
+          hits?: number
+          id?: string
+          referers?: Json
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_cdn_links_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_cdn_links_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: false
+            referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
