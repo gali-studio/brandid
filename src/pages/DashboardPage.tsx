@@ -72,7 +72,7 @@ const DashboardPage = () => {
     fetchProjects();
   }, [fetchProjects]);
 
-  const activeCount = projects.filter((p) => p.status !== "draft").length;
+  const activeCount = projects.length;
   const publishedCount = projects.filter((p) => p.status === "published").length;
   const avgScore = projects.length
     ? Math.round(projects.reduce((s, p) => s + p.score, 0) / projects.length)
