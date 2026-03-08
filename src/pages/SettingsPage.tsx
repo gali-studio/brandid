@@ -374,8 +374,8 @@ const SettingsPage = () => {
           {activeTab === "members" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">Accès et membres</h2>
-                <p className="text-[13px] text-muted-foreground">Invitez des collaborateurs à ce projet</p>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("members_tab")}</h2>
+                <p className="text-[13px] text-muted-foreground">{t("invite_sub")}</p>
               </div>
 
               {/* Invite form */}
@@ -386,7 +386,7 @@ const SettingsPage = () => {
                     type="email"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
-                    placeholder="email@exemple.com"
+                    placeholder={t("invite_placeholder")}
                     className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
                   />
                   <select
@@ -394,20 +394,20 @@ const SettingsPage = () => {
                     onChange={(e) => setInviteRole(e.target.value as "viewer" | "editor" | "admin")}
                     className="rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground focus:border-primary focus:outline-none"
                   >
-                    <option value="viewer">Viewer</option>
-                    <option value="editor">Éditeur</option>
-                    <option value="admin">Admin</option>
+                    <option value="viewer">{t("role_viewer")}</option>
+                    <option value="editor">{t("role_editor")}</option>
+                    <option value="admin">{t("role_admin")}</option>
                   </select>
                   <Button
                     onClick={handleInvite}
                     disabled={inviting || !inviteEmail}
                     className="h-9 px-5 bg-primary text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 rounded-lg"
                   >
-                    {inviting ? "…" : "Inviter"}
+                    {inviting ? t("inviting") : t("invite_btn")}
                   </Button>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  {subscription?.plan ? `Gratuit sur le plan ${subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)}` : "Gratuit sur le plan Starter"}
+                  {subscription?.plan ? `${t("plan_free")} — ${t("plan_label")} ${subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)}` : `${t("plan_free")} — ${t("plan_label")} Starter`}
                 </p>
               </div>
 
