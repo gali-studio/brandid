@@ -234,7 +234,7 @@ function timeAgo(date: string) {
                     onClick={() => { navigate("/notifications"); setShowAvatar(false); }}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
                   >
-                    <Bell className="h-3.5 w-3.5" /> Notifications
+                    <Bell className="h-3.5 w-3.5" /> {t("notifications")}
                     {unreadCount > 0 && (
                       <span className="ml-auto flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground">
                         {unreadCount}
