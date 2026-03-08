@@ -25,9 +25,15 @@ const BrandViewerPage = () => {
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
 
+  const { workspace, loading: userLoading } = useUser();
+
+  // Replace the existing workspace destructure above — we need userLoading too
+
   useEffect(() => {
+    if (userLoading) return;
+    if (!workspace) { setLoading(false); return; }
+
     const fetchBrand = async () => {
-      if (!workspace) return;
       const { data: bb } = await supabase
         .from("brand_books")
         .select("*")
@@ -72,7 +78,7 @@ const BrandViewerPage = () => {
       setLoading(false);
     };
     fetchBrand();
-  }, [workspace, slug]);
+  }, [userLoading, workspace, slug]);
 
   const allSections = useMemo(() => chapters.flatMap((ch) => ch.sections), [chapters]);
   const approvedCount = allSections.filter((s) => s.validation_status === "approved").length;
