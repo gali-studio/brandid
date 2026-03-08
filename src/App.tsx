@@ -33,14 +33,14 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/brand/new" element={<BrandWizardPage />} />
-              <Route path="/brand/:slug" element={<BrandViewerPage />} />
-              <Route path="/brand/:slug/assets" element={<BrandAssetsPage />} />
-              <Route path="/brand/:slug/analytics" element={<BrandAnalyticsPage />} />
-              <Route path="/brand/:slug/cdn-links" element={<BrandCdnLinksPage />} />
+              <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+              <Route path="/brand/new" element={<ProtectedRoute><BrandWizardPage /></ProtectedRoute>} />
+              <Route path="/brand/:slug" element={<ProtectedRoute><BrandViewerPage /></ProtectedRoute>} />
+              <Route path="/brand/:slug/assets" element={<ProtectedRoute><BrandAssetsPage /></ProtectedRoute>} />
+              <Route path="/brand/:slug/analytics" element={<ProtectedRoute><BrandAnalyticsPage /></ProtectedRoute>} />
+              <Route path="/brand/:slug/cdn-links" element={<ProtectedRoute><BrandCdnLinksPage /></ProtectedRoute>} />
               <Route path="/p/:token" element={<PublicViewerPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
