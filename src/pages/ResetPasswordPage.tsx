@@ -1,0 +1,115 @@
+import { useState, useEffect, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import AuthLayout from "@/components/auth/AuthLayout";
+
+const inputClass =
+  "w-full rounded-lg border border-border bg-card px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
+const labelClass =
+  "block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5";
+
+const ResetPasswordPage = () => {
+  const navigate = useNavigate();
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isRecovery, setIsRecovery] = useState(false);
+
+  useEffect(() => {
+    // Check for recovery event from the URL hash
+    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+    const type = hashParams.get("type");
+    if (type === "recovery") {
+      setIsRecovery(true);
+    }
+
+    // Also listen for auth state changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setIsRecovery(true);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleSubmit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!password) {
+      toast.error("Veuillez entrer un mot de passe");
+      return;
+    }
+    if (password.length < 6) {
+      toast.error("Le mot de passe doit contenir au moins 6 caractères");
+      return;
+    }
+    if (password !== confirmPassword) {
+      toast.error("Les mots de passe ne correspondent pas");
+      return;
+    }
+
+    setLoading(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setLoading(false);
+
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("Mot de passe mis à jour avec succès !");
+      navigate("/dashboard");
+    }
+  };
+
+  return (
+    <AuthLayout>
+      <div className="w-full max-w-[370px] mx-auto flex flex-col gap-5">
+        <div className="text-center mb-2">
+          <h1 className="text-[22px] font-bold text-foreground tracking-tight">
+            Nouveau mot de passe
+          </h1>
+          <p className="text-[13px] text-muted-foreground mt-1">
+            {isRecovery
+              ? "Entrez votre nouveau mot de passe ci-dessous."
+              : "Vérifiez votre email pour le lien de réinitialisation, puis définissez votre nouveau mot de passe ici."}
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+          <div>
+            <label className={labelClass}>Nouveau mot de passe</label>
+            <input
+              type="password"
+              className={inputClass}
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+              minLength={6}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Confirmer le mot de passe</label>
+            <input
+              type="password"
+              className={inputClass}
+              placeholder="••••••••"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              minLength={6}
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-primary py-[10px] text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60"
+          >
+            {loading ? "Mise à jour…" : "Mettre à jour le mot de passe"}
+          </button>
+        </form>
+      </div>
+    </AuthLayout>
+  );
+};
+
+export default ResetPasswordPage;
