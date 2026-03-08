@@ -227,8 +227,11 @@ const BrandViewerPage = () => {
         {showPublish && (
           <PublishPanel
             brandBookId={bb.id}
+            slug={slug!}
             shareToken={bb.share_token}
             currentStatus={bb.status}
+            chapters={chapters.map((ch) => ({ id: ch.id, title: ch.title }))}
+            sections={allSections.map((s) => ({ id: s.id, title: s.title }))}
             onClose={() => setShowPublish(false)}
             onStatusChange={(s) => setBrandBook({ ...bb, status: s })}
           />
