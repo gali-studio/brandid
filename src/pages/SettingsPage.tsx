@@ -47,11 +47,14 @@ const EXPORTS = [
   { label: "◈ Brand Book PDF", format: "PDF" },
 ];
 
-const mockMembers = [
-  { id: "1", name: "Jean Dupont", email: "jean@agence.com", role: "Owner", initials: "JD" },
-  { id: "2", name: "Marie Laurent", email: "marie@agence.com", role: "Editor", initials: "ML" },
-  { id: "3", name: "Serge Roux", email: "serge@agence.com", role: "Viewer", initials: "SR" },
-];
+interface Member {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  initials: string;
+  isOwner: boolean;
+}
 
 const plans = [
   { name: "Starter", price: "Gratuit", current: true, features: ["5 brand books", "3 collaborateurs", "Templates de base", "Lien public"] },
