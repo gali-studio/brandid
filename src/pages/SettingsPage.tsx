@@ -522,7 +522,7 @@ const SettingsPage = () => {
                       )}>
                       <div className="flex items-center justify-between mb-0.5">
                         <p className="text-[13px] font-bold text-foreground">{plan.name}</p>
-                        {isCurrent && <span className="text-[9px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">Actuel</span>}
+                        {isCurrent && <span className="text-[9px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">{t("current_label")}</span>}
                       </div>
                       <p className="text-[11px] text-muted-foreground mb-3">{plan.price}</p>
                       <ul className="space-y-1.5">
