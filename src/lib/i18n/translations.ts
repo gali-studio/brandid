@@ -721,6 +721,8 @@ export const translations = {
       footer: "© 2026 BrandId. All rights reserved.",
       login: "Sign in",
       register: "Get started",
+      showcase_title: "They trust us",
+      showcase_sub: "Brand identities crafted with BrandId",
     },
   },
 } as const;
