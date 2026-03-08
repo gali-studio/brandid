@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import AuthLayout from "@/components/auth/AuthLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const inputClass =
   "w-full rounded-lg border border-border bg-card px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
@@ -10,6 +11,7 @@ const labelClass =
   "block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5";
 
 const RegisterPage = () => {
+  usePageMeta({ title: "Inscription", robots: "noindex, nofollow" });
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [workspace, setWorkspace] = useState("");
