@@ -245,7 +245,7 @@ function timeAgo(date: string) {
                     onClick={() => { navigate("/pricing"); setShowAvatar(false); }}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
                   >
-                    <CreditCard className="h-3.5 w-3.5" /> Plans & Tarifs
+                    <CreditCard className="h-3.5 w-3.5" /> {t("billing")}
                   </button>
                   <button
                     onClick={() => { navigate("/settings"); setShowAvatar(false); }}
