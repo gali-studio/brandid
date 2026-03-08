@@ -122,7 +122,7 @@ const SettingsPage = () => {
           .maybeSingle();
         const name = profile?.full_name || m.invited_email || "Membre";
         const initials = name.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
-        const roleLabel = m.role === "viewer" ? "Viewer" : m.role === "editor" ? "Éditeur" : "Admin";
+        const roleLabel = m.role === "viewer" ? t("role_viewer") : m.role === "editor" ? t("role_editor") : t("role_admin");
         const memberStatus = (m as any).status || "pending";
         otherMembers.push({
           id: m.id,
