@@ -484,8 +484,8 @@ const SettingsPage = () => {
                 </div>
                 <div className="mb-3">
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
-                    <span>Usage projets</span>
-                    <span>{subscription?.max_projects ?? 5} max</span>
+                    <span>{t("plan_usage")}</span>
+                    <span>{subscription?.max_projects ?? 5} {t("plan_max")}</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-border overflow-hidden">
                     <div className="h-full rounded-full bg-primary" style={{ width: "20%" }} />
