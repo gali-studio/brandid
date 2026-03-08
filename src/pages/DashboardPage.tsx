@@ -6,6 +6,7 @@ import DashboardRightPanel from "@/components/dashboard/DashboardRightPanel";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import ShareModal from "@/components/dashboard/ShareModal";
 import DeleteModal from "@/components/dashboard/DeleteModal";
+import OnboardingModal from "@/components/OnboardingModal";
 import ProjectCard, { type Project } from "@/components/dashboard/ProjectCard";
 import MetricCard from "@/components/dashboard/MetricCard";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
