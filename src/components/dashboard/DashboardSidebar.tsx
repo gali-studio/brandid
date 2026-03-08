@@ -30,7 +30,7 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
   const navigate = useNavigate();
 
   return (
-    <aside className="flex w-[240px] shrink-0 flex-col border-r border-border bg-card overflow-y-auto">
+    <aside className="hidden md:flex w-[240px] shrink-0 flex-col border-r border-border bg-card overflow-y-auto">
       {/* Nav */}
       <div className="p-2 space-y-0.5">
         {navItems.map((item) => {
