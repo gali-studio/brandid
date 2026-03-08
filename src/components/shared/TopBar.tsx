@@ -171,7 +171,7 @@ function timeAgo(date: string) {
                     <div className="flex items-center gap-2">
                       {unreadCount > 0 && (
                         <button onClick={markAllRead} className="text-[10px] font-medium text-primary hover:underline">
-                          Tout lire
+                          {t("mark_all_read")}
                         </button>
                       )}
                       <button
