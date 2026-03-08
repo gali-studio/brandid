@@ -544,8 +544,8 @@ const SettingsPage = () => {
           {activeTab === "integrations" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">Intégrations</h2>
-                <p className="text-[13px] text-muted-foreground">Connectez vos outils préférés</p>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("integrations_tab")}</h2>
+                <p className="text-[13px] text-muted-foreground">{t("integrations_sub")}</p>
               </div>
               <div className="space-y-3">
                 {integrations.map((integ) => (
