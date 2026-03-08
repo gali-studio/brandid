@@ -18,7 +18,8 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useT } from "@/lib/i18n/LanguageContext";
 
 const DashboardPage = () => {
-  usePageMeta({ title: "Dashboard", robots: "noindex, nofollow" });
+  const t = useT("dashboard");
+  usePageMeta({ title: t("title"), robots: "noindex, nofollow" });
   const navigate = useNavigate();
   const { user, workspace } = useUser();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
