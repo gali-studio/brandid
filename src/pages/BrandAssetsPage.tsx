@@ -9,12 +9,13 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   ArrowLeft, Download, Link2, BarChart3, Upload, Copy,
-  Check, AlertTriangle, TrendingUp, CalendarIcon, RefreshCw,
+  Check, AlertTriangle, TrendingUp, CalendarIcon, RefreshCw, GitCompare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import RenewalModal from "@/components/dashboard/RenewalModal";
+import VersionSlider from "@/components/viewer/VersionSlider";
 
 interface Asset {
   id: string;
