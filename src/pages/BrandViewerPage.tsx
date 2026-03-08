@@ -240,21 +240,12 @@ const BrandViewerPage = () => {
       </div>
 
       {presenting && (
-        <div
-          className="fixed inset-0 z-[300] bg-foreground flex items-center justify-center cursor-pointer"
-          onClick={() => setPresenting(false)}
-          onKeyDown={(e) => e.key === "Escape" && setPresenting(false)}
-          tabIndex={0}
-        >
-          <div className="text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl mx-auto mb-4 text-[28px] font-bold" style={{ backgroundColor: bb.primary_color + "33", color: bb.primary_color }}>
-              {bb.name.charAt(0)}
-            </div>
-            <h1 className="text-[28px] font-bold text-background mb-2">{bb.name}</h1>
-            <p className="text-[14px] text-background/50 mb-8">Brand Guidelines</p>
-            <p className="text-[12px] text-background/40">Cliquer ou Échap pour quitter</p>
-          </div>
-        </div>
+        <PresentationMode
+          chapters={chapters}
+          primaryColor={bb.primary_color}
+          projectName={bb.name}
+          onClose={() => setPresenting(false)}
+        />
       )}
     </div>
   );
