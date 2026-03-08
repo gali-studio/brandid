@@ -119,7 +119,7 @@ const DashboardPage = () => {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 projects-grid">
                 {projects.map((p, i) => (
                   <div key={p.id} style={{ animationDelay: `${i * 60}ms` }}>
                     <ProjectCard

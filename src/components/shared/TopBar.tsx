@@ -66,7 +66,7 @@ const TopBar = () => {
         </div>
 
         {/* Center – Nav */}
-        <div className="flex items-center justify-center gap-1">
+        <div className="flex items-center justify-center gap-1 topbar-center-nav">
           {navItems.map((item) => {
             const active = location.pathname === item.href || location.pathname.startsWith(item.href + "/");
             return (
