@@ -158,6 +158,7 @@ const DashboardPage = () => {
       <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
       <ShareModal project={shareProject} onClose={() => setShareProject(null)} onPublished={fetchProjects} />
       <DeleteModal project={deleteProject} onClose={() => setDeleteProject(null)} onDeleted={fetchProjects} />
+      <OnboardingModal open={showOnboarding} onClose={() => setShowOnboarding(false)} />
     </div>
   );
 };
