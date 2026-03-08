@@ -9,14 +9,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { cn } from "@/lib/utils";
-
-const settingsTabs = [
-  { id: "workspace", label: "Workspace", icon: Building2 },
-  { id: "members", label: "Membres", icon: Users },
-  { id: "billing", label: "Abonnement", icon: CreditCard },
-  { id: "integrations", label: "Intégrations", icon: Puzzle },
-  { id: "api", label: "API", icon: Code },
-];
+import { useT } from "@/lib/i18n/LanguageContext";
 
 interface Integration {
   id: string;
@@ -65,6 +58,15 @@ const plans = [
 ];
 
 const SettingsPage = () => {
+  const t = useT("settings");
+
+  const settingsTabs = [
+    { id: "workspace", label: t("workspace_tab"), icon: Building2 },
+    { id: "members", label: t("members_tab"), icon: Users },
+    { id: "billing", label: t("billing_tab"), icon: CreditCard },
+    { id: "integrations", label: t("integrations_tab"), icon: Puzzle },
+    { id: "api", label: t("api_tab"), icon: Code },
+  ];
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, workspace, subscription } = useUser();
@@ -120,7 +122,7 @@ const SettingsPage = () => {
           .maybeSingle();
         const name = profile?.full_name || m.invited_email || "Membre";
         const initials = name.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
-        const roleLabel = m.role === "viewer" ? "Viewer" : m.role === "editor" ? "Éditeur" : "Admin";
+        const roleLabel = m.role === "viewer" ? t("role_viewer") : m.role === "editor" ? t("role_editor") : t("role_admin");
         const memberStatus = (m as any).status || "pending";
         otherMembers.push({
           id: m.id,
@@ -162,7 +164,7 @@ const SettingsPage = () => {
 
     if (error) {
       setInviting(false);
-      if (error.code === "23505") toast.error("Ce membre est déjà invité");
+      if (error.code === "23505") toast.error(t("already_invited"));
       else toast.error(error.message);
       return;
     }
@@ -181,7 +183,7 @@ const SettingsPage = () => {
           invited_email: inviteEmail,
           workspace_name: workspace.name,
           inviter_name: profile?.full_name || user.email,
-          role: inviteRole === "viewer" ? "Lecteur" : inviteRole === "editor" ? "Éditeur" : "Administrateur",
+          role: inviteRole === "viewer" ? t("role_viewer") : inviteRole === "editor" ? t("role_editor") : t("role_admin"),
         },
       });
     } catch (e) {
@@ -190,7 +192,7 @@ const SettingsPage = () => {
     }
 
     setInviting(false);
-    toast.success(`Invitation envoyée à ${inviteEmail}`);
+    toast.success(`${t("invitation_sent")} ${inviteEmail}`);
     setInviteEmail("");
     setInviteRole("viewer");
     fetchMembers();
@@ -203,7 +205,7 @@ const SettingsPage = () => {
       .eq("id", memberId);
     if (error) toast.error(error.message);
     else {
-      toast.success(`${memberName} retiré`);
+      toast.success(`${memberName} ${t("removed")}`);
       fetchMembers();
     }
   };
@@ -222,7 +224,7 @@ const SettingsPage = () => {
       .eq("id", workspace.id);
     setSavingWs(false);
     if (error) toast.error(error.message);
-    else toast.success("Workspace mis à jour ✓");
+    else toast.success(t("workspace_updated"));
   };
 
   const handleConnect = (id: string) => {
@@ -338,7 +340,7 @@ const SettingsPage = () => {
               className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-destructive hover:bg-destructive/5 transition-colors"
             >
               <LogOut className="h-4 w-4" />
-              Déconnexion
+              {t("sign_out")}
             </button>
           </div>
         </nav>
@@ -349,20 +351,20 @@ const SettingsPage = () => {
           {activeTab === "workspace" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">Workspace</h2>
-                <p className="text-[13px] text-muted-foreground">Paramètres généraux de votre espace de travail</p>
+              <h2 className="text-[18px] font-bold text-foreground mb-1">{t("workspace_tab")}</h2>
+                <p className="text-[13px] text-muted-foreground">{t("workspace_settings_sub")}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-4 md:p-6 space-y-4">
                 <div className="space-y-2">
-                  <Label className="text-[12px]">Nom du workspace</Label>
+                  <Label className="text-[12px]">{t("workspace_name")}</Label>
                   <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="h-9 text-[13px]" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[12px]">Email de contact</Label>
+                  <Label className="text-[12px]">{t("contact_email")}</Label>
                   <Input value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} type="email" className="h-9 text-[13px]" />
                 </div>
                 <Button onClick={handleSaveWorkspace} disabled={savingWs} className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90">
-                  {savingWs ? "Enregistrement…" : "Enregistrer"}
+                  {savingWs ? t("saving") : t("save")}
                 </Button>
               </div>
             </div>
@@ -372,8 +374,8 @@ const SettingsPage = () => {
           {activeTab === "members" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">Accès et membres</h2>
-                <p className="text-[13px] text-muted-foreground">Invitez des collaborateurs à ce projet</p>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("members_tab")}</h2>
+                <p className="text-[13px] text-muted-foreground">{t("invite_sub")}</p>
               </div>
 
               {/* Invite form */}
@@ -384,7 +386,7 @@ const SettingsPage = () => {
                     type="email"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
-                    placeholder="email@exemple.com"
+                    placeholder={t("invite_placeholder")}
                     className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
                   />
                   <select
@@ -392,20 +394,20 @@ const SettingsPage = () => {
                     onChange={(e) => setInviteRole(e.target.value as "viewer" | "editor" | "admin")}
                     className="rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground focus:border-primary focus:outline-none"
                   >
-                    <option value="viewer">Viewer</option>
-                    <option value="editor">Éditeur</option>
-                    <option value="admin">Admin</option>
+                    <option value="viewer">{t("role_viewer")}</option>
+                    <option value="editor">{t("role_editor")}</option>
+                    <option value="admin">{t("role_admin")}</option>
                   </select>
                   <Button
                     onClick={handleInvite}
                     disabled={inviting || !inviteEmail}
                     className="h-9 px-5 bg-primary text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 rounded-lg"
                   >
-                    {inviting ? "…" : "Inviter"}
+                    {inviting ? t("inviting") : t("invite_btn")}
                   </Button>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  {subscription?.plan ? `Gratuit sur le plan ${subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)}` : "Gratuit sur le plan Starter"}
+                  {subscription?.plan ? `${t("plan_free")} — ${t("plan_label")} ${subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)}` : `${t("plan_free")} — ${t("plan_label")} Starter`}
                 </p>
               </div>
 
@@ -430,7 +432,7 @@ const SettingsPage = () => {
                       </div>
                       {m.status === "pending" && !m.isOwner && (
                         <span className="text-[9px] font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 dark:text-amber-400 dark:bg-amber-950 rounded-full px-2 py-0.5 shrink-0">
-                          En attente
+                          {t("pending")}
                         </span>
                       )}
                       <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5 shrink-0">
@@ -453,21 +455,21 @@ const SettingsPage = () => {
           {activeTab === "billing" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">Abonnement</h2>
-                <p className="text-[13px] text-muted-foreground">Gérez votre plan et votre facturation</p>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("billing_tab")}</h2>
+                <p className="text-[13px] text-muted-foreground">{t("change_plan")}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-4 md:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div>
                     <p className="text-[14px] font-semibold text-foreground">
-                      Plan {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : "Starter"}
+                      {t("plan_label")} {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : "Starter"}
                     </p>
                     <p className="text-[12px] text-muted-foreground">
-                      {subscription?.plan === "pro" ? "8 000 FCFA/mois" : subscription?.plan === "studio" ? "22 000 FCFA/mois" : subscription?.plan === "bespoke" ? "Sur devis" : "Gratuit"} — {subscription?.max_projects ?? 5} projets max
+                      {subscription?.plan === "pro" ? "8 000 FCFA/mois" : subscription?.plan === "studio" ? "22 000 FCFA/mois" : subscription?.plan === "bespoke" ? t("plan_quote") : t("plan_free")} — {subscription?.max_projects ?? 5} {t("plan_projects_max")}
                     </p>
                     {subscription?.status === "trial" && subscription?.trial_ends_at && (
                       <p className="text-[11px] text-primary font-medium mt-0.5">
-                        Essai gratuit jusqu'au {new Date(subscription.trial_ends_at).toLocaleDateString("fr-FR")}
+                        {t("free_trial")} {new Date(subscription.trial_ends_at).toLocaleDateString("fr-FR")}
                       </p>
                     )}
                   </div>
@@ -477,13 +479,13 @@ const SettingsPage = () => {
                       ? "bg-[hsl(142_72%_36%/0.1)] text-[hsl(142,72%,36%)]"
                       : "bg-secondary text-muted-foreground"
                   )}>
-                    {subscription?.status === "active" ? "Actif" : subscription?.status === "trial" ? "Essai" : "Actuel"}
+                    {subscription?.status === "active" ? t("active_label") : subscription?.status === "trial" ? t("trial_label") : t("current_label")}
                   </span>
                 </div>
                 <div className="mb-3">
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
-                    <span>Usage projets</span>
-                    <span>{subscription?.max_projects ?? 5} max</span>
+                    <span>{t("plan_usage")}</span>
+                    <span>{subscription?.max_projects ?? 5} {t("plan_max")}</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-border overflow-hidden">
                     <div className="h-full rounded-full bg-primary" style={{ width: "20%" }} />
@@ -493,14 +495,14 @@ const SettingsPage = () => {
                   <Button className="h-8 gap-1.5 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
                     onClick={() => handleUpgradePlan("pro")}>
                     <Sparkles className="h-3 w-3" />
-                    Passer au Pro — 8 000 FCFA/mois
+                    {t("upgrade_pro")} — 8 000 FCFA/mois
                   </Button>
                 )}
                 {subscription?.plan === "pro" && (
                   <Button className="h-8 gap-1.5 text-[12px] bg-foreground text-background hover:bg-foreground/90 w-full sm:w-auto"
                     onClick={() => handleUpgradePlan("studio")}>
                     <Sparkles className="h-3 w-3" />
-                    Passer au Studio — 22 000 FCFA/mois
+                    {t("upgrade_studio")} — 22 000 FCFA/mois
                   </Button>
                 )}
               </div>
@@ -520,7 +522,7 @@ const SettingsPage = () => {
                       )}>
                       <div className="flex items-center justify-between mb-0.5">
                         <p className="text-[13px] font-bold text-foreground">{plan.name}</p>
-                        {isCurrent && <span className="text-[9px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">Actuel</span>}
+                        {isCurrent && <span className="text-[9px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">{t("current_label")}</span>}
                       </div>
                       <p className="text-[11px] text-muted-foreground mb-3">{plan.price}</p>
                       <ul className="space-y-1.5">
@@ -542,8 +544,8 @@ const SettingsPage = () => {
           {activeTab === "integrations" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">Intégrations</h2>
-                <p className="text-[13px] text-muted-foreground">Connectez vos outils préférés</p>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("integrations_tab")}</h2>
+                <p className="text-[13px] text-muted-foreground">{t("integrations_sub")}</p>
               </div>
               <div className="space-y-3">
                 {integrations.map((integ) => (
@@ -562,14 +564,14 @@ const SettingsPage = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 w-full sm:w-auto">
-                        {integ.connected && <span className="text-[10px] font-medium text-success">● Connecté</span>}
+                        {integ.connected && <span className="text-[10px] font-medium text-success">● {t("connected")}</span>}
                         {integ.connected ? (
                           <button onClick={() => handleDisconnect(integ.id)} className="rounded-lg bg-secondary px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary/80 transition-colors flex-1 sm:flex-none">
-                            Déconnecter
+                            {t("disconnect")}
                           </button>
                         ) : (
                           <button onClick={() => handleConnect(integ.id)} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:opacity-90 flex-1 sm:flex-none" style={{ backgroundColor: integ.color }}>
-                            Connecter
+                            {t("connect")}
                           </button>
                         )}
                       </div>
@@ -588,7 +590,7 @@ const SettingsPage = () => {
                           </div>
                         ))}
                         <button onClick={() => handleTest(integ.id)} className="rounded-lg border border-border px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors mt-1">
-                          Tester
+                          {t("test")}
                         </button>
                       </div>
                     )}
@@ -597,7 +599,7 @@ const SettingsPage = () => {
               </div>
 
               <div>
-                <h3 className="text-[15px] font-semibold text-foreground mb-3">Exports</h3>
+                <h3 className="text-[15px] font-semibold text-foreground mb-3">{t("exports")}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {EXPORTS.map((exp) => (
                     <button key={exp.format}
@@ -616,22 +618,22 @@ const SettingsPage = () => {
           {activeTab === "api" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">API</h2>
-                <p className="text-[13px] text-muted-foreground">Accédez à BrandId via l'API REST</p>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("api_title")}</h2>
+                <p className="text-[13px] text-muted-foreground">{t("api_sub")}</p>
               </div>
               <div className="relative rounded-xl border border-border bg-card p-4 md:p-6 overflow-hidden">
                 <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-4 text-center">
                   <span className="text-[32px] mb-2">🔒</span>
-                  <p className="text-[14px] font-semibold text-foreground mb-1">Disponible à partir du plan Studio</p>
-                  <p className="text-[12px] text-muted-foreground mb-3">Accédez à l'API REST pour automatiser vos workflows.</p>
+                  <p className="text-[14px] font-semibold text-foreground mb-1">{t("api_locked")}</p>
+                  <p className="text-[12px] text-muted-foreground mb-3">{t("api_locked_sub")}</p>
                   <Button className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90">
                     <Sparkles className="h-3 w-3 mr-1.5" />
-                    Passer au Studio
+                    {t("upgrade_studio")}
                   </Button>
                 </div>
                 <div className="space-y-4 opacity-40">
                   <div className="space-y-2">
-                    <Label className="text-[12px]">Clé API</Label>
+                    <Label className="text-[12px]">{t("api_key")}</Label>
                     <div className="flex gap-2">
                       <Input value={showApiKey ? "brid_sk_live_abc123def456ghi789jkl012" : mockApiKey} readOnly className="h-9 text-[12px] font-mono" />
                       <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" onClick={() => setShowApiKey(!showApiKey)}>
@@ -641,11 +643,11 @@ const SettingsPage = () => {
                   </div>
                   <Button variant="outline" className="h-8 gap-1.5 text-[12px]">
                     <RefreshCw className="h-3 w-3" />
-                    Régénérer
+                    {t("api_regenerate")}
                   </Button>
                   <div className="space-y-2">
-                    <Label className="text-[12px]">Webhooks configurés</Label>
-                    <p className="text-[12px] text-muted-foreground">Aucun webhook configuré.</p>
+                    <Label className="text-[12px]">{t("api_webhooks")}</Label>
+                    <p className="text-[12px] text-muted-foreground">{t("api_no_webhooks")}</p>
                   </div>
                 </div>
               </div>
