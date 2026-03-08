@@ -465,7 +465,7 @@ const SettingsPage = () => {
                       {t("plan_label")} {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : "Starter"}
                     </p>
                     <p className="text-[12px] text-muted-foreground">
-                      {subscription?.plan === "pro" ? "8 000 FCFA/mois" : subscription?.plan === "studio" ? "22 000 FCFA/mois" : subscription?.plan === "bespoke" ? "Sur devis" : "Gratuit"} — {subscription?.max_projects ?? 5} projets max
+                      {subscription?.plan === "pro" ? "8 000 FCFA/mois" : subscription?.plan === "studio" ? "22 000 FCFA/mois" : subscription?.plan === "bespoke" ? t("plan_quote") : t("plan_free")} — {subscription?.max_projects ?? 5} {t("plan_projects_max")}
                     </p>
                     {subscription?.status === "trial" && subscription?.trial_ends_at && (
                       <p className="text-[11px] text-primary font-medium mt-0.5">
