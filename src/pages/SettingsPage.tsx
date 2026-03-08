@@ -418,13 +418,21 @@ const SettingsPage = () => {
                 <div className="space-y-2">
                   {members.map((m) => (
                     <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shrink-0">
+                      <div className={cn(
+                        "flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold shrink-0",
+                        m.status === "pending" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"
+                      )}>
                         {m.initials}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[13px] font-medium text-foreground truncate">{m.name}</p>
                         <p className="text-[11px] text-muted-foreground truncate">{m.email}</p>
                       </div>
+                      {m.status === "pending" && !m.isOwner && (
+                        <span className="text-[9px] font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 dark:text-amber-400 dark:bg-amber-950 rounded-full px-2 py-0.5 shrink-0">
+                          En attente
+                        </span>
+                      )}
                       <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5 shrink-0">
                         {m.role}
                       </span>
