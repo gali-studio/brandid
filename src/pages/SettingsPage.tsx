@@ -183,7 +183,7 @@ const SettingsPage = () => {
           invited_email: inviteEmail,
           workspace_name: workspace.name,
           inviter_name: profile?.full_name || user.email,
-          role: inviteRole === "viewer" ? "Lecteur" : inviteRole === "editor" ? "Éditeur" : "Administrateur",
+          role: inviteRole === "viewer" ? t("role_viewer") : inviteRole === "editor" ? t("role_editor") : t("role_admin"),
         },
       });
     } catch (e) {
