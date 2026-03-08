@@ -1,37 +1,75 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import TopBar from "@/components/shared/TopBar";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import DashboardRightPanel from "@/components/dashboard/DashboardRightPanel";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
+import ShareModal from "@/components/dashboard/ShareModal";
+import DeleteModal from "@/components/dashboard/DeleteModal";
 import ProjectCard, { type Project } from "@/components/dashboard/ProjectCard";
 import MetricCard from "@/components/dashboard/MetricCard";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
 import { Button } from "@/components/ui/button";
-import { Plus, FolderOpen, Eye, TrendingUp, Users } from "lucide-react";
-
-const mockProjects: Project[] = [
-  { id: "1", name: "Acme Corp", slug: "acme-corp", status: "published", score: 92, updatedAt: "Il y a 2h", color: "#E8A838" },
-  { id: "2", name: "StartupX", slug: "startupx", status: "review", score: 67, updatedAt: "Il y a 5h", color: "#3B82F6" },
-  { id: "3", name: "TechBrand", slug: "techbrand", status: "approved", score: 85, updatedAt: "Hier", color: "#10B981" },
-  { id: "4", name: "FinanceApp", slug: "financeapp", status: "draft", score: 34, updatedAt: "Il y a 2j", color: "#8B5CF6" },
-  { id: "5", name: "EcoVert", slug: "ecovert", status: "draft", score: 12, updatedAt: "Il y a 3j", color: "#22C55E" },
-  { id: "6", name: "Luxuria", slug: "luxuria", status: "review", score: 78, updatedAt: "Il y a 4j", color: "#EC4899" },
-];
+import { Plus, FolderOpen, TrendingUp, CheckCircle, MessageCircle } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "@/hooks/useUser";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
+  const { workspace } = useUser();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [shareProject, setShareProject] = useState<Project | null>(null);
+  const [deleteProject, setDeleteProject] = useState<Project | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchProjects = useCallback(async () => {
+    if (!workspace) return;
+    const { data } = await supabase
+      .from("brand_books")
+      .select("*")
+      .eq("workspace_id", workspace.id)
+      .order("updated_at", { ascending: false });
+
+    if (data) {
+      setProjects(data.map((d: any) => ({
+        id: d.id,
+        name: d.name,
+        slug: d.slug,
+        primary_color: d.primary_color,
+        status: d.status,
+        score: d.score,
+        sector: d.sector,
+        country: d.country,
+        chapters_count: d.chapters_count,
+        assets_count: d.assets_count,
+        members_count: d.members_count,
+        unresolved_comments: d.unresolved_comments,
+        share_token: d.share_token,
+        updated_at: d.updated_at,
+      })));
+    }
+    setLoading(false);
+  }, [workspace]);
+
+  useEffect(() => {
+    fetchProjects();
+  }, [fetchProjects]);
+
+  const activeCount = projects.filter((p) => p.status !== "draft").length;
+  const publishedCount = projects.filter((p) => p.status === "published").length;
+  const avgScore = projects.length
+    ? Math.round(projects.reduce((s, p) => s + p.score, 0) / projects.length)
+    : 0;
+  const unresolvedTotal = projects.reduce((s, p) => s + p.unresolved_comments, 0);
 
   return (
     <div className="flex h-screen flex-col bg-background overflow-hidden">
       <TopBar />
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Left sidebar */}
         <DashboardSidebar onUpgrade={() => setUpgradeOpen(true)} />
 
-        {/* Center content */}
         <main className="flex-1 overflow-y-auto p-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-6 animate-slideUp">
@@ -51,26 +89,48 @@ const DashboardPage = () => {
           </div>
 
           {/* Metrics */}
-          <div className="grid grid-cols-4 gap-4 mb-6">
-            <MetricCard icon={FolderOpen} label="Projets" value={6} change="+2 ce mois" />
-            <MetricCard icon={Eye} label="Vues totales" value="1.2k" change="+18%" />
-            <MetricCard icon={TrendingUp} label="Score moyen" value="61%" />
-            <MetricCard icon={Users} label="Membres" value={4} />
+          <div className="grid gap-3 mb-6" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
+            <MetricCard icon={FolderOpen} label="Projets actifs" value={activeCount} href="/dashboard" />
+            <MetricCard icon={TrendingUp} label="Score moyen" value={`${avgScore}%`} href="/dashboard" />
+            <MetricCard icon={CheckCircle} label="Publiés" value={publishedCount} href="/dashboard" />
+            <MetricCard icon={MessageCircle} label="Commentaires" value={unresolvedTotal} href="/dashboard" />
           </div>
 
           {/* Projects grid */}
           <div className="mb-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[15px] font-semibold text-foreground">Projets</h2>
-              <span className="text-[11px] text-muted-foreground">{mockProjects.length} projets</span>
+              <span className="text-[11px] text-muted-foreground">{projects.length} projets</span>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              {mockProjects.map((p, i) => (
-                <div key={p.id} className="animate-slideUp" style={{ animationDelay: `${i * 60}ms` }}>
-                  <ProjectCard project={p} />
-                </div>
-              ))}
-            </div>
+            {loading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : projects.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <FolderOpen className="h-10 w-10 text-muted-foreground/40 mb-3" />
+                <p className="text-[14px] font-medium text-foreground mb-1">Aucun projet</p>
+                <p className="text-[12px] text-muted-foreground mb-4">Créez votre première charte graphique</p>
+                <Button
+                  onClick={() => navigate("/brand/new")}
+                  className="h-8 gap-1.5 rounded-lg bg-primary px-4 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Nouveau projet
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4">
+                {projects.map((p, i) => (
+                  <div key={p.id} style={{ animationDelay: `${i * 60}ms` }}>
+                    <ProjectCard
+                      project={p}
+                      onShare={setShareProject}
+                      onDelete={setDeleteProject}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Activity */}
@@ -79,11 +139,12 @@ const DashboardPage = () => {
           </div>
         </main>
 
-        {/* Right panel */}
         <DashboardRightPanel />
       </div>
 
       <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
+      <ShareModal project={shareProject} onClose={() => setShareProject(null)} onPublished={fetchProjects} />
+      <DeleteModal project={deleteProject} onClose={() => setDeleteProject(null)} onDeleted={fetchProjects} />
     </div>
   );
 };
