@@ -60,6 +60,23 @@ const plans = [
     cta: "Contacter les ventes",
     ctaAction: "contact",
   },
+  {
+    name: "Bespoke",
+    price: "Sur devis",
+    period: "",
+    description: "Entreprises et groupes multi-marques",
+    color: "hsl(var(--foreground))",
+    recommended: false,
+    features: [
+      "Tout Studio +",
+      "SLA garanti",
+      "Onboarding dédié",
+      "Développement sur mesure",
+      "SSO & audit logs",
+    ],
+    cta: "Contacter les ventes",
+    ctaAction: "contact",
+  },
 ];
 
 const PricingPage = () => {
