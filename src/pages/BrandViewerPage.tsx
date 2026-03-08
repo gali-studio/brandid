@@ -24,9 +24,7 @@ const BrandViewerPage = () => {
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
 
-  const { workspace, loading: userLoading } = useUser();
-
-  // Replace the existing workspace destructure above — we need userLoading too
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (userLoading) return;
