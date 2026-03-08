@@ -167,7 +167,7 @@ function timeAgo(date: string) {
               {showNotifs && (
                 <div className="absolute right-0 top-10 z-50 w-[calc(100vw-24px)] sm:w-80 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-right">
                   <div className="flex items-center justify-between p-3 border-b border-border">
-                    <p className="text-[12px] font-semibold text-foreground">Notifications</p>
+                    <p className="text-[12px] font-semibold text-foreground">{t("notifications")}</p>
                     <div className="flex items-center gap-2">
                       {unreadCount > 0 && (
                         <button onClick={markAllRead} className="text-[10px] font-medium text-primary hover:underline">
