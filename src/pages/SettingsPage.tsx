@@ -192,7 +192,7 @@ const SettingsPage = () => {
     }
 
     setInviting(false);
-    toast.success(`Invitation envoyée à ${inviteEmail}`);
+    toast.success(`${t("invitation_sent")} ${inviteEmail}`);
     setInviteEmail("");
     setInviteRole("viewer");
     fetchMembers();
