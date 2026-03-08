@@ -301,6 +301,12 @@ const BrandAssetsPage = () => {
                         {copiedId === asset.id ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
                         Copier lien
                       </button>
+                      <button
+                        onClick={() => setCompareAsset(asset)}
+                        className="flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                      >
+                        <GitCompare className="h-3 w-3" /> Comparer
+                      </button>
                     </div>
                   </div>
 
