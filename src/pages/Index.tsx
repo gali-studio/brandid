@@ -73,7 +73,7 @@ const Index = () => {
                 {t("cta_start")} <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link to="/dashboard" className="w-full sm:w-auto">
+            <Link to="/pricing" className="w-full sm:w-auto">
               <Button variant="outline" size="lg" className="w-full sm:w-auto">
                 {t("cta_demo")}
               </Button>

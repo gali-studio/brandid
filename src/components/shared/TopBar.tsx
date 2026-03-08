@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Bell, Plus, Settings, LogOut, LayoutDashboard, Gem, CreditCard, Menu, X } from "lucide-react";
+import { Bell, Plus, Settings, LogOut, LayoutDashboard, CreditCard, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/hooks/useUser";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +12,6 @@ const TopBar = () => {
   const t = useT("nav");
   const navItems = [
     { icon: LayoutDashboard, label: t("dashboard"), href: "/dashboard" },
-    { icon: Gem, label: t("projects"), href: "/brand" },
     { icon: Settings, label: t("settings"), href: "/settings" },
   ];
 
