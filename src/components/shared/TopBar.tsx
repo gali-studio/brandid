@@ -40,7 +40,6 @@ function timeAgo(date: string) {
   return `Il y a ${Math.floor(hours / 24)}j`;
 }
 
-const TopBar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, workspace } = useUser();
