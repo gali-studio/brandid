@@ -17,12 +17,24 @@ import { useUser } from "@/hooks/useUser";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
-  const { workspace } = useUser();
+  const { user, workspace } = useUser();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [shareProject, setShareProject] = useState<Project | null>(null);
   const [deleteProject, setDeleteProject] = useState<Project | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  // Check for first login
+  useEffect(() => {
+    if (!user) return;
+    const done = localStorage.getItem("brandid_onboarding_done");
+    if (done) return;
+    const createdAt = new Date(user.created_at || 0).getTime();
+    if (Date.now() - createdAt < 120000) {
+      setShowOnboarding(true);
+    }
+  }, [user]);
 
   const fetchProjects = useCallback(async () => {
     if (!workspace) return;
