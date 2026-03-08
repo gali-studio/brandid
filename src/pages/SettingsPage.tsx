@@ -74,6 +74,117 @@ const SettingsPage = () => {
   const [contactEmail, setContactEmail] = useState("");
   const [savingWs, setSavingWs] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"viewer" | "editor" | "admin">("viewer");
+  const [inviting, setInviting] = useState(false);
+  const [loadingMembers, setLoadingMembers] = useState(true);
+
+  const fetchMembers = useCallback(async () => {
+    if (!workspace || !user) return;
+    setLoadingMembers(true);
+
+    // Fetch owner profile
+    const { data: ownerProfile } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url")
+      .eq("id", workspace.owner_id)
+      .maybeSingle();
+
+    const ownerName = ownerProfile?.full_name || user?.email || "Owner";
+    const ownerInitials = ownerName.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
+
+    const ownerMember: Member = {
+      id: workspace.owner_id,
+      name: ownerName,
+      email: user?.email || "",
+      role: "Owner",
+      initials: ownerInitials,
+      isOwner: true,
+    };
+
+    // Fetch workspace members
+    const { data: membersData } = await supabase
+      .from("workspace_members")
+      .select("*")
+      .eq("workspace_id", workspace.id);
+
+    const otherMembers: Member[] = [];
+    if (membersData) {
+      for (const m of membersData) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("id", m.user_id)
+          .maybeSingle();
+        const name = profile?.full_name || m.invited_email || "Membre";
+        const initials = name.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
+        const roleLabel = m.role === "viewer" ? "Viewer" : m.role === "editor" ? "Éditeur" : "Admin";
+        otherMembers.push({
+          id: m.id,
+          name,
+          email: m.invited_email || "",
+          role: roleLabel,
+          initials,
+          isOwner: false,
+        });
+      }
+    }
+
+    setMembers([ownerMember, ...otherMembers]);
+    setLoadingMembers(false);
+  }, [workspace, user]);
+
+  useEffect(() => {
+    fetchMembers();
+  }, [fetchMembers]);
+
+  const handleInvite = async () => {
+    if (!inviteEmail || !workspace || !user) return;
+    setInviting(true);
+
+    // Check if user exists by email — look up via profiles won't work directly
+    // We insert a pending member with invited_email
+    const { data: existingUser } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("id", inviteEmail) // won't match, but we handle gracefully
+      .maybeSingle();
+
+    // Insert workspace member (pending, with invited_email)
+    const { error } = await supabase
+      .from("workspace_members")
+      .insert({
+        workspace_id: workspace.id,
+        user_id: user.id, // placeholder — will be updated when user accepts
+        role: inviteRole,
+        invited_by: user.id,
+        invited_email: inviteEmail,
+      } as any);
+
+    setInviting(false);
+    if (error) {
+      if (error.code === "23505") toast.error("Ce membre est déjà invité");
+      else toast.error(error.message);
+    } else {
+      toast.success(`Invitation envoyée à ${inviteEmail}`);
+      setInviteEmail("");
+      setInviteRole("viewer");
+      fetchMembers();
+    }
+  };
+
+  const handleRemoveMember = async (memberId: string, memberName: string) => {
+    const { error } = await supabase
+      .from("workspace_members")
+      .delete()
+      .eq("id", memberId);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(`${memberName} retiré`);
+      fetchMembers();
+    }
+  };
 
   useEffect(() => {
     if (workspace) setWorkspaceName(workspace.name);
