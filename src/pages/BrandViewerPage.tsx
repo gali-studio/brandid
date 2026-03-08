@@ -263,6 +263,7 @@ const BrandViewerPage = () => {
           onClose={() => setPresenting(false)}
         />
       )}
+      </div>
     </div>
   );
 };
