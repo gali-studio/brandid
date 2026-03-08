@@ -564,14 +564,14 @@ const SettingsPage = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 w-full sm:w-auto">
-                        {integ.connected && <span className="text-[10px] font-medium text-success">● Connecté</span>}
+                        {integ.connected && <span className="text-[10px] font-medium text-success">● {t("connected")}</span>}
                         {integ.connected ? (
                           <button onClick={() => handleDisconnect(integ.id)} className="rounded-lg bg-secondary px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary/80 transition-colors flex-1 sm:flex-none">
-                            Déconnecter
+                            {t("disconnect")}
                           </button>
                         ) : (
                           <button onClick={() => handleConnect(integ.id)} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:opacity-90 flex-1 sm:flex-none" style={{ backgroundColor: integ.color }}>
-                            Connecter
+                            {t("connect")}
                           </button>
                         )}
                       </div>
