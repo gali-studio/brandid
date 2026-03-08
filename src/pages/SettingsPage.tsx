@@ -599,7 +599,7 @@ const SettingsPage = () => {
               </div>
 
               <div>
-                <h3 className="text-[15px] font-semibold text-foreground mb-3">Exports</h3>
+                <h3 className="text-[15px] font-semibold text-foreground mb-3">{t("exports")}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {EXPORTS.map((exp) => (
                     <button key={exp.format}
