@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_sessions: {
+        Row: {
+          brand_book_id: string
+          country: string | null
+          created_at: string
+          device: string | null
+          duration_seconds: number
+          id: string
+          referrer: string | null
+          sections_viewed: number
+          visitor_name: string | null
+          visitor_role: string | null
+          visits_count: number
+        }
+        Insert: {
+          brand_book_id: string
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          duration_seconds?: number
+          id?: string
+          referrer?: string | null
+          sections_viewed?: number
+          visitor_name?: string | null
+          visitor_role?: string | null
+          visits_count?: number
+        }
+        Update: {
+          brand_book_id?: string
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          duration_seconds?: number
+          id?: string
+          referrer?: string | null
+          sections_viewed?: number
+          visitor_name?: string | null
+          visitor_role?: string | null
+          visits_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_sessions_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: false
+            referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assets: {
         Row: {
           brand_book_id: string
@@ -387,6 +437,51 @@ export type Database = {
             columns: ["chapter_id"]
             isOneToOne: false
             referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      session_section_views: {
+        Row: {
+          created_at: string
+          duration_seconds: number
+          id: string
+          section_id: string
+          section_title: string
+          session_id: string
+          view_count: number
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          section_id: string
+          section_title: string
+          session_id: string
+          view_count?: number
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          section_id?: string
+          section_title?: string
+          session_id?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_section_views_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_section_views_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "access_sessions"
             referencedColumns: ["id"]
           },
         ]
