@@ -14,6 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      assets: {
+        Row: {
+          brand_book_id: string
+          cdn_url: string | null
+          created_at: string
+          expires_at: string | null
+          file_url: string | null
+          format: string
+          hits: number
+          id: string
+          name: string
+          size_bytes: number
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          brand_book_id: string
+          cdn_url?: string | null
+          created_at?: string
+          expires_at?: string | null
+          file_url?: string | null
+          format?: string
+          hits?: number
+          id?: string
+          name: string
+          size_bytes?: number
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_book_id?: string
+          cdn_url?: string | null
+          created_at?: string
+          expires_at?: string | null
+          file_url?: string | null
+          format?: string
+          hits?: number
+          id?: string
+          name?: string
+          size_bytes?: number
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assets_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: false
+            referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brand_books: {
         Row: {
           assets_count: number
