@@ -1,176 +1,432 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import TopBar from "@/components/shared/TopBar";
+import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { ArrowLeft, ArrowRight, Check, Palette, Users, Settings, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, X, Sparkles } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "@/hooks/useUser";
+import { toast } from "sonner";
+import UpgradeModal from "@/components/dashboard/UpgradeModal";
 
-const steps = [
-  { id: 1, label: "Projet", icon: Settings },
-  { id: 2, label: "Template", icon: Palette },
-  { id: 3, label: "Accès", icon: Users },
-  { id: 4, label: "Confirmer", icon: Check },
+const stepLabels = ["Projet", "Template", "Accès", "Créer"];
+
+const countries = [
+  { value: "CI", label: "Côte d'Ivoire" },
+  { value: "SN", label: "Sénégal" },
+  { value: "ML", label: "Mali" },
+  { value: "CM", label: "Cameroun" },
+  { value: "TG", label: "Togo" },
+  { value: "BJ", label: "Bénin" },
+  { value: "RW", label: "Rwanda" },
+  { value: "GN", label: "Guinée" },
+  { value: "MG", label: "Madagascar" },
 ];
 
-const templates = [
-  { id: "minimal", name: "Minimal", desc: "Clean et épuré", color: "#E8A838" },
-  { id: "corporate", name: "Corporate", desc: "Professionnel et structuré", color: "#3B82F6" },
-  { id: "creative", name: "Créatif", desc: "Coloré et expressif", color: "#EC4899" },
-  { id: "tech", name: "Tech", desc: "Moderne et innovant", color: "#8B5CF6" },
+const sectors = [
+  "Tech", "Finance", "Santé", "Éducation", "Retail", "Agroalimentaire", "Immobilier", "Média",
 ];
+
+interface Template {
+  id: string;
+  name: string;
+  desc: string;
+  color: string;
+  pro: boolean;
+  chapters: string[];
+}
+
+const templates: Template[] = [
+  { id: "complete", name: "Complet", desc: "Charte complète 12 chapitres", color: "#FF6600", pro: false, chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page", "Papeterie", "Digital", "Réseaux sociaux", "Ton de voix", "Applications"] },
+  { id: "visual", name: "Visuel", desc: "Focus identité visuelle", color: "#3B82F6", pro: false, chapters: ["Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page"] },
+  { id: "minimal", name: "Minimal", desc: "Essentiel en 4 chapitres", color: "#10B981", pro: false, chapters: ["Logo", "Couleurs", "Typographie", "Ton de voix"] },
+  { id: "motion", name: "Motion", desc: "Animation & mouvement", color: "#8B5CF6", pro: true, chapters: ["Logo animé", "Transitions", "Micro-interactions", "Guidelines vidéo", "Sound design"] },
+  { id: "retail", name: "Retail", desc: "Packaging & point de vente", color: "#EC4899", pro: true, chapters: ["Packaging", "PLV", "Signalétique", "Merchandising", "Uniformes"] },
+  { id: "bespoke", name: "Bespoke", desc: "Sur mesure haut de gamme", color: "#E8A838", pro: true, chapters: ["Stratégie", "Identité", "Univers visuel", "Expérience", "Guidelines complètes"] },
+];
+
+interface InvitedMember {
+  email: string;
+  role: string;
+}
 
 const BrandWizardPage = () => {
   const navigate = useNavigate();
-  const [step, setStep] = useState(1);
-  const [projectName, setProjectName] = useState("");
-  const [selectedTemplate, setSelectedTemplate] = useState("minimal");
+  const { workspace } = useUser();
+  const [step, setStep] = useState(0);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+
+  // Step 0
+  const [name, setName] = useState("");
+  const [client, setClient] = useState("");
+  const [domain, setDomain] = useState("");
+  const [country, setCountry] = useState("");
+  const [sector, setSector] = useState("");
+  const [color, setColor] = useState("#FF6600");
+
+  // Step 1
+  const [selectedTemplate, setSelectedTemplate] = useState("complete");
+
+  // Step 2
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("viewer");
+  const [members, setMembers] = useState<InvitedMember[]>([]);
+
+  const template = templates.find((t) => t.id === selectedTemplate)!;
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+  const canNext = [
+    name.trim() !== "" && client.trim() !== "",
+    true,
+    true,
+    true,
+  ];
+
+  const addMember = () => {
+    if (!inviteEmail.trim() || !inviteEmail.includes("@")) return;
+    if (members.some((m) => m.email === inviteEmail)) return;
+    setMembers([...members, { email: inviteEmail, role: inviteRole }]);
+    setInviteEmail("");
+    toast.success(`${inviteEmail} invité`);
+  };
+
+  const handleCreate = async () => {
+    if (!workspace) { toast.error("Workspace introuvable"); return; }
+    setCreating(true);
+
+    const { data: bb, error } = await supabase
+      .from("brand_books")
+      .insert({
+        workspace_id: workspace.id,
+        name,
+        slug,
+        primary_color: color,
+        sector,
+        country,
+        chapters_count: template.chapters.length,
+        members_count: 1 + members.length,
+      } as any)
+      .select()
+      .single();
+
+    if (error || !bb) {
+      toast.error(error?.message ?? "Erreur de création");
+      setCreating(false);
+      return;
+    }
+
+    // Insert chapters
+    const chapters = template.chapters.map((title, i) => ({
+      brand_book_id: (bb as any).id,
+      title,
+      sort_order: i,
+    }));
+
+    await supabase.from("chapters").insert(chapters as any);
+
+    toast.success("Projet créé !");
+    navigate(`/brand/${slug}`);
+  };
+
+  const inputClass = "w-full rounded-lg border border-border bg-background px-3 py-[9px] text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none";
+  const labelClass = "block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5";
 
   return (
-    <div className="min-h-screen bg-background">
-      <TopBar />
-      <main className="mx-auto max-w-2xl px-4 py-12">
-        {/* Stepper */}
-        <div className="flex items-center justify-center gap-2 mb-12">
-          {steps.map((s, i) => (
-            <div key={s.id} className="flex items-center gap-2">
+    <div className="flex h-screen flex-col bg-muted overflow-hidden">
+      {/* Header */}
+      <header className="sticky top-0 z-[100] flex h-[52px] items-center justify-between border-b border-border bg-card px-4">
+        <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="h-4 w-4" /> Retour
+        </button>
+        <Link to="/dashboard" className="flex items-center">
+          <span className="text-[20px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>brand</span>
+          <span className="text-[20px] font-bold text-primary" style={{ letterSpacing: "-0.01em" }}>id</span>
+        </Link>
+        <div className="w-20" />
+      </header>
+
+      {/* Stepper */}
+      <div className="flex items-center justify-center gap-0 py-5 bg-card border-b border-border">
+        {stepLabels.map((label, i) => (
+          <div key={i} className="flex items-center">
+            <div className="flex items-center gap-2">
               <div
-                className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium transition-all ${
-                  step >= s.id
+                className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold transition-all ${
+                  step > i
+                    ? "bg-[#DCFCE7] text-success"
+                    : step === i
                     ? "bg-primary text-primary-foreground"
                     : "bg-secondary text-muted-foreground"
                 }`}
               >
-                {step > s.id ? <Check className="h-4 w-4" /> : s.id}
+                {step > i ? <Check className="h-3.5 w-3.5" /> : i + 1}
               </div>
-              <span className={`hidden sm:inline text-sm ${step >= s.id ? "text-foreground" : "text-muted-foreground"}`}>
-                {s.label}
+              <span className={`text-[12px] font-medium ${step >= i ? "text-foreground" : "text-muted-foreground"}`}>
+                {label}
               </span>
-              {i < steps.length - 1 && (
-                <div className={`h-px w-8 ${step > s.id ? "bg-primary" : "bg-border"}`} />
+            </div>
+            {i < 3 && <div className={`mx-3 h-px w-10 ${step > i ? "bg-success" : "bg-border"}`} />}
+          </div>
+        ))}
+      </div>
+
+      {/* Content + Preview */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-[880px] px-6 py-8 grid gap-6" style={{ gridTemplateColumns: "1fr 260px", alignItems: "start" }}>
+          {/* Main content */}
+          <div className="animate-scaleIn">
+            {/* Step 0 — Project info */}
+            {step === 0 && (
+              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+                <div>
+                  <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Informations du projet</h2>
+                  <p className="text-[12px] text-muted-foreground">Renseignez les détails de base</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className={labelClass}>Nom du projet *</label>
+                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Acme Corp" className={inputClass} />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Nom du client *</label>
+                    <input type="text" value={client} onChange={(e) => setClient(e.target.value)} placeholder="Ex: Acme Inc." className={inputClass} />
+                  </div>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Domaine web</label>
+                  <input type="text" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="Ex: acme.com" className={inputClass} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className={labelClass}>Pays</label>
+                    <select value={country} onChange={(e) => setCountry(e.target.value)} className={inputClass}>
+                      <option value="">Sélectionner</option>
+                      {countries.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelClass}>Secteur</label>
+                    <select value={sector} onChange={(e) => setSector(e.target.value)} className={inputClass}>
+                      <option value="">Sélectionner</option>
+                      {sectors.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Couleur principale</label>
+                  <div className="flex items-center gap-3">
+                    <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-9 w-9 cursor-pointer rounded-lg border border-border p-0.5" />
+                    <input type="text" value={color} onChange={(e) => setColor(e.target.value)} className={`${inputClass} w-28 uppercase`} maxLength={7} />
+                    <div className="h-9 w-9 rounded-lg border border-border" style={{ backgroundColor: color }} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Step 1 — Template */}
+            {step === 1 && (
+              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+                <div>
+                  <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Choisir un template</h2>
+                  <p className="text-[12px] text-muted-foreground">Sélectionnez la structure de votre brand book</p>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {templates.map((t) => {
+                    const selected = selectedTemplate === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        onClick={() => {
+                          if (t.pro) { setUpgradeOpen(true); return; }
+                          setSelectedTemplate(t.id);
+                        }}
+                        className={`relative rounded-xl border-2 p-4 text-left transition-all ${
+                          t.pro ? "opacity-50 cursor-not-allowed" :
+                          selected ? "border-current bg-current/5" : "border-border bg-card hover:border-current/30"
+                        }`}
+                        style={{ color: t.color } as any}
+                        disabled={t.pro}
+                      >
+                        {t.pro && (
+                          <span className="absolute top-3 right-3 inline-flex items-center gap-0.5 rounded-full bg-foreground px-2 py-0.5 text-[9px] font-bold text-background">
+                            <Sparkles className="h-2.5 w-2.5" /> Pro
+                          </span>
+                        )}
+                        <div className="h-[3px] w-10 rounded-full mb-3" style={{ backgroundColor: t.color }} />
+                        <p className="text-[13px] font-semibold text-foreground">{t.name}</p>
+                        <p className="text-[11px] text-muted-foreground">{t.desc}</p>
+                        <p className="text-[10px] text-muted-foreground mt-1">{t.chapters.length} chapitres</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Step 2 — Access */}
+            {step === 2 && (
+              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+                <div>
+                  <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Accès et membres</h2>
+                  <p className="text-[12px] text-muted-foreground">Invitez des collaborateurs à ce projet</p>
+                </div>
+
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <label className={labelClass}>Email</label>
+                    <input
+                      type="email" value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && addMember()}
+                      placeholder="email@exemple.com" className={inputClass}
+                    />
+                  </div>
+                  <div className="w-28">
+                    <label className={labelClass}>Rôle</label>
+                    <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className={inputClass}>
+                      <option value="viewer">Viewer</option>
+                      <option value="editor">Éditeur</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                  <Button onClick={addMember} className="h-[38px] rounded-lg bg-primary px-4 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90">
+                    Inviter
+                  </Button>
+                </div>
+
+                {members.length > 0 && (
+                  <div className="space-y-2">
+                    {members.map((m, i) => (
+                      <div key={i} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                            {m.email.charAt(0).toUpperCase()}
+                          </div>
+                          <span className="text-[12px] text-foreground">{m.email}</span>
+                          <span className="text-[10px] text-muted-foreground capitalize">{m.role}</span>
+                        </div>
+                        <button onClick={() => setMembers(members.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-destructive transition-colors">
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <p className="text-[11px] text-muted-foreground">Gratuit sur le plan Starter</p>
+              </div>
+            )}
+
+            {/* Step 3 — Confirmation */}
+            {step === 3 && (
+              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+                <div>
+                  <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Récapitulatif</h2>
+                  <p className="text-[12px] text-muted-foreground">Vérifiez avant de créer</p>
+                </div>
+                <div className="space-y-3">
+                  {[
+                    ["Projet", name || "—"],
+                    ["Client", client || "—"],
+                    ["Template", template.name],
+                    ["Chapitres", String(template.chapters.length)],
+                    ["Membres", String(1 + members.length)],
+                    ["Pays", countries.find((c) => c.value === country)?.label || "—"],
+                    ["Secteur", sector || "—"],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex items-center justify-between border-b border-border pb-2 last:border-0">
+                      <span className="text-[12px] text-muted-foreground">{k}</span>
+                      <span className="text-[12px] font-medium text-foreground">{v}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Nav buttons */}
+            <div className="mt-6 flex justify-between">
+              <button
+                onClick={() => step === 0 ? navigate("/dashboard") : setStep(step - 1)}
+                className="flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                {step === 0 ? "Annuler" : "Précédent"}
+              </button>
+              {step < 3 ? (
+                <Button
+                  onClick={() => setStep(step + 1)}
+                  disabled={!canNext[step]}
+                  className="h-9 gap-1.5 rounded-lg bg-primary px-5 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+                >
+                  Suivant <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleCreate}
+                  disabled={creating}
+                  className="h-9 gap-1.5 rounded-lg bg-foreground px-5 text-[13px] font-semibold text-background hover:bg-foreground/90 disabled:opacity-60"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  {creating ? "Création…" : "Créer le projet BrandId →"}
+                </Button>
               )}
             </div>
-          ))}
+          </div>
+
+          {/* Live preview */}
+          <div className="sticky top-[72px]">
+            <div className="rounded-2xl border border-border bg-card overflow-hidden">
+              <div className="h-[3px]" style={{ backgroundColor: color }} />
+              <div className="p-4">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Aperçu</p>
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold" style={{ backgroundColor: color + "22", color }}>
+                    {name ? name.charAt(0).toUpperCase() : "?"}
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-semibold text-foreground">{name || "Nom du projet"}</p>
+                    <div className="flex gap-1">
+                      {country && <span className="text-[9px] rounded-full bg-secondary px-1.5 py-0.5 text-muted-foreground">{country}</span>}
+                      {sector && <span className="text-[9px] rounded-full bg-secondary px-1.5 py-0.5 text-muted-foreground">{sector}</span>}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Chapitres</p>
+                <div className="space-y-1">
+                  {template.chapters.map((ch, i) => (
+                    <div key={i} className="flex items-center gap-2 rounded-md bg-secondary/50 px-2 py-1">
+                      <div className="h-1 w-1 rounded-full" style={{ backgroundColor: color }} />
+                      <span className="text-[11px] text-foreground">{ch}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {members.length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-border">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Membres ({1 + members.length})</p>
+                    <div className="flex -space-x-1.5">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground border-2 border-card">
+                        Vous
+                      </div>
+                      {members.slice(0, 5).map((m, i) => (
+                        <div key={i} className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary text-[8px] font-bold text-foreground border-2 border-card">
+                          {m.email.charAt(0).toUpperCase()}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <div className="animate-scaleIn">
-          {/* Step 1 */}
-          {step === 1 && (
-            <div className="space-y-6">
-              <div className="text-center mb-8">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
-                  <Sparkles className="h-6 w-6 text-primary" />
-                </div>
-                <h2 className="font-display text-xl font-bold text-foreground">Créer un nouveau projet</h2>
-                <p className="text-sm text-muted-foreground">Commençons par les informations de base</p>
-              </div>
-              <div className="space-y-2">
-                <Label>Nom du projet</Label>
-                <Input
-                  placeholder="Ex: Ma marque"
-                  value={projectName}
-                  onChange={(e) => setProjectName(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Description (optionnel)</Label>
-                <Input placeholder="Décrivez brièvement votre marque" />
-              </div>
-            </div>
-          )}
-
-          {/* Step 2 */}
-          {step === 2 && (
-            <div className="space-y-6">
-              <div className="text-center mb-8">
-                <h2 className="font-display text-xl font-bold text-foreground">Choisissez un template</h2>
-                <p className="text-sm text-muted-foreground">Un point de départ pour votre brand book</p>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                {templates.map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => setSelectedTemplate(t.id)}
-                    className={`rounded-xl border-2 p-6 text-left transition-all ${
-                      selectedTemplate === t.id
-                        ? "border-primary bg-primary/5"
-                        : "border-border bg-card hover:border-primary/30"
-                    }`}
-                  >
-                    <div
-                      className="mb-3 h-3 w-12 rounded-full"
-                      style={{ backgroundColor: t.color }}
-                    />
-                    <p className="font-display font-semibold text-foreground">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.desc}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 3 */}
-          {step === 3 && (
-            <div className="space-y-6">
-              <div className="text-center mb-8">
-                <h2 className="font-display text-xl font-bold text-foreground">Accès et membres</h2>
-                <p className="text-sm text-muted-foreground">Invitez des collaborateurs</p>
-              </div>
-              <div className="space-y-2">
-                <Label>Inviter par email</Label>
-                <Input placeholder="email@exemple.com" />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Vous pourrez ajouter plus de membres après la création.
-              </p>
-            </div>
-          )}
-
-          {/* Step 4 */}
-          {step === 4 && (
-            <div className="space-y-6">
-              <div className="text-center mb-8">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-success/10">
-                  <Check className="h-6 w-6 text-success" />
-                </div>
-                <h2 className="font-display text-xl font-bold text-foreground">Tout est prêt !</h2>
-                <p className="text-sm text-muted-foreground">Vérifiez et créez votre projet</p>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">Projet</span>
-                  <span className="text-sm font-medium text-foreground">{projectName || "Sans nom"}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">Template</span>
-                  <span className="text-sm font-medium text-foreground capitalize">{selectedTemplate}</span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Navigation */}
-        <div className="mt-10 flex justify-between">
-          <Button
-            variant="ghost"
-            onClick={() => step === 1 ? navigate("/dashboard") : setStep(step - 1)}
-            className="gap-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            {step === 1 ? "Annuler" : "Retour"}
-          </Button>
-          {step < 4 ? (
-            <Button variant="premium" onClick={() => setStep(step + 1)} className="gap-2">
-              Continuer <ArrowRight className="h-4 w-4" />
-            </Button>
-          ) : (
-            <Button variant="premium" onClick={() => navigate("/dashboard")} className="gap-2">
-              <Check className="h-4 w-4" /> Créer le projet
-            </Button>
-          )}
-        </div>
-      </main>
+      <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
     </div>
   );
 };
