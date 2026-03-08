@@ -246,6 +246,53 @@ export type Database = {
         }
         Relationships: []
       }
+      publication_configs: {
+        Row: {
+          brand_book_id: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          link_name: string | null
+          password_hash: string | null
+          scope: string
+          selected_ids: string[]
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          brand_book_id: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          link_name?: string | null
+          password_hash?: string | null
+          scope?: string
+          selected_ids?: string[]
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_book_id?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          link_name?: string | null
+          password_hash?: string | null
+          scope?: string
+          selected_ids?: string[]
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publication_configs_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: false
+            referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sections: {
         Row: {
           chapter_id: string
