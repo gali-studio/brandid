@@ -114,19 +114,19 @@ const PricingPage = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[920px] px-6 py-10 md:py-16">
+      <main className="mx-auto max-w-[920px] px-4 md:px-6 py-8 md:py-16">
         {/* Header */}
-        <div className="text-center mb-10 animate-slideUp">
-          <h1 className="text-[28px] md:text-[32px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
+        <div className="text-center mb-8 md:mb-10 animate-slideUp">
+          <h1 className="text-[24px] sm:text-[28px] md:text-[32px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
             Plans simples, sans surprise
           </h1>
-          <p className="mt-2 text-[14px] md:text-[15px] text-muted-foreground">
+          <p className="mt-2 text-[13px] md:text-[15px] text-muted-foreground">
             Paiement en FCFA · Wave · Orange Money · MTN MoMo · Carte bancaire
           </p>
         </div>
 
         {/* Plans grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12 md:mb-16">
           {plans.map((plan, i) => (
             <div
               key={plan.name}
