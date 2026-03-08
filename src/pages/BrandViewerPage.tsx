@@ -1,159 +1,225 @@
-import { useParams, Link } from "react-router-dom";
-import TopBar from "@/components/shared/TopBar";
-import ScoreBar from "@/components/shared/ScoreBar";
-import StatusBadge from "@/components/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
-import {
-  ArrowLeft,
-  Share2,
-  Download,
-  Eye,
-  Palette,
-  Type,
-  Image,
-  FileText,
-  Layout,
-} from "lucide-react";
-
-const sections = [
-  { id: "logo", label: "Logo", icon: Image },
-  { id: "colors", label: "Couleurs", icon: Palette },
-  { id: "typography", label: "Typographie", icon: Type },
-  { id: "imagery", label: "Imagerie", icon: Image },
-  { id: "guidelines", label: "Guidelines", icon: FileText },
-  { id: "templates", label: "Templates", icon: Layout },
-];
-
-const colorPalette = [
-  { name: "Primary", hex: "#E8A838" },
-  { name: "Secondary", hex: "#1E293B" },
-  { name: "Accent", hex: "#3B82F6" },
-  { name: "Success", hex: "#22C55E" },
-  { name: "Background", hex: "#0F172A" },
-];
+import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "@/hooks/useUser";
+import ViewerTopBar from "@/components/viewer/ViewerTopBar";
+import ViewerSidebar from "@/components/viewer/ViewerSidebar";
+import CommentsPanel from "@/components/viewer/CommentsPanel";
+import PublishPanel from "@/components/viewer/PublishPanel";
+import { generateChapterData } from "@/components/viewer/chapterData";
+import { Palette, Image } from "lucide-react";
 
 const BrandViewerPage = () => {
   const { slug } = useParams();
+  const navigate = useNavigate();
+  const { workspace } = useUser();
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  const [brandBook, setBrandBook] = useState<any>(null);
+  const [chapterTitles, setChapterTitles] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showComments, setShowComments] = useState(false);
+  const [showPublish, setShowPublish] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
+  const [presenting, setPresenting] = useState(false);
+
+  useEffect(() => {
+    const fetchBrand = async () => {
+      if (!workspace) return;
+      const { data: bb } = await supabase
+        .from("brand_books")
+        .select("*")
+        .eq("slug", slug!)
+        .eq("workspace_id", workspace.id)
+        .maybeSingle();
+
+      if (!bb) { setLoading(false); return; }
+      setBrandBook(bb);
+
+      const { data: chs } = await supabase
+        .from("chapters")
+        .select("title, sort_order")
+        .eq("brand_book_id", (bb as any).id)
+        .order("sort_order");
+
+      setChapterTitles(chs?.map((c: any) => c.title) || []);
+      setLoading(false);
+    };
+    fetchBrand();
+  }, [workspace, slug]);
+
+  const chapters = useMemo(() => generateChapterData(chapterTitles), [chapterTitles]);
+
+  const allSections = useMemo(() => chapters.flatMap((ch) => ch.sections), [chapters]);
+  const approvedCount = allSections.filter((s) => s.approved).length;
+  const commentCount = allSections.reduce((s, sec) => s + sec.comments, 0);
+
+  // Scroll spy
+  useEffect(() => {
+    const container = contentRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSectionId(entry.target.getAttribute("data-sid"));
+          }
+        }
+      },
+      { root: container, threshold: 0.5 }
+    );
+
+    const els = container.querySelectorAll("[data-sid]");
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [chapters]);
+
+  const scrollToSection = useCallback((sectionId: string) => {
+    const el = contentRef.current?.querySelector(`[data-sid="${sectionId}"]`);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  const handleToggleComments = () => { setShowComments(!showComments); setShowPublish(false); };
+  const handleTogglePublish = () => { setShowPublish(!showPublish); setShowComments(false); };
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-background">
+        <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!brandBook) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center bg-background">
+        <p className="text-[14px] font-medium text-foreground mb-2">Projet introuvable</p>
+        <button onClick={() => navigate("/dashboard")} className="text-[12px] text-primary hover:underline">
+          Retour au dashboard
+        </button>
+      </div>
+    );
+  }
+
+  const bb = brandBook as any;
 
   return (
-    <div className="min-h-screen bg-background">
-      <TopBar />
-      <div className="flex">
+    <div className="flex h-screen flex-col bg-background overflow-hidden">
+      <ViewerTopBar
+        slug={slug!}
+        projectName={bb.name}
+        primaryColor={bb.primary_color}
+        approvedCount={approvedCount}
+        totalSections={allSections.length}
+        commentCount={commentCount}
+        showComments={showComments}
+        onToggleComments={handleToggleComments}
+        showPublish={showPublish}
+        onTogglePublish={handleTogglePublish}
+        onPresent={() => setPresenting(true)}
+      />
+
+      {/* Progress bar */}
+      <div className="h-[2px] bg-secondary">
+        <div
+          className="h-full bg-success transition-all duration-500"
+          style={{ width: allSections.length > 0 ? `${(approvedCount / allSections.length) * 100}%` : "0%" }}
+        />
+      </div>
+
+      <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-border bg-card/50 p-5 sticky top-14 h-[calc(100vh-3.5rem)]">
-          <Link to="/dashboard" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
-            <ArrowLeft className="h-4 w-4" />
-            Retour
-          </Link>
-
-          <div className="mb-6">
-            <h2 className="font-display text-lg font-bold text-foreground capitalize">{slug?.replace("-", " ") || "Marque"}</h2>
-            <div className="mt-2">
-              <StatusBadge status="published" />
-            </div>
-            <div className="mt-3">
-              <ScoreBar score={92} />
-            </div>
-          </div>
-
-          <nav className="space-y-1 flex-1">
-            {sections.map((s) => (
-              <button
-                key={s.id}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-              >
-                <s.icon className="h-4 w-4" />
-                {s.label}
-              </button>
-            ))}
-          </nav>
-        </aside>
+        <ViewerSidebar
+          slug={slug!}
+          projectName={bb.name}
+          primaryColor={bb.primary_color}
+          sector={bb.sector}
+          chapters={chapters}
+          activeSectionId={activeSectionId}
+          onSectionClick={scrollToSection}
+        />
 
         {/* Main content */}
-        <main className="flex-1 px-6 py-8 lg:px-12 max-w-4xl">
-          <div className="flex items-center justify-between mb-8 animate-slideUp">
-            <h1 className="font-display text-2xl font-bold text-foreground capitalize">
-              {slug?.replace("-", " ") || "Marque"}
-            </h1>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" className="gap-2">
-                <Eye className="h-4 w-4" /> Prévisualiser
-              </Button>
-              <Button variant="outline" size="sm" className="gap-2">
-                <Share2 className="h-4 w-4" /> Partager
-              </Button>
-              <Button variant="outline" size="sm" className="gap-2">
-                <Download className="h-4 w-4" /> Exporter
-              </Button>
-            </div>
-          </div>
-
-          {/* Logo Section */}
-          <section className="mb-12 animate-slideUp" id="logo">
-            <h2 className="font-display text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Image className="h-5 w-5 text-primary" /> Logo
-            </h2>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex items-center justify-center rounded-xl border border-border bg-card p-12">
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary">
-                  <span className="font-display text-3xl font-bold text-primary-foreground">A</span>
+        <main ref={contentRef} className="flex-1 overflow-y-auto">
+          <div className="max-w-3xl mx-auto px-8 py-10">
+            {/* Hero */}
+            <div className="mb-12 animate-slideUp">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl text-[18px] font-bold text-white" style={{ backgroundColor: bb.primary_color }}>
+                  {bb.name.charAt(0)}
                 </div>
-              </div>
-              <div className="flex items-center justify-center rounded-xl border border-border bg-secondary p-12">
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-foreground/20">
-                  <span className="font-display text-3xl font-bold text-foreground">A</span>
+                <div>
+                  <h1 className="text-[24px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>{bb.name}</h1>
+                  <p className="text-[13px] text-muted-foreground">Brand Guidelines</p>
                 </div>
               </div>
             </div>
-          </section>
 
-          {/* Colors Section */}
-          <section className="mb-12 animate-slideUp" id="colors">
-            <h2 className="font-display text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Palette className="h-5 w-5 text-primary" /> Couleurs
-            </h2>
-            <div className="grid grid-cols-5 gap-3">
-              {colorPalette.map((c) => (
-                <div key={c.hex} className="group cursor-pointer">
-                  <div
-                    className="aspect-square rounded-xl border border-border transition-transform group-hover:scale-105"
-                    style={{ backgroundColor: c.hex }}
-                  />
-                  <p className="mt-2 text-xs font-medium text-foreground">{c.name}</p>
-                  <p className="text-xs text-muted-foreground uppercase">{c.hex}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Typography Section */}
-          <section className="mb-12 animate-slideUp" id="typography">
-            <h2 className="font-display text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Type className="h-5 w-5 text-primary" /> Typographie
-            </h2>
-            <div className="space-y-6 rounded-xl border border-border bg-card p-6">
-              <div>
-                <p className="text-xs text-muted-foreground mb-1">Display — Space Grotesk</p>
-                <p className="font-display text-4xl font-bold text-foreground">Aa Bb Cc Dd</p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground mb-1">Body — DM Sans</p>
-                <p className="font-body text-2xl text-foreground">Aa Bb Cc Dd</p>
-              </div>
-              <div className="grid grid-cols-4 gap-4 pt-4 border-t border-border">
-                {["Bold", "Semibold", "Medium", "Regular"].map((w) => (
-                  <div key={w}>
-                    <p className="text-xs text-muted-foreground">{w}</p>
-                    <p className="font-display text-lg text-foreground" style={{ fontWeight: w === "Bold" ? 700 : w === "Semibold" ? 600 : w === "Medium" ? 500 : 400 }}>
-                      Brandid
-                    </p>
-                  </div>
+            {/* Sections */}
+            {chapters.map((ch) => (
+              <div key={ch.id} className="mb-12">
+                <h2 className="text-[18px] font-bold text-foreground mb-6 flex items-center gap-2" style={{ letterSpacing: "-0.01em" }}>
+                  <span className="text-[16px]">{ch.icon}</span> {ch.title}
+                </h2>
+                {ch.sections.map((sec) => (
+                  <section
+                    key={sec.id}
+                    data-sid={sec.id}
+                    className="mb-8 animate-slideUp"
+                  >
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="h-[5px] w-[5px] rounded-full" style={{ backgroundColor: sec.approved ? "hsl(var(--success))" : "hsl(var(--border))" }} />
+                      <h3 className="text-[15px] font-semibold text-foreground">{sec.title}</h3>
+                    </div>
+                    {/* Placeholder content */}
+                    <div className="rounded-xl border border-border bg-card p-6">
+                      <div className="flex items-center justify-center h-32 text-muted-foreground/30">
+                        <div className="text-center">
+                          <div className="text-[28px] mb-2">{ch.icon}</div>
+                          <p className="text-[12px] text-muted-foreground">Contenu de "{sec.title}"</p>
+                          <p className="text-[11px] text-muted-foreground/50">Section éditable — P-07</p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
                 ))}
               </div>
-            </div>
-          </section>
+            ))}
+          </div>
         </main>
+
+        {/* Conditional panels */}
+        {showComments && <CommentsPanel onClose={() => setShowComments(false)} />}
+        {showPublish && (
+          <PublishPanel
+            brandBookId={bb.id}
+            shareToken={bb.share_token}
+            currentStatus={bb.status}
+            onClose={() => setShowPublish(false)}
+            onStatusChange={(s) => setBrandBook({ ...bb, status: s })}
+          />
+        )}
       </div>
+
+      {/* Presentation mode overlay */}
+      {presenting && (
+        <div className="fixed inset-0 z-[300] bg-foreground flex items-center justify-center">
+          <div className="text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl mx-auto mb-4 text-[28px] font-bold text-foreground" style={{ backgroundColor: bb.primary_color + "33", color: bb.primary_color }}>
+              {bb.name.charAt(0)}
+            </div>
+            <h1 className="text-[28px] font-bold text-background mb-2">{bb.name}</h1>
+            <p className="text-[14px] text-background/50 mb-8">Brand Guidelines</p>
+            <button
+              onClick={() => setPresenting(false)}
+              className="text-[12px] text-background/40 hover:text-background transition-colors"
+            >
+              Appuyer sur Échap ou cliquer pour quitter
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
