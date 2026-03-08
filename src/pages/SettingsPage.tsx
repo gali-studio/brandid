@@ -224,7 +224,7 @@ const SettingsPage = () => {
       .eq("id", workspace.id);
     setSavingWs(false);
     if (error) toast.error(error.message);
-    else toast.success("Workspace mis à jour ✓");
+    else toast.success(t("workspace_updated"));
   };
 
   const handleConnect = (id: string) => {
