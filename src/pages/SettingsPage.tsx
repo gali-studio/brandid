@@ -143,35 +143,54 @@ const SettingsPage = () => {
     if (!inviteEmail || !workspace || !user) return;
     setInviting(true);
 
-    // Check if user exists by email — look up via profiles won't work directly
-    // We insert a pending member with invited_email
-    const { data: existingUser } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("id", inviteEmail) // won't match, but we handle gracefully
-      .maybeSingle();
-
-    // Insert workspace member (pending, with invited_email)
-    const { error } = await supabase
+    // Insert workspace member (pending, with invited_email and auto-generated token)
+    const { data: insertedMember, error } = await supabase
       .from("workspace_members")
       .insert({
         workspace_id: workspace.id,
-        user_id: user.id, // placeholder — will be updated when user accepts
+        user_id: user.id, // placeholder — updated when user accepts
         role: inviteRole,
         invited_by: user.id,
         invited_email: inviteEmail,
-      } as any);
+        status: "pending",
+      } as any)
+      .select()
+      .single();
 
-    setInviting(false);
     if (error) {
+      setInviting(false);
       if (error.code === "23505") toast.error("Ce membre est déjà invité");
       else toast.error(error.message);
-    } else {
-      toast.success(`Invitation envoyée à ${inviteEmail}`);
-      setInviteEmail("");
-      setInviteRole("viewer");
-      fetchMembers();
+      return;
     }
+
+    // Call edge function to send invite email
+    try {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      await supabase.functions.invoke("send-invite-email", {
+        body: {
+          invitation_token: (insertedMember as any)?.invitation_token,
+          invited_email: inviteEmail,
+          workspace_name: workspace.name,
+          inviter_name: profile?.full_name || user.email,
+          role: inviteRole === "viewer" ? "Lecteur" : inviteRole === "editor" ? "Éditeur" : "Administrateur",
+        },
+      });
+    } catch (e) {
+      // Email sending is best-effort, don't fail the invitation
+      console.warn("Could not send invite email:", e);
+    }
+
+    setInviting(false);
+    toast.success(`Invitation envoyée à ${inviteEmail}`);
+    setInviteEmail("");
+    setInviteRole("viewer");
+    fetchMembers();
   };
 
   const handleRemoveMember = async (memberId: string, memberName: string) => {
