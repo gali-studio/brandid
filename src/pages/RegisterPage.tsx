@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import AuthLayout from "@/components/auth/AuthLayout";
@@ -12,6 +12,8 @@ const labelClass =
 
 const RegisterPage = () => {
   usePageMeta({ title: "Inscription", robots: "noindex, nofollow" });
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get("redirect");
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [workspace, setWorkspace] = useState("");
@@ -51,7 +53,7 @@ const RegisterPage = () => {
 
     setLoading(false);
     toast.success("Vérifiez votre email pour confirmer votre compte.");
-    navigate("/login");
+    navigate(redirect || "/login");
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {

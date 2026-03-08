@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
@@ -13,6 +13,8 @@ const labelClass =
 
 const LoginPage = () => {
   usePageMeta({ title: "Connexion", robots: "noindex, nofollow" });
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get("redirect");
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -44,7 +46,7 @@ const LoginPage = () => {
     if (error) {
       toast.error(error.message);
     } else {
-      navigate("/dashboard");
+      navigate(redirect || "/dashboard");
     }
   };
 
