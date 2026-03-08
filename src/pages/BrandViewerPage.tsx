@@ -14,8 +14,7 @@ import type { ValidationStatus } from "@/components/viewer/SectionStatusBadge";
 const BrandViewerPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { workspace } = useUser();
-  const contentRef = useRef<HTMLDivElement>(null);
+  const { workspace, loading: userLoading } = useUser();
 
   const [brandBook, setBrandBook] = useState<any>(null);
   const [chapters, setChapters] = useState<ChapterWithSections[]>([]);
