@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { TrackingScripts } from "@/components/shared/TrackingScripts";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
