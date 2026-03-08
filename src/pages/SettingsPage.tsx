@@ -495,7 +495,7 @@ const SettingsPage = () => {
                   <Button className="h-8 gap-1.5 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
                     onClick={() => handleUpgradePlan("pro")}>
                     <Sparkles className="h-3 w-3" />
-                    Passer au Pro — 8 000 FCFA/mois
+                    {t("upgrade_pro")} — 8 000 FCFA/mois
                   </Button>
                 )}
                 {subscription?.plan === "pro" && (
