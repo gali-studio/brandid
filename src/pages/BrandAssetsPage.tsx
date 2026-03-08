@@ -9,12 +9,13 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   ArrowLeft, Download, Link2, BarChart3, Upload, Copy,
-  Check, AlertTriangle, TrendingUp, CalendarIcon, RefreshCw,
+  Check, AlertTriangle, TrendingUp, CalendarIcon, RefreshCw, GitCompare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import RenewalModal from "@/components/dashboard/RenewalModal";
+import VersionSlider from "@/components/viewer/VersionSlider";
 
 interface Asset {
   id: string;
@@ -55,6 +56,7 @@ const BrandAssetsPage = () => {
   const [activeTab, setActiveTab] = useState("Tous");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [renewAsset, setRenewAsset] = useState<Asset | null>(null);
+  const [compareAsset, setCompareAsset] = useState<Asset | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!workspace) return;
@@ -299,6 +301,12 @@ const BrandAssetsPage = () => {
                         {copiedId === asset.id ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
                         Copier lien
                       </button>
+                      <button
+                        onClick={() => setCompareAsset(asset)}
+                        className="flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                      >
+                        <GitCompare className="h-3 w-3" /> Comparer
+                      </button>
                     </div>
                   </div>
 
@@ -369,6 +377,29 @@ const BrandAssetsPage = () => {
         asset={renewAsset}
         onUpdated={fetchData}
       />
+
+      {compareAsset && (
+        <VersionSlider
+          assetName={compareAsset.name}
+          oldVersion={{
+            label: "v1",
+            date: format(new Date(compareAsset.created_at), "dd MMM yyyy", { locale: fr }),
+            size: formatSize(compareAsset.size_bytes),
+            uploader: "Équipe",
+            color: bb.primary_color,
+          }}
+          newVersion={{
+            label: "v2",
+            date: format(new Date(), "dd MMM yyyy", { locale: fr }),
+            size: formatSize(compareAsset.size_bytes),
+            uploader: "Équipe",
+            color: bb.primary_color,
+          }}
+          onClose={() => setCompareAsset(null)}
+          onRestore={() => { toast.success("Version restaurée"); setCompareAsset(null); }}
+          onKeep={() => { toast.success("Version actuelle conservée"); setCompareAsset(null); }}
+        />
+      )}
     </div>
   );
 };
