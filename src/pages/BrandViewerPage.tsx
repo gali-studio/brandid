@@ -217,7 +217,13 @@ const BrandViewerPage = () => {
           )}
         </main>
 
-        {showComments && <CommentsPanel onClose={() => setShowComments(false)} />}
+        {showComments && (
+          <CommentsPanel
+            brandBookId={bb.id}
+            filterSectionId={activeSectionId}
+            onClose={() => setShowComments(false)}
+          />
+        )}
         {showPublish && (
           <PublishPanel
             brandBookId={bb.id}

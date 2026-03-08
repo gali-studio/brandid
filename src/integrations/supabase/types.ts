@@ -167,6 +167,61 @@ export type Database = {
           },
         ]
       }
+      comments: {
+        Row: {
+          body: string
+          brand_book_id: string
+          created_at: string
+          id: string
+          parent_id: string | null
+          resolved_at: string | null
+          section_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          brand_book_id: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          resolved_at?: string | null
+          section_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          brand_book_id?: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          resolved_at?: string | null
+          section_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: false
+            referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
