@@ -362,6 +362,13 @@ const BrandAssetsPage = () => {
           </div>
         )}
       </main>
+
+      <RenewalModal
+        open={!!renewAsset}
+        onClose={() => setRenewAsset(null)}
+        asset={renewAsset}
+        onUpdated={fetchData}
+      />
     </div>
   );
 };
