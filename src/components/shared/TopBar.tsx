@@ -5,12 +5,16 @@ import { Bell, Plus, Settings, LogOut, LayoutDashboard, Gem, CreditCard, Menu, X
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/hooks/useUser";
 import { supabase } from "@/integrations/supabase/client";
+import { useT } from "@/lib/i18n/LanguageContext";
+import LanguageSwitch from "@/components/shared/LanguageSwitch";
 
-const navItems = [
-  { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
-  { icon: Gem, label: "Projets", href: "/brand" },
-  { icon: Settings, label: "Paramètres", href: "/settings" },
-];
+const TopBar = () => {
+  const t = useT("nav");
+  const navItems = [
+    { icon: LayoutDashboard, label: t("dashboard"), href: "/dashboard" },
+    { icon: Gem, label: t("projects"), href: "/brand" },
+    { icon: Settings, label: t("settings"), href: "/settings" },
+  ];
 
 interface Notification {
   id: string;
@@ -36,7 +40,6 @@ function timeAgo(date: string) {
   return `Il y a ${Math.floor(hours / 24)}j`;
 }
 
-const TopBar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, workspace } = useUser();
@@ -146,6 +149,8 @@ const TopBar = () => {
 
           {/* Right */}
           <div className="flex items-center gap-1.5 md:gap-2">
+            {/* Language switch */}
+            <LanguageSwitch size="sm" />
             {/* Notifications */}
             <div className="relative" ref={notifRef}>
               <button
@@ -162,24 +167,24 @@ const TopBar = () => {
               {showNotifs && (
                 <div className="absolute right-0 top-10 z-50 w-[calc(100vw-24px)] sm:w-80 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-right">
                   <div className="flex items-center justify-between p-3 border-b border-border">
-                    <p className="text-[12px] font-semibold text-foreground">Notifications</p>
+                    <p className="text-[12px] font-semibold text-foreground">{t("notifications")}</p>
                     <div className="flex items-center gap-2">
                       {unreadCount > 0 && (
                         <button onClick={markAllRead} className="text-[10px] font-medium text-primary hover:underline">
-                          Tout lire
+                          {t("mark_all_read")}
                         </button>
                       )}
                       <button
                         onClick={() => { navigate("/notifications"); setShowNotifs(false); }}
                         className="text-[10px] font-medium text-muted-foreground hover:text-foreground"
                       >
-                        Voir tout →
+                        {t("view_all")}
                       </button>
                     </div>
                   </div>
                   {notifications.length === 0 ? (
                     <div className="p-4 text-center">
-                      <p className="text-[12px] text-muted-foreground">Aucune notification</p>
+                      <p className="text-[12px] text-muted-foreground">{t("no_notifications")}</p>
                     </div>
                   ) : (
                     notifications.map((n) => (
@@ -212,7 +217,7 @@ const TopBar = () => {
               className="h-8 gap-1.5 rounded-md bg-primary px-2.5 md:px-3 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 btn-press"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Projet</span>
+              <span className="hidden sm:inline">{t("new_project")}</span>
             </Button>
 
             {/* Avatar */}
@@ -229,7 +234,7 @@ const TopBar = () => {
                     onClick={() => { navigate("/notifications"); setShowAvatar(false); }}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
                   >
-                    <Bell className="h-3.5 w-3.5" /> Notifications
+                    <Bell className="h-3.5 w-3.5" /> {t("notifications")}
                     {unreadCount > 0 && (
                       <span className="ml-auto flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground">
                         {unreadCount}
@@ -240,19 +245,19 @@ const TopBar = () => {
                     onClick={() => { navigate("/pricing"); setShowAvatar(false); }}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
                   >
-                    <CreditCard className="h-3.5 w-3.5" /> Plans & Tarifs
+                    <CreditCard className="h-3.5 w-3.5" /> {t("billing")}
                   </button>
                   <button
                     onClick={() => { navigate("/settings"); setShowAvatar(false); }}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
                   >
-                    <Settings className="h-3.5 w-3.5" /> Paramètres
+                    <Settings className="h-3.5 w-3.5" /> {t("settings")}
                   </button>
                   <button
                     onClick={handleSignOut}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-destructive hover:bg-destructive/5 transition-colors"
                   >
-                    <LogOut className="h-3.5 w-3.5" /> Déconnexion
+                    <LogOut className="h-3.5 w-3.5" /> {t("logout")}
                   </button>
                 </div>
               )}
@@ -287,14 +292,14 @@ const TopBar = () => {
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium text-muted-foreground hover:bg-secondary/50"
               >
                 <CreditCard className="h-4 w-4" />
-                Plans & Tarifs
+                {t("billing")}
               </button>
               <button
                 onClick={() => { handleSignOut(); setShowMobileMenu(false); }}
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium text-destructive hover:bg-destructive/5"
               >
                 <LogOut className="h-4 w-4" />
-                Déconnexion
+                {t("logout")}
               </button>
             </div>
           </nav>

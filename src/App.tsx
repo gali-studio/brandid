@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { TrackingScripts } from "@/components/shared/TrackingScripts";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -28,35 +29,37 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <ToastProvider>
-        <ModalProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <TrackingScripts />
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/pricing" element={<PricingPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
-              <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-              <Route path="/brand/new" element={<ProtectedRoute><BrandWizardPage /></ProtectedRoute>} />
-              <Route path="/brand/:slug" element={<ProtectedRoute><BrandViewerPage /></ProtectedRoute>} />
-              <Route path="/brand/:slug/assets" element={<ProtectedRoute><BrandAssetsPage /></ProtectedRoute>} />
-              <Route path="/brand/:slug/analytics" element={<ProtectedRoute><BrandAnalyticsPage /></ProtectedRoute>} />
-              <Route path="/brand/:slug/cdn-links" element={<ProtectedRoute><BrandCdnLinksPage /></ProtectedRoute>} />
-              <Route path="/p/:token" element={<PublicViewerPage />} />
-              <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
-              <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
-        </ModalProvider>
-      </ToastProvider>
-    </TooltipProvider>
+    <LanguageProvider>
+      <TooltipProvider>
+        <ToastProvider>
+          <ModalProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <TrackingScripts />
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
+                <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+                <Route path="/brand/new" element={<ProtectedRoute><BrandWizardPage /></ProtectedRoute>} />
+                <Route path="/brand/:slug" element={<ProtectedRoute><BrandViewerPage /></ProtectedRoute>} />
+                <Route path="/brand/:slug/assets" element={<ProtectedRoute><BrandAssetsPage /></ProtectedRoute>} />
+                <Route path="/brand/:slug/analytics" element={<ProtectedRoute><BrandAnalyticsPage /></ProtectedRoute>} />
+                <Route path="/brand/:slug/cdn-links" element={<ProtectedRoute><BrandCdnLinksPage /></ProtectedRoute>} />
+                <Route path="/p/:token" element={<PublicViewerPage />} />
+                <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+                <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </BrowserRouter>
+          </ModalProvider>
+        </ToastProvider>
+      </TooltipProvider>
+    </LanguageProvider>
   </QueryClientProvider>
 );
 

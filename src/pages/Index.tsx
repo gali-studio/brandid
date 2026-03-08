@@ -1,28 +1,37 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Palette, Share2, BarChart3, Sparkles } from "lucide-react";
-
-const features = [
-  {
-    icon: Palette,
-    title: "Brand Books",
-    desc: "Créez des guides visuels complets : logos, couleurs, typographies, guidelines.",
-  },
-  {
-    icon: Share2,
-    title: "Partage & Collaboration",
-    desc: "Partagez vos brand books par lien sécurisé avec vos clients et équipes.",
-  },
-  {
-    icon: BarChart3,
-    title: "Analytics",
-    desc: "Suivez les vues, l'engagement et l'adoption de vos guidelines.",
-  },
-];
+import { useT } from "@/lib/i18n/LanguageContext";
+import LanguageSwitch from "@/components/shared/LanguageSwitch";
 
 const Index = () => {
+  const t = useT("home");
+
+  const features = [
+    {
+      icon: Palette,
+      title: t("feature_books_title"),
+      desc: t("feature_books_desc"),
+    },
+    {
+      icon: Share2,
+      title: t("feature_share_title"),
+      desc: t("feature_share_desc"),
+    },
+    {
+      icon: BarChart3,
+      title: t("feature_analytics_title"),
+      desc: t("feature_analytics_desc"),
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
+      {/* Language switch — fixed top-right */}
+      <div className="fixed top-4 right-4 z-50">
+        <LanguageSwitch size="md" />
+      </div>
+
       {/* Nav */}
       <header className="border-b border-border bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
@@ -36,10 +45,10 @@ const Index = () => {
           </div>
           <div className="flex items-center gap-2">
             <Link to="/login">
-              <Button variant="ghost" size="sm">Connexion</Button>
+              <Button variant="ghost" size="sm">{t("login")}</Button>
             </Link>
             <Link to="/register">
-              <Button variant="premium" size="sm">Commencer</Button>
+              <Button variant="premium" size="sm">{t("register")}</Button>
             </Link>
           </div>
         </div>
@@ -50,24 +59,27 @@ const Index = () => {
         <div className="animate-slideUp">
           <div className="mb-5 sm:mb-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary">
             <Sparkles className="h-3.5 w-3.5" />
-            Plateforme de gestion d'identité de marque
+            {t("platform_badge")}
           </div>
           <h1 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl lg:text-6xl">
-            Créez et partagez<br />
-            <span className="text-primary">l'identité de vos marques</span>
+            {t("title").split("\n").map((line, i) => (
+              <span key={i}>
+                {i === 0 ? line : <><br /><span className="text-primary">{line}</span></>}
+              </span>
+            ))}
           </h1>
           <p className="mx-auto mt-4 sm:mt-5 max-w-xl text-[14px] text-muted-foreground sm:text-lg px-2">
-            BrandId vous permet de construire des brand books professionnels, de centraliser vos assets et de partager vos guidelines en un clic.
+            {t("sub")}
           </p>
           <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link to="/register" className="w-full sm:w-auto">
               <Button variant="premium" size="lg" className="gap-2 w-full sm:w-auto">
-                Créer un compte gratuit <ArrowRight className="h-4 w-4" />
+                {t("cta_start")} <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
             <Link to="/dashboard" className="w-full sm:w-auto">
               <Button variant="outline" size="lg" className="w-full sm:w-auto">
-                Voir la démo
+                {t("cta_demo")}
               </Button>
             </Link>
           </div>
@@ -96,7 +108,7 @@ const Index = () => {
       {/* Footer */}
       <footer className="border-t border-border py-8">
         <p className="text-center text-xs text-muted-foreground">
-          © 2026 BrandId. Tous droits réservés.
+          {t("footer")}
         </p>
       </footer>
     </div>
