@@ -479,7 +479,7 @@ const SettingsPage = () => {
                       ? "bg-[hsl(142_72%_36%/0.1)] text-[hsl(142,72%,36%)]"
                       : "bg-secondary text-muted-foreground"
                   )}>
-                    {subscription?.status === "active" ? "Actif" : subscription?.status === "trial" ? "Essai" : "Actuel"}
+                    {subscription?.status === "active" ? t("active_label") : subscription?.status === "trial" ? t("trial_label") : t("current_label")}
                   </span>
                 </div>
                 <div className="mb-3">
