@@ -14,8 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["'Space Grotesk'", "system-ui", "sans-serif"],
-        body: ["'DM Sans'", "system-ui", "sans-serif"],
+        sans: ["'Instrument Sans'", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -61,14 +60,21 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        "brand-soft": "hsl(var(--brand-soft))",
+        "brand-border": "hsl(var(--brand-border))",
+        "purple-soft": "hsl(var(--purple-soft))",
         success: "hsl(var(--success))",
         warning: "hsl(var(--warning))",
+        error: "hsl(var(--error))",
         info: "hsl(var(--info))",
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        card: "12px",
+        panel: "16px",
+        pill: "999px",
       },
       keyframes: {
         "accordion-down": {
