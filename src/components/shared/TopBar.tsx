@@ -257,7 +257,7 @@ function timeAgo(date: string) {
                     onClick={handleSignOut}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-destructive hover:bg-destructive/5 transition-colors"
                   >
-                    <LogOut className="h-3.5 w-3.5" /> Déconnexion
+                    <LogOut className="h-3.5 w-3.5" /> {t("logout")}
                   </button>
                 </div>
               )}
