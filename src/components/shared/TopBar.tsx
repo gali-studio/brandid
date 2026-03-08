@@ -292,7 +292,7 @@ function timeAgo(date: string) {
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium text-muted-foreground hover:bg-secondary/50"
               >
                 <CreditCard className="h-4 w-4" />
-                Plans & Tarifs
+                {t("billing")}
               </button>
               <button
                 onClick={() => { handleSignOut(); setShowMobileMenu(false); }}
