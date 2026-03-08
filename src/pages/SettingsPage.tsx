@@ -58,6 +58,15 @@ const plans = [
 ];
 
 const SettingsPage = () => {
+  const t = useT("settings");
+
+  const settingsTabs = [
+    { id: "workspace", label: t("workspace_tab"), icon: Building2 },
+    { id: "members", label: t("members_tab"), icon: Users },
+    { id: "billing", label: t("billing_tab"), icon: CreditCard },
+    { id: "integrations", label: t("integrations_tab"), icon: Puzzle },
+    { id: "api", label: t("api_tab"), icon: Code },
+  ];
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, workspace, subscription } = useUser();
