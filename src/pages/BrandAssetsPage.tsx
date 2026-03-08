@@ -54,6 +54,7 @@ const BrandAssetsPage = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("Tous");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [renewAsset, setRenewAsset] = useState<Asset | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!workspace) return;
