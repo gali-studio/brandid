@@ -350,41 +350,72 @@ const SettingsPage = () => {
           {activeTab === "members" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">Membres</h2>
-                <p className="text-[13px] text-muted-foreground">Gérez les accès de votre équipe</p>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">Accès et membres</h2>
+                <p className="text-[13px] text-muted-foreground">Invitez des collaborateurs à ce projet</p>
               </div>
-              <div className="space-y-2">
-                {mockMembers.map((m) => (
-                  <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shrink-0">
-                      {m.initials}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-medium text-foreground truncate">{m.name}</p>
-                      <p className="text-[11px] text-muted-foreground truncate">{m.email}</p>
-                    </div>
-                    <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5 shrink-0">
-                      {m.role}
-                    </span>
-                    {m.role !== "Owner" && (
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/5 shrink-0"
-                        onClick={() => toast.success(`${m.name} retiré`)}>
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    )}
-                  </div>
-                ))}
+
+              {/* Invite form */}
+              <div className="rounded-xl border border-border bg-card p-4 md:p-5 space-y-3">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="email"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    placeholder="email@exemple.com"
+                    className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
+                  />
+                  <select
+                    value={inviteRole}
+                    onChange={(e) => setInviteRole(e.target.value as "viewer" | "editor" | "admin")}
+                    className="rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground focus:border-primary focus:outline-none"
+                  >
+                    <option value="viewer">Viewer</option>
+                    <option value="editor">Éditeur</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                  <Button
+                    onClick={handleInvite}
+                    disabled={inviting || !inviteEmail}
+                    className="h-9 px-5 bg-primary text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 rounded-lg"
+                  >
+                    {inviting ? "…" : "Inviter"}
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {subscription?.plan ? `Gratuit sur le plan ${subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)}` : "Gratuit sur le plan Starter"}
+                </p>
               </div>
-              <Button variant="outline"
-                onClick={() => {
-                  const link = `${window.location.origin}/invite/${workspace?.id || "xxx"}`;
-                  navigator.clipboard.writeText(link);
-                  toast.success("Lien d'invitation copié !");
-                }}
-                className="h-8 gap-1.5 text-[12px]">
-                <Copy className="h-3 w-3" />
-                + Inviter par lien
-              </Button>
+
+              {/* Members list */}
+              {loadingMembers ? (
+                <div className="flex items-center justify-center py-8">
+                  <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {members.map((m) => (
+                    <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shrink-0">
+                        {m.initials}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-medium text-foreground truncate">{m.name}</p>
+                        <p className="text-[11px] text-muted-foreground truncate">{m.email}</p>
+                      </div>
+                      <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5 shrink-0">
+                        {m.role}
+                      </span>
+                      {!m.isOwner && (
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/5 shrink-0"
+                          onClick={() => handleRemoveMember(m.id, m.name)}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
