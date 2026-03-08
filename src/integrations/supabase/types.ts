@@ -14,6 +14,71 @@ export type Database = {
   }
   public: {
     Tables: {
+      brand_books: {
+        Row: {
+          assets_count: number
+          chapters_count: number
+          country: string | null
+          created_at: string
+          id: string
+          members_count: number
+          name: string
+          primary_color: string
+          score: number
+          sector: string | null
+          share_token: string | null
+          slug: string
+          status: string
+          unresolved_comments: number
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          assets_count?: number
+          chapters_count?: number
+          country?: string | null
+          created_at?: string
+          id?: string
+          members_count?: number
+          name: string
+          primary_color?: string
+          score?: number
+          sector?: string | null
+          share_token?: string | null
+          slug: string
+          status?: string
+          unresolved_comments?: number
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          assets_count?: number
+          chapters_count?: number
+          country?: string | null
+          created_at?: string
+          id?: string
+          members_count?: number
+          name?: string
+          primary_color?: string
+          score?: number
+          sector?: string | null
+          share_token?: string | null
+          slug?: string
+          status?: string
+          unresolved_comments?: number
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_books_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
