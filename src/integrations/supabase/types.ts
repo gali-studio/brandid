@@ -679,6 +679,50 @@ export type Database = {
           },
         ]
       }
+      workspace_members: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          id: string
+          invited_by: string | null
+          invited_email: string | null
+          role: Database["public"]["Enums"]["workspace_role"]
+          updated_at: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          invited_email?: string | null
+          role?: Database["public"]["Enums"]["workspace_role"]
+          updated_at?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          invited_email?: string | null
+          role?: Database["public"]["Enums"]["workspace_role"]
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspaces: {
         Row: {
           created_at: string
@@ -713,6 +757,7 @@ export type Database = {
     Enums: {
       subscription_plan: "starter" | "pro" | "studio" | "bespoke"
       subscription_status: "active" | "trial" | "expired" | "cancelled"
+      workspace_role: "viewer" | "editor" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -842,6 +887,7 @@ export const Constants = {
     Enums: {
       subscription_plan: ["starter", "pro", "studio", "bespoke"],
       subscription_status: ["active", "trial", "expired", "cancelled"],
+      workspace_role: ["viewer", "editor", "admin"],
     },
   },
 } as const

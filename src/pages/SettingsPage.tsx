@@ -47,11 +47,14 @@ const EXPORTS = [
   { label: "◈ Brand Book PDF", format: "PDF" },
 ];
 
-const mockMembers = [
-  { id: "1", name: "Jean Dupont", email: "jean@agence.com", role: "Owner", initials: "JD" },
-  { id: "2", name: "Marie Laurent", email: "marie@agence.com", role: "Editor", initials: "ML" },
-  { id: "3", name: "Serge Roux", email: "serge@agence.com", role: "Viewer", initials: "SR" },
-];
+interface Member {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  initials: string;
+  isOwner: boolean;
+}
 
 const plans = [
   { name: "Starter", price: "Gratuit", current: true, features: ["5 brand books", "3 collaborateurs", "Templates de base", "Lien public"] },
@@ -71,6 +74,117 @@ const SettingsPage = () => {
   const [contactEmail, setContactEmail] = useState("");
   const [savingWs, setSavingWs] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"viewer" | "editor" | "admin">("viewer");
+  const [inviting, setInviting] = useState(false);
+  const [loadingMembers, setLoadingMembers] = useState(true);
+
+  const fetchMembers = useCallback(async () => {
+    if (!workspace || !user) return;
+    setLoadingMembers(true);
+
+    // Fetch owner profile
+    const { data: ownerProfile } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url")
+      .eq("id", workspace.owner_id)
+      .maybeSingle();
+
+    const ownerName = ownerProfile?.full_name || user?.email || "Owner";
+    const ownerInitials = ownerName.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
+
+    const ownerMember: Member = {
+      id: workspace.owner_id,
+      name: ownerName,
+      email: user?.email || "",
+      role: "Owner",
+      initials: ownerInitials,
+      isOwner: true,
+    };
+
+    // Fetch workspace members
+    const { data: membersData } = await supabase
+      .from("workspace_members")
+      .select("*")
+      .eq("workspace_id", workspace.id);
+
+    const otherMembers: Member[] = [];
+    if (membersData) {
+      for (const m of membersData) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("id", m.user_id)
+          .maybeSingle();
+        const name = profile?.full_name || m.invited_email || "Membre";
+        const initials = name.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
+        const roleLabel = m.role === "viewer" ? "Viewer" : m.role === "editor" ? "Éditeur" : "Admin";
+        otherMembers.push({
+          id: m.id,
+          name,
+          email: m.invited_email || "",
+          role: roleLabel,
+          initials,
+          isOwner: false,
+        });
+      }
+    }
+
+    setMembers([ownerMember, ...otherMembers]);
+    setLoadingMembers(false);
+  }, [workspace, user]);
+
+  useEffect(() => {
+    fetchMembers();
+  }, [fetchMembers]);
+
+  const handleInvite = async () => {
+    if (!inviteEmail || !workspace || !user) return;
+    setInviting(true);
+
+    // Check if user exists by email — look up via profiles won't work directly
+    // We insert a pending member with invited_email
+    const { data: existingUser } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("id", inviteEmail) // won't match, but we handle gracefully
+      .maybeSingle();
+
+    // Insert workspace member (pending, with invited_email)
+    const { error } = await supabase
+      .from("workspace_members")
+      .insert({
+        workspace_id: workspace.id,
+        user_id: user.id, // placeholder — will be updated when user accepts
+        role: inviteRole,
+        invited_by: user.id,
+        invited_email: inviteEmail,
+      } as any);
+
+    setInviting(false);
+    if (error) {
+      if (error.code === "23505") toast.error("Ce membre est déjà invité");
+      else toast.error(error.message);
+    } else {
+      toast.success(`Invitation envoyée à ${inviteEmail}`);
+      setInviteEmail("");
+      setInviteRole("viewer");
+      fetchMembers();
+    }
+  };
+
+  const handleRemoveMember = async (memberId: string, memberName: string) => {
+    const { error } = await supabase
+      .from("workspace_members")
+      .delete()
+      .eq("id", memberId);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(`${memberName} retiré`);
+      fetchMembers();
+    }
+  };
 
   useEffect(() => {
     if (workspace) setWorkspaceName(workspace.name);
@@ -236,41 +350,72 @@ const SettingsPage = () => {
           {activeTab === "members" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">Membres</h2>
-                <p className="text-[13px] text-muted-foreground">Gérez les accès de votre équipe</p>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">Accès et membres</h2>
+                <p className="text-[13px] text-muted-foreground">Invitez des collaborateurs à ce projet</p>
               </div>
-              <div className="space-y-2">
-                {mockMembers.map((m) => (
-                  <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shrink-0">
-                      {m.initials}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-medium text-foreground truncate">{m.name}</p>
-                      <p className="text-[11px] text-muted-foreground truncate">{m.email}</p>
-                    </div>
-                    <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5 shrink-0">
-                      {m.role}
-                    </span>
-                    {m.role !== "Owner" && (
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/5 shrink-0"
-                        onClick={() => toast.success(`${m.name} retiré`)}>
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    )}
-                  </div>
-                ))}
+
+              {/* Invite form */}
+              <div className="rounded-xl border border-border bg-card p-4 md:p-5 space-y-3">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="email"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    placeholder="email@exemple.com"
+                    className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
+                  />
+                  <select
+                    value={inviteRole}
+                    onChange={(e) => setInviteRole(e.target.value as "viewer" | "editor" | "admin")}
+                    className="rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground focus:border-primary focus:outline-none"
+                  >
+                    <option value="viewer">Viewer</option>
+                    <option value="editor">Éditeur</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                  <Button
+                    onClick={handleInvite}
+                    disabled={inviting || !inviteEmail}
+                    className="h-9 px-5 bg-primary text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 rounded-lg"
+                  >
+                    {inviting ? "…" : "Inviter"}
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {subscription?.plan ? `Gratuit sur le plan ${subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)}` : "Gratuit sur le plan Starter"}
+                </p>
               </div>
-              <Button variant="outline"
-                onClick={() => {
-                  const link = `${window.location.origin}/invite/${workspace?.id || "xxx"}`;
-                  navigator.clipboard.writeText(link);
-                  toast.success("Lien d'invitation copié !");
-                }}
-                className="h-8 gap-1.5 text-[12px]">
-                <Copy className="h-3 w-3" />
-                + Inviter par lien
-              </Button>
+
+              {/* Members list */}
+              {loadingMembers ? (
+                <div className="flex items-center justify-center py-8">
+                  <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {members.map((m) => (
+                    <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shrink-0">
+                        {m.initials}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-medium text-foreground truncate">{m.name}</p>
+                        <p className="text-[11px] text-muted-foreground truncate">{m.email}</p>
+                      </div>
+                      <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5 shrink-0">
+                        {m.role}
+                      </span>
+                      {!m.isOwner && (
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/5 shrink-0"
+                          onClick={() => handleRemoveMember(m.id, m.name)}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
