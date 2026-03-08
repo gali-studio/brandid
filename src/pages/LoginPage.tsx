@@ -1,98 +1,93 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Eye, EyeOff } from "lucide-react";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import AuthLayout from "@/components/auth/AuthLayout";
+
+const inputClass =
+  "w-full rounded-lg border border-border bg-card px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
+const labelClass =
+  "block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5";
 
 const LoginPage = () => {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPw, setShowPw] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!email || !password) return;
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      navigate("/dashboard");
+    }
+  };
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Enter") handleSubmit();
+  };
 
   return (
-    <div className="flex min-h-screen">
-      {/* Left - Form */}
-      <div className="flex w-full flex-col justify-center px-8 lg:w-1/2 lg:px-16">
-        <div className="mx-auto w-full max-w-sm animate-slideUp">
-          <Link to="/" className="mb-8 flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-              <span className="font-display text-sm font-bold text-primary-foreground">B</span>
-            </div>
-            <span className="font-display text-lg font-bold text-foreground">
-              Brand<span className="text-primary">Id</span>
-            </span>
-          </Link>
+    <AuthLayout>
+      <h1
+        style={{
+          fontFamily: "'Instrument Sans', sans-serif",
+          fontWeight: 700,
+          fontSize: 24,
+          letterSpacing: "-0.01em",
+          color: "#0A0A0A",
+        }}
+      >
+        Connexion
+      </h1>
+      <p className="mt-1 text-[13px] text-muted-foreground">
+        Accédez à votre espace de travail
+      </p>
 
-          <h1 className="font-display text-2xl font-bold text-foreground">Bon retour 👋</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Connectez-vous pour accéder à vos projets
-          </p>
-
-          <form className="mt-8 space-y-4" onSubmit={(e) => e.preventDefault()}>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="vous@entreprise.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Mot de passe</Label>
-                <button className="text-xs text-primary hover:underline">Oublié ?</button>
-              </div>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPw ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPw(!showPw)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            <Button type="submit" variant="premium" className="w-full">
-              Se connecter
-            </Button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            Pas encore de compte ?{" "}
-            <Link to="/register" className="text-primary hover:underline">
-              Créer un compte
-            </Link>
-          </p>
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <div>
+          <label className={labelClass}>Email</label>
+          <input
+            type="email"
+            className={inputClass}
+            placeholder="vous@agence.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={handleKeyDown}
+          />
         </div>
-      </div>
-
-      {/* Right - Visual */}
-      <div className="hidden lg:flex lg:w-1/2 items-center justify-center bg-secondary/30 border-l border-border">
-        <div className="text-center animate-fadeIn px-12">
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10">
-            <span className="font-display text-3xl font-bold text-primary">B</span>
-          </div>
-          <h2 className="font-display text-2xl font-bold text-foreground">
-            Gérez vos marques<br />en un seul endroit
-          </h2>
-          <p className="mt-3 text-sm text-muted-foreground max-w-xs mx-auto">
-            Créez, partagez et maintenez l'identité visuelle de toutes vos marques avec BrandId.
-          </p>
+        <div>
+          <label className={labelClass}>Mot de passe</label>
+          <input
+            type="password"
+            className={inputClass}
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onKeyDown={handleKeyDown}
+          />
         </div>
-      </div>
-    </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-lg bg-primary px-4 py-[9px] text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+        >
+          {loading ? "Connexion…" : "Se connecter →"}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-[13px] text-muted-foreground">
+        Pas encore de compte ?{" "}
+        <Link to="/register" className="font-medium text-primary hover:underline">
+          S'inscrire
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 
