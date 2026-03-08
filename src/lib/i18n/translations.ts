@@ -358,6 +358,8 @@ export const translations = {
       footer: "© 2026 BrandId. Tous droits réservés.",
       login: "Connexion",
       register: "Commencer",
+      showcase_title: "Ils nous font confiance",
+      showcase_sub: "Des identités de marque créées avec BrandId",
     },
   },
   en: {
@@ -719,6 +721,8 @@ export const translations = {
       footer: "© 2026 BrandId. All rights reserved.",
       login: "Sign in",
       register: "Get started",
+      showcase_title: "They trust us",
+      showcase_sub: "Brand identities crafted with BrandId",
     },
   },
 } as const;
