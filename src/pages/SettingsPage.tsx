@@ -360,7 +360,7 @@ const SettingsPage = () => {
                   <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="h-9 text-[13px]" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[12px]">Email de contact</Label>
+                  <Label className="text-[12px]">{t("contact_email")}</Label>
                   <Input value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} type="email" className="h-9 text-[13px]" />
                 </div>
                 <Button onClick={handleSaveWorkspace} disabled={savingWs} className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90">
