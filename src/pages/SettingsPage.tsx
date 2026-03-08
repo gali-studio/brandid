@@ -502,7 +502,7 @@ const SettingsPage = () => {
                   <Button className="h-8 gap-1.5 text-[12px] bg-foreground text-background hover:bg-foreground/90 w-full sm:w-auto"
                     onClick={() => handleUpgradePlan("studio")}>
                     <Sparkles className="h-3 w-3" />
-                    Passer au Studio — 22 000 FCFA/mois
+                    {t("upgrade_studio")} — 22 000 FCFA/mois
                   </Button>
                 )}
               </div>
