@@ -253,50 +253,81 @@ const SettingsPage = () => {
               <div className="rounded-xl border border-border bg-card p-4 md:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div>
-                    <p className="text-[14px] font-semibold text-foreground">Plan Starter</p>
-                    <p className="text-[12px] text-muted-foreground">Gratuit — 5 projets max</p>
+                    <p className="text-[14px] font-semibold text-foreground">
+                      Plan {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : "Starter"}
+                    </p>
+                    <p className="text-[12px] text-muted-foreground">
+                      {subscription?.plan === "pro" ? "8 000 FCFA/mois" : subscription?.plan === "studio" ? "22 000 FCFA/mois" : subscription?.plan === "bespoke" ? "Sur devis" : "Gratuit"} — {subscription?.max_projects ?? 5} projets max
+                    </p>
+                    {subscription?.status === "trial" && subscription?.trial_ends_at && (
+                      <p className="text-[11px] text-primary font-medium mt-0.5">
+                        Essai gratuit jusqu'au {new Date(subscription.trial_ends_at).toLocaleDateString("fr-FR")}
+                      </p>
+                    )}
                   </div>
-                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground self-start">
-                    Actuel
+                  <span className={cn(
+                    "rounded-full px-2.5 py-0.5 text-[10px] font-semibold self-start",
+                    subscription?.status === "active" || subscription?.status === "trial"
+                      ? "bg-[hsl(142_72%_36%/0.1)] text-[hsl(142,72%,36%)]"
+                      : "bg-secondary text-muted-foreground"
+                  )}>
+                    {subscription?.status === "active" ? "Actif" : subscription?.status === "trial" ? "Essai" : "Actuel"}
                   </span>
                 </div>
                 <div className="mb-3">
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
-                    <span>2 / 5 projets utilisés</span>
-                    <span>40%</span>
+                    <span>Usage projets</span>
+                    <span>{subscription?.max_projects ?? 5} max</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-border overflow-hidden">
-                    <div className="h-full rounded-full bg-primary" style={{ width: "40%" }} />
+                    <div className="h-full rounded-full bg-primary" style={{ width: "20%" }} />
                   </div>
                 </div>
-                <Button className="h-8 gap-1.5 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
-                  onClick={() => toast("Ouverture de la page de mise à niveau…")}>
-                  <Sparkles className="h-3 w-3" />
-                  Passer au Pro — 8 000 FCFA/mois
-                </Button>
+                {(!subscription || subscription.plan === "starter") && (
+                  <Button className="h-8 gap-1.5 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
+                    onClick={() => handleUpgradePlan("pro")}>
+                    <Sparkles className="h-3 w-3" />
+                    Passer au Pro — 8 000 FCFA/mois
+                  </Button>
+                )}
+                {subscription?.plan === "pro" && (
+                  <Button className="h-8 gap-1.5 text-[12px] bg-foreground text-background hover:bg-foreground/90 w-full sm:w-auto"
+                    onClick={() => handleUpgradePlan("studio")}>
+                    <Sparkles className="h-3 w-3" />
+                    Passer au Studio — 22 000 FCFA/mois
+                  </Button>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:grid-cols-4">
-                {plans.map((plan) => (
-                  <div key={plan.name}
-                    className={cn(
-                      "rounded-xl border p-4 transition-all",
-                      plan.name === "Pro"
-                        ? "border-primary shadow-[0_4px_16px_hsl(24_100%_50%/0.12)]"
-                        : "border-border bg-card"
-                    )}>
-                    <p className="text-[13px] font-bold text-foreground mb-0.5">{plan.name}</p>
-                    <p className="text-[11px] text-muted-foreground mb-3">{plan.price}</p>
-                    <ul className="space-y-1.5">
-                      {plan.features.map((f) => (
-                        <li key={f} className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
-                          <div className="h-1 w-1 rounded-full bg-primary mt-1.5 shrink-0" />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                {plans.map((plan) => {
+                  const isCurrent = subscription?.plan === plan.name.toLowerCase();
+                  return (
+                    <div key={plan.name}
+                      className={cn(
+                        "rounded-xl border p-4 transition-all",
+                        isCurrent
+                          ? "border-primary shadow-[0_4px_16px_hsl(24_100%_50%/0.12)] bg-accent/30"
+                          : plan.name === "Pro"
+                            ? "border-primary/50"
+                            : "border-border bg-card"
+                      )}>
+                      <div className="flex items-center justify-between mb-0.5">
+                        <p className="text-[13px] font-bold text-foreground">{plan.name}</p>
+                        {isCurrent && <span className="text-[9px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">Actuel</span>}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground mb-3">{plan.price}</p>
+                      <ul className="space-y-1.5">
+                        {plan.features.map((f) => (
+                          <li key={f} className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
+                            <div className="h-1 w-1 rounded-full bg-primary mt-1.5 shrink-0" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
