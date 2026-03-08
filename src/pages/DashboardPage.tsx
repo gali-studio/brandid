@@ -14,8 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Plus, FolderOpen, TrendingUp, CheckCircle, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const DashboardPage = () => {
+  usePageMeta({ title: "Dashboard", robots: "noindex, nofollow" });
   const navigate = useNavigate();
   const { user, workspace } = useUser();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
