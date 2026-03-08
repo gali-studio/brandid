@@ -20,6 +20,7 @@ import SettingsPage from "./pages/SettingsPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import PricingPage from "./pages/PricingPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import AcceptInvitePage from "./pages/AcceptInvitePage";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
@@ -40,6 +41,7 @@ const App = () => (
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
               <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
               <Route path="/brand/new" element={<ProtectedRoute><BrandWizardPage /></ProtectedRoute>} />
               <Route path="/brand/:slug" element={<ProtectedRoute><BrandViewerPage /></ProtectedRoute>} />

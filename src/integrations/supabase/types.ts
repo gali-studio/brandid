@@ -684,9 +684,11 @@ export type Database = {
           accepted_at: string | null
           created_at: string
           id: string
+          invitation_token: string | null
           invited_by: string | null
           invited_email: string | null
           role: Database["public"]["Enums"]["workspace_role"]
+          status: string
           updated_at: string
           user_id: string
           workspace_id: string
@@ -695,9 +697,11 @@ export type Database = {
           accepted_at?: string | null
           created_at?: string
           id?: string
+          invitation_token?: string | null
           invited_by?: string | null
           invited_email?: string | null
           role?: Database["public"]["Enums"]["workspace_role"]
+          status?: string
           updated_at?: string
           user_id: string
           workspace_id: string
@@ -706,9 +710,11 @@ export type Database = {
           accepted_at?: string | null
           created_at?: string
           id?: string
+          invitation_token?: string | null
           invited_by?: string | null
           invited_email?: string | null
           role?: Database["public"]["Enums"]["workspace_role"]
+          status?: string
           updated_at?: string
           user_id?: string
           workspace_id?: string
