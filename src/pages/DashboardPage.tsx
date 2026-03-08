@@ -11,7 +11,7 @@ import ProjectCard, { type Project } from "@/components/dashboard/ProjectCard";
 import MetricCard from "@/components/dashboard/MetricCard";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
 import { Button } from "@/components/ui/button";
-import { Plus, FolderOpen, TrendingUp, CheckCircle, MessageCircle } from "lucide-react";
+import { Plus, FolderOpen, TrendingUp, CheckCircle, MessageCircle, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -28,6 +28,7 @@ const DashboardPage = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showMobileMembers, setShowMobileMembers] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -86,26 +87,44 @@ const DashboardPage = () => {
       <div className="flex flex-1 overflow-hidden">
         <DashboardSidebar onUpgrade={() => setUpgradeOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">
+        <main className="flex-1 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 animate-slideUp">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 animate-slideUp">
             <div>
               <h1 className="text-[20px] sm:text-[22px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
                 {t("title")}
               </h1>
               <p className="text-[12px] sm:text-[13px] text-muted-foreground">{t("subtitle")}</p>
             </div>
-            <Button
-              onClick={() => navigate("/brand/new")}
-              className="h-9 gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
-            >
-              <Plus className="h-4 w-4" />
-              {t("new_brand")}
-            </Button>
+            <div className="flex items-center gap-2">
+              {/* Mobile members toggle */}
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-9 w-9 lg:hidden"
+                onClick={() => setShowMobileMembers(!showMobileMembers)}
+              >
+                <Users className="h-4 w-4" />
+              </Button>
+              <Button
+                onClick={() => navigate("/brand/new")}
+                className="h-9 gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-initial btn-press"
+              >
+                <Plus className="h-4 w-4" />
+                {t("new_brand")}
+              </Button>
+            </div>
           </div>
 
+          {/* Mobile members panel */}
+          {showMobileMembers && (
+            <div className="lg:hidden mb-4 rounded-xl border border-border bg-card p-3 animate-slideUp">
+              <DashboardRightPanel inline />
+            </div>
+          )}
+
           {/* Metrics */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
             <MetricCard icon={FolderOpen} label={t("active_projects")} value={activeCount} href="/dashboard" />
             <MetricCard icon={TrendingUp} label={t("avg_score")} value={`${avgScore}%`} href="/dashboard" />
             <MetricCard icon={CheckCircle} label={t("published")} value={publishedCount} href="/dashboard" />
@@ -113,7 +132,7 @@ const DashboardPage = () => {
           </div>
 
           {/* Projects grid */}
-          <div className="mb-6">
+          <div className="mb-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[15px] font-semibold text-foreground">{t("projects")}</h2>
               <span className="text-[11px] text-muted-foreground">{projects.length} {t("projects_count")}</span>
@@ -129,13 +148,13 @@ const DashboardPage = () => {
                 <p className="text-[12px] text-muted-foreground mb-4">{t("no_projects_sub")}</p>
                 <Button
                   onClick={() => navigate("/brand/new")}
-                  className="h-8 gap-1.5 rounded-lg bg-primary px-4 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90"
+                  className="h-8 gap-1.5 rounded-lg bg-primary px-4 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90 btn-press"
                 >
                   <Plus className="h-3.5 w-3.5" /> {t("new_project")}
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 {projects.map((p, i) => (
                   <div key={p.id} style={{ animationDelay: `${i * 60}ms` }}>
                     <ProjectCard
@@ -150,7 +169,7 @@ const DashboardPage = () => {
           </div>
 
           {/* Activity */}
-          <div className="rounded-xl border border-border bg-card p-4 md:p-5">
+          <div className="rounded-xl border border-border bg-card p-3.5 sm:p-5">
             <ActivityFeed />
           </div>
         </main>
