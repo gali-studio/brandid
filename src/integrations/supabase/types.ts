@@ -79,6 +79,41 @@ export type Database = {
           },
         ]
       }
+      chapters: {
+        Row: {
+          brand_book_id: string
+          created_at: string
+          id: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          brand_book_id: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          brand_book_id?: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chapters_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: false
+            referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
