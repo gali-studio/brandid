@@ -623,6 +623,62 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          features: Json
+          id: string
+          max_collaborators: number
+          max_projects: number
+          plan: Database["public"]["Enums"]["subscription_plan"]
+          status: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at: string | null
+          updated_at: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          features?: Json
+          id?: string
+          max_collaborators?: number
+          max_projects?: number
+          plan?: Database["public"]["Enums"]["subscription_plan"]
+          status?: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          features?: Json
+          id?: string
+          max_collaborators?: number
+          max_projects?: number
+          plan?: Database["public"]["Enums"]["subscription_plan"]
+          status?: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspaces: {
         Row: {
           created_at: string
@@ -655,7 +711,8 @@ export type Database = {
       calc_brand_score: { Args: { p_brand_book_id: string }; Returns: number }
     }
     Enums: {
-      [_ in never]: never
+      subscription_plan: "starter" | "pro" | "studio" | "bespoke"
+      subscription_status: "active" | "trial" | "expired" | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -782,6 +839,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      subscription_plan: ["starter", "pro", "studio", "bespoke"],
+      subscription_status: ["active", "trial", "expired", "cancelled"],
+    },
   },
 } as const
