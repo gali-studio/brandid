@@ -5,6 +5,8 @@ import { Bell, Plus, Settings, LogOut, LayoutDashboard, Gem, CreditCard, Menu, X
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/hooks/useUser";
 import { supabase } from "@/integrations/supabase/client";
+import { useT } from "@/lib/i18n/LanguageContext";
+import LanguageSwitch from "@/components/shared/LanguageSwitch";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
