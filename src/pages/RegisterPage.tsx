@@ -12,6 +12,8 @@ const labelClass =
 
 const RegisterPage = () => {
   usePageMeta({ title: "Inscription", robots: "noindex, nofollow" });
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get("redirect");
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [workspace, setWorkspace] = useState("");
