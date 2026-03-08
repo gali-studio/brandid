@@ -15,6 +15,7 @@ import { Plus, FolderOpen, TrendingUp, CheckCircle, MessageCircle } from "lucide
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { useT } from "@/lib/i18n/LanguageContext";
 
 const DashboardPage = () => {
   usePageMeta({ title: "Dashboard", robots: "noindex, nofollow" });
