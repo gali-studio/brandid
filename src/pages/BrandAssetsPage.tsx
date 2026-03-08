@@ -5,11 +5,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   ArrowLeft, Download, Link2, BarChart3, Upload, Copy,
-  Check, AlertTriangle, TrendingUp,
+  Check, AlertTriangle, TrendingUp, CalendarIcon, RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import RenewalModal from "@/components/dashboard/RenewalModal";
 
 interface Asset {
   id: string;
