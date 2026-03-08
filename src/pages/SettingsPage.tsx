@@ -205,7 +205,7 @@ const SettingsPage = () => {
       .eq("id", memberId);
     if (error) toast.error(error.message);
     else {
-      toast.success(`${memberName} retiré`);
+      toast.success(`${memberName} ${t("removed")}`);
       fetchMembers();
     }
   };
