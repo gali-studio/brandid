@@ -6,6 +6,7 @@ import ViewerTopBar from "@/components/viewer/ViewerTopBar";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
 import PublishPanel from "@/components/viewer/PublishPanel";
+import PresentationMode from "@/components/viewer/PresentationMode";
 import { ChapterHeader, SectionBlock, getChapterIcon } from "@/components/viewer/SectionContent";
 import type { ChapterWithSections, SectionData } from "@/components/viewer/SectionContent";
 import type { ValidationStatus } from "@/components/viewer/SectionStatusBadge";
