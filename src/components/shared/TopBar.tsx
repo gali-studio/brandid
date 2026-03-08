@@ -184,7 +184,7 @@ function timeAgo(date: string) {
                   </div>
                   {notifications.length === 0 ? (
                     <div className="p-4 text-center">
-                      <p className="text-[12px] text-muted-foreground">Aucune notification</p>
+                      <p className="text-[12px] text-muted-foreground">{t("no_notifications")}</p>
                     </div>
                   ) : (
                     notifications.map((n) => (
