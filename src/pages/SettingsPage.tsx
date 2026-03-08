@@ -54,6 +54,7 @@ interface Member {
   role: string;
   initials: string;
   isOwner: boolean;
+  status?: string;
 }
 
 const plans = [
