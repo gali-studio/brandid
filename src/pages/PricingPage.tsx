@@ -114,19 +114,19 @@ const PricingPage = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[920px] px-6 py-10 md:py-16">
+      <main className="mx-auto max-w-[920px] px-4 md:px-6 py-8 md:py-16">
         {/* Header */}
-        <div className="text-center mb-10 animate-slideUp">
-          <h1 className="text-[28px] md:text-[32px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
+        <div className="text-center mb-8 md:mb-10 animate-slideUp">
+          <h1 className="text-[24px] sm:text-[28px] md:text-[32px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
             Plans simples, sans surprise
           </h1>
-          <p className="mt-2 text-[14px] md:text-[15px] text-muted-foreground">
+          <p className="mt-2 text-[13px] md:text-[15px] text-muted-foreground">
             Paiement en FCFA · Wave · Orange Money · MTN MoMo · Carte bancaire
           </p>
         </div>
 
         {/* Plans grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12 md:mb-16">
           {plans.map((plan, i) => (
             <div
               key={plan.name}
@@ -183,22 +183,22 @@ const PricingPage = () => {
         </div>
 
         {/* Contact section */}
-        <div className="text-center animate-slideUp border-t border-border pt-10">
-          <h2 className="text-[20px] font-bold text-foreground mb-2">Questions ?</h2>
+        <div className="text-center animate-slideUp border-t border-border pt-8 md:pt-10">
+          <h2 className="text-[18px] md:text-[20px] font-bold text-foreground mb-2">Questions ?</h2>
           <p className="text-[13px] text-muted-foreground mb-5 max-w-[400px] mx-auto">
             Notre équipe est disponible pour vous accompagner dans le choix du plan adapté à vos besoins.
           </p>
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button
               variant="outline"
               onClick={() => window.location.href = "mailto:hello@brandid.io"}
-              className="h-9 gap-1.5 text-[13px]"
+              className="h-9 gap-1.5 text-[13px] w-full sm:w-auto"
             >
               <Mail className="h-3.5 w-3.5" />
               Nous écrire
             </Button>
             <Link to="/register">
-              <Button className="h-9 gap-1.5 text-[13px] bg-primary text-primary-foreground hover:bg-primary/90">
+              <Button className="h-9 gap-1.5 text-[13px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto">
                 Commencer gratuitement
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>

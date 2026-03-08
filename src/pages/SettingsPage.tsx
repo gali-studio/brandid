@@ -73,12 +73,8 @@ const SettingsPage = () => {
   const [showApiKey, setShowApiKey] = useState(false);
 
   useEffect(() => {
-    if (workspace) {
-      setWorkspaceName(workspace.name);
-    }
-    if (user?.email) {
-      setContactEmail(user.email);
-    }
+    if (workspace) setWorkspaceName(workspace.name);
+    if (user?.email) setContactEmail(user.email);
   }, [workspace, user]);
 
   const handleSaveWorkspace = async () => {
@@ -129,9 +125,31 @@ const SettingsPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <TopBar />
-      <div className="grid" style={{ gridTemplateColumns: "220px 1fr", height: "calc(100vh - 52px)" }}>
-        {/* Sidebar */}
-        <nav className="border-r border-border bg-card p-3 space-y-1 overflow-y-auto">
+
+      {/* Mobile tab bar */}
+      <div className="md:hidden border-b border-border bg-card overflow-x-auto">
+        <div className="flex px-2 py-1.5 gap-1 min-w-max">
+          {settingsTabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                "flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium whitespace-nowrap transition-colors",
+                activeTab === tab.id
+                  ? "bg-secondary text-foreground font-semibold"
+                  : "text-muted-foreground"
+              )}
+            >
+              <tab.icon className="h-3.5 w-3.5" />
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex" style={{ height: "calc(100vh - 52px)" }}>
+        {/* Desktop sidebar */}
+        <nav className="hidden md:flex w-[220px] shrink-0 flex-col border-r border-border bg-card p-3 space-y-1 overflow-y-auto">
           {settingsTabs.map((tab) => (
             <button
               key={tab.id}
@@ -159,7 +177,7 @@ const SettingsPage = () => {
         </nav>
 
         {/* Content */}
-        <main className="overflow-y-auto p-6 max-w-3xl">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 md:max-w-3xl">
           {/* WORKSPACE */}
           {activeTab === "workspace" && (
             <div className="animate-slideUp space-y-6">
@@ -167,29 +185,16 @@ const SettingsPage = () => {
                 <h2 className="text-[18px] font-bold text-foreground mb-1">Workspace</h2>
                 <p className="text-[13px] text-muted-foreground">Paramètres généraux de votre espace de travail</p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+              <div className="rounded-xl border border-border bg-card p-4 md:p-6 space-y-4">
                 <div className="space-y-2">
                   <Label className="text-[12px]">Nom du workspace</Label>
-                  <Input
-                    value={workspaceName}
-                    onChange={(e) => setWorkspaceName(e.target.value)}
-                    className="h-9 text-[13px]"
-                  />
+                  <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="h-9 text-[13px]" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[12px]">Email de contact</Label>
-                  <Input
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    type="email"
-                    className="h-9 text-[13px]"
-                  />
+                  <Input value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} type="email" className="h-9 text-[13px]" />
                 </div>
-                <Button
-                  onClick={handleSaveWorkspace}
-                  disabled={savingWs}
-                  className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90"
-                >
+                <Button onClick={handleSaveWorkspace} disabled={savingWs} className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90">
                   {savingWs ? "Enregistrement…" : "Enregistrer"}
                 </Button>
               </div>
@@ -206,38 +211,32 @@ const SettingsPage = () => {
               <div className="space-y-2">
                 {mockMembers.map((m) => (
                   <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shrink-0">
                       {m.initials}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-medium text-foreground">{m.name}</p>
-                      <p className="text-[11px] text-muted-foreground">{m.email}</p>
+                      <p className="text-[13px] font-medium text-foreground truncate">{m.name}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">{m.email}</p>
                     </div>
-                    <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5">
+                    <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5 shrink-0">
                       {m.role}
                     </span>
                     {m.role !== "Owner" && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-destructive hover:bg-destructive/5"
-                        onClick={() => toast.success(`${m.name} retiré`)}
-                      >
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/5 shrink-0"
+                        onClick={() => toast.success(`${m.name} retiré`)}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     )}
                   </div>
                 ))}
               </div>
-              <Button
-                variant="outline"
+              <Button variant="outline"
                 onClick={() => {
                   const link = `${window.location.origin}/invite/${workspace?.id || "xxx"}`;
                   navigator.clipboard.writeText(link);
                   toast.success("Lien d'invitation copié !");
                 }}
-                className="h-8 gap-1.5 text-[12px]"
-              >
+                className="h-8 gap-1.5 text-[12px]">
                 <Copy className="h-3 w-3" />
                 + Inviter par lien
               </Button>
@@ -251,15 +250,13 @@ const SettingsPage = () => {
                 <h2 className="text-[18px] font-bold text-foreground mb-1">Abonnement</h2>
                 <p className="text-[13px] text-muted-foreground">Gérez votre plan et votre facturation</p>
               </div>
-
-              {/* Current plan */}
-              <div className="rounded-xl border border-border bg-card p-5">
-                <div className="flex items-center justify-between mb-3">
+              <div className="rounded-xl border border-border bg-card p-4 md:p-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div>
                     <p className="text-[14px] font-semibold text-foreground">Plan Starter</p>
                     <p className="text-[12px] text-muted-foreground">Gratuit — 5 projets max</p>
                   </div>
-                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground self-start">
                     Actuel
                   </span>
                 </div>
@@ -272,27 +269,22 @@ const SettingsPage = () => {
                     <div className="h-full rounded-full bg-primary" style={{ width: "40%" }} />
                   </div>
                 </div>
-                <Button
-                  className="h-8 gap-1.5 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90"
-                  onClick={() => toast("Ouverture de la page de mise à niveau…")}
-                >
+                <Button className="h-8 gap-1.5 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
+                  onClick={() => toast("Ouverture de la page de mise à niveau…")}>
                   <Sparkles className="h-3 w-3" />
                   Passer au Pro — 8 000 FCFA/mois
                 </Button>
               </div>
 
-              {/* Plans table */}
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:grid-cols-4">
                 {plans.map((plan) => (
-                  <div
-                    key={plan.name}
+                  <div key={plan.name}
                     className={cn(
                       "rounded-xl border p-4 transition-all",
                       plan.name === "Pro"
                         ? "border-primary shadow-[0_4px_16px_hsl(24_100%_50%/0.12)]"
                         : "border-border bg-card"
-                    )}
-                  >
+                    )}>
                     <p className="text-[13px] font-bold text-foreground mb-0.5">{plan.name}</p>
                     <p className="text-[11px] text-muted-foreground mb-3">{plan.price}</p>
                     <ul className="space-y-1.5">
@@ -318,26 +310,28 @@ const SettingsPage = () => {
               </div>
               <div className="space-y-3">
                 {integrations.map((integ) => (
-                  <div key={integ.id} className="rounded-xl border border-border bg-card p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl flex items-center justify-center text-[20px]" style={{ backgroundColor: integ.color + "15" }}>
-                        {integ.emoji}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="text-[13px] font-semibold text-foreground">{integ.name}</p>
-                          {integ.tier === "pro" && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-bold text-accent-foreground">Pro</span>}
+                  <div key={integ.id} className="rounded-xl border border-border bg-card p-3 md:p-4">
+                    <div className="flex items-start sm:items-center gap-3 flex-col sm:flex-row">
+                      <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <div className="h-10 w-10 rounded-xl flex items-center justify-center text-[20px] shrink-0" style={{ backgroundColor: integ.color + "15" }}>
+                          {integ.emoji}
                         </div>
-                        <p className="text-[11px] text-muted-foreground">{integ.description}</p>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="text-[13px] font-semibold text-foreground">{integ.name}</p>
+                            {integ.tier === "pro" && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-bold text-accent-foreground">Pro</span>}
+                          </div>
+                          <p className="text-[11px] text-muted-foreground">{integ.description}</p>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
                         {integ.connected && <span className="text-[10px] font-medium text-success">● Connecté</span>}
                         {integ.connected ? (
-                          <button onClick={() => handleDisconnect(integ.id)} className="rounded-lg bg-secondary px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary/80 transition-colors">
+                          <button onClick={() => handleDisconnect(integ.id)} className="rounded-lg bg-secondary px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary/80 transition-colors flex-1 sm:flex-none">
                             Déconnecter
                           </button>
                         ) : (
-                          <button onClick={() => handleConnect(integ.id)} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:opacity-90" style={{ backgroundColor: integ.color }}>
+                          <button onClick={() => handleConnect(integ.id)} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:opacity-90 flex-1 sm:flex-none" style={{ backgroundColor: integ.color }}>
                             Connecter
                           </button>
                         )}
@@ -365,16 +359,13 @@ const SettingsPage = () => {
                 ))}
               </div>
 
-              {/* Exports */}
               <div>
                 <h3 className="text-[15px] font-semibold text-foreground mb-3">Exports</h3>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {EXPORTS.map((exp) => (
-                    <button
-                      key={exp.format}
+                    <button key={exp.format}
                       onClick={() => toast(`${exp.format} en cours de génération…`)}
-                      className="rounded-xl border border-border bg-card p-3 flex items-center gap-2 text-[12px] font-medium text-foreground hover:bg-secondary/50 transition-colors"
-                    >
+                      className="rounded-xl border border-border bg-card p-3 flex items-center gap-2 text-[12px] font-medium text-foreground hover:bg-secondary/50 transition-colors">
                       <Download className="h-4 w-4 text-muted-foreground" />
                       {exp.label}
                     </button>
@@ -391,10 +382,8 @@ const SettingsPage = () => {
                 <h2 className="text-[18px] font-bold text-foreground mb-1">API</h2>
                 <p className="text-[13px] text-muted-foreground">Accédez à BrandId via l'API REST</p>
               </div>
-
-              {/* Plan gate for non-Studio */}
-              <div className="relative rounded-xl border border-border bg-card p-6 overflow-hidden">
-                <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center">
+              <div className="relative rounded-xl border border-border bg-card p-4 md:p-6 overflow-hidden">
+                <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-4 text-center">
                   <span className="text-[32px] mb-2">🔒</span>
                   <p className="text-[14px] font-semibold text-foreground mb-1">Disponible à partir du plan Studio</p>
                   <p className="text-[12px] text-muted-foreground mb-3">Accédez à l'API REST pour automatiser vos workflows.</p>
@@ -403,16 +392,11 @@ const SettingsPage = () => {
                     Passer au Studio
                   </Button>
                 </div>
-
                 <div className="space-y-4 opacity-40">
                   <div className="space-y-2">
                     <Label className="text-[12px]">Clé API</Label>
                     <div className="flex gap-2">
-                      <Input
-                        value={showApiKey ? "brid_sk_live_abc123def456ghi789jkl012" : mockApiKey}
-                        readOnly
-                        className="h-9 text-[12px] font-mono"
-                      />
+                      <Input value={showApiKey ? "brid_sk_live_abc123def456ghi789jkl012" : mockApiKey} readOnly className="h-9 text-[12px] font-mono" />
                       <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" onClick={() => setShowApiKey(!showApiKey)}>
                         {showApiKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                       </Button>
