@@ -46,27 +46,27 @@ const Index = () => {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-4xl px-4 pt-24 pb-20 text-center">
+      <section className="mx-auto max-w-4xl px-4 pt-16 sm:pt-24 pb-16 sm:pb-20 text-center">
         <div className="animate-slideUp">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary">
+          <div className="mb-5 sm:mb-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary">
             <Sparkles className="h-3.5 w-3.5" />
             Plateforme de gestion d'identité de marque
           </div>
-          <h1 className="font-display text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl lg:text-6xl">
             Créez et partagez<br />
             <span className="text-primary">l'identité de vos marques</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+          <p className="mx-auto mt-4 sm:mt-5 max-w-xl text-[14px] text-muted-foreground sm:text-lg px-2">
             BrandId vous permet de construire des brand books professionnels, de centraliser vos assets et de partager vos guidelines en un clic.
           </p>
-          <div className="mt-8 flex items-center justify-center gap-3">
-            <Link to="/register">
-              <Button variant="premium" size="lg" className="gap-2">
+          <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link to="/register" className="w-full sm:w-auto">
+              <Button variant="premium" size="lg" className="gap-2 w-full sm:w-auto">
                 Créer un compte gratuit <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link to="/dashboard">
-              <Button variant="outline" size="lg">
+            <Link to="/dashboard" className="w-full sm:w-auto">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto">
                 Voir la démo
               </Button>
             </Link>

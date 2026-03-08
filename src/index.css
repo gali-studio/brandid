@@ -189,33 +189,12 @@
   from { width: 0; }
 }
 
-/* noindex for protected pages */
-.noindex-page {
-  /* Applied via React Helmet or meta tags */
-}
-
-/* Responsive: Dashboard mobile */
+/* Responsive utilities */
 @media (max-width: 768px) {
-  /* Hide sidebars on mobile */
-  .dashboard-sidebar-desktop {
-    display: none;
-  }
-
-  /* MetricCards: 2x2 grid */
-  .metric-cards-grid {
-    grid-template-columns: 1fr 1fr !important;
-  }
-
-  /* ProjectCards: 1 column */
-  .projects-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  /* TopBar: simplified */
+  /* TopBar: hide center nav, simplify grid */
   .topbar-center-nav {
     display: none;
   }
-
   .topbar-grid {
     grid-template-columns: 1fr auto !important;
   }

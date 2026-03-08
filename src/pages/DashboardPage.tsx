@@ -25,7 +25,6 @@ const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
-  // Check for first login
   useEffect(() => {
     if (!user) return;
     const done = localStorage.getItem("brandid_onboarding_done");
@@ -85,16 +84,16 @@ const DashboardPage = () => {
 
         <main className="flex-1 overflow-y-auto p-4 md:p-6">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6 animate-slideUp">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 animate-slideUp">
             <div>
-              <h1 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
+              <h1 className="text-[20px] sm:text-[22px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
                 Dashboard
               </h1>
-              <p className="text-[13px] text-muted-foreground">Gérez toutes vos identités de marque</p>
+              <p className="text-[12px] sm:text-[13px] text-muted-foreground">Gérez toutes vos identités de marque</p>
             </div>
             <Button
               onClick={() => navigate("/brand/new")}
-              className="h-9 gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90"
+              className="h-9 gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
             >
               <Plus className="h-4 w-4" />
               Nouvelle marque
@@ -102,7 +101,7 @@ const DashboardPage = () => {
           </div>
 
           {/* Metrics */}
-          <div className="grid gap-3 mb-6 metric-cards-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
             <MetricCard icon={FolderOpen} label="Projets actifs" value={activeCount} href="/dashboard" />
             <MetricCard icon={TrendingUp} label="Score moyen" value={`${avgScore}%`} href="/dashboard" />
             <MetricCard icon={CheckCircle} label="Publiés" value={publishedCount} href="/dashboard" />
@@ -132,7 +131,7 @@ const DashboardPage = () => {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 projects-grid">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {projects.map((p, i) => (
                   <div key={p.id} style={{ animationDelay: `${i * 60}ms` }}>
                     <ProjectCard
@@ -147,7 +146,7 @@ const DashboardPage = () => {
           </div>
 
           {/* Activity */}
-          <div className="rounded-xl border border-border bg-card p-5">
+          <div className="rounded-xl border border-border bg-card p-4 md:p-5">
             <ActivityFeed />
           </div>
         </main>

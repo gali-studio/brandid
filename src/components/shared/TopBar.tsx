@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Bell, Plus, Settings, LogOut, LayoutDashboard, Gem, CreditCard } from "lucide-react";
+import { Bell, Plus, Settings, LogOut, LayoutDashboard, Gem, CreditCard, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/hooks/useUser";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,6 +42,7 @@ const TopBar = () => {
   const { user, workspace } = useUser();
   const [showNotifs, setShowNotifs] = useState(false);
   const [showAvatar, setShowAvatar] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const notifRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
@@ -50,7 +51,6 @@ const TopBar = () => {
     ? user.user_metadata.full_name.charAt(0).toUpperCase()
     : user?.email?.charAt(0).toUpperCase() ?? "U";
 
-  // Fetch notifications
   const fetchNotifs = useCallback(async () => {
     if (!user) return;
     const { data } = await supabase
@@ -72,6 +72,9 @@ const TopBar = () => {
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  // Close mobile menu on route change
+  useEffect(() => { setShowMobileMenu(false); }, [location.pathname]);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -100,155 +103,212 @@ const TopBar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-[100] h-[52px] border-b border-border bg-card">
-      <div className="grid h-full items-center px-4 topbar-grid" style={{ gridTemplateColumns: "240px 1fr 240px" }}>
-        {/* Left */}
-        <div className="flex items-center gap-2">
-          <Link to="/dashboard" className="flex items-center">
-            <span className="text-[20px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>brand</span>
-            <span className="text-[20px] font-bold text-primary" style={{ letterSpacing: "-0.01em" }}>id</span>
-          </Link>
-          {workspace && (
-            <span className="ml-2 text-[11px] text-muted-foreground truncate max-w-[120px]">{workspace.name}</span>
-          )}
-        </div>
-
-        {/* Center */}
-        <div className="flex items-center justify-center gap-1 topbar-center-nav">
-          {navItems.map((item) => {
-            const active = location.pathname === item.href || location.pathname.startsWith(item.href + "/");
-            return (
-              <button
-                key={item.href}
-                onClick={() => navigate(item.href)}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors sidebar-link-transition",
-                  active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <item.icon className="h-3.5 w-3.5" />
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Right */}
-        <div className="flex items-center justify-end gap-2">
-          {/* Notifications */}
-          <div className="relative" ref={notifRef}>
+    <>
+      <header className="sticky top-0 z-[100] h-[52px] border-b border-border bg-card">
+        <div className="flex h-full items-center justify-between px-3 md:px-4">
+          {/* Left */}
+          <div className="flex items-center gap-2">
+            {/* Mobile hamburger */}
             <button
-              onClick={() => { setShowNotifs(!showNotifs); setShowAvatar(false); }}
-              className="relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary transition-colors"
+              onClick={() => setShowMobileMenu(!showMobileMenu)}
+              className="flex md:hidden h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary transition-colors"
             >
-              <Bell className="h-4 w-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground">
-                  {unreadCount}
-                </span>
-              )}
+              {showMobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
-            {showNotifs && (
-              <div className="absolute right-0 top-10 z-50 w-80 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-right">
-                <div className="flex items-center justify-between p-3 border-b border-border">
-                  <p className="text-[12px] font-semibold text-foreground">Notifications</p>
-                  <div className="flex items-center gap-2">
-                    {unreadCount > 0 && (
-                      <button onClick={markAllRead} className="text-[10px] font-medium text-primary hover:underline">
-                        Tout lire
-                      </button>
-                    )}
-                    <button
-                      onClick={() => { navigate("/notifications"); setShowNotifs(false); }}
-                      className="text-[10px] font-medium text-muted-foreground hover:text-foreground"
-                    >
-                      Voir tout →
-                    </button>
-                  </div>
-                </div>
-                {notifications.length === 0 ? (
-                  <div className="p-4 text-center">
-                    <p className="text-[12px] text-muted-foreground">Aucune notification</p>
-                  </div>
-                ) : (
-                  notifications.map((n) => (
-                    <button
-                      key={n.id}
-                      onClick={() => handleNotifClick(n)}
-                      className={cn(
-                        "flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-secondary/50",
-                        !n.read && "bg-[hsl(24_100%_50%/0.04)]"
-                      )}
-                    >
-                      <span className="text-[14px] shrink-0">{typeIcons[n.type] || "ℹ"}</span>
-                      <div className="flex-1 min-w-0">
-                        <span className={cn("text-[12px] text-foreground block truncate", !n.read && "font-semibold")}>
-                          {n.title}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground">{timeAgo(n.created_at)}</span>
-                      </div>
-                      {!n.read && <div className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
-                    </button>
-                  ))
-                )}
-              </div>
+            <Link to="/dashboard" className="flex items-center">
+              <span className="text-[18px] md:text-[20px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>brand</span>
+              <span className="text-[18px] md:text-[20px] font-bold text-primary" style={{ letterSpacing: "-0.01em" }}>id</span>
+            </Link>
+            {workspace && (
+              <span className="hidden sm:block ml-2 text-[11px] text-muted-foreground truncate max-w-[120px]">{workspace.name}</span>
             )}
           </div>
 
-          {/* New project */}
-          <Button
-            onClick={() => navigate("/brand/new")}
-            className="h-8 gap-1.5 rounded-md bg-primary px-3 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 btn-press"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Projet
-          </Button>
-
-          {/* Avatar */}
-          <div className="relative" ref={avatarRef}>
-            <button
-              onClick={() => { setShowAvatar(!showAvatar); setShowNotifs(false); }}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
-            >
-              {initials}
-            </button>
-            {showAvatar && (
-              <div className="absolute right-0 top-9 z-50 w-48 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-right">
+          {/* Center — desktop only */}
+          <div className="hidden md:flex items-center justify-center gap-1">
+            {navItems.map((item) => {
+              const active = location.pathname === item.href || location.pathname.startsWith(item.href + "/");
+              return (
                 <button
-                  onClick={() => { navigate("/notifications"); setShowAvatar(false); }}
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
-                >
-                  <Bell className="h-3.5 w-3.5" /> Notifications
-                  {unreadCount > 0 && (
-                    <span className="ml-auto flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground">
-                      {unreadCount}
-                    </span>
+                  key={item.href}
+                  onClick={() => navigate(item.href)}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors sidebar-link-transition",
+                    active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                   )}
-                </button>
-                <button
-                  onClick={() => { navigate("/pricing"); setShowAvatar(false); }}
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
                 >
-                  <CreditCard className="h-3.5 w-3.5" /> Plans & Tarifs
+                  <item.icon className="h-3.5 w-3.5" />
+                  {item.label}
                 </button>
-                <button
-                  onClick={() => { navigate("/settings"); setShowAvatar(false); }}
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
-                >
-                  <Settings className="h-3.5 w-3.5" /> Paramètres
-                </button>
-                <button
-                  onClick={handleSignOut}
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-destructive hover:bg-destructive/5 transition-colors"
-                >
-                  <LogOut className="h-3.5 w-3.5" /> Déconnexion
-                </button>
-              </div>
-            )}
+              );
+            })}
+          </div>
+
+          {/* Right */}
+          <div className="flex items-center gap-1.5 md:gap-2">
+            {/* Notifications */}
+            <div className="relative" ref={notifRef}>
+              <button
+                onClick={() => { setShowNotifs(!showNotifs); setShowAvatar(false); }}
+                className="relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary transition-colors"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+              {showNotifs && (
+                <div className="absolute right-0 top-10 z-50 w-[calc(100vw-24px)] sm:w-80 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-right">
+                  <div className="flex items-center justify-between p-3 border-b border-border">
+                    <p className="text-[12px] font-semibold text-foreground">Notifications</p>
+                    <div className="flex items-center gap-2">
+                      {unreadCount > 0 && (
+                        <button onClick={markAllRead} className="text-[10px] font-medium text-primary hover:underline">
+                          Tout lire
+                        </button>
+                      )}
+                      <button
+                        onClick={() => { navigate("/notifications"); setShowNotifs(false); }}
+                        className="text-[10px] font-medium text-muted-foreground hover:text-foreground"
+                      >
+                        Voir tout →
+                      </button>
+                    </div>
+                  </div>
+                  {notifications.length === 0 ? (
+                    <div className="p-4 text-center">
+                      <p className="text-[12px] text-muted-foreground">Aucune notification</p>
+                    </div>
+                  ) : (
+                    notifications.map((n) => (
+                      <button
+                        key={n.id}
+                        onClick={() => handleNotifClick(n)}
+                        className={cn(
+                          "flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-secondary/50",
+                          !n.read && "bg-[hsl(24_100%_50%/0.04)]"
+                        )}
+                      >
+                        <span className="text-[14px] shrink-0">{typeIcons[n.type] || "ℹ"}</span>
+                        <div className="flex-1 min-w-0">
+                          <span className={cn("text-[12px] text-foreground block truncate", !n.read && "font-semibold")}>
+                            {n.title}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground">{timeAgo(n.created_at)}</span>
+                        </div>
+                        {!n.read && <div className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* New project — hide label on mobile */}
+            <Button
+              onClick={() => navigate("/brand/new")}
+              className="h-8 gap-1.5 rounded-md bg-primary px-2.5 md:px-3 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 btn-press"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Projet</span>
+            </Button>
+
+            {/* Avatar */}
+            <div className="relative" ref={avatarRef}>
+              <button
+                onClick={() => { setShowAvatar(!showAvatar); setShowNotifs(false); }}
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+              >
+                {initials}
+              </button>
+              {showAvatar && (
+                <div className="absolute right-0 top-9 z-50 w-48 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-right">
+                  <button
+                    onClick={() => { navigate("/notifications"); setShowAvatar(false); }}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
+                  >
+                    <Bell className="h-3.5 w-3.5" /> Notifications
+                    {unreadCount > 0 && (
+                      <span className="ml-auto flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground">
+                        {unreadCount}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    onClick={() => { navigate("/pricing"); setShowAvatar(false); }}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
+                  >
+                    <CreditCard className="h-3.5 w-3.5" /> Plans & Tarifs
+                  </button>
+                  <button
+                    onClick={() => { navigate("/settings"); setShowAvatar(false); }}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
+                  >
+                    <Settings className="h-3.5 w-3.5" /> Paramètres
+                  </button>
+                  <button
+                    onClick={handleSignOut}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-destructive hover:bg-destructive/5 transition-colors"
+                  >
+                    <LogOut className="h-3.5 w-3.5" /> Déconnexion
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Mobile slide-down menu */}
+      {showMobileMenu && (
+        <div className="fixed inset-x-0 top-[52px] z-[99] border-b border-border bg-card shadow-lg md:hidden animate-slideUp">
+          <nav className="p-3 space-y-1">
+            {navItems.map((item) => {
+              const active = location.pathname === item.href || location.pathname.startsWith(item.href + "/");
+              return (
+                <button
+                  key={item.href}
+                  onClick={() => { navigate(item.href); setShowMobileMenu(false); }}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium transition-colors",
+                    active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50"
+                  )}
+                >
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </button>
+              );
+            })}
+            <div className="pt-2 border-t border-border mt-2">
+              <button
+                onClick={() => { navigate("/pricing"); setShowMobileMenu(false); }}
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium text-muted-foreground hover:bg-secondary/50"
+              >
+                <CreditCard className="h-4 w-4" />
+                Plans & Tarifs
+              </button>
+              <button
+                onClick={() => { handleSignOut(); setShowMobileMenu(false); }}
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium text-destructive hover:bg-destructive/5"
+              >
+                <LogOut className="h-4 w-4" />
+                Déconnexion
+              </button>
+            </div>
+          </nav>
+        </div>
+      )}
+
+      {/* Backdrop */}
+      {showMobileMenu && (
+        <div
+          className="fixed inset-0 top-[52px] z-[98] bg-foreground/20 backdrop-blur-sm md:hidden"
+          onClick={() => setShowMobileMenu(false)}
+        />
+      )}
+    </>
   );
 };
 
