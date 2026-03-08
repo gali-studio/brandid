@@ -63,7 +63,7 @@ const plans = [
 const SettingsPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user, workspace } = useUser();
+  const { user, workspace, subscription } = useUser();
   const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "workspace");
   const [integrations, setIntegrations] = useState(INTEGRATIONS);
   const [fieldValues, setFieldValues] = useState<Record<string, Record<string, string>>>({});
