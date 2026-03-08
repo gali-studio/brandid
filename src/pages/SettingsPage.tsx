@@ -121,6 +121,7 @@ const SettingsPage = () => {
         const name = profile?.full_name || m.invited_email || "Membre";
         const initials = name.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
         const roleLabel = m.role === "viewer" ? "Viewer" : m.role === "editor" ? "Éditeur" : "Admin";
+        const memberStatus = (m as any).status || "pending";
         otherMembers.push({
           id: m.id,
           name,
@@ -128,6 +129,7 @@ const SettingsPage = () => {
           role: roleLabel,
           initials,
           isOwner: false,
+          status: memberStatus,
         });
       }
     }
