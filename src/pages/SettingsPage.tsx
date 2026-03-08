@@ -432,7 +432,7 @@ const SettingsPage = () => {
                       </div>
                       {m.status === "pending" && !m.isOwner && (
                         <span className="text-[9px] font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 dark:text-amber-400 dark:bg-amber-950 rounded-full px-2 py-0.5 shrink-0">
-                          En attente
+                          {t("pending")}
                         </span>
                       )}
                       <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5 shrink-0">
