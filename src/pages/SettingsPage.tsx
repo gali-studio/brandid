@@ -115,6 +115,37 @@ const SettingsPage = () => {
     setFieldValues((prev) => ({ ...prev, [integId]: { ...prev[integId], [key]: value } }));
   };
 
+  const handleUpgradePlan = async (plan: "pro" | "studio" | "bespoke") => {
+    if (!workspace || !user) return;
+    const features: Record<string, Record<string, boolean>> = {
+      pro: { cdn_links: true, analytics: true, presentation: true, version_compare: true, integrations_figma: true, integrations_canva: true, api_access: false, white_label: false },
+      studio: { cdn_links: true, analytics: true, presentation: true, version_compare: true, integrations_figma: true, integrations_canva: true, api_access: true, white_label: true },
+      bespoke: { cdn_links: true, analytics: true, presentation: true, version_compare: true, integrations_figma: true, integrations_canva: true, api_access: true, white_label: true },
+    };
+    const limits: Record<string, { projects: number; collabs: number }> = {
+      pro: { projects: 999, collabs: 5 },
+      studio: { projects: 999, collabs: 999 },
+      bespoke: { projects: 999, collabs: 999 },
+    };
+    const { error } = await supabase
+      .from("subscriptions")
+      .update({
+        plan,
+        status: plan === "pro" ? "trial" : "active",
+        trial_ends_at: plan === "pro" ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString() : null,
+        max_projects: limits[plan].projects,
+        max_collaborators: limits[plan].collabs,
+        features: features[plan],
+        updated_at: new Date().toISOString(),
+      } as any)
+      .eq("workspace_id", workspace.id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(`Plan mis à jour vers ${plan.charAt(0).toUpperCase() + plan.slice(1)} ✓`);
+      window.location.reload();
+    }
+  };
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     navigate("/login");
