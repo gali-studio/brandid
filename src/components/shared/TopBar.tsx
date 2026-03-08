@@ -178,7 +178,7 @@ function timeAgo(date: string) {
                         onClick={() => { navigate("/notifications"); setShowNotifs(false); }}
                         className="text-[10px] font-medium text-muted-foreground hover:text-foreground"
                       >
-                        Voir tout →
+                        {t("view_all")}
                       </button>
                     </div>
                   </div>
