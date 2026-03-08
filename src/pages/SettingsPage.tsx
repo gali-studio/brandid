@@ -462,7 +462,7 @@ const SettingsPage = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div>
                     <p className="text-[14px] font-semibold text-foreground">
-                      Plan {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : "Starter"}
+                      {t("plan_label")} {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : "Starter"}
                     </p>
                     <p className="text-[12px] text-muted-foreground">
                       {subscription?.plan === "pro" ? "8 000 FCFA/mois" : subscription?.plan === "studio" ? "22 000 FCFA/mois" : subscription?.plan === "bespoke" ? "Sur devis" : "Gratuit"} — {subscription?.max_projects ?? 5} projets max
