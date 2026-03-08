@@ -469,7 +469,7 @@ const SettingsPage = () => {
                     </p>
                     {subscription?.status === "trial" && subscription?.trial_ends_at && (
                       <p className="text-[11px] text-primary font-medium mt-0.5">
-                        Essai gratuit jusqu'au {new Date(subscription.trial_ends_at).toLocaleDateString("fr-FR")}
+                        {t("free_trial")} {new Date(subscription.trial_ends_at).toLocaleDateString("fr-FR")}
                       </p>
                     )}
                   </div>
