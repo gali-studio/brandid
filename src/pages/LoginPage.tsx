@@ -46,7 +46,7 @@ const LoginPage = () => {
     if (error) {
       toast.error(error.message);
     } else {
-      navigate("/dashboard");
+      navigate(redirect || "/dashboard");
     }
   };
 

@@ -53,7 +53,7 @@ const RegisterPage = () => {
 
     setLoading(false);
     toast.success("Vérifiez votre email pour confirmer votre compte.");
-    navigate("/login");
+    navigate(redirect || "/login");
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {
