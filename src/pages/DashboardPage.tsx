@@ -70,7 +70,7 @@ const DashboardPage = () => {
       <div className="flex flex-1 overflow-hidden">
         <DashboardSidebar onUpgrade={() => setUpgradeOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-6 animate-slideUp">
             <div>
