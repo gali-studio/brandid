@@ -164,7 +164,7 @@ const SettingsPage = () => {
 
     if (error) {
       setInviting(false);
-      if (error.code === "23505") toast.error("Ce membre est déjà invité");
+      if (error.code === "23505") toast.error(t("already_invited"));
       else toast.error(error.message);
       return;
     }
