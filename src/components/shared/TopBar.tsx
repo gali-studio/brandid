@@ -217,7 +217,7 @@ function timeAgo(date: string) {
               className="h-8 gap-1.5 rounded-md bg-primary px-2.5 md:px-3 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 btn-press"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Projet</span>
+              <span className="hidden sm:inline">{t("new_project")}</span>
             </Button>
 
             {/* Avatar */}
