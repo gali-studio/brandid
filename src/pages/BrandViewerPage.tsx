@@ -158,6 +158,22 @@ const BrandViewerPage = () => {
 
   return (
     <div className="flex h-screen flex-col bg-background overflow-hidden">
+      {/* Mobile editor gate */}
+      <div className="editor-mobile-gate hidden flex-col items-center justify-center h-screen p-6 bg-background">
+        <div className="w-full max-w-[340px] rounded-xl border border-brand-border bg-accent p-6 text-center">
+          <span className="text-[32px]">🖥</span>
+          <p className="mt-3 text-[14px] font-semibold text-foreground">BrandId editor fonctionne mieux sur desktop.</p>
+          <p className="mt-1 text-[12px] text-muted-foreground">Utilisez un ordinateur pour éditer votre charte graphique.</p>
+          <button
+            onClick={() => navigate("/dashboard")}
+            className="mt-4 text-[12px] text-primary font-medium hover:underline"
+          >
+            Retour au dashboard
+          </button>
+        </div>
+      </div>
+
+      <div className="editor-desktop-content flex flex-col h-screen overflow-hidden">
       <ViewerTopBar
         slug={slug!}
         projectName={bb.name}
