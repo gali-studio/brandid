@@ -13,6 +13,8 @@ const labelClass =
 
 const LoginPage = () => {
   usePageMeta({ title: "Connexion", robots: "noindex, nofollow" });
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get("redirect");
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
