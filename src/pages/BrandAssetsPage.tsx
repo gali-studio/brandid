@@ -377,6 +377,29 @@ const BrandAssetsPage = () => {
         asset={renewAsset}
         onUpdated={fetchData}
       />
+
+      {compareAsset && (
+        <VersionSlider
+          assetName={compareAsset.name}
+          oldVersion={{
+            label: "v1",
+            date: format(new Date(compareAsset.created_at), "dd MMM yyyy", { locale: fr }),
+            size: formatSize(compareAsset.size_bytes),
+            uploader: "Équipe",
+            color: bb.primary_color,
+          }}
+          newVersion={{
+            label: "v2",
+            date: format(new Date(), "dd MMM yyyy", { locale: fr }),
+            size: formatSize(compareAsset.size_bytes),
+            uploader: "Équipe",
+            color: bb.primary_color,
+          }}
+          onClose={() => setCompareAsset(null)}
+          onRestore={() => { toast.success("Version restaurée"); setCompareAsset(null); }}
+          onKeep={() => { toast.success("Version actuelle conservée"); setCompareAsset(null); }}
+        />
+      )}
     </div>
   );
 };
