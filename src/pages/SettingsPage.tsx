@@ -618,22 +618,22 @@ const SettingsPage = () => {
           {activeTab === "api" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">API</h2>
-                <p className="text-[13px] text-muted-foreground">Accédez à BrandId via l'API REST</p>
+                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("api_title")}</h2>
+                <p className="text-[13px] text-muted-foreground">{t("api_sub")}</p>
               </div>
               <div className="relative rounded-xl border border-border bg-card p-4 md:p-6 overflow-hidden">
                 <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-4 text-center">
                   <span className="text-[32px] mb-2">🔒</span>
-                  <p className="text-[14px] font-semibold text-foreground mb-1">Disponible à partir du plan Studio</p>
-                  <p className="text-[12px] text-muted-foreground mb-3">Accédez à l'API REST pour automatiser vos workflows.</p>
+                  <p className="text-[14px] font-semibold text-foreground mb-1">{t("api_locked")}</p>
+                  <p className="text-[12px] text-muted-foreground mb-3">{t("api_locked_sub")}</p>
                   <Button className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90">
                     <Sparkles className="h-3 w-3 mr-1.5" />
-                    Passer au Studio
+                    {t("upgrade_studio")}
                   </Button>
                 </div>
                 <div className="space-y-4 opacity-40">
                   <div className="space-y-2">
-                    <Label className="text-[12px]">Clé API</Label>
+                    <Label className="text-[12px]">{t("api_key")}</Label>
                     <div className="flex gap-2">
                       <Input value={showApiKey ? "brid_sk_live_abc123def456ghi789jkl012" : mockApiKey} readOnly className="h-9 text-[12px] font-mono" />
                       <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" onClick={() => setShowApiKey(!showApiKey)}>
@@ -643,11 +643,11 @@ const SettingsPage = () => {
                   </div>
                   <Button variant="outline" className="h-8 gap-1.5 text-[12px]">
                     <RefreshCw className="h-3 w-3" />
-                    Régénérer
+                    {t("api_regenerate")}
                   </Button>
                   <div className="space-y-2">
-                    <Label className="text-[12px]">Webhooks configurés</Label>
-                    <p className="text-[12px] text-muted-foreground">Aucun webhook configuré.</p>
+                    <Label className="text-[12px]">{t("api_webhooks")}</Label>
+                    <p className="text-[12px] text-muted-foreground">{t("api_no_webhooks")}</p>
                   </div>
                 </div>
               </div>
