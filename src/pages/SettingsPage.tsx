@@ -364,7 +364,7 @@ const SettingsPage = () => {
                   <Input value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} type="email" className="h-9 text-[13px]" />
                 </div>
                 <Button onClick={handleSaveWorkspace} disabled={savingWs} className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90">
-                  {savingWs ? "Enregistrement…" : "Enregistrer"}
+                  {savingWs ? t("saving") : t("save")}
                 </Button>
               </div>
             </div>
