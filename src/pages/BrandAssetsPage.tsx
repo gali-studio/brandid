@@ -5,11 +5,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   ArrowLeft, Download, Link2, BarChart3, Upload, Copy,
-  Check, AlertTriangle, TrendingUp,
+  Check, AlertTriangle, TrendingUp, CalendarIcon, RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import RenewalModal from "@/components/dashboard/RenewalModal";
 
 interface Asset {
   id: string;
@@ -49,6 +54,7 @@ const BrandAssetsPage = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("Tous");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [renewAsset, setRenewAsset] = useState<Asset | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!workspace) return;
@@ -308,6 +314,47 @@ const BrandAssetsPage = () => {
                         <span className="text-[9px] text-muted-foreground">{asset.hits} vues</span>
                       )}
                     </div>
+                    {/* Expiration row */}
+                    <div className="flex items-center gap-1 mt-1.5">
+                      {asset.expires_at && !expired ? (
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-info/15 px-1.5 py-0.5 text-[9px] font-medium text-info">
+                          📅 Expire le {format(new Date(asset.expires_at), "dd MMM yyyy", { locale: fr })}
+                        </span>
+                      ) : null}
+                      {expired && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setRenewAsset(asset); }}
+                          className="h-5 px-1.5 gap-0.5 text-[9px] text-primary hover:text-primary/80"
+                        >
+                          <RefreshCw className="h-2.5 w-2.5" /> Renouveler
+                        </Button>
+                      )}
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            <CalendarIcon className="h-3 w-3" />
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={asset.expires_at ? new Date(asset.expires_at) : undefined}
+                            onSelect={async (date) => {
+                              if (!date) return;
+                              await supabase.from("assets").update({ expires_at: date.toISOString() } as any).eq("id", asset.id);
+                              toast.success("Date d'expiration mise à jour ✓");
+                              fetchData();
+                            }}
+                            className="p-3 pointer-events-auto"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
                   </div>
                 </div>
               );
@@ -315,6 +362,13 @@ const BrandAssetsPage = () => {
           </div>
         )}
       </main>
+
+      <RenewalModal
+        open={!!renewAsset}
+        onClose={() => setRenewAsset(null)}
+        asset={renewAsset}
+        onUpdated={fetchData}
+      />
     </div>
   );
 };

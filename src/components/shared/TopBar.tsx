@@ -47,7 +47,7 @@ const TopBar = () => {
 
   return (
     <header className="sticky top-0 z-[100] h-[52px] border-b border-border bg-card">
-      <div className="grid h-full items-center px-4" style={{ gridTemplateColumns: "240px 1fr 240px" }}>
+      <div className="grid h-full items-center px-4 topbar-grid" style={{ gridTemplateColumns: "240px 1fr 240px" }}>
         {/* Left – Logo + workspace */}
         <div className="flex items-center gap-2">
           <Link to="/dashboard" className="flex items-center">
@@ -66,7 +66,7 @@ const TopBar = () => {
         </div>
 
         {/* Center – Nav */}
-        <div className="flex items-center justify-center gap-1">
+        <div className="flex items-center justify-center gap-1 topbar-center-nav">
           {navItems.map((item) => {
             const active = location.pathname === item.href || location.pathname.startsWith(item.href + "/");
             return (

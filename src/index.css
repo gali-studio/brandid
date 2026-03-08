@@ -119,3 +119,119 @@
   0%, 100% { box-shadow: 0 0 0 0 hsl(24 100% 50% / 0.3); }
   50% { box-shadow: 0 0 20px 4px hsl(24 100% 50% / 0.15); }
 }
+
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes toastSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Utility animation classes */
+.animate-slideInLeft {
+  animation: slideInLeft 0.3s ease-out;
+}
+
+.animate-toastSlideUp {
+  animation: toastSlideUp 0.3s ease;
+}
+
+/* Micro-interactions */
+@layer utilities {
+  /* Primary button press */
+  .btn-press:active {
+    transform: scale(0.97);
+    transition: transform 0.1s ease;
+  }
+
+  /* Project card hover */
+  .card-hover {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px hsl(24 100% 50% / 0.08);
+  }
+
+  /* Score bar animate on mount */
+  .score-bar-animate {
+    animation: scoreBarGrow 0.6s ease-out forwards;
+  }
+
+  /* Copy button success state */
+  .copy-success {
+    color: hsl(var(--success));
+    transition: color 0.15s ease;
+  }
+
+  /* Status badge approved pulse */
+  .badge-pulse-approved {
+    animation: pulseGlow 1.5s infinite;
+  }
+
+  /* Upload dropzone dragover */
+  .dropzone-active {
+    border-color: hsl(var(--primary)) !important;
+    background-color: hsl(var(--accent)) !important;
+    transition: all 0.15s ease;
+  }
+
+  /* Sidebar link bg transition */
+  .sidebar-link-transition {
+    transition: background-color 0.1s ease;
+  }
+}
+
+@keyframes scoreBarGrow {
+  from { width: 0; }
+}
+
+/* noindex for protected pages */
+.noindex-page {
+  /* Applied via React Helmet or meta tags */
+}
+
+/* Responsive: Dashboard mobile */
+@media (max-width: 768px) {
+  /* Hide sidebars on mobile */
+  .dashboard-sidebar-desktop {
+    display: none;
+  }
+
+  /* MetricCards: 2x2 grid */
+  .metric-cards-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  /* ProjectCards: 1 column */
+  .projects-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* TopBar: simplified */
+  .topbar-center-nav {
+    display: none;
+  }
+
+  .topbar-grid {
+    grid-template-columns: 1fr auto !important;
+  }
+}
+
+/* Editor mobile message */
+@media (max-width: 768px) {
+  .editor-mobile-gate {
+    display: flex !important;
+  }
+  .editor-desktop-content {
+    display: none !important;
+  }
+}
+@media (min-width: 769px) {
+  .editor-mobile-gate {
+    display: none !important;
+  }
+}

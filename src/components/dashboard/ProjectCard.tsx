@@ -34,7 +34,7 @@ const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
 
   return (
     <Link to={`/brand/${project.slug}`} className="block group">
-      <div className="relative rounded-xl border border-border bg-card overflow-hidden transition-all duration-150 hover:border-primary hover:shadow-[0_4px_16px_rgba(255,102,0,0.08)] animate-slideUp">
+      <div className="relative rounded-xl border border-border bg-card overflow-hidden card-hover animate-slideUp">
         {/* Color band */}
         <div className="h-[3px]" style={{ backgroundColor: project.primary_color }} />
 
