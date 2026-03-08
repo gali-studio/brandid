@@ -27,11 +27,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Language switch — fixed top-right */}
-      <div className="fixed top-4 right-4 z-50">
-        <LanguageSwitch size="md" />
-      </div>
-
       {/* Nav */}
       <header className="border-b border-border bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
@@ -43,13 +38,14 @@ const Index = () => {
               Brand<span className="text-primary">Id</span>
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Link to="/login">
               <Button variant="ghost" size="sm">{t("login")}</Button>
             </Link>
             <Link to="/register">
               <Button variant="premium" size="sm">{t("register")}</Button>
             </Link>
+            <LanguageSwitch size="sm" />
           </div>
         </div>
       </header>
