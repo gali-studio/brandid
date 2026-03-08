@@ -351,8 +351,8 @@ const SettingsPage = () => {
           {activeTab === "workspace" && (
             <div className="animate-slideUp space-y-6">
               <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">Workspace</h2>
-                <p className="text-[13px] text-muted-foreground">Paramètres généraux de votre espace de travail</p>
+              <h2 className="text-[18px] font-bold text-foreground mb-1">{t("workspace_tab")}</h2>
+                <p className="text-[13px] text-muted-foreground">{t("workspace_settings_sub")}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-4 md:p-6 space-y-4">
                 <div className="space-y-2">
