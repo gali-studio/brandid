@@ -17,6 +17,7 @@ import BrandCdnLinksPage from "./pages/BrandCdnLinksPage";
 import PublicViewerPage from "./pages/PublicViewerPage";
 import SettingsPage from "./pages/SettingsPage";
 import NotFound from "./pages/NotFound";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
