@@ -89,7 +89,7 @@ const DashboardPage = () => {
           </div>
 
           {/* Metrics */}
-          <div className="grid gap-3 mb-6" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
+          <div className="grid gap-3 mb-6 metric-cards-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
             <MetricCard icon={FolderOpen} label="Projets actifs" value={activeCount} href="/dashboard" />
             <MetricCard icon={TrendingUp} label="Score moyen" value={`${avgScore}%`} href="/dashboard" />
             <MetricCard icon={CheckCircle} label="Publiés" value={publishedCount} href="/dashboard" />
