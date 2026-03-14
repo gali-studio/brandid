@@ -50,7 +50,7 @@ interface InvitedMember {
 
 const BrandWizardPage = () => {
   const navigate = useNavigate();
-  const { workspace } = useUser();
+  const { workspace, loading: userLoading } = useUser();
   const [step, setStep] = useState(0);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [creating, setCreating] = useState(false);
