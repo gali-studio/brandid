@@ -28,15 +28,27 @@ export const useUser = () => {
   const [loading, setLoading] = useState(true);
 
   const fetchWorkspaceAndSub = async (userId: string) => {
-    // Fetch workspace
+    // 1. Fetch workspace as owner
     let { data: ws } = await supabase
       .from("workspaces")
       .select("*")
       .eq("owner_id", userId)
+      .order("created_at", { ascending: true })
       .limit(1)
       .maybeSingle();
 
-    // Auto-create workspace if none exists
+    // 2. If not owner, check as member
+    if (!ws) {
+      const { data: member } = await supabase
+        .from("workspace_members")
+        .select("workspace_id, workspaces(*)")
+        .eq("user_id", userId)
+        .limit(1)
+        .maybeSingle();
+      ws = (member as any)?.workspaces ?? null;
+    }
+
+    // 3. Auto-create workspace as last resort
     if (!ws) {
       const { data: profile } = await supabase
         .from("profiles")
@@ -44,10 +56,12 @@ export const useUser = () => {
         .eq("id", userId)
         .maybeSingle();
 
-      const name = profile?.full_name ? `${profile.full_name}'s Workspace` : "Mon Workspace";
+      const wsName = profile?.full_name
+        ? `Agence de ${profile.full_name.split(" ")[0]}`
+        : "Mon Workspace";
       const { data: newWs } = await supabase
         .from("workspaces")
-        .insert({ owner_id: userId, name })
+        .insert({ owner_id: userId, name: wsName })
         .select()
         .single();
       ws = newWs;

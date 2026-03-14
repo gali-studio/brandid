@@ -43,14 +43,26 @@ const RegisterPage = () => {
       return;
     }
 
-    // Create workspace if provided
-    if (workspace && data.user) {
+    // Auto-create workspace for new user
+    if (data.user) {
+      const workspaceName = workspace.trim() || `Agence de ${name.split(" ")[0]}`;
       const { error: wsError } = await supabase
         .from("workspaces")
-        .insert({ name: workspace, owner_id: data.user.id });
+        .insert({ name: workspaceName, owner_id: data.user.id });
       if (wsError) {
-        toast.error(wsError.message);
+        // Ignore duplicate (user already has a workspace from a previous attempt)
+        if (!wsError.message.includes("duplicate")) {
+          toast.error("Erreur création workspace : " + wsError.message);
+          setLoading(false);
+          return;
+        }
       }
+
+      // Upsert profile
+      await supabase.from("profiles").upsert({
+        id: data.user.id,
+        full_name: name,
+      });
     }
 
     setLoading(false);

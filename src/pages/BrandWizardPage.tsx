@@ -190,6 +190,38 @@ const BrandWizardPage = () => {
   const inputClass = "w-full rounded-lg border border-border bg-background px-3 py-[9px] text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none";
   const labelClass = "block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5";
 
+  // Loading state
+  if (userLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-muted">
+        <div className="space-y-4 w-[320px]">
+          <div className="h-4 w-3/4 rounded bg-border animate-pulse" />
+          <div className="h-4 w-full rounded bg-border animate-pulse" />
+          <div className="h-4 w-1/2 rounded bg-border animate-pulse" />
+        </div>
+      </div>
+    );
+  }
+
+  // Error state — no workspace found even after auto-create
+  if (!userLoading && !workspace) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-muted">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center max-w-sm">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive text-2xl">⚠️</div>
+          <h2 className="text-[18px] font-bold text-foreground mb-1">Workspace non trouvé</h2>
+          <p className="text-[13px] text-muted-foreground mb-4">Votre espace de travail n'a pas pu être chargé.</p>
+          <div className="flex gap-2 justify-center">
+            <Button onClick={() => window.location.reload()} variant="outline" className="text-[12px]">Réessayer</Button>
+            <Button asChild className="text-[12px]">
+              <a href="mailto:support@brandid.io">Contacter le support</a>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-screen flex-col bg-muted overflow-hidden">
       {/* Header */}
