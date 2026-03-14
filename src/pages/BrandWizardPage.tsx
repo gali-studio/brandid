@@ -120,7 +120,7 @@ const BrandWizardPage = () => {
     const { data: bb, error } = await supabase
       .from("brand_books")
       .insert({
-        workspace_id: workspace.id,
+        workspace_id: ws.id,
         name,
         slug,
         primary_color: color,
