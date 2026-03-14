@@ -90,7 +90,31 @@ const BrandWizardPage = () => {
   };
 
   const handleCreate = async () => {
-    if (!workspace) { toast.error("Workspace introuvable"); return; }
+    let ws = workspace;
+    if (!ws) {
+      // Retry: fetch or auto-create workspace
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      if (!currentUser) { toast.error("Veuillez vous connecter"); return; }
+
+      let { data: fetchedWs } = await supabase
+        .from("workspaces")
+        .select("*")
+        .eq("owner_id", currentUser.id)
+        .limit(1)
+        .maybeSingle();
+
+      if (!fetchedWs) {
+        const { data: newWs } = await supabase
+          .from("workspaces")
+          .insert({ owner_id: currentUser.id, name: "Mon Workspace" })
+          .select()
+          .single();
+        fetchedWs = newWs;
+      }
+
+      ws = fetchedWs;
+      if (!ws) { toast.error("Impossible de créer le workspace"); return; }
+    }
     setCreating(true);
 
     const { data: bb, error } = await supabase
