@@ -461,8 +461,19 @@ const BrandWizardPage = () => {
                   disabled={creating}
                   className="h-9 gap-1.5 rounded-lg bg-foreground px-5 text-[13px] font-semibold text-background hover:bg-foreground/90 disabled:opacity-60"
                 >
-                  <Check className="h-3.5 w-3.5" />
-                  {creating ? "Création…" : "Créer le projet BrandId →"}
+                  {creating ? (
+                    <>
+                      <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" strokeDasharray="60" strokeLinecap="round" />
+                      </svg>
+                      Création en cours…
+                    </>
+                  ) : (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      Créer le projet BrandId →
+                    </>
+                  )}
                 </Button>
               )}
             </div>
