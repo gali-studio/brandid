@@ -70,6 +70,7 @@ interface SectionBlockProps {
   chapterLabel: string;
   primaryColor: string;
   projectName: string;
+  canEdit?: boolean;
   onStatusChange: (sectionId: string, newStatus: ValidationStatus) => void;
   onOpenComments?: (sectionId: string) => void;
 }
