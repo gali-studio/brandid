@@ -72,7 +72,8 @@ const BrandWizardPage = () => {
   const [members, setMembers] = useState<InvitedMember[]>([]);
 
   const template = templates.find((t) => t.id === selectedTemplate)!;
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const slug = (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "projet")
+    + "-" + Math.random().toString(36).slice(2, 6);
 
   const canNext = [
     name.trim() !== "" && client.trim() !== "",
@@ -90,31 +91,43 @@ const BrandWizardPage = () => {
   };
 
   const handleCreate = async () => {
-    let ws = workspace;
-    if (!ws) {
-      // Retry: fetch or auto-create workspace
-      const { data: { user: currentUser } } = await supabase.auth.getUser();
-      if (!currentUser) { toast.error("Veuillez vous connecter"); return; }
+    // Re-verify workspace exists directly from DB
+    const { data: { user: currentUser } } = await supabase.auth.getUser();
+    if (!currentUser) { toast.error("Veuillez vous connecter"); navigate("/login"); return; }
 
-      let { data: fetchedWs } = await supabase
-        .from("workspaces")
-        .select("*")
-        .eq("owner_id", currentUser.id)
+    let { data: ws } = await supabase
+      .from("workspaces")
+      .select("*")
+      .eq("owner_id", currentUser.id)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    // Fallback: check as member
+    if (!ws) {
+      const { data: member } = await supabase
+        .from("workspace_members")
+        .select("workspace_id, workspaces(*)")
+        .eq("user_id", currentUser.id)
         .limit(1)
         .maybeSingle();
-
-      if (!fetchedWs) {
-        const { data: newWs } = await supabase
-          .from("workspaces")
-          .insert({ owner_id: currentUser.id, name: "Mon Workspace" })
-          .select()
-          .single();
-        fetchedWs = newWs;
-      }
-
-      ws = fetchedWs;
-      if (!ws) { toast.error("Impossible de créer le workspace"); return; }
+      ws = (member as any)?.workspaces ?? null;
     }
+
+    // Last resort: create workspace
+    if (!ws) {
+      const { data: newWs, error: wsErr } = await supabase
+        .from("workspaces")
+        .insert({ owner_id: currentUser.id, name: "Mon Workspace" })
+        .select()
+        .single();
+      if (wsErr || !newWs) {
+        toast.error("Workspace introuvable. Rechargez la page.");
+        return;
+      }
+      ws = newWs;
+    }
+
     setCreating(true);
 
     const { data: bb, error } = await supabase
@@ -183,8 +196,8 @@ const BrandWizardPage = () => {
       await supabase.from("sections").insert(sectionsToInsert as any);
     }
 
-    toast.success("Projet créé !");
-    navigate(`/brand/${slug}`);
+    toast.success(`✓ "${name}" créé avec succès — Bienvenue dans BrandId`);
+    navigate(`/brand/${(bb as any).slug}`);
   };
 
   const inputClass = "w-full rounded-lg border border-border bg-background px-3 py-[9px] text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none";
