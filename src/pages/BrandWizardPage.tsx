@@ -196,8 +196,8 @@ const BrandWizardPage = () => {
       await supabase.from("sections").insert(sectionsToInsert as any);
     }
 
-    toast.success("Projet créé !");
-    navigate(`/brand/${slug}`);
+    toast.success(`✓ "${name}" créé avec succès — Bienvenue dans BrandId`);
+    navigate(`/brand/${(bb as any).slug}`);
   };
 
   const inputClass = "w-full rounded-lg border border-border bg-background px-3 py-[9px] text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none";
