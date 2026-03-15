@@ -531,6 +531,41 @@ export type Database = {
           },
         ]
       }
+      section_blocks: {
+        Row: {
+          block_type: string
+          content: Json
+          created_at: string
+          id: string
+          position: number
+          section_id: string
+        }
+        Insert: {
+          block_type?: string
+          content?: Json
+          created_at?: string
+          id?: string
+          position?: number
+          section_id: string
+        }
+        Update: {
+          block_type?: string
+          content?: Json
+          created_at?: string
+          id?: string
+          position?: number
+          section_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "section_blocks_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sections: {
         Row: {
           chapter_id: string
