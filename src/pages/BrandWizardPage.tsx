@@ -72,7 +72,8 @@ const BrandWizardPage = () => {
   const [members, setMembers] = useState<InvitedMember[]>([]);
 
   const template = templates.find((t) => t.id === selectedTemplate)!;
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const slug = (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "projet")
+    + "-" + Math.random().toString(36).slice(2, 6);
 
   const canNext = [
     name.trim() !== "" && client.trim() !== "",
