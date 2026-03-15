@@ -43,31 +43,41 @@ const RegisterPage = () => {
       return;
     }
 
-    // Auto-create workspace for new user
+    // Auto-create workspace + profile for new user
     if (data.user) {
-      const workspaceName = workspace.trim() || `Agence de ${name.split(" ")[0]}`;
-      const { error: wsError } = await supabase
-        .from("workspaces")
-        .insert({ name: workspaceName, owner_id: data.user.id });
-      if (wsError) {
-        // Ignore duplicate (user already has a workspace from a previous attempt)
-        if (!wsError.message.includes("duplicate")) {
-          toast.error("Erreur création workspace : " + wsError.message);
-          setLoading(false);
-          return;
-        }
-      }
+      const workspaceName =
+        workspace.trim() || `Agence de ${name.split(" ")[0]}`;
 
-      // Upsert profile
+      // Upsert profile first (trigger may have created it already)
       await supabase.from("profiles").upsert({
         id: data.user.id,
         full_name: name,
       });
+
+      // Create workspace — ignore duplicate if already exists
+      const { error: wsError } = await supabase
+        .from("workspaces")
+        .insert({ name: workspaceName, owner_id: data.user.id });
+
+      if (wsError && !wsError.message.includes("duplicate")) {
+        console.error("[Register] workspace creation failed:", wsError.message);
+        // Don't block — useUser fallback will handle it
+      }
     }
 
     setLoading(false);
-    toast.success(t("register_success"));
-    navigate(redirect || "/login");
+
+    // If session is active (auto-confirm), go to dashboard directly
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (session) {
+      toast.success("Bienvenue sur BrandId !");
+      navigate(redirect || "/dashboard");
+    } else {
+      toast.success(t("register_success"));
+      navigate(redirect || "/login");
+    }
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {
