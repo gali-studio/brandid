@@ -1,8 +1,5 @@
 import SectionStatusBadge, { type ValidationStatus, statusConfig } from "./SectionStatusBadge";
-import ColorsRenderer from "./renderers/ColorsRenderer";
-import LogoRenderer from "./renderers/LogoRenderer";
-import TypographyRenderer from "./renderers/TypographyRenderer";
-import DefaultRenderer from "./renderers/DefaultRenderer";
+import SectionBlockEditor from "./SectionBlockEditor";
 import { MessageCircle } from "lucide-react";
 
 interface SectionData {
