@@ -228,6 +228,7 @@ const BrandViewerPage = () => {
                     chapterLabel={ch.title}
                     primaryColor={bb.primary_color}
                     projectName={bb.name}
+                    canEdit={true}
                     onStatusChange={handleStatusChange}
                     onOpenComments={() => { setShowComments(true); setShowPublish(false); }}
                   />
