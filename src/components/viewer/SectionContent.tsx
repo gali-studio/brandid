@@ -77,28 +77,8 @@ interface SectionBlockProps {
 
 export const SectionBlock = ({
   section, chapterLabel, primaryColor, projectName,
-  onStatusChange, onOpenComments,
+  canEdit = true, onStatusChange, onOpenComments,
 }: SectionBlockProps) => {
-  const renderContent = () => {
-    const json = section.content_json || {};
-    switch (section.content_type) {
-      case "colors":
-        return <ColorsRenderer colors={json.colors || [
-          { name: "Primary", hex: primaryColor, type: "Principale" },
-          { name: "Secondary", hex: "#1E293B", type: "Secondaire" },
-          { name: "Accent", hex: "#3B82F6", type: "Accent" },
-          { name: "Success", hex: "#22C55E", type: "Validation" },
-          { name: "Background", hex: "#F9FAFB", type: "Fond" },
-        ]} />;
-      case "logo":
-        return <LogoRenderer primaryColor={primaryColor} projectName={projectName} />;
-      case "typography":
-        return <TypographyRenderer fontName={json.fontName} />;
-      default:
-        return <DefaultRenderer text={json.text} />;
-    }
-  };
-
   return (
     <section data-sid={section.id} className="px-12 py-10 border-b border-secondary">
       {/* Header */}
@@ -126,8 +106,8 @@ export const SectionBlock = ({
         </div>
       </div>
 
-      {/* Content */}
-      {renderContent()}
+      {/* Block editor */}
+      <SectionBlockEditor sectionId={section.id} canEdit={canEdit} />
     </section>
   );
 };
