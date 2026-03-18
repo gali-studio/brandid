@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Menu, X, Download, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import usePageMeta from "@/hooks/usePageMeta";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 // ─── Types ────────────────────────────────────────────────────
 interface PublicationConfig {
