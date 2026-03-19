@@ -22,6 +22,16 @@ import NotificationsPage from "./pages/NotificationsPage";
 import PricingPage from "./pages/PricingPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AcceptInvitePage from "./pages/AcceptInvitePage";
+import FeaturesPage from "./pages/FeaturesPage";
+import ChangelogPage from "./pages/ChangelogPage";
+import RoadmapPage from "./pages/RoadmapPage";
+import DocumentationPage from "./pages/DocumentationPage";
+import TemplatesPage from "./pages/TemplatesPage";
+import BlogPage from "./pages/BlogPage";
+import HelpPage from "./pages/HelpPage";
+import CguPage from "./pages/CguPage";
+import PrivacyPage from "./pages/PrivacyPage";
+import LegalPage from "./pages/LegalPage";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
@@ -38,19 +48,31 @@ const App = () => (
             <BrowserRouter>
               <TrackingScripts />
               <Routes>
+                {/* Public pages */}
                 <Route path="/" element={<Index />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/fonctionnalites" element={<FeaturesPage />} />
+                <Route path="/changelog" element={<ChangelogPage />} />
+                <Route path="/roadmap" element={<RoadmapPage />} />
+                <Route path="/documentation" element={<DocumentationPage />} />
+                <Route path="/templates" element={<TemplatesPage />} />
+                <Route path="/blog" element={<BlogPage />} />
+                <Route path="/aide" element={<HelpPage />} />
+                <Route path="/cgu" element={<CguPage />} />
+                <Route path="/confidentialite" element={<PrivacyPage />} />
+                <Route path="/mentions-legales" element={<LegalPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
+                <Route path="/p/:token" element={<PublicViewerPage />} />
+                {/* Protected pages */}
                 <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
                 <Route path="/brand/new" element={<ProtectedRoute><BrandWizardPage /></ProtectedRoute>} />
                 <Route path="/brand/:slug" element={<ProtectedRoute><BrandViewerPage /></ProtectedRoute>} />
                 <Route path="/brand/:slug/assets" element={<ProtectedRoute><BrandAssetsPage /></ProtectedRoute>} />
                 <Route path="/brand/:slug/analytics" element={<ProtectedRoute><BrandAnalyticsPage /></ProtectedRoute>} />
                 <Route path="/brand/:slug/cdn-links" element={<ProtectedRoute><BrandCdnLinksPage /></ProtectedRoute>} />
-                <Route path="/p/:token" element={<PublicViewerPage />} />
                 <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
                 <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
