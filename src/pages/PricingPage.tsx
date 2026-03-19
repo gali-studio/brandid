@@ -1,230 +1,190 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { Check, ArrowRight, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PricingJsonLd } from "@/components/shared/PricingJsonLd";
-import { useT } from "@/lib/i18n/LanguageContext";
-import LanguageSwitch from "@/components/shared/LanguageSwitch";
+import PublicNavbar from "@/components/shared/PublicNavbar";
+import Footer from "@/components/shared/Footer";
 
 const PricingPage = () => {
   const navigate = useNavigate();
-  const t = useT("pricing");
+  const [billing, setBilling] = useState<"m" | "a">("m");
 
   usePageMeta({
-    title: "Plans BrandId — Tarifs FCFA",
-    description: "Comparez les plans Starter, Pro et Studio de BrandId. Tarifs en FCFA pour les agences africaines.",
+    title: "Tarifs — BrandId",
+    description: "Comparez les plans Starter, Pro et Studio de BrandId. Tarification simple et transparente.",
     robots: "index, follow",
   });
 
-  const plans = [
-    {
-      name: t("starter_name"),
-      price: t("starter_price"),
-      period: "",
-      description: t("starter_desc"),
-      color: "hsl(var(--border))",
-      recommended: false,
-      features: [
-        `5 ${t("feature_books")}`,
-        t("feature_members_3"),
-        t("feature_templates"),
-        t("feature_comments"),
-        t("feature_public_link"),
-        t("feature_email_support"),
-      ],
-      cta: t("cta_free"),
-      ctaAction: "register",
-    },
-    {
-      name: t("pro_name"),
-      price: t("pro_price"),
-      period: t("pro_period"),
-      description: t("pro_desc"),
-      color: "hsl(var(--primary))",
-      recommended: true,
-      features: [
-        t("feature_books_unlimited"),
-        t("feature_members_5"),
-        t("feature_cdn"),
-        t("feature_analytics"),
-        t("feature_presentation"),
-        t("feature_versions"),
-        t("feature_figma_canva"),
-        t("feature_expirations"),
-      ],
-      cta: t("cta_upgrade"),
-      ctaAction: "upgrade-pro",
-    },
-    {
-      name: t("studio_name"),
-      price: t("studio_price"),
-      period: t("studio_period"),
-      description: t("studio_desc"),
-      color: "#7C3AED",
-      recommended: false,
-      features: [
-        t("feature_all_pro"),
-        t("feature_members_unlimited"),
-        t("feature_api"),
-        t("feature_whitelabel"),
-        t("feature_adobe"),
-        t("feature_priority_support"),
-      ],
-      cta: t("cta_contact"),
-      ctaAction: "contact",
-    },
-    {
-      name: t("bespoke_name"),
-      price: t("bespoke_price"),
-      period: "",
-      description: t("bespoke_desc"),
-      color: "hsl(var(--foreground))",
-      recommended: false,
-      features: [
-        t("feature_all_studio"),
-        t("feature_sla"),
-        t("feature_onboarding"),
-        t("feature_custom_dev"),
-        t("feature_sso"),
-      ],
-      cta: t("cta_contact"),
-      ctaAction: "contact",
-    },
-  ];
-
-  const handleCta = (action: string) => {
-    if (action === "register") navigate("/register");
-    else if (action === "upgrade-pro") navigate("/register");
-    else if (action === "contact") window.location.href = "mailto:hello@brandid.io";
-  };
+  const proPrice = billing === "m" ? "10 €" : "6 €";
+  const proPeriod = billing === "m" ? "/mois" : "/mois · facturé annuellement";
+  const studioPrice = billing === "m" ? "22 €" : "18 €";
+  const studioPeriod = billing === "m" ? "/mois" : "/mois · facturé annuellement";
 
   return (
     <div className="min-h-screen bg-background">
       <PricingJsonLd />
-      {/* Nav */}
-      <header className="border-b border-border bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-              <span className="text-[12px] font-bold text-primary-foreground">B</span>
-            </div>
-            <span className="text-[18px] font-bold text-foreground">
-              Brand<span className="text-primary">Id</span>
-            </span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link to="/login">
-              <Button variant="ghost" size="sm">{t("login")}</Button>
-            </Link>
-            <Link to="/register">
-              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                {t("register")}
-              </Button>
-            </Link>
-            <LanguageSwitch size="sm" />
+      <PublicNavbar />
+
+      {/* Hero */}
+      <div className="bg-card border-b border-border py-14 text-center" style={{ borderBottomWidth: "0.5px" }}>
+        <div className="mx-auto max-w-[720px] px-6">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Tarifs</div>
+          <h1 className="text-[42px] font-bold text-foreground mb-4" style={{ letterSpacing: "-0.03em", lineHeight: 1.1 }}>Tarification simple et transparente</h1>
+          <p className="text-[16px] text-muted-foreground max-w-[460px] mx-auto">Sans engagement, payez par mois, annulez à tout moment.</p>
+          {/* Billing toggle */}
+          <div className="inline-flex gap-1 bg-secondary rounded-full p-1 mt-6">
+            <button
+              onClick={() => setBilling("m")}
+              className={cn("px-[18px] py-1.5 rounded-full text-[13px] font-semibold transition-colors", billing === "m" ? "bg-foreground text-background" : "text-muted-foreground")}
+            >
+              Mensuel
+            </button>
+            <button
+              onClick={() => setBilling("a")}
+              className={cn("px-[18px] py-1.5 rounded-full text-[13px] transition-colors flex items-center gap-1.5", billing === "a" ? "bg-foreground text-background font-semibold" : "text-muted-foreground")}
+            >
+              Annuel <span className="bg-primary text-primary-foreground rounded-full px-1.5 py-0.5 text-[10px] font-bold">Économies</span>
+            </button>
           </div>
         </div>
-      </header>
+      </div>
 
-      <main className="mx-auto max-w-[920px] px-4 md:px-6 py-8 md:py-16">
-        {/* Header */}
-        <div className="text-center mb-8 md:mb-10 animate-slideUp">
-          <h1 className="text-[24px] sm:text-[28px] md:text-[32px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
-            {t("title")}
-          </h1>
-          <p className="mt-2 text-[13px] md:text-[15px] text-muted-foreground">
-            {t("payment_sub")}
-          </p>
-        </div>
-
-        {/* Plans grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12 md:mb-16">
-          {plans.map((plan, i) => (
-            <div
-              key={plan.name}
-              className={cn(
-                "relative rounded-[20px] p-7 transition-all duration-150 hover:-translate-y-1 animate-slideUp",
-                plan.recommended
-                  ? "border-2 border-primary shadow-[0_8px_32px_hsl(24_100%_50%/0.12)]"
-                  : "border border-border"
-              )}
-              style={{ animationDelay: `${i * 80}ms` }}
-            >
-              {plan.recommended && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[10px] font-bold text-primary-foreground">
-                  {t("recommended")}
-                </span>
-              )}
-
-              <p className="text-[15px] font-bold text-foreground mb-1">{plan.name}</p>
-              <p className="text-[12px] text-muted-foreground mb-4">{plan.description}</p>
-
-              <div className="flex items-baseline gap-1 mb-5">
-                <span className="text-[32px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
-                  {plan.price}
-                </span>
-                {plan.period && (
-                  <span className="text-[13px] text-muted-foreground">{plan.period}</span>
-                )}
+      {/* Plans */}
+      <section className="bg-card py-16">
+        <div className="mx-auto max-w-[900px] px-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+            {/* Starter */}
+            <div className="bg-card border border-border rounded-[14px] p-6" style={{ borderWidth: "0.5px" }}>
+              <div className="inline-flex rounded-full bg-secondary text-foreground border border-border px-3 py-1 text-[12px] font-medium mb-3" style={{ borderWidth: "0.5px" }}>Gratuit pour toujours</div>
+              <div className="text-[38px] font-bold text-foreground mb-0.5">0 €</div>
+              <p className="text-[12px] text-muted-foreground">pour toujours</p>
+              <hr className="border-border my-4" style={{ borderTopWidth: "0.5px" }} />
+              <div className="flex flex-col gap-2.5 text-[14px] text-foreground mb-5">
+                <div className="flex gap-2"><span className="text-success font-bold">✓</span>2 brand books</div>
+                <div className="flex gap-2"><span className="text-success font-bold">✓</span>2 membres par workspace</div>
+                <div className="flex gap-2"><span className="text-success font-bold">✓</span>Assets Hub illimité</div>
+                <div className="flex gap-2"><span className="text-success font-bold">✓</span>Page publique partageable</div>
+                <div className="flex gap-2"><span className="text-success font-bold">✓</span>Brand Score automatique</div>
+                <div className="flex gap-2"><span className="text-border">✗</span><span className="text-muted-foreground">Live CDN Links</span></div>
+                <div className="flex gap-2"><span className="text-border">✗</span><span className="text-muted-foreground">Analytics</span></div>
               </div>
-
-              <ul className="space-y-2.5 mb-6">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-[12px] text-foreground">
-                    <Check className="h-3.5 w-3.5 text-success mt-0.5 shrink-0" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-
-              <Button
-                onClick={() => handleCta(plan.ctaAction)}
-                className={cn(
-                  "w-full h-10 text-[13px] font-semibold",
-                  plan.recommended
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                    : plan.ctaAction === "contact"
-                      ? "bg-foreground text-background hover:bg-foreground/90"
-                      : "bg-secondary text-foreground hover:bg-secondary/80"
-                )}
-              >
-                {plan.cta}
-              </Button>
+              <button onClick={() => navigate("/register")} className="w-full py-3 bg-secondary text-foreground rounded-[10px] text-[14px] font-semibold hover:bg-secondary/80 transition-colors">
+                Commencer gratuitement
+              </button>
             </div>
-          ))}
-        </div>
 
-        {/* Contact section */}
-        <div className="text-center animate-slideUp border-t border-border pt-8 md:pt-10">
-          <h2 className="text-[18px] md:text-[20px] font-bold text-foreground mb-2">{t("questions")}</h2>
-          <p className="text-[13px] text-muted-foreground mb-5 max-w-[400px] mx-auto">
-            {t("questions_sub")}
-          </p>
+            {/* Pro */}
+            <div className="bg-foreground border-2 border-primary rounded-[14px] p-6 relative" style={{ transform: "scale(1.04)" }}>
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground rounded-full px-3.5 py-1 text-[11px] font-bold whitespace-nowrap">Le plus populaire ✦</div>
+              <div className="inline-flex rounded-full bg-[#1F2937] text-primary px-3 py-1 text-[12px] font-medium mb-3">Plan Pro</div>
+              <div className="text-[38px] font-bold text-primary-foreground mb-0.5">{proPrice}</div>
+              <p className="text-[12px] text-muted-foreground">{proPeriod}</p>
+              <hr className="border-[#1F2937] my-4" style={{ borderTopWidth: "0.5px" }} />
+              <div className="flex flex-col gap-2.5 text-[14px] text-[#D1D5DB] mb-5">
+                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Brand books illimités</div>
+                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>5 membres par workspace</div>
+                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Live CDN Links permanents</div>
+                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Analytics visiteurs + heatmap</div>
+                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Mode présentation plein écran</div>
+                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Comparaison de versions</div>
+              </div>
+              <button onClick={() => navigate("/register?plan=pro")} className="w-full py-3 bg-primary text-primary-foreground rounded-[10px] text-[14px] font-bold hover:opacity-90 transition-opacity">
+                Passer au Pro →
+              </button>
+            </div>
+
+            {/* Studio */}
+            <div className="bg-card border border-border rounded-[14px] p-6" style={{ borderWidth: "0.5px" }}>
+              <div className="inline-flex rounded-full bg-purple-soft text-[#5B21B6] px-3 py-1 text-[12px] font-medium mb-3">Plan Studio</div>
+              <div className="text-[38px] font-bold text-foreground mb-0.5">{studioPrice}</div>
+              <p className="text-[12px] text-muted-foreground">{studioPeriod}</p>
+              <hr className="border-border my-4" style={{ borderTopWidth: "0.5px" }} />
+              <div className="flex flex-col gap-2.5 text-[14px] text-foreground mb-5">
+                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Tout Pro inclus</div>
+                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Membres illimités</div>
+                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Marque blanche</div>
+                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>API + Webhooks</div>
+                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Intégrations Figma · Canva · Slack</div>
+                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Support prioritaire</div>
+              </div>
+              <button onClick={() => window.location.href = "mailto:brandid@galistudioci.com"} className="w-full py-3 bg-secondary text-foreground rounded-[10px] text-[14px] font-semibold hover:bg-secondary/80 transition-colors">
+                Contacter l'équipe →
+              </button>
+            </div>
+          </div>
+          <p className="text-center text-[13px] text-muted-foreground mt-6">💳 Carte bancaire · Wave · Orange Money · MTN MoMo — via CinetPay</p>
+        </div>
+      </section>
+
+      {/* Comparison table */}
+      <section className="py-16">
+        <div className="mx-auto max-w-[1080px] px-6">
+          <h2 className="text-[28px] font-bold text-foreground text-center mb-7" style={{ letterSpacing: "-0.02em" }}>Comparaison détaillée</h2>
+          <div className="bg-card border border-border rounded-[14px] overflow-hidden" style={{ borderWidth: "0.5px" }}>
+            <table className="w-full text-[14px]" style={{ borderCollapse: "collapse" }}>
+              <thead>
+                <tr>
+                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted" style={{ width: "40%", borderBottomWidth: "0.5px" }}>Fonctionnalité</th>
+                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted" style={{ borderBottomWidth: "0.5px" }}>Gratuit</th>
+                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted" style={{ borderBottomWidth: "0.5px" }}>Pro</th>
+                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted" style={{ borderBottomWidth: "0.5px" }}>Studio</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { feat: "Brand books", free: "2", pro: "Illimités", studio: "Illimités", bold: true },
+                  { feat: "Membres", free: "2", pro: "5", studio: "Illimités", bold: true },
+                  { feat: "Assets Hub", free: "✓", pro: "✓", studio: "✓" },
+                  { feat: "Page publique partageable", free: "✓", pro: "✓", studio: "✓" },
+                  { feat: "Brand Score automatique", free: "✓", pro: "✓", studio: "✓" },
+                  { feat: "Commentaires & validation", free: "✓", pro: "✓", studio: "✓" },
+                  { feat: "Éditeur de blocs riche", free: "✓", pro: "✓", studio: "✓" },
+                  { feat: "Live CDN Links", free: "—", pro: "✓", studio: "✓" },
+                  { feat: "Analytics visiteurs + heatmap", free: "—", pro: "✓", studio: "✓" },
+                  { feat: "Mode présentation", free: "—", pro: "✓", studio: "✓" },
+                  { feat: "Comparaison de versions", free: "—", pro: "✓", studio: "✓" },
+                  { feat: "Marque blanche", free: "—", pro: "—", studio: "✓" },
+                  { feat: "API + Webhooks", free: "—", pro: "—", studio: "✓" },
+                  { feat: "Intégrations Figma · Canva · Slack", free: "—", pro: "—", studio: "✓" },
+                ].map((r, i) => (
+                  <tr key={r.feat}>
+                    <td className={cn("px-4 py-3 border-b border-secondary text-foreground", r.bold && "font-semibold")} style={{ borderBottomWidth: "0.5px" }}>{r.feat}</td>
+                    <td className="px-4 py-3 border-b border-secondary" style={{ borderBottomWidth: "0.5px" }}>
+                      {r.free === "✓" ? <span className="text-success font-bold">✓</span> : r.free === "—" ? <span className="text-border">—</span> : <span className="text-foreground">{r.free}</span>}
+                    </td>
+                    <td className="px-4 py-3 border-b border-secondary" style={{ borderBottomWidth: "0.5px" }}>
+                      {r.pro === "✓" ? <span className="text-success font-bold">✓</span> : r.pro === "—" ? <span className="text-border">—</span> : <span className="text-foreground">{r.pro}</span>}
+                    </td>
+                    <td className="px-4 py-3 border-b border-secondary" style={{ borderBottomWidth: "0.5px" }}>
+                      {r.studio === "✓" ? <span className="text-success font-bold">✓</span> : r.studio === "—" ? <span className="text-border">—</span> : <span className="text-foreground">{r.studio}</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section className="bg-card border-t border-border py-12 text-center" style={{ borderTopWidth: "0.5px" }}>
+        <div className="mx-auto max-w-[400px] px-6">
+          <h2 className="text-[20px] font-bold text-foreground mb-2">Des questions ?</h2>
+          <p className="text-[13px] text-muted-foreground mb-5">Notre équipe est à votre disposition.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button
-              variant="outline"
-              onClick={() => window.location.href = "mailto:hello@brandid.io"}
-              className="h-9 gap-1.5 text-[13px] w-full sm:w-auto"
-            >
-              <Mail className="h-3.5 w-3.5" />
-              {t("contact_us")}
-            </Button>
-            <Link to="/register">
-              <Button className="h-9 gap-1.5 text-[13px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto">
-                {t("cta_free")}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
+            <a href="mailto:brandid@galistudioci.com" className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-secondary text-foreground border border-border rounded-[10px] text-[13px] font-medium hover:border-primary transition-colors" style={{ borderWidth: "0.5px" }}>
+              <Mail className="h-3.5 w-3.5" /> Nous contacter
+            </a>
+            <Link to="/register" className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-primary text-primary-foreground rounded-[10px] text-[13px] font-semibold hover:opacity-90 transition-opacity">
+              Commencer gratuitement <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
-      </main>
+      </section>
 
-      <footer className="border-t border-border py-6">
-        <p className="text-center text-[11px] text-muted-foreground">
-          {t("footer")}
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 };
