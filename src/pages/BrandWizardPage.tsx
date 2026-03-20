@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ArrowRight, Check, X, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, X, Sparkles, Lightbulb, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 
-const stepLabels = ["Projet", "Template", "Accès", "Créer"];
+const stepLabels = ["Info", "Template", "Members", "Review"];
 
 const countries = [
   { value: "CI", label: "Côte d'Ivoire" },
@@ -19,10 +19,16 @@ const countries = [
   { value: "RW", label: "Rwanda" },
   { value: "GN", label: "Guinée" },
   { value: "MG", label: "Madagascar" },
+  { value: "US", label: "United States" },
+  { value: "GB", label: "United Kingdom" },
+  { value: "DE", label: "Germany" },
+  { value: "JP", label: "Japan" },
+  { value: "FR", label: "France" },
 ];
 
 const sectors = [
-  "Tech", "Finance", "Santé", "Éducation", "Retail", "Agroalimentaire", "Immobilier", "Média",
+  "Technology", "Fashion", "Automotive", "Food & Beverage",
+  "Finance", "Santé", "Éducation", "Retail", "Agroalimentaire", "Immobilier", "Média",
 ];
 
 interface Template {
@@ -48,9 +54,16 @@ interface InvitedMember {
   role: string;
 }
 
+const quickAddMembers = [
+  { name: "Sarah Chen", role: "Art Director", initials: "SC" },
+  { name: "Marcus V.", role: "Copywriter", initials: "MV" },
+  { name: "Julian D.", role: "Strategist", initials: "JD" },
+  { name: "Elena R.", role: "Client Lead", initials: "ER" },
+];
+
 const BrandWizardPage = () => {
   const navigate = useNavigate();
-  const { workspace, loading: userLoading } = useUser();
+  const { workspace, loading: userLoading, user } = useUser();
   const [step, setStep] = useState(0);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -68,7 +81,7 @@ const BrandWizardPage = () => {
 
   // Step 2
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("viewer");
+  const [inviteRole, setInviteRole] = useState("editor");
   const [members, setMembers] = useState<InvitedMember[]>([]);
 
   const template = templates.find((t) => t.id === selectedTemplate)!;
@@ -91,7 +104,6 @@ const BrandWizardPage = () => {
   };
 
   const handleCreate = async () => {
-    // Re-verify workspace exists directly from DB
     const { data: { user: currentUser } } = await supabase.auth.getUser();
     if (!currentUser) { toast.error("Veuillez vous connecter"); navigate("/login"); return; }
 
@@ -103,7 +115,6 @@ const BrandWizardPage = () => {
       .limit(1)
       .maybeSingle();
 
-    // Fallback: check as member
     if (!ws) {
       const { data: member } = await supabase
         .from("workspace_members")
@@ -114,7 +125,6 @@ const BrandWizardPage = () => {
       ws = (member as any)?.workspaces ?? null;
     }
 
-    // Last resort: create workspace
     if (!ws) {
       const { data: newWs, error: wsErr } = await supabase
         .from("workspaces")
@@ -151,7 +161,6 @@ const BrandWizardPage = () => {
       return;
     }
 
-    // Section definitions per chapter
     const sectionsByChapter: Record<string, { title: string; type: string }[]> = {
       "Identité": [{ title: "Vision & Mission", type: "default" }, { title: "Valeurs", type: "default" }, { title: "Positionnement", type: "default" }],
       "Logo": [{ title: "Logo principal", type: "logo" }, { title: "Versions", type: "logo" }, { title: "Zone de protection", type: "default" }, { title: "Usages interdits", type: "default" }],
@@ -167,7 +176,6 @@ const BrandWizardPage = () => {
       "Applications": [{ title: "Signalétique", type: "default" }, { title: "Goodies", type: "default" }],
     };
 
-    // Insert chapters
     const chaptersToInsert = template.chapters.map((title, i) => ({
       brand_book_id: (bb as any).id,
       title,
@@ -179,7 +187,6 @@ const BrandWizardPage = () => {
       .insert(chaptersToInsert as any)
       .select();
 
-    // Insert sections for each chapter
     if (insertedChapters) {
       const sectionsToInsert: any[] = [];
       (insertedChapters as any[]).forEach((ch) => {
@@ -200,10 +207,9 @@ const BrandWizardPage = () => {
     navigate(`/brand/${(bb as any).slug}`);
   };
 
-  const inputClass = "w-full rounded-lg border border-border bg-background px-3 py-[9px] text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none";
-  const labelClass = "block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5";
+  const inputClass = "w-full rounded-[10px] border border-border bg-background px-3.5 py-2.5 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors";
+  const labelClass = "block text-[12px] font-semibold text-foreground mb-1.5";
 
-  // Loading state
   if (userLoading) {
     return (
       <div className="flex h-screen items-center justify-center bg-muted">
@@ -216,7 +222,6 @@ const BrandWizardPage = () => {
     );
   }
 
-  // Error state — no workspace found even after auto-create
   if (!userLoading && !workspace) {
     return (
       <div className="flex h-screen items-center justify-center bg-muted">
@@ -227,7 +232,7 @@ const BrandWizardPage = () => {
           <div className="flex gap-2 justify-center">
             <Button onClick={() => window.location.reload()} variant="outline" className="text-[12px]">Réessayer</Button>
             <Button asChild className="text-[12px]">
-              <a href="mailto:support@brandid.io">Contacter le support</a>
+              <a href="mailto:brandid@galistudioci.com">Contacter le support</a>
             </Button>
           </div>
         </div>
@@ -238,14 +243,16 @@ const BrandWizardPage = () => {
   return (
     <div className="flex h-screen flex-col bg-muted overflow-hidden">
       {/* Header */}
-      <header className="sticky top-0 z-[100] flex h-[52px] items-center justify-between border-b border-border bg-card px-4">
+      <header className="sticky top-0 z-[100] flex h-[52px] items-center justify-between border-b border-border bg-card px-5">
         <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" /> Retour
         </button>
-        <Link to="/dashboard" className="flex items-center">
-          <span className="text-[20px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>brand</span>
-          <span className="text-[20px] font-bold text-primary" style={{ letterSpacing: "-0.01em" }}>id</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link to="/dashboard" className="flex items-center">
+            <span className="text-[20px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>brand</span>
+            <span className="text-[20px] font-bold text-primary" style={{ letterSpacing: "-0.01em" }}>id</span>
+          </Link>
+        </div>
         <div className="w-20" />
       </header>
 
@@ -253,79 +260,82 @@ const BrandWizardPage = () => {
       <div className="flex items-center justify-center gap-0 py-5 bg-card border-b border-border">
         {stepLabels.map((label, i) => (
           <div key={i} className="flex items-center">
-            <div className="flex items-center gap-2">
+            <button
+              onClick={() => { if (i < step) setStep(i); }}
+              className="flex items-center gap-2"
+              disabled={i > step}
+            >
               <div
                 className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold transition-all ${
                   step > i
-                    ? "bg-[#DCFCE7] text-success"
+                    ? "bg-success/10 text-success"
                     : step === i
                     ? "bg-primary text-primary-foreground"
                     : "bg-secondary text-muted-foreground"
                 }`}
               >
-                {step > i ? <Check className="h-3.5 w-3.5" /> : i + 1}
+                {step > i ? <Check className="h-3.5 w-3.5" /> : String(i + 1).padStart(2, '0')}
               </div>
               <span className={`text-[12px] font-medium ${step >= i ? "text-foreground" : "text-muted-foreground"}`}>
                 {label}
               </span>
-            </div>
+            </button>
             {i < 3 && <div className={`mx-3 h-px w-10 ${step > i ? "bg-success" : "bg-border"}`} />}
           </div>
         ))}
       </div>
 
-      {/* Content + Preview */}
+      {/* Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-[880px] px-6 py-8 grid gap-6" style={{ gridTemplateColumns: "1fr 260px", alignItems: "start" }}>
           {/* Main content */}
           <div className="animate-scaleIn">
-            {/* Step 0 — Project info */}
+            {/* Step 0 — Project Identity */}
             {step === 0 && (
-              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
-                <div>
-                  <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Informations du projet</h2>
-                  <p className="text-[12px] text-muted-foreground">Renseignez les détails de base</p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-5">
+                <div className="rounded-[14px] border border-border bg-card p-6 space-y-5" style={{ borderWidth: "0.5px" }}>
                   <div>
-                    <label className={labelClass}>Nom du projet *</label>
-                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Acme Corp" className={inputClass} />
+                    <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Project Identity</h2>
+                    <p className="text-[13px] text-muted-foreground">Define the foundation of your creative project. This information helps us categorize your assets and set up the workspace for your industry.</p>
                   </div>
-                  <div>
-                    <label className={labelClass}>Nom du client *</label>
-                    <input type="text" value={client} onChange={(e) => setClient(e.target.value)} placeholder="Ex: Acme Inc." className={inputClass} />
-                  </div>
-                </div>
 
-                <div>
-                  <label className={labelClass}>Domaine web</label>
-                  <input type="text" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="Ex: acme.com" className={inputClass} />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelClass}>Pays</label>
-                    <select value={country} onChange={(e) => setCountry(e.target.value)} className={inputClass}>
-                      <option value="">Sélectionner</option>
-                      {countries.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                    </select>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className={labelClass}>Project Name</label>
+                      <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Acme Corp" className={inputClass} />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Client Name</label>
+                      <input type="text" value={client} onChange={(e) => setClient(e.target.value)} placeholder="Ex: Acme Inc." className={inputClass} />
+                    </div>
                   </div>
-                  <div>
-                    <label className={labelClass}>Secteur</label>
-                    <select value={sector} onChange={(e) => setSector(e.target.value)} className={inputClass}>
-                      <option value="">Sélectionner</option>
-                      {sectors.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className={labelClass}>Industry</label>
+                      <select value={sector} onChange={(e) => setSector(e.target.value)} className={inputClass}>
+                        <option value="">Select industry</option>
+                        {sectors.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Country</label>
+                      <select value={country} onChange={(e) => setCountry(e.target.value)} className={inputClass}>
+                        <option value="">Select country</option>
+                        {countries.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                      </select>
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <label className={labelClass}>Couleur principale</label>
-                  <div className="flex items-center gap-3">
-                    <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-9 w-9 cursor-pointer rounded-lg border border-border p-0.5" />
-                    <input type="text" value={color} onChange={(e) => setColor(e.target.value)} className={`${inputClass} w-28 uppercase`} maxLength={7} />
-                    <div className="h-9 w-9 rounded-lg border border-border" style={{ backgroundColor: color }} />
+                {/* Pro Tip */}
+                <div className="rounded-[14px] border border-brand-border bg-accent p-4 flex items-start gap-3" style={{ borderWidth: "0.5px" }}>
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <Lightbulb className="h-4 w-4 text-primary" />
+                  </div>
+                  <div>
+                    <h4 className="text-[13px] font-semibold text-foreground mb-0.5">Pro Tip</h4>
+                    <p className="text-[12px] text-muted-foreground leading-relaxed">Clients can be invited later. For now, ensure the project name is unique within your agency portfolio.</p>
                   </div>
                 </div>
               </div>
@@ -333,10 +343,10 @@ const BrandWizardPage = () => {
 
             {/* Step 1 — Template */}
             {step === 1 && (
-              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+              <div className="rounded-[14px] border border-border bg-card p-6 space-y-5" style={{ borderWidth: "0.5px" }}>
                 <div>
                   <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Choisir un template</h2>
-                  <p className="text-[12px] text-muted-foreground">Sélectionnez la structure de votre brand book</p>
+                  <p className="text-[13px] text-muted-foreground">Sélectionnez la structure de votre brand book</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {templates.map((t) => {
@@ -371,66 +381,121 @@ const BrandWizardPage = () => {
               </div>
             )}
 
-            {/* Step 2 — Access */}
+            {/* Step 2 — Collaboration */}
             {step === 2 && (
-              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
-                <div>
-                  <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Accès et membres</h2>
-                  <p className="text-[12px] text-muted-foreground">Invitez des collaborateurs à ce projet</p>
-                </div>
-
-                <div className="flex items-end gap-2">
-                  <div className="flex-1">
-                    <label className={labelClass}>Email</label>
-                    <input
-                      type="email" value={inviteEmail}
-                      onChange={(e) => setInviteEmail(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && addMember()}
-                      placeholder="email@exemple.com" className={inputClass}
-                    />
+              <div className="space-y-5">
+                <div className="rounded-[14px] border border-border bg-card p-6 space-y-5" style={{ borderWidth: "0.5px" }}>
+                  <div>
+                    <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Invite your team</h2>
+                    <p className="text-[13px] text-muted-foreground">Collaborate with your agency members and clients by inviting them to this project.</p>
                   </div>
-                  <div className="w-28">
-                    <label className={labelClass}>Rôle</label>
-                    <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className={inputClass}>
-                      <option value="viewer">Viewer</option>
-                      <option value="editor">Éditeur</option>
-                      <option value="admin">Admin</option>
-                    </select>
-                  </div>
-                  <Button onClick={addMember} className="h-[38px] rounded-lg bg-primary px-4 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90">
-                    Inviter
-                  </Button>
-                </div>
 
-                {members.length > 0 && (
-                  <div className="space-y-2">
-                    {members.map((m, i) => (
-                      <div key={i} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-                        <div className="flex items-center gap-2.5">
-                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
-                            {m.email.charAt(0).toUpperCase()}
-                          </div>
-                          <span className="text-[12px] text-foreground">{m.email}</span>
-                          <span className="text-[10px] text-muted-foreground capitalize">{m.role}</span>
-                        </div>
-                        <button onClick={() => setMembers(members.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-destructive transition-colors">
-                          <X className="h-3.5 w-3.5" />
-                        </button>
+                  {/* Invite form */}
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <label className={labelClass}>Email</label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <input
+                          type="email" value={inviteEmail}
+                          onChange={(e) => setInviteEmail(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && addMember()}
+                          placeholder="email@example.com" 
+                          className={`${inputClass} pl-9`}
+                        />
                       </div>
-                    ))}
+                    </div>
+                    <div className="w-36">
+                      <label className={labelClass}>Role</label>
+                      <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className={inputClass}>
+                        <option value="admin">Administrator</option>
+                        <option value="editor">Editor</option>
+                        <option value="viewer">Viewer</option>
+                      </select>
+                    </div>
+                    <Button onClick={addMember} className="h-[42px] rounded-[10px] bg-primary px-5 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90">
+                      Invite
+                    </Button>
+                  </div>
+
+                  {/* Quick Add */}
+                  <div>
+                    <h3 className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wider mb-2.5">Quick Add</h3>
+                    <div className="grid grid-cols-2 gap-2">
+                      {quickAddMembers.map((m) => (
+                        <button
+                          key={m.name}
+                          onClick={() => {
+                            toast.info(`Quick Add: ${m.name} — fonctionnalité bientôt disponible`);
+                          }}
+                          className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-border bg-card hover:border-primary/30 transition-colors text-left"
+                          style={{ borderWidth: "0.5px" }}
+                        >
+                          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-[11px] font-bold text-foreground shrink-0">
+                            {m.initials}
+                          </div>
+                          <div>
+                            <div className="text-[13px] font-medium text-foreground">{m.name}</div>
+                            <div className="text-[11px] text-muted-foreground">{m.role}</div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pending Invites */}
+                {members.length > 0 && (
+                  <div className="rounded-[14px] border border-border bg-card p-5" style={{ borderWidth: "0.5px" }}>
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-[13px] font-semibold text-foreground">Pending Invites</h3>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
+                        {members.length} ACTIVE
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {members.map((m, i) => (
+                        <div key={i} className="flex items-center justify-between rounded-[10px] border border-border px-3.5 py-2.5" style={{ borderWidth: "0.5px" }}>
+                          <div className="flex items-center gap-2.5">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">
+                              {m.email.substring(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                              <div className="text-[12px] text-foreground font-medium">{m.email}</div>
+                              <div className="flex items-center gap-1.5 mt-0.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                                <span className="text-[11px] text-muted-foreground capitalize">{m.role === "admin" ? "Administrator" : m.role === "editor" ? "Editor" : "Viewer"}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <button onClick={() => setMembers(members.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-destructive transition-colors p-1 rounded-md hover:bg-destructive/10">
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 
-                <p className="text-[11px] text-muted-foreground">Gratuit sur le plan Starter</p>
+                {/* Project Owner */}
+                <div className="rounded-[14px] border border-border bg-muted/50 px-4 py-3 flex items-center gap-3" style={{ borderWidth: "0.5px" }}>
+                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[11px] font-bold text-primary-foreground shrink-0">
+                    {(user?.user_metadata?.full_name as string)?.charAt(0)?.toUpperCase() || "U"}
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Project Owner</div>
+                    <div className="text-[13px] font-medium text-foreground">{(user?.user_metadata?.full_name as string) || "You"}</div>
+                  </div>
+                </div>
               </div>
             )}
 
-            {/* Step 3 — Confirmation */}
+            {/* Step 3 — Review */}
             {step === 3 && (
-              <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+              <div className="rounded-[14px] border border-border bg-card p-6 space-y-5" style={{ borderWidth: "0.5px" }}>
                 <div>
                   <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Récapitulatif</h2>
-                  <p className="text-[12px] text-muted-foreground">Vérifiez avant de créer</p>
+                  <p className="text-[13px] text-muted-foreground">Vérifiez avant de créer</p>
                 </div>
                 <div className="space-y-3">
                   {[
@@ -442,7 +507,7 @@ const BrandWizardPage = () => {
                     ["Pays", countries.find((c) => c.value === country)?.label || "—"],
                     ["Secteur", sector || "—"],
                   ].map(([k, v]) => (
-                    <div key={k} className="flex items-center justify-between border-b border-border pb-2 last:border-0">
+                    <div key={k} className="flex items-center justify-between border-b border-border pb-2 last:border-0" style={{ borderBottomWidth: "0.5px" }}>
                       <span className="text-[12px] text-muted-foreground">{k}</span>
                       <span className="text-[12px] font-medium text-foreground">{v}</span>
                     </div>
@@ -458,21 +523,21 @@ const BrandWizardPage = () => {
                 className="flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                {step === 0 ? "Annuler" : "Précédent"}
+                {step === 0 ? "Cancel" : `Back to ${stepLabels[step - 1]}`}
               </button>
               {step < 3 ? (
                 <Button
                   onClick={() => setStep(step + 1)}
                   disabled={!canNext[step]}
-                  className="h-9 gap-1.5 rounded-lg bg-primary px-5 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+                  className="h-9 gap-1.5 rounded-[10px] bg-primary px-5 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
                 >
-                  Suivant <ArrowRight className="h-3.5 w-3.5" />
+                  Continue to {stepLabels[step + 1]} <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               ) : (
                 <Button
                   onClick={handleCreate}
                   disabled={creating}
-                  className="h-9 gap-1.5 rounded-lg bg-foreground px-5 text-[13px] font-semibold text-background hover:bg-foreground/90 disabled:opacity-60"
+                  className="h-9 gap-1.5 rounded-[10px] bg-foreground px-5 text-[13px] font-semibold text-background hover:bg-foreground/90 disabled:opacity-60"
                 >
                   {creating ? (
                     <>
@@ -494,7 +559,7 @@ const BrandWizardPage = () => {
 
           {/* Live preview */}
           <div className="sticky top-[72px]">
-            <div className="rounded-2xl border border-border bg-card overflow-hidden">
+            <div className="rounded-[14px] border border-border bg-card overflow-hidden" style={{ borderWidth: "0.5px" }}>
               <div className="h-[3px]" style={{ backgroundColor: color }} />
               <div className="p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Aperçu</p>
@@ -503,9 +568,9 @@ const BrandWizardPage = () => {
                     {name ? name.charAt(0).toUpperCase() : "?"}
                   </div>
                   <div>
-                    <p className="text-[13px] font-semibold text-foreground">{name || "Nom du projet"}</p>
+                    <p className="text-[13px] font-semibold text-foreground">{name || "Project Name"}</p>
                     <div className="flex gap-1">
-                      {country && <span className="text-[9px] rounded-full bg-secondary px-1.5 py-0.5 text-muted-foreground">{country}</span>}
+                      {country && <span className="text-[9px] rounded-full bg-secondary px-1.5 py-0.5 text-muted-foreground">{countries.find(c => c.value === country)?.label || country}</span>}
                       {sector && <span className="text-[9px] rounded-full bg-secondary px-1.5 py-0.5 text-muted-foreground">{sector}</span>}
                     </div>
                   </div>
@@ -526,7 +591,7 @@ const BrandWizardPage = () => {
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Membres ({1 + members.length})</p>
                     <div className="flex -space-x-1.5">
                       <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground border-2 border-card">
-                        Vous
+                        You
                       </div>
                       {members.slice(0, 5).map((m, i) => (
                         <div key={i} className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary text-[8px] font-bold text-foreground border-2 border-card">
