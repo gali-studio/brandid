@@ -480,11 +480,11 @@ const BrandWizardPage = () => {
                 {/* Project Owner */}
                 <div className="rounded-[14px] border border-border bg-muted/50 px-4 py-3 flex items-center gap-3" style={{ borderWidth: "0.5px" }}>
                   <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[11px] font-bold text-primary-foreground shrink-0">
-                    {profile?.full_name?.charAt(0)?.toUpperCase() || "U"}
+                    {(user?.user_metadata?.full_name as string)?.charAt(0)?.toUpperCase() || "U"}
                   </div>
                   <div>
                     <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Project Owner</div>
-                    <div className="text-[13px] font-medium text-foreground">{profile?.full_name || "You"}</div>
+                    <div className="text-[13px] font-medium text-foreground">{(user?.user_metadata?.full_name as string) || "You"}</div>
                   </div>
                 </div>
               </div>
