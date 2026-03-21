@@ -16,87 +16,82 @@ const PublicNavbar = () => {
 
   return (
     <>
-      <nav className="sticky top-0 z-[100] h-14 bg-card border-b border-border" style={{ borderBottomWidth: "0.5px" }}>
-        <div className="mx-auto flex h-full max-w-[1080px] items-center justify-between px-6 md:px-8">
-          {/* Logo */}
-          <button onClick={() => navigate("/")} className="flex items-center gap-0.5">
-            <span className="text-[18px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>brand</span>
-            <span className="text-[18px] font-bold text-primary" style={{ letterSpacing: "-0.01em" }}>id</span>
-            <span className="hidden sm:inline ml-1.5 text-[11px] text-muted-foreground">· Brand Books</span>
+      <nav className="fixed top-0 w-full z-[100] h-20 bg-[#fcf8f8]/80 backdrop-blur-[24px] flex justify-between items-center px-8">
+        {/* Logo */}
+        <button onClick={() => navigate("/")} className="text-2xl font-bold tracking-[-0.02em] text-foreground">
+          BrandId
+        </button>
+
+        {/* Center links — desktop */}
+        <div className="hidden md:flex items-center gap-8">
+          {navLinks.map((l) => {
+            const active = location.pathname === l.href;
+            return (
+              <Link
+                key={l.href}
+                to={l.href}
+                className={`text-sm font-medium tracking-tight transition-colors ${
+                  active
+                    ? "text-primary-container font-semibold border-b-2 border-primary-container pb-1"
+                    : "text-foreground/60 hover:text-foreground"
+                }`}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Right */}
+        <div className="flex items-center gap-3">
+          <Link
+            to="/login"
+            className="hidden sm:inline-flex text-sm font-medium text-foreground/70 hover:opacity-100 transition-opacity"
+          >
+            Login
+          </Link>
+          <Link
+            to="/register"
+            className="bg-primary-container text-on-primary px-6 py-2.5 rounded-[14px] font-bold text-sm active:scale-95 transition-transform duration-200"
+          >
+            Register
+          </Link>
+          {/* Mobile hamburger */}
+          <button
+            onClick={() => setOpen(!open)}
+            className="flex md:hidden h-9 w-9 items-center justify-center rounded-xl text-foreground/60 hover:bg-surface-container-high"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-
-          {/* Center links — desktop */}
-          <div className="hidden md:flex items-center gap-6">
-            {navLinks.map((l) => {
-              const active = location.pathname === l.href;
-              return (
-                <Link
-                  key={l.href}
-                  to={l.href}
-                  className="text-[13px] pb-0.5 transition-colors"
-                  style={{
-                    color: active ? "hsl(var(--foreground))" : "hsl(var(--muted-foreground))",
-                    borderBottom: active ? "2px solid hsl(var(--primary))" : "2px solid transparent",
-                  }}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Right */}
-          <div className="flex items-center gap-2">
-            <Link
-              to="/login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium text-foreground bg-transparent border border-border rounded-lg hover:border-primary hover:text-primary transition-colors"
-              style={{ borderWidth: "0.5px" }}
-            >
-              Se connecter
-            </Link>
-            <Link
-              to="/register"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-primary-foreground bg-primary rounded-lg hover:opacity-90 transition-opacity"
-            >
-              Commencer gratuitement →
-            </Link>
-            {/* Mobile hamburger */}
-            <button
-              onClick={() => setOpen(!open)}
-              className="flex md:hidden h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary"
-            >
-              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-          </div>
         </div>
       </nav>
 
       {/* Mobile drawer */}
       {open && (
-        <div className="fixed inset-x-0 top-14 z-[99] bg-card border-b border-border shadow-lg md:hidden animate-slideUp">
-          <nav className="p-3 space-y-1">
-            {navLinks.map((l) => (
-              <button
-                key={l.href}
-                onClick={() => { navigate(l.href); setOpen(false); }}
-                className="flex w-full items-center px-3 py-2.5 text-[14px] font-medium text-muted-foreground hover:bg-secondary/50 rounded-lg"
-              >
-                {l.label}
-              </button>
-            ))}
-            <div className="pt-2 border-t border-border mt-2">
-              <button
-                onClick={() => { navigate("/login"); setOpen(false); }}
-                className="flex w-full items-center px-3 py-2.5 text-[14px] text-muted-foreground hover:bg-secondary/50 rounded-lg"
-              >
-                Se connecter
-              </button>
-            </div>
-          </nav>
-        </div>
-      )}
-      {open && (
-        <div className="fixed inset-0 top-14 z-[98] bg-foreground/20 backdrop-blur-sm md:hidden" onClick={() => setOpen(false)} />
+        <>
+          <div className="fixed inset-0 top-20 z-[98] bg-foreground/40" onClick={() => setOpen(false)} />
+          <div className="fixed inset-y-0 left-0 top-20 z-[99] w-72 bg-surface-container-lowest p-4 animate-slideInLeft md:hidden">
+            <nav className="flex flex-col gap-1">
+              {navLinks.map((l) => (
+                <button
+                  key={l.href}
+                  onClick={() => { navigate(l.href); setOpen(false); }}
+                  className="flex w-full items-center px-4 py-3 text-sm font-medium text-foreground/60 hover:bg-surface-container-high rounded-xl transition-colors"
+                >
+                  {l.label}
+                </button>
+              ))}
+              <div className="mt-4 pt-4">
+                <button
+                  onClick={() => { navigate("/login"); setOpen(false); }}
+                  className="flex w-full items-center px-4 py-3 text-sm text-foreground/60 hover:bg-surface-container-high rounded-xl"
+                >
+                  Se connecter
+                </button>
+              </div>
+            </nav>
+          </div>
+        </>
       )}
     </>
   );

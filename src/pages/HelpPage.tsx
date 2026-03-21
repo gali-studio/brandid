@@ -22,71 +22,77 @@ const HelpPage = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [search, setSearch] = useState("");
 
-  const filteredFaqs = faqs.filter((f) => f.q.toLowerCase().includes(search.toLowerCase()) || f.a.toLowerCase().includes(search.toLowerCase()));
+  const filtered = faqs.filter(f => f.q.toLowerCase().includes(search.toLowerCase()) || f.a.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-surface">
       <PublicNavbar />
-      <div className="bg-card border-b border-border py-14 text-center" style={{ borderBottomWidth: "0.5px" }}>
-        <div className="mx-auto max-w-[720px] px-6">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Centre d'aide</div>
-          <h1 className="text-[42px] font-bold text-foreground mb-4" style={{ letterSpacing: "-0.03em", lineHeight: 1.1 }}>Comment pouvons-nous vous aider ?</h1>
-          <div className="bg-card border border-border rounded-[10px] px-4 py-3 flex items-center gap-2.5 max-w-[440px] mx-auto mt-5" style={{ borderWidth: "0.5px" }}>
-            <span className="text-[16px] text-muted-foreground">🔍</span>
+
+      {/* Hero */}
+      <div className="text-center max-w-7xl mx-auto px-8 pt-32 mb-20">
+        <h1 className="text-5xl font-extrabold tracking-[-0.02em] text-foreground mb-8">Comment pouvons-nous vous aider ?</h1>
+        <div className="max-w-xl mx-auto mt-8 relative">
+          <div className="bg-surface-container-low rounded-xl pl-12 pr-4 py-4 focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary/30 transition-all">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40">🔍</span>
             <input
               type="text"
-              placeholder="Rechercher dans la documentation…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="border-none outline-none text-[14px] text-foreground w-full bg-transparent"
+              placeholder="Rechercher dans la documentation…"
+              className="w-full bg-transparent border-none outline-none text-sm text-foreground"
             />
+            <kbd className="absolute right-4 top-1/2 -translate-y-1/2 text-foreground/40 text-xs">⌘K</kbd>
           </div>
         </div>
       </div>
-      <section className="bg-card py-16">
-        <div className="mx-auto max-w-[1080px] px-6">
-          {/* 3 cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
-            <div onClick={() => navigate("/documentation")} className="bg-card border border-border rounded-[14px] p-6 cursor-pointer hover:border-primary transition-colors" style={{ borderWidth: "0.5px" }}>
-              <div className="text-[28px] mb-3">📚</div>
-              <h3 className="text-[18px] font-semibold text-foreground mb-2">Documentation</h3>
-              <p className="text-[14px] text-muted-foreground">Guides pas à pas pour créer et gérer vos brand books.</p>
-              <div className="mt-3 text-[13px] text-primary font-semibold">Lire la documentation →</div>
-            </div>
-            <a href="mailto:brandid@galistudioci.com" className="bg-card border border-border rounded-[14px] p-6 cursor-pointer hover:border-primary transition-colors no-underline" style={{ borderWidth: "0.5px" }}>
-              <div className="text-[28px] mb-3">✉</div>
-              <h3 className="text-[18px] font-semibold text-foreground mb-2">Support par email</h3>
-              <p className="text-[14px] text-muted-foreground">Notre équipe répond en moins de 24h (jours ouvrés).</p>
-              <div className="mt-3 text-[13px] text-primary font-semibold">brandid@galistudioci.com →</div>
-            </a>
-            <div onClick={() => toast.info("Bientôt disponible !")} className="bg-card border border-border rounded-[14px] p-6 cursor-pointer hover:border-primary transition-colors" style={{ borderWidth: "0.5px" }}>
-              <div className="text-[28px] mb-3">💬</div>
-              <h3 className="text-[18px] font-semibold text-foreground mb-2">Communauté</h3>
-              <p className="text-[14px] text-muted-foreground">Échangez avec d'autres agences utilisatrices de BrandId.</p>
-              <div className="mt-3 text-[13px] text-primary font-semibold">Rejoindre →</div>
-            </div>
-          </div>
 
-          {/* FAQ */}
-          <h2 className="text-[28px] font-bold text-foreground mb-6" style={{ letterSpacing: "-0.02em" }}>Questions fréquentes</h2>
-          <div className="max-w-[680px]">
-            {filteredFaqs.map((f, i) => (
-              <div key={i} className="border-b border-border" style={{ borderBottomWidth: "0.5px" }}>
+      {/* 3 cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto px-8 mb-16">
+        <div onClick={() => navigate("/documentation")} className="bg-surface-container-low rounded-xl p-8 hover:bg-surface-container-lowest transition-all cursor-pointer">
+          <div className="text-primary text-3xl mb-4">📚</div>
+          <h3 className="text-lg font-bold text-foreground mb-2">Documentation</h3>
+          <p className="text-sm text-foreground/60">Guides pas à pas pour créer et gérer vos brand books.</p>
+        </div>
+        <a href="mailto:brandid@galistudioci.com" className="bg-surface-container-low rounded-xl p-8 hover:bg-surface-container-lowest transition-all no-underline">
+          <div className="text-primary text-3xl mb-4">✉️</div>
+          <h3 className="text-lg font-bold text-foreground mb-2">Support par email</h3>
+          <p className="text-sm text-foreground/60">Notre équipe répond en moins de 24h (jours ouvrés).</p>
+        </a>
+        <div onClick={() => toast.info("Bientôt disponible !")} className="bg-surface-container-low rounded-xl p-8 hover:bg-surface-container-lowest transition-all cursor-pointer">
+          <div className="text-primary text-3xl mb-4">💬</div>
+          <h3 className="text-lg font-bold text-foreground mb-2">Communauté</h3>
+          <p className="text-sm text-foreground/60">Échangez avec d'autres agences utilisatrices de BrandId.</p>
+        </div>
+      </div>
+
+      {/* FAQ */}
+      <div className="max-w-7xl mx-auto px-8 pb-32">
+        <div className="bg-surface-container-lowest rounded-xl p-8 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
+          <h2 className="text-2xl font-bold text-foreground mb-8 tracking-[-0.02em]">Questions fréquentes</h2>
+          <div className="flex flex-col gap-3">
+            {filtered.map((f, i) => (
+              <div
+                key={i}
+                className="rounded-xl hover:bg-surface-container-high transition-colors"
+              >
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="flex w-full items-center justify-between py-4 text-left text-[14px] font-semibold text-foreground gap-4"
+                  className="flex w-full items-center justify-between px-4 py-4 text-left text-sm font-semibold text-foreground gap-4"
                 >
                   {f.q}
-                  <span className="text-[20px] text-muted-foreground min-w-[20px] text-center">{openFaq === i ? "×" : "+"}</span>
+                  <span className="text-xl text-foreground/40 min-w-[20px] text-center transition-transform" style={{ transform: openFaq === i ? "rotate(180deg)" : "" }}>
+                    ▾
+                  </span>
                 </button>
                 {openFaq === i && (
-                  <div className="pb-4 text-[14px] text-muted-foreground leading-relaxed">{f.a}</div>
+                  <div className="px-4 pb-4 text-sm text-foreground/60 leading-[1.6]">{f.a}</div>
                 )}
               </div>
             ))}
           </div>
         </div>
-      </section>
+      </div>
+
       <Footer />
     </div>
   );

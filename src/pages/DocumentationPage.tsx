@@ -3,173 +3,134 @@ import PublicNavbar from "@/components/shared/PublicNavbar";
 import Footer from "@/components/shared/Footer";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
-const docSections = [
-  { cat: "Démarrage", items: [{ id: "intro", label: "Introduction" }, { id: "installation", label: "Installation" }, { id: "supabase", label: "Configurer Supabase" }] },
-  { cat: "Brand Books", items: [{ id: "create", label: "Créer un brand book" }, { id: "sections", label: "Sections & blocs" }, { id: "assets", label: "Gérer les assets" }] },
-  { cat: "Partage", items: [{ id: "share", label: "Partager avec un client" }, { id: "cdn", label: "Live CDN Links" }] },
-  { cat: "Référence", items: [{ id: "score", label: "Brand Score" }, { id: "api", label: "API (Studio)" }] },
+const sidebar = [
+  { cat: "Getting Started", items: [{ id: "intro", label: "Introduction" }, { id: "quickstart", label: "Quick Start" }, { id: "setup", label: "Setup Workflow" }] },
+  { cat: "Core Concepts", items: [{ id: "brandbooks", label: "Brand Books" }, { id: "sections", label: "Sections & Blocs" }, { id: "assets", label: "Assets Hub" }] },
+  { cat: "Developers", items: [{ id: "cdn", label: "CDN Links" }, { id: "score", label: "Brand Score" }, { id: "api", label: "API (Studio)" }] },
 ];
-
-const docContent: Record<string, JSX.Element> = {
-  intro: (
-    <div>
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Démarrage</div>
-      <h1 className="text-[30px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.02em" }}>Bienvenue dans BrandId</h1>
-      <hr className="border-border my-7" style={{ borderTopWidth: "0.5px" }} />
-      <p className="text-[14px] text-foreground leading-relaxed mb-4">BrandId est la plateforme de brand books en ligne pensée pour les agences créatives, studios et freelances.</p>
-      <h3 className="text-[16px] font-bold text-foreground mb-2.5 pb-2 border-b border-border" style={{ borderBottomWidth: "0.5px" }}>Ce que vous pouvez faire</h3>
-      <div className="flex flex-col gap-2 text-[14px] text-foreground mb-6">
-        <div><span className="text-primary">→</span> Créer des brand books interactifs structurés en chapitres</div>
-        <div><span className="text-primary">→</span> Centraliser vos assets dans un DAM intégré</div>
-        <div><span className="text-primary">→</span> Partager via un lien public ou protégé par mot de passe</div>
-        <div><span className="text-primary">→</span> Obtenir un Brand Score automatique de complétude</div>
-        <div><span className="text-primary">→</span> Suivre les visites et l'engagement de vos clients</div>
-      </div>
-      <h3 className="text-[16px] font-bold text-foreground mb-4 pb-2 border-b border-border" style={{ borderBottomWidth: "0.5px" }}>Guide de démarrage rapide</h3>
-      {[
-        { n: "1", title: "Créez votre compte", desc: "Inscrivez-vous gratuitement sur brandid.online/register" },
-        { n: "2", title: "Créez un projet", desc: "Cliquez '+ Nouveau projet' et choisissez un template" },
-        { n: "3", title: "Remplissez vos sections", desc: "Ajoutez du contenu bloc par bloc dans chaque section" },
-        { n: "4", title: "Publiez et partagez", desc: "Cliquez 'Publier' et envoyez le lien à votre client" },
-      ].map((s) => (
-        <div key={s.n} className="flex gap-4 mb-6">
-          <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[13px] font-bold shrink-0 mt-0.5">{s.n}</div>
-          <div><h4 className="text-[15px] font-semibold text-foreground mb-1">{s.title}</h4><p className="text-[14px] text-muted-foreground">{s.desc}</p></div>
-        </div>
-      ))}
-    </div>
-  ),
-  score: (
-    <div>
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Référence</div>
-      <h1 className="text-[30px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.02em" }}>Brand Score</h1>
-      <hr className="border-border my-7" style={{ borderTopWidth: "0.5px" }} />
-      <div className="bg-[#1E1E1E] rounded-[10px] p-5 font-mono text-[13px] text-[#D4D4D4] mb-4">
-        score = min(100, avg(poids[status]) × 70 + min(30, nbAssets × 4))<br />
-        <span className="text-[#6A9955]">// approved=1.0 · in_review=0.5 · needs_changes=0.2 · pending=0</span>
-      </div>
-      <div className="flex flex-col gap-2 text-[14px] mt-4">
-        <div className="flex items-center gap-3"><div className="w-11 font-bold text-success">85+</div><div className="text-foreground">Excellent — Charte complète et validée</div></div>
-        <div className="flex items-center gap-3"><div className="w-11 font-bold text-success">70+</div><div className="text-foreground">Bien — Quelques sections à compléter</div></div>
-        <div className="flex items-center gap-3"><div className="w-11 font-bold text-warning">50+</div><div className="text-foreground">Moyen — Travail en cours</div></div>
-        <div className="flex items-center gap-3"><div className="w-11 font-bold text-error">&lt;30</div><div className="text-foreground">À compléter — Brand book vide</div></div>
-      </div>
-    </div>
-  ),
-  api: (
-    <div>
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Référence</div>
-      <h1 className="text-[30px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.02em" }}>API BrandId</h1>
-      <hr className="border-border my-7" style={{ borderTopWidth: "0.5px" }} />
-      <div className="bg-[#1E1E1E] rounded-[10px] p-5 font-mono text-[13px] text-[#D4D4D4] mb-4">
-        Authorization: Bearer <span className="text-[#CE9178]">YOUR_API_KEY</span>
-      </div>
-      <div className="flex flex-col gap-2 mt-3.5 text-[13px]">
-        {[
-          { method: "GET", color: "text-success", path: "/api/v1/brand-books" },
-          { method: "POST", color: "text-primary", path: "/api/v1/brand-books" },
-          { method: "GET", color: "text-success", path: "/api/v1/brand-books/:id/assets" },
-          { method: "POST", color: "text-primary", path: "/api/v1/assets/upload" },
-        ].map((e) => (
-          <div key={e.path + e.method} className="bg-muted border border-border rounded-lg p-2.5 font-mono" style={{ borderWidth: "0.5px" }}>
-            <span className={e.color}>{e.method}</span> {e.path}
-          </div>
-        ))}
-      </div>
-      <div className="bg-accent border border-brand-border rounded-[10px] p-3.5 mt-4 text-[14px] text-accent-foreground">
-        ✦ API disponible uniquement sur le plan <strong>Studio</strong>
-      </div>
-    </div>
-  ),
-};
-
-// Simple placeholder for other doc pages
-const placeholderContent = (cat: string, title: string) => (
-  <div>
-    <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">{cat}</div>
-    <h1 className="text-[30px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.02em" }}>{title}</h1>
-    <hr className="border-border my-7" style={{ borderTopWidth: "0.5px" }} />
-    <p className="text-[14px] text-muted-foreground">Contenu en cours de rédaction. Revenez bientôt.</p>
-  </div>
-);
-
-docContent.installation = placeholderContent("Démarrage", "Installation");
-docContent.supabase = placeholderContent("Démarrage", "Configurer Supabase");
-docContent.create = placeholderContent("Brand Books", "Créer un brand book");
-docContent.sections = placeholderContent("Brand Books", "Sections & blocs");
-docContent.assets = placeholderContent("Brand Books", "Gérer les assets");
-docContent.share = (
-  <div>
-    <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Partage</div>
-    <h1 className="text-[30px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.02em" }}>Partager avec un client</h1>
-    <hr className="border-border my-7" style={{ borderTopWidth: "0.5px" }} />
-    <p className="text-[14px] text-foreground leading-relaxed mb-4">La page publique est accessible sans compte. Votre client consulte le brand book directement dans son navigateur.</p>
-    <h3 className="text-[16px] font-bold text-foreground mb-3 mt-5">Options</h3>
-    <div className="flex flex-col gap-2.5">
-      {[
-        { title: "Lien public simple", desc: "brandid.online/p/[token] — accessible à tous." },
-        { title: "Lien protégé par mot de passe", desc: "Le client saisit un mot de passe avant d'accéder." },
-        { title: "Invitation membre", desc: "Email d'invitation → accès avec rôle Viewer." },
-      ].map((o) => (
-        <div key={o.title} className="bg-card border border-border rounded-[14px] p-3.5" style={{ borderWidth: "0.5px" }}>
-          <h4 className="text-[15px] font-semibold text-foreground mb-1">{o.title}</h4>
-          <p className="text-[13px] text-muted-foreground">{o.desc}</p>
-        </div>
-      ))}
-    </div>
-    <div className="bg-[#1E1E1E] rounded-[10px] p-5 font-mono text-[13px] text-[#D4D4D4] mt-5">
-      https://brandid.online/p/<span className="text-primary">a8f3c9e2d1b0</span>
-    </div>
-  </div>
-);
-docContent.cdn = (
-  <div>
-    <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Partage</div>
-    <h1 className="text-[30px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.02em" }}>Live CDN Links</h1>
-    <hr className="border-border my-7" style={{ borderTopWidth: "0.5px" }} />
-    <p className="text-[14px] text-foreground leading-relaxed mb-4">URLs permanentes pointant toujours vers la version actuelle d'un asset.</p>
-    <div className="bg-[#1E1E1E] rounded-[10px] p-5 font-mono text-[13px] text-[#D4D4D4] mb-4">
-      cdn.brandid.online/<span className="text-primary">gali-studio</span>/logo.svg<br />
-      <span className="text-[#6A9955]"># Résout vers l'asset is_current = TRUE</span>
-    </div>
-    <div className="bg-accent border border-brand-border rounded-[10px] p-3.5 text-[14px] text-accent-foreground">
-      ✦ Disponible à partir du plan <strong>Pro</strong>
-    </div>
-  </div>
-);
 
 const DocumentationPage = () => {
   usePageMeta({ title: "Documentation — BrandId", description: "Guides et référence pour utiliser BrandId.", robots: "index, follow" });
-  const [activeDoc, setActiveDoc] = useState("intro");
+  const [active, setActive] = useState("intro");
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-surface">
       <PublicNavbar />
-      <section className="py-0">
-        <div className="mx-auto max-w-[1080px] px-6 flex min-h-[calc(100vh-56px-220px)]">
-          {/* Sidebar */}
-          <div className="hidden md:block w-[220px] shrink-0 border-r border-border sticky top-14 self-start py-8 pr-4" style={{ borderRightWidth: "0.5px" }}>
-            {docSections.map((sec) => (
-              <div key={sec.cat}>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-3 pt-3 pb-1 mt-1">{sec.cat}</div>
+
+      <div className="flex min-h-screen pt-20">
+        {/* Sidebar glassy */}
+        <div className="hidden md:flex w-72 bg-surface-container-low/70 backdrop-blur-[24px] sticky top-20 h-[calc(100vh-5rem)] px-8 py-12 overflow-y-auto flex-col gap-6">
+          {sidebar.map((sec) => (
+            <div key={sec.cat}>
+              <div className="text-[10px] uppercase tracking-[0.05em] font-bold text-on-surface-variant/50 mb-4">{sec.cat}</div>
+              <div className="flex flex-col gap-1">
                 {sec.items.map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => setActiveDoc(item.id)}
-                    className={`block w-full text-left px-3 py-[7px] text-[13px] rounded-md transition-colors ${activeDoc === item.id ? "bg-accent text-accent-foreground font-medium" : "text-muted-foreground hover:bg-accent/50"}`}
+                    onClick={() => setActive(item.id)}
+                    className={`relative text-left px-4 py-2.5 rounded-xl text-sm transition-colors ${
+                      active === item.id
+                        ? "bg-surface-container-highest text-primary font-semibold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-5 before:bg-primary before:rounded-r-full"
+                        : "text-foreground/60 hover:bg-surface-container-high"
+                    }`}
                   >
                     {item.label}
                   </button>
                 ))}
               </div>
-            ))}
-          </div>
-          {/* Content */}
-          <div className="flex-1 max-w-[760px] py-8 pl-0 md:pl-10">
-            {docContent[activeDoc] || placeholderContent("", activeDoc)}
-          </div>
+            </div>
+          ))}
         </div>
-      </section>
+
+        {/* Content */}
+        <div className="flex-1 max-w-5xl px-8 md:px-20 py-16">
+          <div className="text-xs text-foreground/40 mb-6">Documentation / {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}</div>
+
+          {active === "intro" && (
+            <>
+              <h1 className="text-5xl md:text-7xl font-extrabold tracking-[-0.02em] mb-8 text-foreground">Bienvenue dans BrandId.</h1>
+              <p className="text-xl md:text-2xl text-foreground/60 leading-[1.6] max-w-3xl mb-16">
+                La plateforme de brand books en ligne pensée pour les agences créatives, studios et freelances.
+              </p>
+
+              <div className="grid md:grid-cols-3 gap-12 mb-16">
+                <div className="md:col-span-2">
+                  <h2 className="text-2xl font-bold tracking-[-0.02em] mb-4 text-foreground">Ce que vous pouvez faire</h2>
+                  <p className="text-foreground/60 leading-[1.6]">
+                    Créez des brand books interactifs, centralisez vos assets, partagez via un lien public et obtenez un Brand Score automatique.
+                  </p>
+                  <div className="bg-surface-container-low rounded-xl p-8 mt-8">
+                    <h4 className="text-sm uppercase tracking-[0.05em] text-primary mb-4 font-bold">Pro Tip</h4>
+                    <p className="text-sm text-foreground/60 leading-[1.6]">Commencez par choisir un template, puis remplissez chaque section une par une. Le Brand Score s'actualise automatiquement.</p>
+                  </div>
+                </div>
+                <div className="bg-surface-container-highest rounded-xl p-6">
+                  <h4 className="text-xs font-bold uppercase tracking-[0.05em] text-foreground/50 mb-4">Sur cette page</h4>
+                  <div className="flex flex-col gap-2 text-sm text-foreground/60">
+                    <span>Ce que vous pouvez faire</span>
+                    <span>Guide de démarrage</span>
+                    <span>Exemple de code</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Steps */}
+              <div className="flex flex-col gap-10 mb-16">
+                {[
+                  { n: "1", title: "Créez votre compte", desc: "Inscrivez-vous gratuitement sur brandid.online/register" },
+                  { n: "2", title: "Créez un projet", desc: "Cliquez '+ Nouveau projet' et choisissez un template" },
+                  { n: "3", title: "Remplissez vos sections", desc: "Ajoutez du contenu bloc par bloc dans chaque section" },
+                  { n: "4", title: "Publiez et partagez", desc: "Cliquez 'Publier' et envoyez le lien à votre client" },
+                ].map((s) => (
+                  <div key={s.n} className="flex gap-8 group">
+                    <div className="w-12 h-12 rounded-full bg-primary/10 ring-1 ring-primary/20 flex items-center justify-center text-primary font-bold shrink-0 group-hover:bg-primary group-hover:text-on-primary group-hover:ring-0 transition-colors">
+                      {s.n}
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-foreground mb-1">{s.title}</h3>
+                      <p className="text-foreground/60 leading-[1.6]">{s.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Code block */}
+              <div className="bg-inverse-surface rounded-xl shadow-2xl overflow-hidden mb-16">
+                <div className="bg-[#2a2a2a] flex items-center justify-between px-6 py-3">
+                  <span className="font-mono text-foreground/40 uppercase tracking-[0.05em] text-xs">JavaScript</span>
+                  <div className="flex gap-1.5">
+                    <div className="w-3 h-3 rounded-full bg-error/20" />
+                    <div className="w-3 h-3 rounded-full bg-primary-container/20" />
+                    <div className="w-3 h-3 rounded-full bg-success/20" />
+                  </div>
+                </div>
+                <pre className="p-8 font-mono text-sm leading-[1.6] text-[#D4D4D4]">
+                  <span className="text-primary-container">const</span> <span className="text-[#88c0d0]">brandBook</span> = <span className="text-primary-container">await</span> fetch(<span className="text-[#CE9178]">'/api/v1/brand-books'</span>){"\n"}
+                  <span className="text-primary-container">const</span> <span className="text-[#88c0d0]">data</span> = <span className="text-primary-container">await</span> brandBook.json()
+                </pre>
+              </div>
+
+              {/* Nav */}
+              <div className="mt-20 flex justify-between items-center">
+                <div />
+                <button onClick={() => setActive("quickstart")} className="text-sm font-bold text-primary-container hover:gap-4 transition-all flex items-center gap-2">
+                  Quick Start →
+                </button>
+              </div>
+            </>
+          )}
+
+          {active !== "intro" && (
+            <div>
+              <h1 className="text-5xl font-extrabold tracking-[-0.02em] mb-8 text-foreground">
+                {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}
+              </h1>
+              <p className="text-foreground/60 leading-[1.6]">Contenu en cours de rédaction. Revenez bientôt.</p>
+            </div>
+          )}
+        </div>
+      </div>
+
       <Footer />
     </div>
   );

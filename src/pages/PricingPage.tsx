@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, ArrowRight, Mail } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PricingJsonLd } from "@/components/shared/PricingJsonLd";
 import PublicNavbar from "@/components/shared/PublicNavbar";
@@ -9,180 +7,157 @@ import Footer from "@/components/shared/Footer";
 
 const PricingPage = () => {
   const navigate = useNavigate();
-  const [billing, setBilling] = useState<"m" | "a">("m");
+  const [annual, setAnnual] = useState(false);
 
   usePageMeta({
     title: "Tarifs — BrandId",
-    description: "Comparez les plans Starter, Pro et Studio de BrandId. Tarification simple et transparente.",
+    description: "Comparez les plans Starter, Pro et Studio de BrandId.",
     robots: "index, follow",
   });
 
-  const proPrice = billing === "m" ? "10 €" : "6 €";
-  const proPeriod = billing === "m" ? "/mois" : "/mois · facturé annuellement";
-  const studioPrice = billing === "m" ? "22 €" : "18 €";
-  const studioPeriod = billing === "m" ? "/mois" : "/mois · facturé annuellement";
+  const proPrice = annual ? "6€" : "10€";
+  const studioPrice = annual ? "18€" : "22€";
+
+  const features = [
+    { feat: "Brand books", free: "2", pro: "Illimités", studio: "Illimités" },
+    { feat: "Membres", free: "2", pro: "5", studio: "Illimités" },
+    { feat: "Assets Hub", free: true, pro: true, studio: true },
+    { feat: "Page publique partageable", free: true, pro: true, studio: true },
+    { feat: "Brand Score automatique", free: true, pro: true, studio: true },
+    { feat: "Commentaires & validation", free: true, pro: true, studio: true },
+    { feat: "Éditeur de blocs riche", free: true, pro: true, studio: true },
+    { feat: "Live CDN Links", free: false, pro: true, studio: true },
+    { feat: "Analytics visiteurs + heatmap", free: false, pro: true, studio: true },
+    { feat: "Mode présentation", free: false, pro: true, studio: true },
+    { feat: "Comparaison de versions", free: false, pro: true, studio: true },
+    { feat: "Marque blanche", free: false, pro: false, studio: true },
+    { feat: "API + Webhooks", free: false, pro: false, studio: true },
+    { feat: "Intégrations Figma · Canva · Slack", free: false, pro: false, studio: true },
+  ];
+
+  const renderVal = (v: boolean | string) => {
+    if (v === true) return <span className="text-primary-container text-lg">✓</span>;
+    if (v === false) return <span className="opacity-20 text-lg">✕</span>;
+    return <span className="text-foreground font-medium">{v}</span>;
+  };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-surface">
       <PricingJsonLd />
       <PublicNavbar />
 
       {/* Hero */}
-      <div className="bg-card border-b border-border py-14 text-center" style={{ borderBottomWidth: "0.5px" }}>
-        <div className="mx-auto max-w-[720px] px-6">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Tarifs</div>
-          <h1 className="text-[42px] font-bold text-foreground mb-4" style={{ letterSpacing: "-0.03em", lineHeight: 1.1 }}>Tarification simple et transparente</h1>
-          <p className="text-[16px] text-muted-foreground max-w-[460px] mx-auto">Sans engagement, payez par mois, annulez à tout moment.</p>
-          {/* Billing toggle */}
-          <div className="inline-flex gap-1 bg-secondary rounded-full p-1 mt-6">
-            <button
-              onClick={() => setBilling("m")}
-              className={cn("px-[18px] py-1.5 rounded-full text-[13px] font-semibold transition-colors", billing === "m" ? "bg-foreground text-background" : "text-muted-foreground")}
-            >
-              Mensuel
-            </button>
-            <button
-              onClick={() => setBilling("a")}
-              className={cn("px-[18px] py-1.5 rounded-full text-[13px] transition-colors flex items-center gap-1.5", billing === "a" ? "bg-foreground text-background font-semibold" : "text-muted-foreground")}
-            >
-              Annuel <span className="bg-primary text-primary-foreground rounded-full px-1.5 py-0.5 text-[10px] font-bold">Économies</span>
-            </button>
-          </div>
+      <div className="max-w-7xl mx-auto px-8 pt-40 pb-24 text-center">
+        <div className="inline-block bg-surface-container-high text-primary-container font-bold text-xs tracking-[0.05em] uppercase px-4 py-1.5 rounded-full mb-6">
+          Flexible Plans
+        </div>
+        <h1 className="text-6xl md:text-7xl font-black tracking-[-0.02em] leading-[0.9] mb-8 text-foreground">
+          Simple pricing,<br />limitless potential.
+        </h1>
+        <p className="text-secondary text-lg max-w-2xl mx-auto mb-12 leading-[1.6]">
+          Sans engagement, payez par mois, annulez à tout moment.
+        </p>
+
+        {/* Toggle */}
+        <div className="flex items-center justify-center gap-4 mb-20">
+          <span className={`text-sm font-semibold ${!annual ? "text-foreground" : "opacity-60"}`}>Monthly</span>
+          <button
+            onClick={() => setAnnual(!annual)}
+            className="bg-surface-container-highest rounded-full p-1 w-14 h-7 relative transition-colors"
+          >
+            <div
+              className={`w-5 h-5 bg-primary-container rounded-full transition-transform duration-200 ${annual ? "translate-x-7" : "translate-x-0"}`}
+            />
+          </button>
+          <span className={`text-sm font-semibold flex items-center gap-2 ${annual ? "text-foreground" : "opacity-60"}`}>
+            Annual
+            <span className="bg-primary/10 text-primary text-[10px] font-black px-2 rounded-full">-20%</span>
+          </span>
         </div>
       </div>
 
-      {/* Plans */}
-      <section className="bg-card py-16">
-        <div className="mx-auto max-w-[900px] px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
-            {/* Starter */}
-            <div className="bg-card border border-border rounded-[14px] p-6" style={{ borderWidth: "0.5px" }}>
-              <div className="inline-flex rounded-full bg-secondary text-foreground border border-border px-3 py-1 text-[12px] font-medium mb-3" style={{ borderWidth: "0.5px" }}>Gratuit pour toujours</div>
-              <div className="text-[38px] font-bold text-foreground mb-0.5">0 €</div>
-              <p className="text-[12px] text-muted-foreground">pour toujours</p>
-              <hr className="border-border my-4" style={{ borderTopWidth: "0.5px" }} />
-              <div className="flex flex-col gap-2.5 text-[14px] text-foreground mb-5">
-                <div className="flex gap-2"><span className="text-success font-bold">✓</span>2 brand books</div>
-                <div className="flex gap-2"><span className="text-success font-bold">✓</span>2 membres par workspace</div>
-                <div className="flex gap-2"><span className="text-success font-bold">✓</span>Assets Hub illimité</div>
-                <div className="flex gap-2"><span className="text-success font-bold">✓</span>Page publique partageable</div>
-                <div className="flex gap-2"><span className="text-success font-bold">✓</span>Brand Score automatique</div>
-                <div className="flex gap-2"><span className="text-border">✗</span><span className="text-muted-foreground">Live CDN Links</span></div>
-                <div className="flex gap-2"><span className="text-border">✗</span><span className="text-muted-foreground">Analytics</span></div>
-              </div>
-              <button onClick={() => navigate("/register")} className="w-full py-3 bg-secondary text-foreground rounded-[10px] text-[14px] font-semibold hover:bg-secondary/80 transition-colors">
-                Commencer gratuitement
-              </button>
-            </div>
-
-            {/* Pro */}
-            <div className="bg-foreground border-2 border-primary rounded-[14px] p-6 relative" style={{ transform: "scale(1.04)" }}>
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground rounded-full px-3.5 py-1 text-[11px] font-bold whitespace-nowrap">Le plus populaire ✦</div>
-              <div className="inline-flex rounded-full bg-[#1F2937] text-primary px-3 py-1 text-[12px] font-medium mb-3">Plan Pro</div>
-              <div className="text-[38px] font-bold text-primary-foreground mb-0.5">{proPrice}</div>
-              <p className="text-[12px] text-muted-foreground">{proPeriod}</p>
-              <hr className="border-[#1F2937] my-4" style={{ borderTopWidth: "0.5px" }} />
-              <div className="flex flex-col gap-2.5 text-[14px] text-[#D1D5DB] mb-5">
-                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Brand books illimités</div>
-                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>5 membres par workspace</div>
-                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Live CDN Links permanents</div>
-                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Analytics visiteurs + heatmap</div>
-                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Mode présentation plein écran</div>
-                <div className="flex gap-2"><span className="text-primary font-bold">✓</span>Comparaison de versions</div>
-              </div>
-              <button onClick={() => navigate("/register?plan=pro")} className="w-full py-3 bg-primary text-primary-foreground rounded-[10px] text-[14px] font-bold hover:opacity-90 transition-opacity">
-                Passer au Pro →
-              </button>
-            </div>
-
-            {/* Studio */}
-            <div className="bg-card border border-border rounded-[14px] p-6" style={{ borderWidth: "0.5px" }}>
-              <div className="inline-flex rounded-full bg-purple-soft text-[#5B21B6] px-3 py-1 text-[12px] font-medium mb-3">Plan Studio</div>
-              <div className="text-[38px] font-bold text-foreground mb-0.5">{studioPrice}</div>
-              <p className="text-[12px] text-muted-foreground">{studioPeriod}</p>
-              <hr className="border-border my-4" style={{ borderTopWidth: "0.5px" }} />
-              <div className="flex flex-col gap-2.5 text-[14px] text-foreground mb-5">
-                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Tout Pro inclus</div>
-                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Membres illimités</div>
-                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Marque blanche</div>
-                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>API + Webhooks</div>
-                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Intégrations Figma · Canva · Slack</div>
-                <div className="flex gap-2"><span className="text-[#7C3AED] font-bold">✓</span>Support prioritaire</div>
-              </div>
-              <button onClick={() => window.location.href = "mailto:brandid@galistudioci.com"} className="w-full py-3 bg-secondary text-foreground rounded-[10px] text-[14px] font-semibold hover:bg-secondary/80 transition-colors">
-                Contacter l'équipe →
-              </button>
-            </div>
+      {/* Pricing Grid */}
+      <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-3 gap-8 pb-32">
+        {/* Starter */}
+        <div className="bg-surface-container-low p-10 rounded-xl">
+          <h3 className="font-bold text-xl mb-2 text-foreground">Starter</h3>
+          <div className="text-5xl font-black tracking-[-0.02em] text-foreground">0€<span className="text-secondary text-sm">/mo</span></div>
+          <p className="text-secondary text-sm mb-10 leading-[1.6] mt-2">Pour découvrir BrandId, sans carte bancaire.</p>
+          <div className="flex flex-col gap-4 mb-10">
+            {["2 brand books", "2 membres par workspace", "Assets Hub illimité", "Page publique partageable", "Brand Score automatique"].map(f => (
+              <div key={f} className="flex items-center gap-3 text-sm"><span className="text-primary-container text-xl">✓</span>{f}</div>
+            ))}
+            {["Live CDN Links", "Analytics"].map(f => (
+              <div key={f} className="flex items-center gap-3 text-sm opacity-40"><span className="text-xl">✕</span>{f}</div>
+            ))}
           </div>
-          <p className="text-center text-[13px] text-muted-foreground mt-6">💳 Carte bancaire · Wave · Orange Money · MTN MoMo — via CinetPay</p>
+          <button onClick={() => navigate("/register")} className="bg-surface-container-highest text-foreground w-full py-4 rounded-[14px] font-bold">
+            Commencer gratuitement
+          </button>
         </div>
-      </section>
+
+        {/* Pro */}
+        <div className="bg-foreground text-surface p-10 rounded-xl relative overflow-hidden shadow-2xl z-10">
+          <div className="absolute top-6 right-[-35px] bg-primary-container text-on-primary text-[10px] font-black py-1 px-10 rotate-45 tracking-[0.05em] uppercase">
+            Popular
+          </div>
+          <h3 className="font-bold text-xl mb-2">Pro</h3>
+          <div className="text-5xl font-black tracking-[-0.02em]">{proPrice}<span className="text-secondary text-sm">/mo</span></div>
+          <p className="text-white/60 text-sm mb-10 leading-[1.6] mt-2">Pour les agences qui livrent régulièrement.</p>
+          <div className="flex flex-col gap-4 mb-10">
+            {["Brand books illimités", "5 membres par workspace", "Live CDN Links permanents", "Analytics visiteurs + heatmap", "Mode présentation plein écran", "Comparaison de versions"].map(f => (
+              <div key={f} className="flex items-center gap-3 text-sm text-white"><span className="text-primary-container text-xl">✓</span>{f}</div>
+            ))}
+          </div>
+          <button onClick={() => navigate("/register?plan=pro")} className="bg-gradient-to-br from-primary to-primary-container text-on-primary w-full py-4 rounded-[14px] font-bold">
+            Passer au Pro
+          </button>
+        </div>
+
+        {/* Studio */}
+        <div className="bg-surface-container-low p-10 rounded-xl">
+          <h3 className="font-bold text-xl mb-2 text-foreground">Studio</h3>
+          <div className="text-5xl font-black tracking-[-0.02em] text-foreground">{studioPrice}<span className="text-secondary text-sm">/mo</span></div>
+          <p className="text-secondary text-sm mb-10 leading-[1.6] mt-2">Pour les studios et grandes agences.</p>
+          <div className="flex flex-col gap-4 mb-10">
+            {["Tout Pro inclus", "Membres illimités", "Marque blanche", "API + Webhooks", "Intégrations Figma · Canva · Slack", "Support prioritaire"].map(f => (
+              <div key={f} className="flex items-center gap-3 text-sm"><span className="text-primary text-xl">✓</span>{f}</div>
+            ))}
+          </div>
+          <button onClick={() => window.location.href = "mailto:brandid@galistudioci.com"} className="bg-surface-container-highest text-foreground w-full py-4 rounded-[14px] font-bold">
+            Contacter l'équipe
+          </button>
+        </div>
+      </div>
+
+      <p className="text-center text-secondary text-sm pb-8">💳 Carte · Wave · Orange Money · MTN MoMo via CinetPay</p>
 
       {/* Comparison table */}
-      <section className="py-16">
-        <div className="mx-auto max-w-[1080px] px-6">
-          <h2 className="text-[28px] font-bold text-foreground text-center mb-7" style={{ letterSpacing: "-0.02em" }}>Comparaison détaillée</h2>
-          <div className="bg-card border border-border rounded-[14px] overflow-hidden" style={{ borderWidth: "0.5px" }}>
-            <table className="w-full text-[14px]" style={{ borderCollapse: "collapse" }}>
-              <thead>
-                <tr>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted" style={{ width: "40%", borderBottomWidth: "0.5px" }}>Fonctionnalité</th>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted" style={{ borderBottomWidth: "0.5px" }}>Gratuit</th>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted" style={{ borderBottomWidth: "0.5px" }}>Pro</th>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted" style={{ borderBottomWidth: "0.5px" }}>Studio</th>
+      <div className="max-w-7xl mx-auto px-8 mt-32 pb-32">
+        <h2 className="text-4xl font-black tracking-[-0.02em] text-center mb-16 text-foreground">Comparaison détaillée</h2>
+        <div className="bg-surface-container-lowest rounded-xl shadow-[0_12px_40px_rgba(28,27,27,0.04)] overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-surface-container-low">
+                <th className="text-left px-6 py-4 text-[10px] uppercase tracking-[0.05em] font-bold text-foreground/60" style={{ width: "40%" }}>Fonctionnalité</th>
+                <th className="text-left px-6 py-4 text-[10px] uppercase tracking-[0.05em] font-bold text-foreground/60">Gratuit</th>
+                <th className="text-left px-6 py-4 text-[10px] uppercase tracking-[0.05em] font-bold text-foreground/60">Pro</th>
+                <th className="text-left px-6 py-4 text-[10px] uppercase tracking-[0.05em] font-bold text-foreground/60">Studio</th>
+              </tr>
+            </thead>
+            <tbody>
+              {features.map((r) => (
+                <tr key={r.feat} className="hover:bg-surface-container transition-colors">
+                  <td className="px-6 py-4 text-foreground">{r.feat}</td>
+                  <td className="px-6 py-4">{renderVal(r.free)}</td>
+                  <td className="px-6 py-4">{renderVal(r.pro)}</td>
+                  <td className="px-6 py-4">{renderVal(r.studio)}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {[
-                  { feat: "Brand books", free: "2", pro: "Illimités", studio: "Illimités", bold: true },
-                  { feat: "Membres", free: "2", pro: "5", studio: "Illimités", bold: true },
-                  { feat: "Assets Hub", free: "✓", pro: "✓", studio: "✓" },
-                  { feat: "Page publique partageable", free: "✓", pro: "✓", studio: "✓" },
-                  { feat: "Brand Score automatique", free: "✓", pro: "✓", studio: "✓" },
-                  { feat: "Commentaires & validation", free: "✓", pro: "✓", studio: "✓" },
-                  { feat: "Éditeur de blocs riche", free: "✓", pro: "✓", studio: "✓" },
-                  { feat: "Live CDN Links", free: "—", pro: "✓", studio: "✓" },
-                  { feat: "Analytics visiteurs + heatmap", free: "—", pro: "✓", studio: "✓" },
-                  { feat: "Mode présentation", free: "—", pro: "✓", studio: "✓" },
-                  { feat: "Comparaison de versions", free: "—", pro: "✓", studio: "✓" },
-                  { feat: "Marque blanche", free: "—", pro: "—", studio: "✓" },
-                  { feat: "API + Webhooks", free: "—", pro: "—", studio: "✓" },
-                  { feat: "Intégrations Figma · Canva · Slack", free: "—", pro: "—", studio: "✓" },
-                ].map((r, i) => (
-                  <tr key={r.feat}>
-                    <td className={cn("px-4 py-3 border-b border-secondary text-foreground", r.bold && "font-semibold")} style={{ borderBottomWidth: "0.5px" }}>{r.feat}</td>
-                    <td className="px-4 py-3 border-b border-secondary" style={{ borderBottomWidth: "0.5px" }}>
-                      {r.free === "✓" ? <span className="text-success font-bold">✓</span> : r.free === "—" ? <span className="text-border">—</span> : <span className="text-foreground">{r.free}</span>}
-                    </td>
-                    <td className="px-4 py-3 border-b border-secondary" style={{ borderBottomWidth: "0.5px" }}>
-                      {r.pro === "✓" ? <span className="text-success font-bold">✓</span> : r.pro === "—" ? <span className="text-border">—</span> : <span className="text-foreground">{r.pro}</span>}
-                    </td>
-                    <td className="px-4 py-3 border-b border-secondary" style={{ borderBottomWidth: "0.5px" }}>
-                      {r.studio === "✓" ? <span className="text-success font-bold">✓</span> : r.studio === "—" ? <span className="text-border">—</span> : <span className="text-foreground">{r.studio}</span>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </section>
-
-      {/* Contact */}
-      <section className="bg-card border-t border-border py-12 text-center" style={{ borderTopWidth: "0.5px" }}>
-        <div className="mx-auto max-w-[400px] px-6">
-          <h2 className="text-[20px] font-bold text-foreground mb-2">Des questions ?</h2>
-          <p className="text-[13px] text-muted-foreground mb-5">Notre équipe est à votre disposition.</p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="mailto:brandid@galistudioci.com" className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-secondary text-foreground border border-border rounded-[10px] text-[13px] font-medium hover:border-primary transition-colors" style={{ borderWidth: "0.5px" }}>
-              <Mail className="h-3.5 w-3.5" /> Nous contacter
-            </a>
-            <Link to="/register" className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-primary text-primary-foreground rounded-[10px] text-[13px] font-semibold hover:opacity-90 transition-opacity">
-              Commencer gratuitement <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      </div>
 
       <Footer />
     </div>

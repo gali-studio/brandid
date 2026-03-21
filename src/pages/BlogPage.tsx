@@ -6,109 +6,95 @@ import { toast } from "sonner";
 const BlogPage = () => {
   usePageMeta({ title: "Blog — BrandId", description: "Ressources & insights pour les agences créatives.", robots: "index, follow" });
 
-  const featured = {
-    tag: "Strategy",
-    tagClass: "bg-primary/10 text-primary",
-    time: "12 min read",
-    title: "The Future of Brand Identity in the AI Era",
-    desc: "How artificial intelligence is reshaping brand creation while human creativity remains irreplaceable in building authentic connections.",
-    author: "Marcus Thorne",
-    date: "Nov 24, 2024",
-    bg: "bg-accent",
-    icon: "🧠",
-  };
-
-  const articles = [
-    { tag: "Branding", tagClass: "bg-primary/10 text-primary", time: "8 min read", title: "Visual Systems for Scalable Identity", desc: "Exploring how modular design systems are reshaping how we build brands for global markets.", author: "Elena Rodriguez", date: "Oct 12, 2024" },
-    { tag: "Collaboration", tagClass: "bg-purple-soft text-[#5B21B6]", time: "15 min read", title: "Synchronous Creative Workflows", desc: "Bridging the gap between design and development through real-time asset management.", author: "James Chen", date: "Oct 08, 2024" },
-    { tag: "Assets", tagClass: "bg-success/10 text-success", time: "6 min read", title: "Digital Asset Sovereignty", desc: "Why owning your infrastructure is critical for long-term brand equity and asset safety.", author: "Sarah Miller", date: "Sep 29, 2024" },
-    { tag: "Productivity", tagClass: "bg-destructive/10 text-destructive", time: "10 min read", title: "The Deep Work Manual for Creatives", desc: "Structuring your agency's day to maximize flow state and minimize context switching.", author: "Marcus Thorne", date: "Sep 20, 2024" },
-    { tag: "Regional", tagClass: "bg-warning/10 text-warning", time: "14 min read", title: "Global Design, Local Impact", desc: "Navigating cultural nuances when rolling out global brand identities in APAC markets.", author: "Linh Pham", date: "Sep 15, 2024" },
-    { tag: "Strategy", tagClass: "bg-info/10 text-info", time: "11 min read", title: "Pricing for Creative Excellence", desc: "A shift from hourly billing to value-based outcomes for high-end boutique agencies.", author: "Elena Rodriguez", date: "Sep 05, 2024" },
-  ];
-
   const handleClick = () => toast.info("Article bientôt disponible ✓");
 
+  const articles = [
+    { tag: "BRANDING", color: "bg-primary-container", title: "Pourquoi votre charte PDF est déjà obsolète", author: "Gali Studio", date: "Mars 2026", time: "8 min" },
+    { tag: "COLLABORATION", color: "bg-[#7C3AED]", title: "Validation client : comment éviter les boucles", author: "Gali Studio", date: "Fév 2026", time: "12 min" },
+    { tag: "ASSETS", color: "bg-[#0891B2]", title: "Live CDN Links : fini le 'quelle version du logo ?'", author: "Gali Studio", date: "Jan 2026", time: "6 min" },
+    { tag: "STRATÉGIE", color: "bg-primary", title: "Brand book vs charte graphique : quelle différence ?", author: "Gali Studio", date: "Déc 2025", time: "10 min" },
+    { tag: "AFRIQUE", color: "bg-[#D97706]", title: "Marché du branding en Côte d'Ivoire : état 2026", author: "Gali Studio", date: "Nov 2025", time: "14 min" },
+    { tag: "PRODUCTIVITÉ", color: "bg-[#16A34A]", title: "Livrer un brand book pro en moins d'une journée", author: "Gali Studio", date: "Oct 2025", time: "9 min" },
+  ];
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-surface">
       <PublicNavbar />
 
-      {/* Hero */}
-      <div className="bg-card border-b border-border py-14 text-center" style={{ borderBottomWidth: "0.5px" }}>
-        <div className="mx-auto max-w-[720px] px-6">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Insights & Resources</div>
-          <h1 className="text-[42px] font-bold text-foreground mb-4" style={{ letterSpacing: "-0.03em", lineHeight: 1.1 }}>Resources & insights</h1>
-          <p className="text-[16px] text-muted-foreground max-w-[500px] mx-auto">
-            Branding, identity, and client management strategies curated for the modern creative agency.
+      {/* Hero asymétrique */}
+      <div className="max-w-7xl mx-auto px-8 pt-32 mb-24">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-end">
+          <div className="md:col-span-2">
+            <div className="text-primary-container font-bold uppercase tracking-[0.05em] text-xs block mb-4">Insights & Resources</div>
+            <h1 className="text-6xl md:text-8xl font-black tracking-[-0.02em] leading-[0.9] text-foreground">
+              Resources &<br />insights
+            </h1>
+          </div>
+          <p className="text-lg text-secondary leading-[1.6] max-w-sm">
+            Branding, identité visuelle et gestion clients. Pensé pour les agences créatives modernes.
           </p>
         </div>
       </div>
 
-      <section className="bg-card py-16">
-        <div className="mx-auto max-w-[1080px] px-6">
-          {/* Featured Article */}
-          <div
-            onClick={handleClick}
-            className="mb-10 bg-card border border-border rounded-[14px] overflow-hidden cursor-pointer hover:border-primary hover:shadow-[0_4px_16px_hsl(24_100%_50%/0.08)] transition-all grid grid-cols-1 md:grid-cols-[1fr_1.2fr]"
-            style={{ borderWidth: "0.5px" }}
-          >
-            <div className={`h-[240px] md:h-full flex items-center justify-center text-[64px] ${featured.bg}`}>
-              {featured.icon}
+      {/* Featured post */}
+      <div className="max-w-7xl mx-auto px-8 mb-24">
+        <div
+          onClick={handleClick}
+          className="group relative overflow-hidden rounded-xl h-[600px] flex items-end bg-surface-container-highest cursor-pointer"
+        >
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1c1b1b]/80 via-transparent to-transparent" />
+          <div className="relative p-12 max-w-4xl">
+            <div className="flex items-center gap-4 mb-4">
+              <span className="bg-primary-container text-on-primary px-3 py-1 rounded-full text-xs font-bold uppercase tracking-[0.05em]">Strategy</span>
+              <span className="text-white/80 text-sm">12 min read</span>
             </div>
-            <div className="p-7">
-              <div className="flex items-center gap-2.5 mb-3">
-                <span className={`inline-flex rounded-full px-3 py-1 text-[12px] font-medium ${featured.tagClass}`}>{featured.tag}</span>
-                <span className="text-[12px] text-muted-foreground">{featured.time}</span>
-              </div>
-              <h2 className="text-[24px] font-bold text-foreground mb-2.5" style={{ letterSpacing: "-0.02em", lineHeight: 1.2 }}>{featured.title}</h2>
-              <p className="text-[14px] text-muted-foreground leading-relaxed mb-4">{featured.desc}</p>
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-[10px] font-bold text-foreground">
-                  {featured.author.split(' ').map(n => n[0]).join('')}
-                </div>
-                <span className="text-[13px] font-medium text-foreground">{featured.author}</span>
-                <span className="text-[12px] text-muted-foreground">|</span>
-                <span className="text-[12px] text-muted-foreground">{featured.date}</span>
-              </div>
+            <h2 className="text-4xl md:text-6xl font-extrabold text-white tracking-[-0.02em] leading-tight mb-6">
+              Pourquoi votre charte PDF est déjà obsolète
+            </h2>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-xs font-bold text-foreground">GS</div>
+              <span className="text-white font-bold text-sm">Gali Studio</span>
+              <span className="text-white/70 text-xs">Mars 2026</span>
             </div>
-          </div>
-
-          {/* Articles Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {articles.map((a) => (
-              <div
-                key={a.title}
-                onClick={handleClick}
-                className="bg-card border border-border rounded-[14px] p-5 cursor-pointer hover:border-primary hover:shadow-[0_4px_16px_hsl(24_100%_50%/0.08)] transition-all flex gap-4"
-                style={{ borderWidth: "0.5px" }}
-              >
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${a.tagClass}`}>{a.tag}</span>
-                    <span className="text-[11px] text-muted-foreground">{a.time}</span>
-                  </div>
-                  <h3 className="text-[16px] font-semibold text-foreground mb-1.5" style={{ lineHeight: 1.3 }}>{a.title}</h3>
-                  <p className="text-[13px] text-muted-foreground leading-relaxed mb-2.5">{a.desc}</p>
-                  <div className="text-[12px] text-muted-foreground">
-                    {a.author}<span className="mx-1.5">|</span>{a.date}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Load More */}
-          <div className="text-center mt-10">
-            <button
-              onClick={() => toast.info("Plus d'articles bientôt disponibles ✓")}
-              className="inline-flex items-center px-6 py-2.5 bg-secondary text-foreground rounded-[10px] text-[13px] font-semibold hover:bg-secondary/80 transition-colors border border-border"
-              style={{ borderWidth: "0.5px" }}
-            >
-              Load More Insights
-            </button>
           </div>
         </div>
-      </section>
+      </div>
+
+      {/* Articles grid */}
+      <div className="max-w-7xl mx-auto px-8 pb-32">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+          {articles.map((a) => (
+            <div key={a.title} onClick={handleClick} className="group cursor-pointer">
+              {/* Image placeholder */}
+              <div className="aspect-[4/3] rounded-xl overflow-hidden mb-6 bg-surface-container-high group-hover:bg-surface-container-highest transition-all duration-500" />
+
+              <div className="flex justify-between items-center mb-4">
+                <span className="text-primary-container font-bold uppercase text-[10px] tracking-[0.05em]">{a.tag}</span>
+                <span className="text-secondary text-[11px]">⏱ {a.time} read</span>
+              </div>
+
+              <h3 className="text-2xl font-bold tracking-tight mb-4 group-hover:text-primary-container transition-colors text-foreground">{a.title}</h3>
+
+              <div className="text-[11px] flex items-center gap-2">
+                <span className="font-bold text-foreground">{a.author}</span>
+                <span className="opacity-30">|</span>
+                <span className="text-secondary">{a.date}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Load more */}
+        <div className="mt-20 flex justify-center">
+          <button
+            onClick={() => toast.info("Plus d'articles bientôt disponibles ✓")}
+            className="bg-surface-container-highest text-foreground px-10 py-4 rounded-xl font-bold hover:bg-primary-container hover:text-on-primary transition-all duration-300"
+          >
+            Load More Insights
+          </button>
+        </div>
+      </div>
+
       <Footer />
     </div>
   );

@@ -8,69 +8,103 @@ const TemplatesPage = () => {
   const navigate = useNavigate();
 
   const templates = [
-    { name: "Complet", badge: "Recommandé", badgeClass: "bg-success/10 text-success", chapters: 12, desc: "Pour les chartes complètes.", details: "Identité · Logo · Couleurs · Typo · Iconographie · Photo · Mise en page · Papeterie · Digital · Réseaux · Ton de voix · Applications", bgColor: "bg-muted", sqColor: "bg-primary", barColor: "bg-border" },
-    { name: "Essentiel", badge: "Populaire", badgeClass: "bg-info/10 text-info", chapters: 8, desc: "Périmètre bien défini.", details: "Identité · Logo · Couleurs · Typo · Photo · Digital · Réseaux · Ton de voix", bgColor: "bg-[#F0FDF4]", sqColor: "bg-success", barColor: "bg-[#BBF7D0]" },
-    { name: "Minimal", badge: "Simple", badgeClass: "bg-secondary text-muted-foreground", chapters: 4, desc: "Logo + charte de base.", details: "Logo · Couleurs · Typographie · Usages", bgColor: "bg-[#F5F3FF]", sqColor: "bg-[#7C3AED]", barColor: "bg-[#DDD6FE]" },
-    { name: "Startup", badge: "Agile", badgeClass: "bg-accent text-accent-foreground", chapters: 5, desc: "Pour les jeunes marques.", details: "Identité · Logo · Couleurs · Digital · Ton de voix", bgColor: "bg-[#FFF7ED]", sqColor: "bg-[#EA580C]", barColor: "bg-brand-border" },
+    { name: "Complet", badge: "Recommended", badgeBg: "bg-primary text-on-primary", chapters: 12, desc: "Pour les chartes complètes.", items: ["Identité & positionnement", "Logo & déclinaisons", "Système couleurs complet"], more: "+9 chapters", color: "#ff6600" },
+    { name: "Essentiel", badge: "Popular", badgeBg: "bg-foreground text-surface", chapters: 8, desc: "Périmètre bien défini.", items: ["Identité de marque", "Logo principal", "Palette & typographie"], more: "+5 chapters", color: "#16A34A", selected: true },
+    { name: "Minimal", chapters: 4, desc: "Logo + charte de base.", items: ["Logo", "Couleurs", "Typographie"], more: "+1 chapter", color: "#7C3AED" },
+    { name: "Startup", badge: "Agile", badgeBg: "bg-primary-container/20 text-primary-container", chapters: 5, desc: "Pour les jeunes marques.", items: ["Identité rapide", "Logo", "Couleurs & digital"], more: "+2 chapters", color: "#EA580C" },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-surface">
       <PublicNavbar />
-      <div className="bg-card border-b border-border py-14 text-center" style={{ borderBottomWidth: "0.5px" }}>
-        <div className="mx-auto max-w-[720px] px-6">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Templates</div>
-          <h1 className="text-[42px] font-bold text-foreground mb-4" style={{ letterSpacing: "-0.03em", lineHeight: 1.1 }}>Choisissez votre point de départ</h1>
-          <p className="text-[16px] text-muted-foreground max-w-[420px] mx-auto">4 templates pensés pour les agences et créatifs. Entièrement personnalisables.</p>
+
+      {/* Hero */}
+      <div className="max-w-7xl mx-auto px-8 pt-40 pb-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div>
+            <div className="text-primary-container text-xs font-bold uppercase tracking-[0.05em] mb-4">Foundation Selection</div>
+            <h1 className="text-5xl md:text-6xl font-extrabold tracking-[-0.02em] leading-[1.1] text-foreground">
+              Choisissez votre<br />point de départ
+            </h1>
+          </div>
+          <p className="text-secondary text-lg max-w-sm leading-[1.6]">4 templates pensés pour les agences. Entièrement personnalisables.</p>
         </div>
       </div>
-      <section className="bg-card py-16">
-        <div className="mx-auto max-w-[1080px] px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {templates.map((t) => (
-              <div
-                key={t.name}
-                onClick={() => navigate(`/brand/new?template=${t.name.toLowerCase()}`)}
-                className="bg-card border border-border rounded-[14px] overflow-hidden cursor-pointer hover:border-primary hover:-translate-y-0.5 transition-all"
-                style={{ borderWidth: "0.5px" }}
-              >
-                {/* Preview */}
-                <div className={`h-[140px] p-4 flex flex-col gap-1.5 ${t.bgColor}`}>
-                  <div className="flex items-center gap-2">
-                    <div className={`w-10 h-10 rounded-lg ${t.sqColor}`} />
-                    <div className="flex-1">
-                      <div className={`h-2 rounded ${t.barColor} w-[70%] mb-1.5`} />
-                      <div className={`h-2 rounded ${t.barColor} w-[40%]`} />
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-1 mt-2">
-                    <div className={`h-2 rounded ${t.barColor}`} />
-                    <div className={`h-2 rounded ${t.barColor}`} />
-                    <div className={`h-2 rounded ${t.barColor} w-[60%]`} />
+
+      {/* Grid */}
+      <div className="max-w-7xl mx-auto px-8 pb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {templates.map((t) => (
+            <div
+              key={t.name}
+              onClick={() => navigate(`/brand/new?template=${t.name.toLowerCase()}`)}
+              className={`bg-surface-container-lowest p-6 rounded-xl cursor-pointer hover:ring-2 hover:ring-primary-container/20 transition-all ${t.selected ? "ring-2 ring-primary" : ""}`}
+            >
+              {/* Preview */}
+              <div className="aspect-[4/3] rounded-lg overflow-hidden bg-surface-container-low mb-6 relative p-4">
+                <div className="absolute inset-0 bg-gradient-to-t from-foreground/10 to-transparent" />
+                {/* Simulated bars */}
+                <div className="flex items-center gap-2 mb-3 relative">
+                  <div className="w-8 h-8 rounded-lg" style={{ background: t.color }} />
+                  <div className="flex-1">
+                    <div className="h-2 rounded bg-surface-container-high w-3/4 mb-1.5" />
+                    <div className="h-2 rounded bg-surface-container-high w-1/2" />
                   </div>
                 </div>
-                {/* Info */}
-                <div className="p-3.5">
-                  <div className="flex justify-between mb-1.5">
-                    <h3 className="text-[15px] font-semibold text-foreground">{t.name}</h3>
-                    <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-semibold ${t.badgeClass}`}>{t.badge}</span>
-                  </div>
-                  <p className="text-[13px] text-muted-foreground mb-1.5">{t.chapters} chapitres · {t.desc}</p>
-                  <div className="text-[11px] text-muted-foreground">{t.details}</div>
+                <div className="flex flex-col gap-1.5 relative">
+                  <div className="h-2 rounded bg-surface-container-high" />
+                  <div className="h-2 rounded bg-surface-container-high" />
+                  <div className="h-2 rounded bg-surface-container-high w-3/5" />
                 </div>
+                {t.badge && (
+                  <div className={`absolute top-4 right-4 ${t.badgeBg} px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.05em]`}>
+                    {t.badge}
+                  </div>
+                )}
+                {t.selected && (
+                  <div className="absolute bottom-4 left-4 w-6 h-6 bg-primary-container text-on-primary rounded-full flex items-center justify-center text-xs">✓</div>
+                )}
               </div>
-            ))}
-          </div>
-          {/* Studio CTA */}
-          <div className="mt-9 bg-muted border border-border rounded-[14px] p-7 text-center" style={{ borderWidth: "0.5px" }}>
-            <h3 className="text-[18px] font-semibold text-foreground mb-2">Templates personnalisés sur le plan Studio</h3>
-            <p className="text-[14px] text-muted-foreground max-w-[360px] mx-auto mb-4">Sauvegardez la structure de n'importe quel brand book comme template réutilisable.</p>
-            <button onClick={() => navigate("/pricing")} className="inline-flex items-center px-5 py-2.5 bg-primary text-primary-foreground rounded-[10px] text-[13px] font-semibold hover:opacity-90 transition-opacity">
-              Voir le plan Studio →
-            </button>
-          </div>
+
+              <h3 className="text-lg font-bold text-foreground mb-1">{t.name}</h3>
+              <p className="text-sm text-foreground/60 mb-3">{t.chapters} chapitres · {t.desc}</p>
+              <div className="flex flex-col gap-1.5">
+                {t.items.map(item => (
+                  <div key={item} className="flex items-center gap-2 text-xs text-foreground/50">
+                    <span className="text-primary text-[14px]">●</span>{item}
+                  </div>
+                ))}
+                <div className="text-foreground/40 text-xs mt-1">{t.more}</div>
+              </div>
+            </div>
+          ))}
         </div>
-      </section>
+      </div>
+
+      {/* Footer wizard sticky */}
+      <div className="sticky bottom-0 bg-surface/80 backdrop-blur-[24px] py-8 px-12">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <button onClick={() => navigate(-1)} className="bg-surface-container-highest rounded-[14px] px-6 py-3 font-bold text-foreground flex items-center gap-2">
+            ← Retour
+          </button>
+          <button onClick={() => navigate("/brand/new")} className="bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-[14px] font-bold px-8 py-3 shadow-lg active:scale-95 transition-transform duration-200 flex items-center gap-2">
+            Continuer →
+          </button>
+        </div>
+      </div>
+
+      {/* Custom template */}
+      <div className="max-w-7xl mx-auto px-8 py-16">
+        <div className="bg-surface-container-low rounded-xl p-10 text-center">
+          <div className="text-primary text-3xl mb-4">✨</div>
+          <h3 className="text-xl font-bold text-foreground mb-2">Templates personnalisés sur Studio</h3>
+          <p className="text-secondary text-sm max-w-sm mx-auto mb-6">Sauvegardez n'importe quel brand book comme template réutilisable.</p>
+          <button onClick={() => navigate("/pricing")} className="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-3 rounded-[14px] font-bold">
+            Voir le plan Studio
+          </button>
+        </div>
+      </div>
+
       <Footer />
     </div>
   );
