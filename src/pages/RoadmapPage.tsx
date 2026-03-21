@@ -7,71 +7,74 @@ const RoadmapPage = () => {
 
   const columns = [
     {
-      quarter: "Q2 2026", label: "En cours", dotColor: "bg-primary",
+      quarter: "Q2 2026", label: "En cours", icon: "🔨", dotColor: "bg-primary-container",
       items: [
-        { title: "Import PDF → sections", badge: "Dev", badgeClass: "bg-info/10 text-info" },
-        { title: "Responsive mobile complet", badge: "Dev", badgeClass: "bg-info/10 text-info" },
-        { title: "Webhook personnalisé", badge: "Dev", badgeClass: "bg-info/10 text-info" },
+        { title: "Import PDF → sections", badge: "Dev", badgeBg: "bg-primary-container/10 text-primary" },
+        { title: "Responsive mobile complet", badge: "Dev", badgeBg: "bg-primary-container/10 text-primary" },
+        { title: "Webhook personnalisé", badge: "Dev", badgeBg: "bg-primary-container/10 text-primary" },
       ],
     },
     {
-      quarter: "Q3 2026", label: "Planifié", dotColor: "bg-warning",
+      quarter: "Q3 2026", label: "Planifié", icon: "📅", dotColor: "bg-warning",
       items: [
-        { title: "IA — génération de sections", badge: "Planifié", badgeClass: "bg-accent text-accent-foreground" },
-        { title: "Export PDF haute qualité", badge: "Planifié", badgeClass: "bg-accent text-accent-foreground" },
-        { title: "Templates personnalisés", badge: "Planifié", badgeClass: "bg-accent text-accent-foreground" },
+        { title: "IA — génération de sections", badge: "Planifié", badgeBg: "bg-warning/10 text-warning" },
+        { title: "Export PDF haute qualité", badge: "Planifié", badgeBg: "bg-warning/10 text-warning" },
+        { title: "Templates personnalisés", badge: "Planifié", badgeBg: "bg-warning/10 text-warning" },
       ],
     },
     {
-      quarter: "Q4 2026", label: "À l'étude", dotColor: "bg-muted-foreground",
+      quarter: "Q4 2026", label: "À l'étude", icon: "💡", dotColor: "bg-secondary",
       items: [
-        { title: "Plugin Figma natif", badge: "À l'étude", badgeClass: "bg-secondary text-muted-foreground" },
-        { title: "Portail client white-label", badge: "À l'étude", badgeClass: "bg-secondary text-muted-foreground" },
-        { title: "Application mobile", badge: "À l'étude", badgeClass: "bg-secondary text-muted-foreground" },
+        { title: "Plugin Figma natif", badge: "À l'étude · 23 votes", badgeBg: "bg-surface-container/50 text-secondary" },
+        { title: "Portail client white-label", badge: "À l'étude · 18 votes", badgeBg: "bg-surface-container/50 text-secondary" },
+        { title: "Application mobile", badge: "À l'étude · 12 votes", badgeBg: "bg-surface-container/50 text-secondary" },
       ],
     },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-surface">
       <PublicNavbar />
-      <div className="bg-card border-b border-border py-14 text-center" style={{ borderBottomWidth: "0.5px" }}>
-        <div className="mx-auto max-w-[720px] px-6">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-2.5">Roadmap</div>
-          <h1 className="text-[42px] font-bold text-foreground mb-4" style={{ letterSpacing: "-0.03em", lineHeight: 1.1 }}>Ce qui arrive prochainement</h1>
-          <p className="text-[16px] text-muted-foreground max-w-[420px] mx-auto">Notre feuille de route publique. Influencez les priorités.</p>
+
+      <div className="max-w-7xl mx-auto px-8 pt-40 pb-20">
+        <h1 className="text-6xl md:text-8xl font-extrabold tracking-[-0.02em] leading-[0.9] text-foreground mb-6">Roadmap</h1>
+        <p className="text-on-surface-variant text-lg leading-[1.6] max-w-lg">Notre feuille de route publique. Influencez les priorités.</p>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-8 pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          {columns.map((col) => (
+            <div key={col.quarter}>
+              <div className="flex items-center gap-3 mb-6">
+                <div className={`w-3 h-3 rounded-full ${col.dotColor}`} />
+                <h3 className="text-lg font-bold text-foreground">{col.quarter} · {col.label}</h3>
+              </div>
+              <div className="flex flex-col gap-4">
+                {col.items.map((item) => (
+                  <div key={item.title} className="bg-surface-container-lowest p-6 rounded-xl hover:bg-white transition-all shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
+                    <h4 className="text-sm font-bold text-foreground mb-2">{item.title}</h4>
+                    <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold ${item.badgeBg}`}>{item.badge}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-      <section className="py-16">
-        <div className="mx-auto max-w-[1080px] px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
-            {columns.map((col) => (
-              <div key={col.quarter}>
-                <div className="flex items-center gap-2 mb-3.5">
-                  <div className={`w-2.5 h-2.5 rounded-full ${col.dotColor}`} />
-                  <h3 className="text-[15px] font-semibold text-foreground">{col.quarter} · {col.label}</h3>
-                </div>
-                <div className="flex flex-col gap-3">
-                  {col.items.map((item) => (
-                    <div key={item.title} className="bg-card border border-border rounded-xl p-4" style={{ borderWidth: "0.5px" }}>
-                      <h4 className="text-[14px] font-semibold text-foreground mb-1">{item.title}</h4>
-                      <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-semibold ${item.badgeClass}`}>{item.badge}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+
+      {/* Feedback CTA */}
+      <div className="max-w-7xl mx-auto px-8 pb-32">
+        <div className="bg-surface-container-low rounded-xl p-12 flex flex-col md:flex-row justify-between items-center gap-8">
+          <div>
+            <h3 className="text-xl font-bold text-foreground mb-2">Une idée ? Influencez la roadmap</h3>
+            <p className="text-secondary text-sm">Votre feedback façonne le produit.</p>
           </div>
-          {/* Idea CTA */}
-          <div className="mt-10 bg-accent border border-brand-border rounded-[14px] p-7 text-center">
-            <h3 className="text-[18px] font-semibold text-foreground mb-2">Une idée ? Influencez la roadmap</h3>
-            <p className="text-[14px] text-muted-foreground mb-4">Votre feedback façonne le produit.</p>
-            <a href="mailto:brandid@galistudioci.com" className="inline-flex items-center px-5 py-2.5 bg-primary text-primary-foreground rounded-[10px] text-[13px] font-semibold hover:opacity-90 transition-opacity">
-              Soumettre une idée →
-            </a>
-          </div>
+          <a href="mailto:brandid@galistudioci.com" className="bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-3 rounded-[14px] font-bold active:scale-95 transition-transform duration-200 whitespace-nowrap">
+            Soumettre une idée →
+          </a>
         </div>
-      </section>
+      </div>
+
       <Footer />
     </div>
   );
