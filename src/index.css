@@ -6,51 +6,56 @@
   :root {
     --font-sans: 'Instrument Sans', system-ui, sans-serif;
 
-    /* Surfaces */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 4%;
+    /* "The Bold Curator" palette */
+    --background: 10 20% 98%;          /* #fcf8f8 surface */
+    --foreground: 0 2% 11%;            /* #1c1b1b on-surface */
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 4%;
+    --card: 0 0% 100%;                 /* surface-container-lowest */
+    --card-foreground: 0 2% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 4%;
+    --popover-foreground: 0 2% 11%;
 
-    /* Brand orange #FF6600 */
-    --primary: 24 100% 50%;
-    --primary-foreground: 0 0% 100%;
+    /* Primary #a33e00 */
+    --primary: 23 100% 32%;
+    /* Primary-container #ff6600 */
+    --primary-container: 24 100% 50%;
 
-    /* Grey 100 #F3F4F6 */
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 218 14% 27%;
+    --primary-foreground: 0 0% 100%;   /* on-primary */
 
-    /* Muted #F9FAFB / #6B7280 */
-    --muted: 210 20% 98%;
-    --muted-foreground: 220 9% 46%;
+    /* Secondary #5f5e5e */
+    --secondary: 0 1% 37%;
+    --secondary-foreground: 0 0% 100%;
 
-    /* Accent = brand-soft #FFF3E6 */
-    --accent: 33 100% 95%;
-    --accent-foreground: 24 100% 50%;
+    /* Muted = surface-container-low #f6f3f2 */
+    --muted: 20 14% 95%;
+    --muted-foreground: 0 1% 37%;
 
-    /* Destructive #DC2626 */
+    /* Accent = surface-container #f0edec */
+    --accent: 15 12% 93%;
+    --accent-foreground: 0 2% 11%;
+
+    /* Destructive */
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Borders #E5E7EB */
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
+    /* outline-variant #e3bfb1 */
+    --border: 17 46% 79%;
+    --input: 17 46% 79%;
     --ring: 24 100% 50%;
 
-    --radius: 0.5rem;
+    --radius: 0.875rem;
 
-    /* Brand extended */
-    --brand-soft: 33 100% 95%;
-    --brand-border: 27 98% 83%;
-    --purple-soft: 263 87% 96%;
-    --grey-50: 210 20% 98%;
-    --grey-100: 220 14% 96%;
-    --grey-text: 218 14% 27%;
-    --grey-light: 220 9% 46%;
+    /* Extended surfaces */
+    --surface: 10 20% 98%;
+    --surface-container-low: 20 14% 95%;
+    --surface-container: 15 12% 93%;
+    --surface-container-high: 15 9% 91%;
+    --surface-container-highest: 15 6% 89%;
+    --surface-container-lowest: 0 0% 100%;
+    --inverse-surface: 0 1% 19%;       /* #313030 */
+    --on-surface-variant: 18 19% 29%;  /* #5a4136 */
+    --outline-variant: 17 46% 79%;     /* #e3bfb1 */
 
     /* Semantic */
     --success: 142 72% 36%;
@@ -58,18 +63,14 @@
     --error: 0 72% 51%;
     --info: 189 93% 37%;
 
-    /* Danger button */
-    --danger-bg: 0 86% 97%;
-    --danger-border: 0 96% 89%;
-
     /* Sidebar */
-    --sidebar-background: 210 20% 98%;
-    --sidebar-foreground: 218 14% 27%;
+    --sidebar-background: 20 14% 95%;
+    --sidebar-foreground: 0 2% 11%;
     --sidebar-primary: 24 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 33 100% 95%;
-    --sidebar-accent-foreground: 24 100% 50%;
-    --sidebar-border: 220 13% 91%;
+    --sidebar-accent: 15 12% 93%;
+    --sidebar-accent-foreground: 0 2% 11%;
+    --sidebar-border: 17 46% 79%;
     --sidebar-ring: 24 100% 50%;
   }
 }
@@ -139,49 +140,58 @@
   animation: toastSlideUp 0.3s ease;
 }
 
+/* Legal content styles */
+.legal-content li::before {
+  content: "— ";
+  color: #ff6600;
+}
+
 /* Micro-interactions */
 @layer utilities {
-  /* Primary button press */
   .btn-press:active {
     transform: scale(0.97);
     transition: transform 0.1s ease;
   }
 
-  /* Project card hover */
   .card-hover {
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .card-hover:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 16px hsl(24 100% 50% / 0.08);
+    box-shadow: 0 12px 40px rgba(28,27,27,0.04);
   }
 
-  /* Score bar animate on mount */
   .score-bar-animate {
     animation: scoreBarGrow 0.6s ease-out forwards;
   }
 
-  /* Copy button success state */
   .copy-success {
     color: hsl(var(--success));
     transition: color 0.15s ease;
   }
 
-  /* Status badge approved pulse */
   .badge-pulse-approved {
     animation: pulseGlow 1.5s infinite;
   }
 
-  /* Upload dropzone dragover */
   .dropzone-active {
-    border-color: hsl(var(--primary)) !important;
+    border-color: hsl(var(--primary-container)) !important;
     background-color: hsl(var(--accent)) !important;
     transition: all 0.15s ease;
   }
 
-  /* Sidebar link bg transition */
   .sidebar-link-transition {
     transition: background-color 0.1s ease;
+  }
+
+  /* Ghost Shadow */
+  .ghost-shadow {
+    box-shadow: 0 12px 40px rgba(28,27,27,0.04);
+  }
+
+  /* Natural Lift */
+  .natural-lift {
+    background: hsl(var(--surface-container-lowest));
   }
 }
 
@@ -191,7 +201,6 @@
 
 /* Responsive utilities */
 @media (max-width: 768px) {
-  /* TopBar: hide center nav, simplify grid */
   .topbar-center-nav {
     display: none;
   }
@@ -200,7 +209,6 @@
   }
 }
 
-/* Editor mobile message */
 @media (max-width: 768px) {
   .editor-mobile-gate {
     display: flex !important;
