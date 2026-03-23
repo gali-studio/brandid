@@ -40,12 +40,12 @@ const ViewerSidebar = ({
   const toggle = (id: string) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <aside className="flex w-[240px] shrink-0 flex-col border-r border-border bg-card overflow-y-auto">
+    <aside className="flex w-[240px] shrink-0 flex-col bg-surface-container-low/70 backdrop-blur-[24px] overflow-y-auto">
       {/* Header */}
-      <div className="p-4 border-b border-border">
+      <div className="p-4 bg-surface-container">
         <div className="flex items-center gap-2.5">
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-[13px] font-bold text-white shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-[14px] text-[13px] font-bold text-white shrink-0"
             style={{ backgroundColor: primaryColor }}
           >
             {projectName.charAt(0)}
@@ -63,7 +63,7 @@ const ViewerSidebar = ({
           <div key={ch.id}>
             <button
               onClick={() => toggle(ch.id)}
-              className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[12px] font-semibold text-foreground hover:bg-secondary/50 transition-colors"
+              className="flex w-full items-center justify-between rounded-[14px] px-2.5 py-2 text-[12px] font-semibold text-foreground hover:bg-surface-container-high transition-colors"
             >
               <div className="flex items-center gap-2">
                 <span className="text-[13px]">{ch.icon}</span>
@@ -81,10 +81,10 @@ const ViewerSidebar = ({
                       key={sec.id}
                       onClick={() => onSectionClick(sec.id)}
                       className={cn(
-                        "flex w-full items-center gap-2 rounded-r-lg px-2.5 py-1.5 text-[12px] transition-colors",
+                        "relative flex w-full items-center gap-2 rounded-r-[14px] px-2.5 py-1.5 text-[12px] transition-colors",
                         active
-                          ? "border-l-2 border-primary bg-primary/[0.06] font-semibold text-primary"
-                          : "border-l-2 border-transparent text-foreground/70 hover:text-foreground hover:bg-secondary/30"
+                          ? "bg-primary/[0.06] font-semibold text-primary before:absolute before:left-0 before:w-1 before:h-6 before:bg-primary-container before:rounded-r-full"
+                          : "text-foreground/70 hover:text-foreground hover:bg-surface-container-high"
                       )}
                     >
                       <div
@@ -92,7 +92,7 @@ const ViewerSidebar = ({
                         style={{
                           backgroundColor: sec.approved
                             ? "hsl(var(--success))"
-                            : "hsl(var(--border))",
+                            : "hsl(var(--surface-container-highest))",
                         }}
                       />
                       <span className="flex-1 text-left truncate">{sec.title}</span>
@@ -111,16 +111,16 @@ const ViewerSidebar = ({
       </nav>
 
       {/* Footer */}
-      <div className="p-3 border-t border-border space-y-1.5">
+      <div className="p-3 bg-surface-container space-y-1.5">
         <button
           onClick={() => navigate(`/brand/${slug}/assets`)}
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
+          className="flex w-full items-center gap-2 rounded-[14px] px-2.5 py-2 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:bg-surface-container-high transition-colors"
         >
           <Diamond className="h-3.5 w-3.5" /> Voir les assets
         </button>
         <button
           onClick={() => toast.info("Téléchargement en cours…")}
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
+          className="flex w-full items-center gap-2 rounded-[14px] px-2.5 py-2 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:bg-surface-container-high transition-colors"
         >
           <Download className="h-3.5 w-3.5" /> Télécharger le pack
         </button>
