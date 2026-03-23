@@ -318,7 +318,7 @@ const SettingsPage = () => {
 
       <div className="flex" style={{ height: "calc(100vh - 52px)" }}>
         {/* Desktop sidebar */}
-        <nav className="hidden md:flex w-[220px] shrink-0 flex-col border-r border-border bg-card p-3 space-y-1 overflow-y-auto">
+        <nav className="hidden md:flex w-[220px] shrink-0 flex-col bg-surface-container-low/70 backdrop-blur-[24px] p-3 space-y-1 overflow-y-auto">
           {settingsTabs.map((tab) => (
             <button
               key={tab.id}
