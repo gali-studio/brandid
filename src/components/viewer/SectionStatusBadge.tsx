@@ -30,7 +30,7 @@ const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatus
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const config = statusConfig[status];
+  const config = statusConfig[status] ?? statusConfig.pending;
 
   const handleSelect = async (newStatus: ValidationStatus) => {
     const { error } = await supabase
