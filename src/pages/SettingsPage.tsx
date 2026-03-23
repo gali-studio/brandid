@@ -513,12 +513,12 @@ const SettingsPage = () => {
                   return (
                     <div key={plan.name}
                       className={cn(
-                        "rounded-xl border p-4 transition-all",
+                        "rounded-[14px] p-4 transition-all",
                         isCurrent
-                          ? "border-primary shadow-[0_4px_16px_hsl(24_100%_50%/0.12)] bg-accent/30"
+                          ? "bg-accent/30 shadow-[0_4px_16px_hsl(24_100%_50%/0.12)]"
                           : plan.name === "Pro"
-                            ? "border-primary/50"
-                            : "border-border bg-card"
+                            ? "bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] ring-1 ring-primary-container/30"
+                            : "bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)]"
                       )}>
                       <div className="flex items-center justify-between mb-0.5">
                         <p className="text-[13px] font-bold text-foreground">{plan.name}</p>
