@@ -296,7 +296,7 @@ const SettingsPage = () => {
       <TopBar />
 
       {/* Mobile tab bar */}
-      <div className="md:hidden border-b border-border bg-card overflow-x-auto">
+      <div className="md:hidden bg-surface-container overflow-x-auto">
         <div className="flex px-2 py-1.5 gap-1 min-w-max">
           {settingsTabs.map((tab) => (
             <button
