@@ -35,7 +35,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" onClick={closeModal} />
-          <div className="relative z-10 w-full max-w-lg animate-scaleIn rounded-2xl border border-border bg-card p-6 shadow-xl">
+          <div className="relative z-10 w-full max-w-lg animate-scaleIn rounded-[14px] bg-surface-container-lowest p-6 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
             {content}
           </div>
         </div>
