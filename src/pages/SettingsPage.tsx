@@ -458,7 +458,7 @@ const SettingsPage = () => {
                 <h2 className="text-[18px] font-bold text-foreground mb-1">{t("billing_tab")}</h2>
                 <p className="text-[13px] text-muted-foreground">{t("change_plan")}</p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-4 md:p-5">
+              <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div>
                     <p className="text-[14px] font-semibold text-foreground">
