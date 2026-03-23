@@ -419,7 +419,7 @@ const SettingsPage = () => {
               ) : (
                 <div className="space-y-2">
                   {members.map((m) => (
-                    <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+                    <div key={m.id} className="flex items-center gap-3 rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3">
                       <div className={cn(
                         "flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold shrink-0",
                         m.status === "pending" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"
