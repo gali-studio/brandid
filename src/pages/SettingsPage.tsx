@@ -621,7 +621,7 @@ const SettingsPage = () => {
                 <h2 className="text-[18px] font-bold text-foreground mb-1">{t("api_title")}</h2>
                 <p className="text-[13px] text-muted-foreground">{t("api_sub")}</p>
               </div>
-              <div className="relative rounded-xl border border-border bg-card p-4 md:p-6 overflow-hidden">
+              <div className="relative rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-6 overflow-hidden">
                 <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-4 text-center">
                   <span className="text-[32px] mb-2">🔒</span>
                   <p className="text-[14px] font-semibold text-foreground mb-1">{t("api_locked")}</p>
