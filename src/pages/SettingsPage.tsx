@@ -604,7 +604,7 @@ const SettingsPage = () => {
                   {EXPORTS.map((exp) => (
                     <button key={exp.format}
                       onClick={() => toast(`${exp.format} en cours de génération…`)}
-                      className="rounded-xl border border-border bg-card p-3 flex items-center gap-2 text-[12px] font-medium text-foreground hover:bg-secondary/50 transition-colors">
+                      className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3 flex items-center gap-2 text-[12px] font-medium text-foreground hover:bg-surface-container-high transition-colors">
                       <Download className="h-4 w-4 text-muted-foreground" />
                       {exp.label}
                     </button>
