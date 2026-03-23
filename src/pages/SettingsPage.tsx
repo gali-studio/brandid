@@ -324,10 +324,10 @@ const SettingsPage = () => {
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors",
+                "relative flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-[13px] transition-colors",
                 activeTab === tab.id
-                  ? "bg-muted font-bold text-foreground"
-                  : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                  ? "bg-surface-container-highest font-bold text-foreground before:absolute before:left-0 before:w-1 before:h-6 before:bg-primary-container before:rounded-r-full"
+                  : "text-muted-foreground hover:bg-surface-container-high hover:text-foreground"
               )}
             >
               <tab.icon className="h-4 w-4" />
