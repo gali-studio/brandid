@@ -379,7 +379,7 @@ const SettingsPage = () => {
               </div>
 
               {/* Invite form */}
-              <div className="rounded-xl border border-border bg-card p-4 md:p-5 space-y-3">
+              <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-5 space-y-3">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
                 <div className="flex items-center gap-2">
                   <input
