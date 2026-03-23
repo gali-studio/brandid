@@ -589,7 +589,7 @@ const SettingsPage = () => {
                             />
                           </div>
                         ))}
-                        <button onClick={() => handleTest(integ.id)} className="rounded-lg border border-border px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors mt-1">
+                        <button onClick={() => handleTest(integ.id)} className="rounded-[14px] bg-surface-container-highest px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-surface-container-high transition-colors mt-1">
                           {t("test")}
                         </button>
                       </div>
