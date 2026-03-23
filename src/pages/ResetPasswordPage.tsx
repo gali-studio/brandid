@@ -102,7 +102,7 @@ const ResetPasswordPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-primary py-[10px] text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60"
+            className="w-full rounded-[14px] bg-gradient-to-br from-primary to-primary-container px-6 py-3 text-[13px] font-semibold text-on-primary hover:opacity-90 transition-colors disabled:opacity-60 active:scale-95"
           >
             {loading ? "Mise à jour…" : "Mettre à jour le mot de passe"}
           </button>
