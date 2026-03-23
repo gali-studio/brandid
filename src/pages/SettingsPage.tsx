@@ -585,7 +585,7 @@ const SettingsPage = () => {
                               value={fieldValues[integ.id]?.[field.key] || ""}
                               onChange={(e) => setField(integ.id, field.key, e.target.value)}
                               placeholder={field.placeholder}
-                              className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary"
+                              className="w-full rounded-[14px] bg-surface-container-low px-3 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary-container"
                             />
                           </div>
                         ))}
