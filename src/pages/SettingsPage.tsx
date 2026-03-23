@@ -549,7 +549,7 @@ const SettingsPage = () => {
               </div>
               <div className="space-y-3">
                 {integrations.map((integ) => (
-                  <div key={integ.id} className="rounded-xl border border-border bg-card p-3 md:p-4">
+                  <div key={integ.id} className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3 md:p-4">
                     <div className="flex items-start sm:items-center gap-3 flex-col sm:flex-row">
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <div className="h-10 w-10 rounded-xl flex items-center justify-center text-[20px] shrink-0" style={{ backgroundColor: integ.color + "15" }}>
