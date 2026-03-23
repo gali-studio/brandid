@@ -392,7 +392,7 @@ const SettingsPage = () => {
                   <select
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value as "viewer" | "editor" | "admin")}
-                    className="rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground focus:border-primary focus:outline-none"
+                    className="rounded-[14px] bg-surface-container-low px-3 py-2 text-[13px] text-foreground focus:ring-1 focus:ring-primary-container focus:outline-none"
                   >
                     <option value="viewer">{t("role_viewer")}</option>
                     <option value="editor">{t("role_editor")}</option>
