@@ -577,7 +577,7 @@ const SettingsPage = () => {
                       </div>
                     </div>
                     {integ.connected && integ.fields && (
-                      <div className="mt-3 pt-3 border-t border-border space-y-2">
+                      <div className="mt-3 pt-3 space-y-2">
                         {integ.fields.map((field) => (
                           <div key={field.key}>
                             <label className="text-[10px] font-medium text-muted-foreground mb-1 block">{field.label}</label>
