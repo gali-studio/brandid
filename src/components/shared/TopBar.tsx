@@ -106,14 +106,14 @@ function timeAgo(date: string) {
 
   return (
     <>
-      <header className="sticky top-0 z-[100] h-[52px] border-b border-border bg-card">
+      <header className="sticky top-0 z-[100] h-[52px] bg-surface/80 backdrop-blur-[24px]">
         <div className="flex h-full items-center justify-between px-3 md:px-4">
           {/* Left */}
           <div className="flex items-center gap-2">
             {/* Mobile hamburger */}
             <button
               onClick={() => setShowMobileMenu(!showMobileMenu)}
-              className="flex md:hidden h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary transition-colors"
+              className="flex md:hidden h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-container-high transition-colors"
             >
               {showMobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -154,7 +154,7 @@ function timeAgo(date: string) {
             <div className="relative" ref={notifRef}>
               <button
                 onClick={() => { setShowNotifs(!showNotifs); setShowAvatar(false); }}
-                className="relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary transition-colors"
+                className="relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-container-high transition-colors"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
@@ -164,8 +164,8 @@ function timeAgo(date: string) {
                 )}
               </button>
               {showNotifs && (
-                <div className="absolute right-0 top-10 z-50 w-[calc(100vw-24px)] sm:w-80 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-right">
-                  <div className="flex items-center justify-between p-3 border-b border-border">
+                <div className="absolute right-0 top-10 z-50 w-[calc(100vw-24px)] sm:w-80 rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] animate-scaleIn origin-top-right">
+                  <div className="flex items-center justify-between p-3 bg-surface-container-low rounded-t-[14px]">
                     <p className="text-[12px] font-semibold text-foreground">{t("notifications")}</p>
                     <div className="flex items-center gap-2">
                       {unreadCount > 0 && (
@@ -191,8 +191,8 @@ function timeAgo(date: string) {
                         key={n.id}
                         onClick={() => handleNotifClick(n)}
                         className={cn(
-                          "flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-secondary/50",
-                          !n.read && "bg-[hsl(24_100%_50%/0.04)]"
+                          "flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-surface-container-low",
+                          !n.read && "bg-primary-container/[0.04]"
                         )}
                       >
                         <span className="text-[14px] shrink-0">{typeIcons[n.type] || "ℹ"}</span>
@@ -213,7 +213,7 @@ function timeAgo(date: string) {
             {/* New project — hide label on mobile */}
             <Button
               onClick={() => navigate("/brand/new")}
-              className="h-8 gap-1.5 rounded-md bg-primary px-2.5 md:px-3 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 btn-press"
+              className="h-8 gap-1.5 rounded-[14px] bg-gradient-to-br from-primary to-primary-container px-2.5 md:px-3 text-[13px] font-semibold text-on-primary hover:opacity-90 active:scale-95"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t("new_project")}</span>
@@ -228,10 +228,10 @@ function timeAgo(date: string) {
                 {initials}
               </button>
               {showAvatar && (
-                <div className="absolute right-0 top-9 z-50 w-48 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-right">
+                <div className="absolute right-0 top-9 z-50 w-48 rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] animate-scaleIn origin-top-right">
                   <button
                     onClick={() => { navigate("/notifications"); setShowAvatar(false); }}
-                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-surface-container-low transition-colors rounded-t-[14px]"
                   >
                     <Bell className="h-3.5 w-3.5" /> {t("notifications")}
                     {unreadCount > 0 && (
@@ -242,19 +242,19 @@ function timeAgo(date: string) {
                   </button>
                   <button
                     onClick={() => { navigate("/pricing"); setShowAvatar(false); }}
-                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-surface-container-low transition-colors"
                   >
                     <CreditCard className="h-3.5 w-3.5" /> {t("billing")}
                   </button>
                   <button
                     onClick={() => { navigate("/settings"); setShowAvatar(false); }}
-                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-surface-container-low transition-colors"
                   >
                     <Settings className="h-3.5 w-3.5" /> {t("settings")}
                   </button>
                   <button
                     onClick={handleSignOut}
-                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-destructive hover:bg-destructive/5 transition-colors"
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-destructive hover:bg-destructive/5 transition-colors rounded-b-[14px]"
                   >
                     <LogOut className="h-3.5 w-3.5" /> {t("logout")}
                   </button>
@@ -267,7 +267,7 @@ function timeAgo(date: string) {
 
       {/* Mobile slide-down menu */}
       {showMobileMenu && (
-        <div className="fixed inset-x-0 top-[52px] z-[99] border-b border-border bg-card shadow-lg md:hidden animate-slideUp">
+        <div className="fixed inset-x-0 top-[52px] z-[99] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] md:hidden animate-slideUp">
           <nav className="p-3 space-y-1">
             {navItems.map((item) => {
               const active = location.pathname === item.href || location.pathname.startsWith(item.href + "/");
@@ -276,8 +276,8 @@ function timeAgo(date: string) {
                   key={item.href}
                   onClick={() => { navigate(item.href); setShowMobileMenu(false); }}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium transition-colors",
-                    active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50"
+                    "flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-[14px] font-medium transition-colors",
+                    active ? "bg-surface-container-high text-foreground" : "text-muted-foreground hover:bg-surface-container-low"
                   )}
                 >
                   <item.icon className="h-4 w-4" />
@@ -285,17 +285,17 @@ function timeAgo(date: string) {
                 </button>
               );
             })}
-            <div className="pt-2 border-t border-border mt-2">
+            <div className="pt-2 mt-2">
               <button
                 onClick={() => { navigate("/pricing"); setShowMobileMenu(false); }}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium text-muted-foreground hover:bg-secondary/50"
+                className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-[14px] font-medium text-muted-foreground hover:bg-surface-container-low"
               >
                 <CreditCard className="h-4 w-4" />
                 {t("billing")}
               </button>
               <button
                 onClick={() => { handleSignOut(); setShowMobileMenu(false); }}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium text-destructive hover:bg-destructive/5"
+                className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-[14px] font-medium text-destructive hover:bg-destructive/5"
               >
                 <LogOut className="h-4 w-4" />
                 {t("logout")}

@@ -13,13 +13,13 @@ const AuthLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
       {/* Left — Dark branding panel */}
-      <div className="hidden lg:flex flex-col justify-between p-12" style={{ background: "#0A0A0A" }}>
+      <div className="hidden lg:flex flex-col justify-between p-12 bg-inverse-surface">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-0">
           <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20, color: "#fff" }}>
             brand
           </span>
-          <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20, color: "hsl(var(--primary))" }}>
+          <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20 }} className="text-primary">
             id
           </span>
         </Link>
@@ -51,8 +51,8 @@ const AuthLayout = ({ children }: { children: ReactNode }) => {
             {["hsl(var(--primary))", "#7C3AED", "#0891B2"].map((bg, i) => (
               <div
                 key={i}
-                className="flex h-9 w-9 items-center justify-center rounded-full border-2"
-                style={{ background: bg, borderColor: "#0A0A0A" }}
+                className="flex h-9 w-9 items-center justify-center rounded-full"
+                style={{ background: bg, boxShadow: "0 0 0 2px hsl(var(--inverse-surface))" }}
               >
                 <span className="text-xs font-semibold text-white">
                   {["A", "M", "S"][i]}
@@ -60,21 +60,21 @@ const AuthLayout = ({ children }: { children: ReactNode }) => {
               </div>
             ))}
           </div>
-          <span style={{ fontSize: 13, color: "#9CA3AF", fontWeight: 500 }}>
+          <span className="text-[13px] font-medium text-surface-container-highest">
             120+ agences
           </span>
         </div>
       </div>
 
       {/* Right — Form panel */}
-      <div className="flex items-center justify-center px-6 py-12" style={{ background: "#F9FAFB" }}>
+      <div className="flex items-center justify-center px-6 py-12 bg-surface-container-low">
         <div className="w-full max-w-[360px]">
           {/* Mobile logo */}
           <div className="flex lg:hidden items-center gap-0 mb-10">
-            <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20, color: "#0A0A0A" }}>
+            <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20 }} className="text-foreground">
               brand
             </span>
-            <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20, color: "hsl(var(--primary))" }}>
+            <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20 }} className="text-primary">
               id
             </span>
           </div>

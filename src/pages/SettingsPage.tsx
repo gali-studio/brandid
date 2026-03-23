@@ -296,7 +296,7 @@ const SettingsPage = () => {
       <TopBar />
 
       {/* Mobile tab bar */}
-      <div className="md:hidden border-b border-border bg-card overflow-x-auto">
+      <div className="md:hidden bg-surface-container overflow-x-auto">
         <div className="flex px-2 py-1.5 gap-1 min-w-max">
           {settingsTabs.map((tab) => (
             <button
@@ -318,16 +318,16 @@ const SettingsPage = () => {
 
       <div className="flex" style={{ height: "calc(100vh - 52px)" }}>
         {/* Desktop sidebar */}
-        <nav className="hidden md:flex w-[220px] shrink-0 flex-col border-r border-border bg-card p-3 space-y-1 overflow-y-auto">
+        <nav className="hidden md:flex w-[220px] shrink-0 flex-col bg-surface-container-low/70 backdrop-blur-[24px] p-3 space-y-1 overflow-y-auto">
           {settingsTabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors",
+                "relative flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-[13px] transition-colors",
                 activeTab === tab.id
-                  ? "bg-muted font-bold text-foreground"
-                  : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                  ? "bg-surface-container-highest font-bold text-foreground before:absolute before:left-0 before:w-1 before:h-6 before:bg-primary-container before:rounded-r-full"
+                  : "text-muted-foreground hover:bg-surface-container-high hover:text-foreground"
               )}
             >
               <tab.icon className="h-4 w-4" />
@@ -354,7 +354,7 @@ const SettingsPage = () => {
               <h2 className="text-[18px] font-bold text-foreground mb-1">{t("workspace_tab")}</h2>
                 <p className="text-[13px] text-muted-foreground">{t("workspace_settings_sub")}</p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-4 md:p-6 space-y-4">
+              <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-6 space-y-4">
                 <div className="space-y-2">
                   <Label className="text-[12px]">{t("workspace_name")}</Label>
                   <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="h-9 text-[13px]" />
@@ -379,7 +379,7 @@ const SettingsPage = () => {
               </div>
 
               {/* Invite form */}
-              <div className="rounded-xl border border-border bg-card p-4 md:p-5 space-y-3">
+              <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-5 space-y-3">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
                 <div className="flex items-center gap-2">
                   <input
@@ -387,12 +387,12 @@ const SettingsPage = () => {
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
                     placeholder={t("invite_placeholder")}
-                    className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
+                    className="flex-1 rounded-[14px] bg-surface-container-low px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:ring-1 focus:ring-primary-container focus:outline-none"
                   />
                   <select
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value as "viewer" | "editor" | "admin")}
-                    className="rounded-lg border border-border bg-background px-3 py-2 text-[13px] text-foreground focus:border-primary focus:outline-none"
+                    className="rounded-[14px] bg-surface-container-low px-3 py-2 text-[13px] text-foreground focus:ring-1 focus:ring-primary-container focus:outline-none"
                   >
                     <option value="viewer">{t("role_viewer")}</option>
                     <option value="editor">{t("role_editor")}</option>
@@ -419,7 +419,7 @@ const SettingsPage = () => {
               ) : (
                 <div className="space-y-2">
                   {members.map((m) => (
-                    <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+                    <div key={m.id} className="flex items-center gap-3 rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3">
                       <div className={cn(
                         "flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold shrink-0",
                         m.status === "pending" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"
@@ -458,7 +458,7 @@ const SettingsPage = () => {
                 <h2 className="text-[18px] font-bold text-foreground mb-1">{t("billing_tab")}</h2>
                 <p className="text-[13px] text-muted-foreground">{t("change_plan")}</p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-4 md:p-5">
+              <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div>
                     <p className="text-[14px] font-semibold text-foreground">
@@ -513,12 +513,12 @@ const SettingsPage = () => {
                   return (
                     <div key={plan.name}
                       className={cn(
-                        "rounded-xl border p-4 transition-all",
+                        "rounded-[14px] p-4 transition-all",
                         isCurrent
-                          ? "border-primary shadow-[0_4px_16px_hsl(24_100%_50%/0.12)] bg-accent/30"
+                          ? "bg-accent/30 shadow-[0_4px_16px_hsl(24_100%_50%/0.12)]"
                           : plan.name === "Pro"
-                            ? "border-primary/50"
-                            : "border-border bg-card"
+                            ? "bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] ring-1 ring-primary-container/30"
+                            : "bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)]"
                       )}>
                       <div className="flex items-center justify-between mb-0.5">
                         <p className="text-[13px] font-bold text-foreground">{plan.name}</p>
@@ -549,7 +549,7 @@ const SettingsPage = () => {
               </div>
               <div className="space-y-3">
                 {integrations.map((integ) => (
-                  <div key={integ.id} className="rounded-xl border border-border bg-card p-3 md:p-4">
+                  <div key={integ.id} className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3 md:p-4">
                     <div className="flex items-start sm:items-center gap-3 flex-col sm:flex-row">
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <div className="h-10 w-10 rounded-xl flex items-center justify-center text-[20px] shrink-0" style={{ backgroundColor: integ.color + "15" }}>
@@ -577,7 +577,7 @@ const SettingsPage = () => {
                       </div>
                     </div>
                     {integ.connected && integ.fields && (
-                      <div className="mt-3 pt-3 border-t border-border space-y-2">
+                      <div className="mt-3 pt-3 space-y-2">
                         {integ.fields.map((field) => (
                           <div key={field.key}>
                             <label className="text-[10px] font-medium text-muted-foreground mb-1 block">{field.label}</label>
@@ -585,11 +585,11 @@ const SettingsPage = () => {
                               value={fieldValues[integ.id]?.[field.key] || ""}
                               onChange={(e) => setField(integ.id, field.key, e.target.value)}
                               placeholder={field.placeholder}
-                              className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary"
+                              className="w-full rounded-[14px] bg-surface-container-low px-3 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary-container"
                             />
                           </div>
                         ))}
-                        <button onClick={() => handleTest(integ.id)} className="rounded-lg border border-border px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors mt-1">
+                        <button onClick={() => handleTest(integ.id)} className="rounded-[14px] bg-surface-container-highest px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-surface-container-high transition-colors mt-1">
                           {t("test")}
                         </button>
                       </div>
@@ -604,7 +604,7 @@ const SettingsPage = () => {
                   {EXPORTS.map((exp) => (
                     <button key={exp.format}
                       onClick={() => toast(`${exp.format} en cours de génération…`)}
-                      className="rounded-xl border border-border bg-card p-3 flex items-center gap-2 text-[12px] font-medium text-foreground hover:bg-secondary/50 transition-colors">
+                      className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3 flex items-center gap-2 text-[12px] font-medium text-foreground hover:bg-surface-container-high transition-colors">
                       <Download className="h-4 w-4 text-muted-foreground" />
                       {exp.label}
                     </button>
@@ -621,7 +621,7 @@ const SettingsPage = () => {
                 <h2 className="text-[18px] font-bold text-foreground mb-1">{t("api_title")}</h2>
                 <p className="text-[13px] text-muted-foreground">{t("api_sub")}</p>
               </div>
-              <div className="relative rounded-xl border border-border bg-card p-4 md:p-6 overflow-hidden">
+              <div className="relative rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-6 overflow-hidden">
                 <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-4 text-center">
                   <span className="text-[32px] mb-2">🔒</span>
                   <p className="text-[14px] font-semibold text-foreground mb-1">{t("api_locked")}</p>

@@ -48,7 +48,6 @@ const PublishPanel = ({
   const [publishing, setPublishing] = useState(false);
   const [generatedToken, setGeneratedToken] = useState<string | null>(null);
 
-  // Load existing config
   useEffect(() => {
     const load = async () => {
       const { data } = await supabase
@@ -88,7 +87,6 @@ const PublishPanel = ({
   const handlePublish = async () => {
     setPublishing(true);
 
-    // Upsert publication_config
     const configPayload: any = {
       brand_book_id: brandBookId,
       scope,
@@ -113,7 +111,6 @@ const PublishPanel = ({
     const token = (inserted as any).token;
     setGeneratedToken(token);
 
-    // Update brand_book status
     await supabase
       .from("brand_books")
       .update({ status: "published", share_token: token } as any)
@@ -137,9 +134,9 @@ const PublishPanel = ({
   };
 
   return (
-    <aside className="w-[300px] shrink-0 border-l border-border bg-card flex flex-col overflow-y-auto">
+    <aside className="w-[300px] shrink-0 bg-surface-container-low flex flex-col overflow-y-auto">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+      <div className="flex items-center justify-between px-4 py-3 bg-surface-container">
         <h3 className="text-[13px] font-semibold text-foreground">↗ Publier</h3>
         <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
           <X className="h-4 w-4" />
@@ -157,10 +154,10 @@ const PublishPanel = ({
               <button
                 key={opt.key}
                 onClick={() => { setScope(opt.key); setSelectedIds([]); }}
-                className={`w-full flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-medium transition-all ${
+                className={`w-full flex items-center gap-2 rounded-[14px] px-3 py-2 text-[12px] font-medium transition-all ${
                   scope === opt.key
-                    ? "border-2 border-primary bg-accent text-primary"
-                    : "border border-border bg-background text-foreground hover:border-primary/30"
+                    ? "ring-1 ring-primary-container bg-accent text-primary"
+                    : "bg-surface-container-lowest text-foreground hover:bg-surface-container-high"
                 }`}
               >
                 <span className="text-[14px]">{opt.icon}</span>
@@ -169,19 +166,18 @@ const PublishPanel = ({
             ))}
           </div>
 
-          {/* Checklist for chapters/sections */}
           {scope !== "full" && scopeItems.length > 0 && (
-            <div className="rounded-lg border border-border bg-muted/30 p-2 max-h-[140px] overflow-y-auto space-y-1">
+            <div className="rounded-[14px] bg-surface-container p-2 max-h-[140px] overflow-y-auto space-y-1">
               {scopeItems.map((item) => (
                 <label
                   key={item.id}
-                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[11px] cursor-pointer hover:bg-secondary transition-colors"
+                  className="flex items-center gap-2 rounded-[14px] px-2 py-1.5 text-[11px] cursor-pointer hover:bg-surface-container-high transition-colors"
                 >
                   <input
                     type="checkbox"
                     checked={selectedIds.includes(item.id)}
                     onChange={() => toggleId(item.id)}
-                    className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5"
+                    className="rounded text-primary focus:ring-primary-container h-3.5 w-3.5"
                   />
                   <span className="text-foreground truncate">{item.title}</span>
                 </label>
@@ -202,18 +198,16 @@ const PublishPanel = ({
               value={linkName}
               onChange={(e) => setLinkName(e.target.value)}
               placeholder="Ex : Lien DG Client"
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-[14px] bg-surface-container-lowest px-3 py-2 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary-container"
             />
           </div>
 
-          {/* Generated URL */}
           {publicUrl && (
-            <div className="rounded-lg border border-border bg-secondary/30 px-3 py-2">
+            <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] px-3 py-2">
               <p className="text-[11px] font-mono text-primary truncate">{publicUrl}</p>
             </div>
           )}
 
-          {/* Password toggle */}
           <div className="space-y-2">
             <button
               onClick={() => setUsePassword(!usePassword)}
@@ -228,12 +222,11 @@ const PublishPanel = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Mot de passe"
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-[14px] bg-surface-container-lowest px-3 py-2 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary-container"
               />
             )}
           </div>
 
-          {/* Expiration */}
           <div>
             <label className="flex items-center gap-2 text-[12px] text-foreground mb-1.5">
               <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
@@ -243,7 +236,7 @@ const PublishPanel = ({
               type="date"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-[14px] bg-surface-container-lowest px-3 py-2 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary-container"
             />
           </div>
         </div>
@@ -251,7 +244,7 @@ const PublishPanel = ({
         {/* Preview */}
         <button
           onClick={handlePreview}
-          className="w-full flex items-center justify-center gap-2 rounded-lg border border-border py-2 text-[12px] font-medium text-foreground hover:bg-secondary transition-colors"
+          className="w-full flex items-center justify-center gap-2 rounded-[14px] bg-surface-container-highest py-2 text-[12px] font-medium text-foreground hover:bg-surface-container-high transition-colors"
         >
           <Eye className="h-3.5 w-3.5" />
           👁 Prévisualiser
@@ -259,11 +252,11 @@ const PublishPanel = ({
       </div>
 
       {/* Footer */}
-      <div className="border-t border-border p-4">
+      <div className="bg-surface-container p-4">
         <button
           onClick={handlePublish}
           disabled={publishing || (scope !== "full" && selectedIds.length === 0)}
-          className="w-full rounded-lg bg-primary py-2.5 text-[12px] font-semibold text-primary-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary/90 flex items-center justify-center gap-2"
+          className="w-full rounded-[14px] bg-gradient-to-br from-primary to-primary-container py-2.5 text-[12px] font-semibold text-on-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 active:scale-95 flex items-center justify-center gap-2"
         >
           <ExternalLink className="h-3.5 w-3.5" />
           {publishing ? "Publication…" : "↗ Publier & Copier le lien"}

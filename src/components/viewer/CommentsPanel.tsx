@@ -14,7 +14,6 @@ interface Comment {
   body: string;
   resolved_at: string | null;
   created_at: string;
-  // joined
   user_name?: string;
 }
 
@@ -33,12 +32,10 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
   const [userId, setUserId] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Get current user
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
   }, []);
 
-  // Fetch comments
   const fetchComments = async () => {
     let query = supabase
       .from("comments")
@@ -59,7 +56,6 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
     fetchComments();
   }, [brandBookId, filterSectionId]);
 
-  // Realtime subscription
   useEffect(() => {
     const channel = supabase
       .channel("comments-realtime")
@@ -82,7 +78,6 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
     const text = parentId ? replyBody : body;
     if (!text.trim() || !userId) return;
 
-    // For new top-level comments we need a section_id. Use filterSectionId or first available.
     const sectionId = filterSectionId;
     if (!sectionId) {
       toast.error("Sélectionnez une section pour commenter");
@@ -102,7 +97,6 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
     if (parentId) { setReplyBody(""); setReplyTo(null); }
     else { setBody(""); }
 
-    // Scroll to bottom
     setTimeout(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }), 100);
   };
 
@@ -116,7 +110,6 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
     setComments((prev) => prev.map((c) => c.id === id ? { ...c, resolved_at: new Date().toISOString() } : c));
   };
 
-  // Group: top-level + replies
   const topLevel = comments.filter((c) => !c.parent_id);
   const repliesOf = (parentId: string) => comments.filter((c) => c.parent_id === parentId);
 
@@ -127,9 +120,9 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
   };
 
   return (
-    <aside className="w-[300px] shrink-0 border-l border-border bg-card flex flex-col">
+    <aside className="w-[300px] shrink-0 bg-surface-container-low flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+      <div className="flex items-center justify-between px-4 py-3 bg-surface-container">
         <h3 className="text-[13px] font-semibold text-foreground">
           💬 Commentaires{filterSectionId ? " (section)" : ""} ({topLevel.length})
         </h3>
@@ -147,7 +140,6 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
         ) : (
           topLevel.map((c) => (
             <div key={c.id} className={`space-y-2 ${c.resolved_at ? "opacity-[0.45]" : ""}`}>
-              {/* Comment */}
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <div className="h-[26px] w-[26px] rounded-full bg-primary/15 flex items-center justify-center text-[10px] font-bold text-primary">
@@ -156,10 +148,9 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
                   <span className="text-[11px] font-semibold text-foreground">{c.user_name || initials(c.user_id)}</span>
                   <span className="text-[10px] text-muted-foreground ml-auto">{timeAgo(c.created_at)}</span>
                 </div>
-                <div className="bg-muted rounded-[10px] px-3 py-2">
+                <div className="bg-surface-container-lowest rounded-[14px] px-3 py-2 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
                   <p className="text-[13px] leading-[1.5] text-foreground">{c.body}</p>
                 </div>
-                {/* Actions */}
                 {!c.resolved_at && (
                   <div className="flex gap-3 pl-1">
                     <button
@@ -178,23 +169,21 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
                 )}
               </div>
 
-              {/* Replies */}
               {repliesOf(c.id).map((r) => (
                 <div key={r.id} className={`ml-4 space-y-1.5 ${r.resolved_at ? "opacity-[0.45]" : ""}`}>
                   <div className="flex items-center gap-2">
-                    <div className="h-[22px] w-[22px] rounded-full bg-secondary flex items-center justify-center text-[9px] font-bold text-muted-foreground">
+                    <div className="h-[22px] w-[22px] rounded-full bg-surface-container-high flex items-center justify-center text-[9px] font-bold text-muted-foreground">
                       {initials(r.user_id)}
                     </div>
                     <span className="text-[10px] font-semibold text-foreground">{initials(r.user_id)}</span>
                     <span className="text-[9px] text-muted-foreground ml-auto">{timeAgo(r.created_at)}</span>
                   </div>
-                  <div className="bg-muted rounded-[10px] px-3 py-2">
+                  <div className="bg-surface-container-lowest rounded-[14px] px-3 py-2">
                     <p className="text-[12px] leading-[1.5] text-foreground">{r.body}</p>
                   </div>
                 </div>
               ))}
 
-              {/* Reply input */}
               {replyTo === c.id && (
                 <div className="ml-4 flex gap-2">
                   <input
@@ -202,12 +191,12 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
                     onChange={(e) => setReplyBody(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSubmit(c.id)}
                     placeholder="Répondre…"
-                    className="flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="flex-1 rounded-[14px] bg-surface-container-lowest px-2.5 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary-container"
                   />
                   <button
                     onClick={() => handleSubmit(c.id)}
                     disabled={!replyBody.trim()}
-                    className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground disabled:opacity-40"
+                    className="rounded-[14px] bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground disabled:opacity-40"
                   >
                     ↩
                   </button>
@@ -219,18 +208,18 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
       </div>
 
       {/* Footer input */}
-      <div className="border-t border-border p-3 space-y-2">
+      <div className="bg-surface-container p-3 space-y-2">
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="Ajouter un commentaire…"
           rows={2}
-          className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary"
+          className="w-full resize-none rounded-[14px] bg-surface-container-lowest px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary-container"
         />
         <button
           onClick={() => handleSubmit()}
           disabled={!body.trim() || !filterSectionId}
-          className="w-full rounded-lg bg-primary py-2 text-[12px] font-semibold text-primary-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary/90"
+          className="w-full rounded-[14px] bg-gradient-to-br from-primary to-primary-container py-2 text-[12px] font-semibold text-on-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 active:scale-95"
         >
           Commenter
         </button>

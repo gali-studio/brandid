@@ -36,7 +36,7 @@ const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
 
   return (
     <Link to={`/brand/${project.slug}`} className="block group">
-      <div className="relative rounded-xl border border-border bg-card overflow-hidden card-hover animate-slideUp">
+      <div className="relative rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] overflow-hidden card-hover animate-slideUp">
         {/* Color band */}
         <div className="h-[3px]" style={{ backgroundColor: project.primary_color }} />
 
@@ -45,7 +45,7 @@ const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
           <div className="flex items-start justify-between mb-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <div
-                className="flex h-9 w-9 sm:h-[30px] sm:w-[30px] items-center justify-center rounded-lg text-[13px] sm:text-[12px] font-bold shrink-0"
+                className="flex h-9 w-9 sm:h-[30px] sm:w-[30px] items-center justify-center rounded-[14px] text-[13px] sm:text-[12px] font-bold shrink-0"
                 style={{ backgroundColor: project.primary_color + "18", color: project.primary_color }}
               >
                 {project.name.charAt(0)}
@@ -56,12 +56,12 @@ const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
                 </h3>
                 <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                   {project.sector && (
-                    <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    <span className="inline-flex items-center rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                       {project.sector}
                     </span>
                   )}
                   {project.country && (
-                    <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    <span className="inline-flex items-center rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                       {project.country}
                     </span>
                   )}
@@ -81,24 +81,23 @@ const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
               </Button>
               {menuOpen && (
                 <>
-                  {/* Backdrop to close menu */}
                   <div
                     className="fixed inset-0 z-40"
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMenuOpen(false); }}
                   />
                   <div
-                    className="absolute right-0 top-8 z-50 w-40 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-right"
+                    className="absolute right-0 top-8 z-50 w-40 rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] animate-scaleIn origin-top-right"
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
                   >
                     <button
                       onClick={() => { onShare?.(project); setMenuOpen(false); }}
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors rounded-t-lg"
+                      className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-foreground hover:bg-surface-container-low transition-colors rounded-t-[14px]"
                     >
                       <Share2 className="h-3.5 w-3.5" /> Partager
                     </button>
                     <button
                       onClick={() => { onDelete?.(project); setMenuOpen(false); }}
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-destructive hover:bg-destructive/5 transition-colors rounded-b-lg"
+                      className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-destructive hover:bg-destructive/5 transition-colors rounded-b-[14px]"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Supprimer
                     </button>
@@ -110,7 +109,7 @@ const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
 
           {/* Score bar */}
           <div className="flex items-center gap-2.5 mb-3">
-            <div className="h-1.5 flex-1 rounded-full bg-border overflow-hidden">
+            <div className="h-1.5 flex-1 rounded-full bg-surface-container-high overflow-hidden">
               <div
                 className={`h-full rounded-full ${scoreColor} score-bar-animate`}
                 style={{ width: `${project.score}%` }}
@@ -124,9 +123,9 @@ const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
           {/* Stats footer */}
           <div className="flex items-center gap-2 sm:gap-3 text-[11px] text-muted-foreground mb-2 flex-wrap">
             <span>{project.chapters_count} chapitres</span>
-            <span className="text-border">·</span>
+            <span className="text-on-surface-variant">·</span>
             <span>{project.assets_count} assets</span>
-            <span className="text-border">·</span>
+            <span className="text-on-surface-variant">·</span>
             <span>{project.members_count} membres</span>
           </div>
 
