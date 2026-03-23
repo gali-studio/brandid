@@ -354,7 +354,7 @@ const SettingsPage = () => {
               <h2 className="text-[18px] font-bold text-foreground mb-1">{t("workspace_tab")}</h2>
                 <p className="text-[13px] text-muted-foreground">{t("workspace_settings_sub")}</p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-4 md:p-6 space-y-4">
+              <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-6 space-y-4">
                 <div className="space-y-2">
                   <Label className="text-[12px]">{t("workspace_name")}</Label>
                   <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="h-9 text-[13px]" />
