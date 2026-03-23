@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import AuthLayout from "@/components/auth/AuthLayout";
 
 const inputClass =
-  "w-full rounded-lg border border-border bg-card px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
+  "w-full rounded-[14px] bg-surface-container-low px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors";
 const labelClass =
   "block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5";
 
