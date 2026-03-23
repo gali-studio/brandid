@@ -54,7 +54,7 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
     : "Starter";
 
   return (
-    <aside className="hidden md:flex w-[240px] shrink-0 flex-col border-r border-border bg-card overflow-y-auto">
+    <aside className="hidden md:flex w-[240px] shrink-0 flex-col bg-surface-container-low/70 backdrop-blur-[24px] overflow-y-auto">
       {/* Nav */}
       <div className="p-2 space-y-0.5">
         {navItems.map((item) => {
@@ -64,10 +64,10 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
               key={item.href}
               onClick={() => navigate(item.href)}
               className={cn(
-                "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors",
+                "relative flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-[13px] font-medium transition-colors",
                 active
-                  ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                  ? "bg-surface-container-highest text-foreground before:absolute before:left-0 before:w-1 before:h-6 before:bg-primary-container before:rounded-r-full"
+                  : "text-muted-foreground hover:bg-surface-container-high hover:text-foreground"
               )}
             >
               <item.icon className="h-4 w-4" />
@@ -91,7 +91,7 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
               <button
                 key={p.slug}
                 onClick={() => navigate(`/brand/${p.slug}`)}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-[12px] text-foreground hover:bg-secondary/50 transition-colors"
+                className="flex w-full items-center gap-2.5 rounded-[14px] px-2 py-1.5 text-[12px] text-foreground hover:bg-surface-container-high transition-colors"
               >
                 <div
                   className="h-5 w-5 rounded flex items-center justify-center text-[9px] font-bold shrink-0"
@@ -110,7 +110,7 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
       <div className="flex-1" />
 
       {/* Plan card */}
-      <div className="m-3 rounded-xl border border-border bg-secondary/30 p-3">
+      <div className="m-3 rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3">
         <div className="flex items-center gap-1.5 mb-2">
           <span className="text-[11px] font-semibold text-foreground">
             {tSettings("plan_label")} {planName}
@@ -121,14 +121,14 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
             <span>{projectCount} / {maxProjects} {t("projects_count")}</span>
             <span>{pct}%</span>
           </div>
-          <div className="h-1.5 rounded-full bg-border overflow-hidden">
+          <div className="h-1.5 rounded-full bg-surface-container-high overflow-hidden">
             <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
           </div>
         </div>
         {(!subscription || subscription.plan === "starter") && (
           <Button
             onClick={onUpgrade}
-            className="w-full h-7 gap-1 rounded-md bg-foreground text-[11px] font-semibold text-background hover:bg-foreground/90"
+            className="w-full h-7 gap-1 rounded-[14px] bg-foreground text-[11px] font-semibold text-background hover:bg-foreground/90"
           >
             <Sparkles className="h-3 w-3" />
             {tSettings("upgrade_pro")}
