@@ -382,7 +382,7 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
             </ToolBtn>
             {showFontPanel && (
               <div
-                className="absolute top-full left-0 mt-2 w-[280px] rounded-xl border border-border bg-card p-3 shadow-xl z-50 space-y-3"
+                className="absolute top-full left-0 mt-2 w-[280px] rounded-xl bg-card p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)] z-50 space-y-3"
                 onMouseDown={e => e.preventDefault()}
               >
                 <div>
