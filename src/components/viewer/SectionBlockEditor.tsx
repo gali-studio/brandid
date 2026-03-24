@@ -400,7 +400,7 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
                     value={fontSearch}
                     onChange={e => setFontSearch(e.target.value)}
                     placeholder="Rechercher une police…"
-                    className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] mb-1.5"
+                    className="w-full rounded-lg bg-muted px-2.5 py-1.5 text-[12px] mb-1.5 outline-none focus:ring-2 focus:ring-primary/30"
                   />
                   <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                     {filteredGoogleFonts.map(f => (
