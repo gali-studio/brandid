@@ -810,7 +810,7 @@ function FileBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-[10px] border border-border bg-muted/30 p-3.5">
+    <div className="flex items-center gap-3 rounded-[10px] bg-muted/30 p-3.5 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
       <span className="text-[28px]">{getFileIcon(ext)}</span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
