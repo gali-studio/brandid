@@ -546,8 +546,8 @@ function ImageBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
         onDragOver={e => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
-        className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed h-[160px] cursor-pointer transition-colors ${
-          dragOver ? "border-primary bg-primary/5" : "border-border bg-muted/30"
+        className={`flex flex-col items-center justify-center rounded-xl ring-2 ring-dashed h-[160px] cursor-pointer transition-colors ${
+          dragOver ? "ring-primary bg-primary/5" : "ring-muted-foreground/15 bg-muted/30"
         }`}
       >
         {uploading ? (
