@@ -210,7 +210,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
           onDragStart={() => handleDragStart(block.id)}
           onDragOver={handleDragOver}
           onDrop={() => handleDrop(block.id)}
-          className={`group relative rounded-[10px] border border-border bg-card p-3 transition-shadow ${
+          className={`group relative rounded-[10px] bg-card p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)] transition-shadow ${
             dragId === block.id ? "opacity-50" : ""
           }`}
         >
