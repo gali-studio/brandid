@@ -243,7 +243,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
         <div className="relative">
           <button
             onClick={() => setShowMenu(!showMenu)}
-            className="w-full rounded-lg border border-dashed border-border py-2.5 text-[13px] text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+            className="w-full rounded-lg ring-2 ring-dashed ring-muted-foreground/15 py-2.5 text-[13px] text-muted-foreground hover:ring-primary/30 hover:text-primary transition-colors"
           >
             + Ajouter un bloc
           </button>
