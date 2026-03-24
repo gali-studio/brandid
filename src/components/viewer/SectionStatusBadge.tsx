@@ -56,7 +56,7 @@ const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatus
         {config.label}
       </button>
       {open && (
-        <div className="absolute left-0 top-8 z-50 w-40 rounded-lg border border-border bg-card shadow-lg animate-scaleIn origin-top-left">
+        <div className="absolute left-0 top-8 z-50 w-40 rounded-lg bg-card shadow-[0_12px_40px_rgba(28,27,27,0.04)] animate-scaleIn origin-top-left">
           {(Object.keys(statusConfig) as ValidationStatus[]).map((s) => (
             <button
               key={s}

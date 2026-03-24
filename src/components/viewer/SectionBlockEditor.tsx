@@ -210,7 +210,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
           onDragStart={() => handleDragStart(block.id)}
           onDragOver={handleDragOver}
           onDrop={() => handleDrop(block.id)}
-          className={`group relative rounded-[10px] border border-border bg-card p-3 transition-shadow ${
+          className={`group relative rounded-[10px] bg-card p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)] transition-shadow ${
             dragId === block.id ? "opacity-50" : ""
           }`}
         >
@@ -243,12 +243,12 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
         <div className="relative">
           <button
             onClick={() => setShowMenu(!showMenu)}
-            className="w-full rounded-lg border border-dashed border-border py-2.5 text-[13px] text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+            className="w-full rounded-lg ring-2 ring-dashed ring-muted-foreground/15 py-2.5 text-[13px] text-muted-foreground hover:ring-primary/30 hover:text-primary transition-colors"
           >
             + Ajouter un bloc
           </button>
           {showMenu && (
-            <div className="absolute bottom-full left-0 right-0 mb-2 z-50 grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-2 shadow-lg">
+            <div className="absolute bottom-full left-0 right-0 mb-2 z-50 grid grid-cols-3 gap-1 rounded-xl bg-card p-2 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
               {BLOCK_TYPES.map(bt => (
                 <button
                   key={bt.type}
@@ -382,7 +382,7 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
             </ToolBtn>
             {showFontPanel && (
               <div
-                className="absolute top-full left-0 mt-2 w-[280px] rounded-xl border border-border bg-card p-3 shadow-xl z-50 space-y-3"
+                className="absolute top-full left-0 mt-2 w-[280px] rounded-xl bg-card p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)] z-50 space-y-3"
                 onMouseDown={e => e.preventDefault()}
               >
                 <div>
@@ -400,7 +400,7 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
                     value={fontSearch}
                     onChange={e => setFontSearch(e.target.value)}
                     placeholder="Rechercher une police…"
-                    className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] mb-1.5"
+                    className="w-full rounded-lg bg-muted px-2.5 py-1.5 text-[12px] mb-1.5 outline-none focus:ring-2 focus:ring-primary/30"
                   />
                   <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                     {filteredGoogleFonts.map(f => (
@@ -546,8 +546,8 @@ function ImageBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
         onDragOver={e => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
-        className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed h-[160px] cursor-pointer transition-colors ${
-          dragOver ? "border-primary bg-primary/5" : "border-border bg-muted/30"
+        className={`flex flex-col items-center justify-center rounded-xl ring-2 ring-dashed h-[160px] cursor-pointer transition-colors ${
+          dragOver ? "ring-primary bg-primary/5" : "ring-muted-foreground/15 bg-muted/30"
         }`}
       >
         {uploading ? (
@@ -661,7 +661,7 @@ function VideoBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
       <div className="space-y-3">
         <div
           onClick={() => fileRef.current?.click()}
-          className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 h-[120px] cursor-pointer hover:border-primary transition-colors"
+          className="flex flex-col items-center justify-center rounded-xl ring-2 ring-dashed ring-muted-foreground/15 bg-muted/30 h-[120px] cursor-pointer hover:ring-primary/30 transition-colors"
         >
           {uploading ? (
             <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -681,7 +681,7 @@ function VideoBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
             value={urlInput}
             onChange={e => setUrlInput(e.target.value)}
             placeholder="Ou coller une URL YouTube / Vimeo…"
-            className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-[12px] outline-none"
+            className="flex-1 rounded-lg bg-muted px-3 py-2 text-[12px] outline-none focus:ring-2 focus:ring-primary/30"
           />
           <button onClick={handleUrl} className="rounded-lg bg-primary px-3 py-2 text-[12px] font-medium text-primary-foreground">
             Ajouter
@@ -732,7 +732,7 @@ function AudioBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
     return (
       <div
         onClick={() => fileRef.current?.click()}
-        className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 h-[100px] cursor-pointer hover:border-primary transition-colors"
+        className="flex flex-col items-center justify-center rounded-xl ring-2 ring-dashed ring-muted-foreground/15 bg-muted/30 h-[100px] cursor-pointer hover:ring-primary/30 transition-colors"
       >
         {uploading ? (
           <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -792,7 +792,7 @@ function FileBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
     return (
       <div
         onClick={() => fileRef.current?.click()}
-        className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 h-[100px] cursor-pointer hover:border-primary transition-colors"
+        className="flex flex-col items-center justify-center rounded-xl ring-2 ring-dashed ring-muted-foreground/15 bg-muted/30 h-[100px] cursor-pointer hover:ring-primary/30 transition-colors"
       >
         {uploading ? (
           <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -810,7 +810,7 @@ function FileBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-[10px] border border-border bg-muted/30 p-3.5">
+    <div className="flex items-center gap-3 rounded-[10px] bg-muted/30 p-3.5 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
       <span className="text-[28px]">{getFileIcon(ext)}</span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
@@ -914,7 +914,7 @@ function ColorSwatchBlock({ block }: { block: Block }) {
     <div className="flex gap-3 flex-wrap">
       {colors.map((c: any, i: number) => (
         <div key={i} className="text-center">
-          <div className="h-16 w-16 rounded-xl border border-border" style={{ backgroundColor: c.hex }} />
+          <div className="h-16 w-16 rounded-xl shadow-[0_12px_40px_rgba(28,27,27,0.04)]" style={{ backgroundColor: c.hex }} />
           <p className="text-[11px] font-medium text-foreground mt-1">{c.name}</p>
           <p className="text-[10px] text-muted-foreground">{c.hex}</p>
         </div>
@@ -927,7 +927,7 @@ function ColorSwatchBlock({ block }: { block: Block }) {
 // DIVIDER BLOCK
 // ═══════════════════════════════════════════════════════════════
 function DividerBlock() {
-  return <hr className="border-none border-t border-border my-2" />;
+  return <div className="h-px bg-muted my-2" />;
 }
 
 export default SectionBlockEditor;
