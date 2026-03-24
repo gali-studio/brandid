@@ -248,7 +248,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
             + Ajouter un bloc
           </button>
           {showMenu && (
-            <div className="absolute bottom-full left-0 right-0 mb-2 z-50 grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-2 shadow-lg">
+            <div className="absolute bottom-full left-0 right-0 mb-2 z-50 grid grid-cols-3 gap-1 rounded-xl bg-card p-2 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
               {BLOCK_TYPES.map(bt => (
                 <button
                   key={bt.type}
