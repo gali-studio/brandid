@@ -653,7 +653,7 @@ const PublicViewerPage = () => {
             </div>
 
             <div className="px-3 pb-3">
-              <p className="text-[10px] text-muted-foreground/50 text-center">Créé avec brandid.io</p>
+              <p className="text-[10px] text-muted-foreground/50 text-center">Créé avec brandid.online</p>
             </div>
           </aside>
 

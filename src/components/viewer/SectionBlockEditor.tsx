@@ -927,7 +927,7 @@ function ColorSwatchBlock({ block }: { block: Block }) {
 // DIVIDER BLOCK
 // ═══════════════════════════════════════════════════════════════
 function DividerBlock() {
-  return <hr className="border-none border-t border-border my-2" />;
+  return <div className="h-px bg-muted my-2" />;
 }
 
 export default SectionBlockEditor;
