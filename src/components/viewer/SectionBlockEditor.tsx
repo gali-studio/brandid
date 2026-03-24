@@ -661,7 +661,7 @@ function VideoBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
       <div className="space-y-3">
         <div
           onClick={() => fileRef.current?.click()}
-          className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 h-[120px] cursor-pointer hover:border-primary transition-colors"
+          className="flex flex-col items-center justify-center rounded-xl ring-2 ring-dashed ring-muted-foreground/15 bg-muted/30 h-[120px] cursor-pointer hover:ring-primary/30 transition-colors"
         >
           {uploading ? (
             <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
