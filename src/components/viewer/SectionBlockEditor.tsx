@@ -914,7 +914,7 @@ function ColorSwatchBlock({ block }: { block: Block }) {
     <div className="flex gap-3 flex-wrap">
       {colors.map((c: any, i: number) => (
         <div key={i} className="text-center">
-          <div className="h-16 w-16 rounded-xl border border-border" style={{ backgroundColor: c.hex }} />
+          <div className="h-16 w-16 rounded-xl shadow-[0_12px_40px_rgba(28,27,27,0.04)]" style={{ backgroundColor: c.hex }} />
           <p className="text-[11px] font-medium text-foreground mt-1">{c.name}</p>
           <p className="text-[10px] text-muted-foreground">{c.hex}</p>
         </div>
