@@ -681,7 +681,7 @@ function VideoBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
             value={urlInput}
             onChange={e => setUrlInput(e.target.value)}
             placeholder="Ou coller une URL YouTube / Vimeo…"
-            className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-[12px] outline-none"
+            className="flex-1 rounded-lg bg-muted px-3 py-2 text-[12px] outline-none focus:ring-2 focus:ring-primary/30"
           />
           <button onClick={handleUrl} className="rounded-lg bg-primary px-3 py-2 text-[12px] font-medium text-primary-foreground">
             Ajouter
