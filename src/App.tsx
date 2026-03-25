@@ -28,6 +28,7 @@ import RoadmapPage from "./pages/RoadmapPage";
 import DocumentationPage from "./pages/DocumentationPage";
 import TemplatesPage from "./pages/TemplatesPage";
 import BlogPage from "./pages/BlogPage";
+import BlogArticlePage from "./pages/BlogArticlePage";
 import HelpPage from "./pages/HelpPage";
 import CguPage from "./pages/CguPage";
 import PrivacyPage from "./pages/PrivacyPage";
@@ -59,6 +60,7 @@ const App = () => (
                 <Route path="/documentation" element={<DocumentationPage />} />
                 <Route path="/templates" element={<TemplatesPage />} />
                 <Route path="/blog" element={<BlogPage />} />
+                <Route path="/blog/:slug" element={<BlogArticlePage />} />
                 <Route path="/aide" element={<HelpPage />} />
                 <Route path="/cgu" element={<CguPage />} />
                 <Route path="/confidentialite" element={<PrivacyPage />} />
