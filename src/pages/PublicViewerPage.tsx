@@ -270,14 +270,14 @@ const PublicViewerPage = () => {
 
       if (!data) { setErrorState("not_found"); setLoading(false); return; }
 
-      // Determine whether the link is password-protected via a metadata flag
-      // (we no longer expose the hash). We probe by attempting to fetch a flag column.
-      const { data: meta } = await supabase
+      // Probe password protection WITHOUT exposing the hash:
+      // count rows matching this token AND password_hash IS NOT NULL.
+      const { count: protectedCount } = await supabase
         .from("publication_configs")
-        .select("password_hash")
+        .select("id", { count: "exact", head: true })
         .eq("token", token!)
-        .maybeSingle();
-      const hasPassword = !!(meta && (meta as any).password_hash);
+        .not("password_hash", "is", null);
+      const hasPassword = (protectedCount ?? 0) > 0;
 
       const cfg = { ...(data as any), password_hash: hasPassword ? "__protected__" : null } as PublicationConfig;
       setConfig(cfg);
