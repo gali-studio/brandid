@@ -35,6 +35,8 @@ import PrivacyPage from "./pages/PrivacyPage";
 import LegalPage from "./pages/LegalPage";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import BrandSettingsPage from "./pages/BrandSettingsPage";
+import AccountSettingsPage from "./pages/AccountSettingsPage";
 
 const queryClient = new QueryClient();
 
@@ -75,8 +77,10 @@ const App = () => (
                 <Route path="/brand/:slug/assets" element={<ProtectedRoute><BrandAssetsPage /></ProtectedRoute>} />
                 <Route path="/brand/:slug/analytics" element={<ProtectedRoute><BrandAnalyticsPage /></ProtectedRoute>} />
                 <Route path="/brand/:slug/cdn-links" element={<ProtectedRoute><BrandCdnLinksPage /></ProtectedRoute>} />
+                <Route path="/brand/:slug/settings" element={<ProtectedRoute><BrandSettingsPage /></ProtectedRoute>} />
                 <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
                 <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+                <Route path="/account/settings" element={<ProtectedRoute><AccountSettingsPage /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>

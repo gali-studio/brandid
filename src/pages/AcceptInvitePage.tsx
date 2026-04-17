@@ -24,37 +24,48 @@ const AcceptInvitePage = () => {
   }, [token]);
 
   const checkInvitation = async () => {
-    // Fetch invitation by token
-    const { data, error } = await supabase
+    // 1. Try workspace_members first (existing flow)
+    const { data: wsInv } = await supabase
       .from("workspace_members")
       .select("*, workspaces(name)")
       .eq("invitation_token", token)
       .eq("status", "pending")
       .maybeSingle();
 
-    if (error || !data) {
-      setStatus("error");
-      setErrorMsg("Invitation introuvable ou déjà acceptée.");
+    if (wsInv) {
+      setInvitation({ ...wsInv, kind: "workspace" });
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { setStatus("needsAuth"); return; }
+      await acceptWorkspaceInvitation(user.id);
       return;
     }
 
-    setInvitation(data);
+    // 2. Try brand_book_invitations
+    const { data: bbInv } = await supabase
+      .from("brand_book_invitations")
+      .select("*, brand_books(name), workspaces(name)")
+      .eq("token", token!)
+      .is("accepted_at", null)
+      .maybeSingle();
 
-    // Check if user is logged in
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      setStatus("needsAuth");
+    if (bbInv) {
+      setInvitation({
+        ...bbInv,
+        kind: "brand_book",
+        workspaces: { name: (bbInv as any).brand_books?.name ?? (bbInv as any).workspaces?.name },
+      });
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { setStatus("needsAuth"); return; }
+      await acceptBrandBookInvitation(user.id, bbInv as any);
       return;
     }
 
-    // Auto-accept if the user's email matches
-    await acceptInvitation(user.id, user.email || "");
+    setStatus("error");
+    setErrorMsg("Invitation introuvable ou déjà acceptée.");
   };
 
-  const acceptInvitation = async (userId: string, userEmail: string) => {
+  const acceptWorkspaceInvitation = async (userId: string) => {
     setStatus("accepting");
-
-    // Update workspace_members: set the real user_id, status=accepted
     const { error } = await supabase
       .from("workspace_members")
       .update({
@@ -64,17 +75,50 @@ const AcceptInvitePage = () => {
       })
       .eq("invitation_token", token);
 
-    if (error) {
-      setStatus("error");
-      setErrorMsg(error.message);
-      return;
-    }
-
+    if (error) { setStatus("error"); setErrorMsg(error.message); return; }
     setStatus("accepted");
     toast.success("Invitation acceptée !");
-
-    // Redirect to dashboard after a short delay
     setTimeout(() => navigate("/dashboard"), 2000);
+  };
+
+  const acceptBrandBookInvitation = async (userId: string, inv: any) => {
+    setStatus("accepting");
+    // Add as workspace member if not already
+    const { data: existing } = await supabase
+      .from("workspace_members")
+      .select("id")
+      .eq("workspace_id", inv.workspace_id)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (!existing) {
+      const { error: memErr } = await supabase.from("workspace_members").insert({
+        workspace_id: inv.workspace_id,
+        user_id: userId,
+        role: inv.role,
+        status: "accepted",
+        accepted_at: new Date().toISOString(),
+      });
+      if (memErr) { setStatus("error"); setErrorMsg(memErr.message); return; }
+    }
+
+    await supabase
+      .from("brand_book_invitations")
+      .update({ accepted_at: new Date().toISOString() })
+      .eq("id", inv.id);
+
+    setStatus("accepted");
+    toast.success("Vous avez rejoint le brand book ✓");
+    setTimeout(() => navigate("/dashboard"), 2000);
+  };
+
+  // Legacy alias
+  const acceptInvitation = async (userId: string, _userEmail: string) => {
+    if (invitation?.kind === "brand_book") {
+      await acceptBrandBookInvitation(userId, invitation);
+    } else {
+      await acceptWorkspaceInvitation(userId);
+    }
   };
 
   const handleLoginAndAccept = () => {

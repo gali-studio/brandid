@@ -13,7 +13,15 @@ serve(async (req) => {
   }
 
   try {
-    const { invitation_token, invited_email, workspace_name, inviter_name, role } = await req.json();
+    const body = await req.json();
+    const {
+      invitation_token,
+      invited_email,
+      workspace_name,
+      inviter_name,
+      role,
+      type, // "workspace" (default) | "brand_book"
+    } = body;
 
     if (!invitation_token || !invited_email) {
       return new Response(
@@ -29,6 +37,12 @@ serve(async (req) => {
     const appUrl = req.headers.get("origin") || "https://brandid.lovable.app";
     const inviteLink = `${appUrl}/accept-invite/${invitation_token}`;
 
+    const inviteType = type === "brand_book" ? "brand_book" : "workspace";
+    const contextLabel =
+      inviteType === "brand_book"
+        ? `le brand book "${workspace_name}"`
+        : `le workspace "${workspace_name}"`;
+
     // Check if user already exists
     const { data: existingUsers } = await supabase.auth.admin.listUsers();
     const existingUser = existingUsers?.users?.find(
@@ -36,30 +50,25 @@ serve(async (req) => {
     );
 
     if (existingUser) {
-      // Create a notification for existing user
       await supabase.from("notifications").insert({
         user_id: existingUser.id,
         type: "invite",
-        title: `${inviter_name || "Quelqu'un"} vous a invité à rejoindre le workspace "${workspace_name}" en tant que ${role}.`,
+        title: `${inviter_name || "Quelqu'un"} vous a invité à rejoindre ${contextLabel} en tant que ${role}.`,
         link_page: "accept-invite",
         link_param: invitation_token,
       });
     }
 
-    // Send invite email via Supabase Auth (magic link style)
-    // This sends an email to the user with a link to sign up/sign in
     const { error: inviteError } = await supabase.auth.admin.inviteUserByEmail(invited_email, {
       data: {
         invitation_token,
         workspace_name,
         inviter_name,
         role,
+        invitation_type: inviteType,
       },
       redirectTo: inviteLink,
     });
-
-    // If user already exists, inviteUserByEmail may fail — that's ok
-    // The notification was already created above
 
     return new Response(
       JSON.stringify({
@@ -67,12 +76,13 @@ serve(async (req) => {
         invite_link: inviteLink,
         email_sent: !inviteError,
         user_exists: !!existingUser,
+        type: inviteType,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: (error as Error).message }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
