@@ -11,7 +11,7 @@ import ProjectCard, { type Project } from "@/components/dashboard/ProjectCard";
 import MetricCard from "@/components/dashboard/MetricCard";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
 import { Button } from "@/components/ui/button";
-import { Plus, FolderOpen, TrendingUp, CheckCircle, MessageCircle, Users } from "lucide-react";
+import { Plus, FolderOpen, TrendingUp, CheckCircle, MessageCircle, Users, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -21,7 +21,7 @@ const DashboardPage = () => {
   const t = useT("dashboard");
   usePageMeta({ title: t("title"), robots: "noindex, nofollow" });
   const navigate = useNavigate();
-  const { user, workspace } = useUser();
+  const { user, workspace, subscription } = useUser();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [shareProject, setShareProject] = useState<Project | null>(null);
   const [deleteProject, setDeleteProject] = useState<Project | null>(null);
@@ -106,13 +106,24 @@ const DashboardPage = () => {
               >
                 <Users className="h-4 w-4" />
               </Button>
-              <Button
-                onClick={() => navigate("/brand/new")}
-                className="h-9 gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-initial btn-press"
-              >
-                <Plus className="h-4 w-4" />
-                {t("new_brand")}
-              </Button>
+              {(() => {
+                const isStarter = (subscription?.plan ?? "starter") === "starter";
+                const blocked = isStarter && projects.length >= 2;
+                return (
+                  <Button
+                    onClick={() => (blocked ? setUpgradeOpen(true) : navigate("/brand/new"))}
+                    className="h-9 gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-initial btn-press"
+                  >
+                    {blocked ? <Lock className="h-3.5 w-3.5" /> : <Plus className="h-4 w-4" />}
+                    {t("new_brand")}
+                    {blocked && (
+                      <span className="ml-1 inline-flex items-center rounded-full bg-on-primary/20 px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                        Pro
+                      </span>
+                    )}
+                  </Button>
+                );
+              })()}
             </div>
           </div>
 
