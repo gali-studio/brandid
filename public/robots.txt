@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://brandid.lovable.app/sitemap.xml
+Sitemap: https://brandid.online/sitemap.xml
