@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MoreHorizontal, Trash2, Share2, AlertTriangle, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ interface ProjectCardProps {
   onDelete?: (project: Project) => void;
 }
 
-const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
+const ProjectCard = forwardRef<HTMLAnchorElement, ProjectCardProps>(({ project, onShare, onDelete }, ref) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const scoreColor =
@@ -35,7 +35,7 @@ const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
     project.score >= 80 ? "text-success" : project.score >= 50 ? "text-warning" : "text-destructive";
 
   return (
-    <Link to={`/brand/${project.slug}`} className="block group">
+    <Link ref={ref} to={`/brand/${project.slug}`} className="block group">
       <div className="relative rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] overflow-hidden card-hover animate-slideUp">
         {/* Color band */}
         <div className="h-[3px]" style={{ backgroundColor: project.primary_color }} />
@@ -146,6 +146,8 @@ const ProjectCard = ({ project, onShare, onDelete }: ProjectCardProps) => {
       </div>
     </Link>
   );
-};
+});
+
+ProjectCard.displayName = "ProjectCard";
 
 export default ProjectCard;
