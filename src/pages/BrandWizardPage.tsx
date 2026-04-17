@@ -204,7 +204,7 @@ const BrandWizardPage = () => {
     }
 
     toast.success(`✓ "${name}" créé avec succès — Bienvenue dans BrandId`);
-    navigate(`/brand/${(bb as any).slug}`);
+    navigate(`/brand/${(bb as any).slug}?new=true`);
   };
 
   const inputClass = "w-full rounded-[10px] border border-border bg-background px-3.5 py-2.5 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors";

@@ -1,5 +1,6 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { X, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
@@ -14,6 +15,8 @@ import type { ValidationStatus } from "@/components/viewer/SectionStatusBadge";
 const BrandViewerPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isNew = searchParams.get("new") === "true";
   const { workspace, loading: userLoading } = useUser();
 
   const [brandBook, setBrandBook] = useState<any>(null);
@@ -190,6 +193,26 @@ const BrandViewerPage = () => {
         onTogglePublish={handleTogglePublish}
         onPresent={() => setPresenting(true)}
       />
+
+      {/* Welcome banner (after wizard creation) */}
+      {isNew && (
+        <div className="flex items-center gap-3 bg-primary-container/10 px-6 py-3 animate-slideDown">
+          <Sparkles className="h-4 w-4 text-primary-container shrink-0" />
+          <p className="text-[13px] text-foreground flex-1">
+            Votre brand book est prêt ! Cliquez sur une section pour commencer à la remplir.
+          </p>
+          <button
+            onClick={() => {
+              searchParams.delete("new");
+              setSearchParams(searchParams);
+            }}
+            className="text-primary-container/60 hover:text-primary-container transition-colors"
+            aria-label="Fermer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {/* Progress bar */}
       <div className="h-[2px] bg-secondary">
