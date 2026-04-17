@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, useEffect, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useT } from "@/lib/i18n/LanguageContext";
+import { getAuthError } from "@/lib/auth-errors";
 
 const inputClass =
   "w-full rounded-[14px] bg-surface-container-low px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors";
@@ -23,6 +24,13 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<"login" | "reset">("login");
 
+  // Redirect already-authenticated users away from /login
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) navigate(redirect || "/dashboard", { replace: true });
+    });
+  }, [navigate, redirect]);
+
   const handleSubmit = async (e?: FormEvent) => {
     e?.preventDefault();
     if (!email) { toast.error(t("email_required")); return; }
@@ -33,7 +41,7 @@ const LoginPage = () => {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       setLoading(false);
-      if (error) toast.error(error.message);
+      if (error) toast.error(getAuthError(error));
       else {
         toast.success(t("reset_sent"));
         setMode("login");
@@ -46,7 +54,7 @@ const LoginPage = () => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(getAuthError(error));
     } else {
       navigate(redirect || "/dashboard");
     }
@@ -136,7 +144,7 @@ const LoginPage = () => {
               const { error } = await lovable.auth.signInWithOAuth("google", {
                 redirect_uri: window.location.origin,
               });
-              if (error) toast.error(error.message);
+              if (error) toast.error(getAuthError(error));
             }}
             className="w-full flex items-center justify-center gap-2 rounded-[14px] bg-surface-container-highest px-6 py-3 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-container-high"
           >
