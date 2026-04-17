@@ -285,13 +285,24 @@ const BrandAssetsPage = () => {
                   )}
                 >
                   {/* Preview */}
-                  <div className="relative h-[140px] flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${bb.primary_color}08, ${bb.primary_color}15)` }}>
-                    <div
-                      className="flex h-[60px] w-[60px] items-center justify-center rounded-xl text-[22px] font-bold text-white"
-                      style={{ backgroundColor: bb.primary_color }}
-                    >
-                      {asset.name.charAt(0).toUpperCase()}
-                    </div>
+                  <div className="relative h-[140px] flex items-center justify-center overflow-hidden" style={{ background: `linear-gradient(135deg, ${bb.primary_color}08, ${bb.primary_color}15)` }}>
+                    {asset.file_url && ["png", "jpg", "jpeg", "svg", "webp", "gif"].includes(asset.format.toLowerCase()) ? (
+                      <img
+                        src={asset.file_url}
+                        alt={asset.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="max-h-full max-w-full object-contain p-3"
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+                      />
+                    ) : (
+                      <div
+                        className="flex h-[60px] w-[60px] items-center justify-center rounded-xl text-[22px] font-bold text-white"
+                        style={{ backgroundColor: bb.primary_color }}
+                      >
+                        {asset.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
 
                     {expiring && (
                       <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-warning/15 px-1.5 py-0.5 text-[9px] font-medium text-warning">

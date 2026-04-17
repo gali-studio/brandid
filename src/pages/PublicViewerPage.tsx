@@ -461,10 +461,14 @@ const PublicViewerPage = () => {
 
   // ─── SEO ────────────────────────────────────────────────────
   const bb = brandBook as any;
+  const ogImage = token
+    ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/og-image?token=${token}`
+    : undefined;
   usePageMeta({
     title: bb ? `${bb.name} — Partagé via BrandId` : "Brand Guidelines",
     description: bb?.description || (bb ? `Brand Book officiel de ${bb.name}` : ""),
     robots: "noindex, nofollow",
+    ogImage,
   });
 
   // ─── Score ──────────────────────────────────────────────────
