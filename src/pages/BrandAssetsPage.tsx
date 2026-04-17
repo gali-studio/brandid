@@ -83,26 +83,47 @@ const BrandAssetsPage = () => {
   useEffect(() => { fetchData(); }, [fetchData]);
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
-    if (!brandBook) return;
+    if (!brandBook || !workspace) return;
     const bb = brandBook as any;
 
     for (const file of acceptedFiles) {
       const ext = file.name.split(".").pop()?.toLowerCase() || "png";
       const type = ext === "svg" || ext === "png" || ext === "jpg" || ext === "jpeg" ? "logo" : "guide";
 
+      // 1. Upload binary to Storage
+      const path = `${workspace.id}/${bb.id}/${Date.now()}-${file.name}`;
+      const { error: uploadError } = await supabase.storage
+        .from("assets")
+        .upload(path, file, { cacheControl: "3600", upsert: false });
+
+      if (uploadError) {
+        toast.error(`${file.name}: ${uploadError.message}`);
+        continue;
+      }
+
+      // 2. Get public URL
+      const { data: { publicUrl } } = supabase.storage.from("assets").getPublicUrl(path);
+
+      // 3. Create DB record
       const { error } = await supabase.from("assets").insert({
         brand_book_id: bb.id,
         name: file.name.replace(/\.[^.]+$/, ""),
         type,
         format: ext,
         size_bytes: file.size,
+        file_url: publicUrl,
       } as any);
 
-      if (error) toast.error(error.message);
-      else toast.success(`${file.name} uploadé`);
+      if (error) {
+        toast.error(error.message);
+        // Clean up storage on DB failure
+        await supabase.storage.from("assets").remove([path]);
+      } else {
+        toast.success(`${file.name} uploadé ✓`);
+      }
     }
     fetchData();
-  }, [brandBook, fetchData]);
+  }, [brandBook, workspace, fetchData]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,

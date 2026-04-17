@@ -1,6 +1,6 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { X, Sparkles } from "lucide-react";
+import { X, Sparkles, List } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
@@ -26,7 +26,7 @@ const BrandViewerPage = () => {
   const [showPublish, setShowPublish] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
-
+  const [chaptersOpen, setChaptersOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -125,6 +125,7 @@ const BrandViewerPage = () => {
   const scrollToSection = useCallback((sectionId: string) => {
     const el = contentRef.current?.querySelector(`[data-sid="${sectionId}"]`);
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setChaptersOpen(false);
   }, []);
 
   const handleStatusChange = (sectionId: string, newStatus: ValidationStatus) => {
@@ -282,6 +283,39 @@ const BrandViewerPage = () => {
         )}
       </div>
 
+      {/* Mobile floating chapters button */}
+      <button
+        onClick={() => setChaptersOpen(true)}
+        className="md:hidden fixed bottom-6 right-6 w-12 h-12 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-[0_12px_40px_rgba(28,27,27,0.18)] z-40"
+        aria-label="Voir les chapitres"
+      >
+        <List className="h-5 w-5" />
+      </button>
+
+      {/* Mobile chapters bottom sheet */}
+      {chaptersOpen && (
+        <>
+          <div
+            className="md:hidden fixed inset-0 bg-foreground/40 z-40 animate-fadeIn"
+            onClick={() => setChaptersOpen(false)}
+          />
+          <div className="md:hidden fixed bottom-0 left-0 right-0 bg-surface-container-lowest rounded-t-2xl max-h-[70vh] z-50 overflow-hidden flex flex-col animate-slideUp">
+            <div className="w-10 h-1 bg-surface-container-highest rounded-full mx-auto mt-3 mb-1 shrink-0" />
+            <div className="flex-1 overflow-y-auto">
+              <ViewerSidebar
+                slug={slug!}
+                projectName={bb.name}
+                primaryColor={bb.primary_color}
+                sector={bb.sector}
+                chapters={sidebarChapters}
+                activeSectionId={activeSectionId}
+                onSectionClick={scrollToSection}
+                variant="mobile"
+              />
+            </div>
+          </div>
+        </>
+      )}
       {presenting && (
         <PresentationMode
           chapters={chapters}
