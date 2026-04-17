@@ -461,7 +461,6 @@ const PublicViewerPage = () => {
 
   // ─── SEO ────────────────────────────────────────────────────
   const bb = brandBook as any;
-  const { token } = useParams<{ token: string }>();
   const ogImage = token
     ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/og-image?token=${token}`
     : undefined;
