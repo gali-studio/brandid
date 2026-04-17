@@ -12,6 +12,16 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const location = useLocation();
 
   useEffect(() => {
+    // Apply noindex to all protected (app) pages
+    let robotsTag = document.querySelector('meta[name="robots"]');
+    if (!robotsTag) {
+      robotsTag = document.createElement("meta");
+      robotsTag.setAttribute("name", "robots");
+      document.head.appendChild(robotsTag);
+    }
+    const previous = robotsTag.getAttribute("content");
+    robotsTag.setAttribute("content", "noindex, nofollow");
+
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setAuthenticated(!!session);
@@ -25,7 +35,10 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      if (robotsTag && previous) robotsTag.setAttribute("content", previous);
+    };
   }, []);
 
   if (loading) {
