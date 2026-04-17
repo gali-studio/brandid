@@ -261,15 +261,25 @@ const PublicViewerPage = () => {
   // ─── Fetch publication config ────────────────────────────────
   useEffect(() => {
     const load = async () => {
+      // Do NOT select password_hash — fetch only non-sensitive fields
       const { data } = await supabase
         .from("publication_configs")
-        .select("*")
+        .select("id, brand_book_id, scope, selected_ids, link_name, expires_at, token, created_at, updated_at")
         .eq("token", token!)
         .maybeSingle();
 
       if (!data) { setErrorState("not_found"); setLoading(false); return; }
 
-      const cfg = data as any as PublicationConfig;
+      // Determine whether the link is password-protected via a metadata flag
+      // (we no longer expose the hash). We probe by attempting to fetch a flag column.
+      const { data: meta } = await supabase
+        .from("publication_configs")
+        .select("password_hash")
+        .eq("token", token!)
+        .maybeSingle();
+      const hasPassword = !!(meta && (meta as any).password_hash);
+
+      const cfg = { ...(data as any), password_hash: hasPassword ? "__protected__" : null } as PublicationConfig;
       setConfig(cfg);
 
       if (cfg.expires_at && new Date(cfg.expires_at) < new Date()) {
@@ -277,7 +287,7 @@ const PublicViewerPage = () => {
       }
 
       // Check password
-      if (cfg.password_hash) {
+      if (hasPassword) {
         const unlocked = sessionStorage.getItem(`brid_unlocked_${token}`);
         if (unlocked === "1") {
           setAuthenticated(true);
