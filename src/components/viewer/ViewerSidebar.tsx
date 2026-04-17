@@ -26,11 +26,12 @@ interface ViewerSidebarProps {
   chapters: Chapter[];
   activeSectionId: string | null;
   onSectionClick: (sectionId: string) => void;
+  variant?: "desktop" | "mobile";
 }
 
 const ViewerSidebar = ({
   slug, projectName, primaryColor, sector, chapters,
-  activeSectionId, onSectionClick,
+  activeSectionId, onSectionClick, variant = "desktop",
 }: ViewerSidebarProps) => {
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState<Record<string, boolean>>(
@@ -40,7 +41,10 @@ const ViewerSidebar = ({
   const toggle = (id: string) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <aside className="flex w-[240px] shrink-0 flex-col bg-surface-container-low/70 backdrop-blur-[24px] overflow-y-auto">
+    <aside className={cn(
+      "flex flex-col bg-surface-container-low/70 backdrop-blur-[24px] overflow-y-auto",
+      variant === "desktop" ? "hidden md:flex w-[240px] shrink-0" : "flex w-full h-full"
+    )}>
       {/* Header */}
       <div className="p-4 bg-surface-container">
         <div className="flex items-center gap-2.5">

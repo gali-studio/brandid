@@ -462,8 +462,9 @@ const PublicViewerPage = () => {
   // ─── SEO ────────────────────────────────────────────────────
   const bb = brandBook as any;
   usePageMeta({
-    title: bb ? `${bb.name} — Brand Guidelines` : "Brand Guidelines",
+    title: bb ? `${bb.name} — Partagé via BrandId` : "Brand Guidelines",
     description: bb?.description || (bb ? `Brand Book officiel de ${bb.name}` : ""),
+    robots: "noindex, nofollow",
   });
 
   // ─── Score ──────────────────────────────────────────────────
