@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, BookOpen, UserPlus, Share2 } from "lucide-react";
 
@@ -44,7 +44,7 @@ interface OnboardingModalProps {
   onClose: () => void;
 }
 
-const OnboardingModal = ({ open, onClose }: OnboardingModalProps) => {
+const OnboardingModal = forwardRef<HTMLDivElement, OnboardingModalProps>(({ open, onClose }, ref) => {
   const [step, setStep] = useState(0);
   const navigate = useNavigate();
 
@@ -69,7 +69,7 @@ const OnboardingModal = ({ open, onClose }: OnboardingModalProps) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center px-4">
+    <div ref={ref} className="fixed inset-0 z-[300] flex items-center justify-center px-4">
       <div
         className="absolute inset-0 bg-foreground/50 backdrop-blur-sm"
         onClick={finish}
@@ -136,6 +136,8 @@ const OnboardingModal = ({ open, onClose }: OnboardingModalProps) => {
       </div>
     </div>
   );
-};
+});
+
+OnboardingModal.displayName = "OnboardingModal";
 
 export default OnboardingModal;
