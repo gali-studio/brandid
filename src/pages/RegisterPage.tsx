@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, useEffect, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useT } from "@/lib/i18n/LanguageContext";
+import { getAuthError } from "@/lib/auth-errors";
 
 const inputClass =
   "w-full rounded-[14px] bg-surface-container-low px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors";
@@ -24,6 +25,13 @@ const RegisterPage = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Redirect already-authenticated users away from /register
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) navigate(redirect || "/dashboard", { replace: true });
+    });
+  }, [navigate, redirect]);
+
   const handleSubmit = async (e?: FormEvent) => {
     e?.preventDefault();
     if (!email || !password || !name) return;
@@ -40,7 +48,7 @@ const RegisterPage = () => {
 
     if (error) {
       setLoading(false);
-      toast.error(error.message);
+      toast.error(getAuthError(error));
       return;
     }
 
