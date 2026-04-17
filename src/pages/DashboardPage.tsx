@@ -138,8 +138,13 @@ const DashboardPage = () => {
               <span className="text-[11px] text-muted-foreground">{projects.length} {t("projects_count")}</span>
             </div>
             {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="h-[180px] rounded-[14px] bg-surface-container-low animate-pulse"
+                  />
+                ))}
               </div>
             ) : projects.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">
