@@ -913,6 +913,29 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      get_brand_book_invitation_by_token: {
+        Args: { p_token: string }
+        Returns: {
+          brand_book_id: string
+          brand_book_name: string
+          email: string
+          id: string
+          role: string
+          workspace_id: string
+          workspace_name: string
+        }[]
+      }
+      get_invitation_by_token: {
+        Args: { p_token: string }
+        Returns: {
+          id: string
+          invited_email: string
+          role: Database["public"]["Enums"]["workspace_role"]
+          status: string
+          workspace_id: string
+          workspace_name: string
+        }[]
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
