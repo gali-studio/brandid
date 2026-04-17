@@ -446,17 +446,23 @@ const PublicViewerPage = () => {
     return () => container?.removeEventListener("scroll", handleScroll);
   }, [authenticated]);
 
-  // ─── Password submit ──────────────────────────────────────
+  // ─── Password submit (verified server-side) ───────────────
   const handlePasswordSubmit = async () => {
-    if (!config?.password_hash || !passwordInput) return;
-    const hash = await sha256(passwordInput);
-    if (hash === config.password_hash) {
+    if (!passwordInput) return;
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-publication-password", {
+        body: { token, password: passwordInput },
+      });
+      if (error || !data?.ok) {
+        toast.error("Mot de passe incorrect");
+        return;
+      }
       sessionStorage.setItem(`brid_unlocked_${token}`, "1");
       setAuthenticated(true);
       setNeedsPassword(false);
       setLoading(true);
-    } else {
-      toast.error("Mot de passe incorrect");
+    } catch {
+      toast.error("Erreur de vérification");
     }
   };
 
