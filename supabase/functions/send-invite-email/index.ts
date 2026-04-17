@@ -13,6 +13,32 @@ serve(async (req) => {
   }
 
   try {
+    // ── Auth check: require a valid JWT ──────────────────────────────
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await userClient.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const callerId = claimsData.claims.sub as string;
+
     const body = await req.json();
     const {
       invitation_token,
@@ -30,14 +56,62 @@ serve(async (req) => {
       );
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    if (typeof invited_email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invited_email)) {
+      return new Response(
+        JSON.stringify({ error: "Invalid email address" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const inviteType = type === "brand_book" ? "brand_book" : "workspace";
+
+    // ── Authorization: caller must own the workspace tied to this invitation token
+    let workspaceId: string | null = null;
+    if (inviteType === "workspace") {
+      const { data: wm } = await supabase
+        .from("workspace_members")
+        .select("workspace_id, invited_email")
+        .eq("invitation_token", invitation_token)
+        .maybeSingle();
+      if (!wm) {
+        return new Response(JSON.stringify({ error: "Invitation not found" }), {
+          status: 404,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      workspaceId = (wm as any).workspace_id;
+    } else {
+      const { data: bbi } = await supabase
+        .from("brand_book_invitations")
+        .select("workspace_id, email")
+        .eq("token", invitation_token)
+        .maybeSingle();
+      if (!bbi) {
+        return new Response(JSON.stringify({ error: "Invitation not found" }), {
+          status: 404,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      workspaceId = (bbi as any).workspace_id;
+    }
+
+    const { data: ws } = await supabase
+      .from("workspaces")
+      .select("owner_id")
+      .eq("id", workspaceId!)
+      .maybeSingle();
+
+    if (!ws || (ws as any).owner_id !== callerId) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const appUrl = req.headers.get("origin") || "https://brandid.lovable.app";
     const inviteLink = `${appUrl}/accept-invite/${invitation_token}`;
 
-    const inviteType = type === "brand_book" ? "brand_book" : "workspace";
     const contextLabel =
       inviteType === "brand_book"
         ? `le brand book "${workspace_name}"`

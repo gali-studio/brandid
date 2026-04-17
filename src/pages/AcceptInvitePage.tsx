@@ -24,35 +24,27 @@ const AcceptInvitePage = () => {
   }, [token]);
 
   const checkInvitation = async () => {
-    // 1. Try workspace_members first (existing flow)
-    const { data: wsInv } = await supabase
-      .from("workspace_members")
-      .select("*, workspaces(name)")
-      .eq("invitation_token", token)
-      .eq("status", "pending")
-      .maybeSingle();
+    // 1. Try workspace_members via secure SECURITY DEFINER function
+    const { data: wsRows } = await supabase.rpc("get_invitation_by_token", { p_token: token! });
+    const wsInv = Array.isArray(wsRows) ? wsRows[0] : null;
 
     if (wsInv) {
-      setInvitation({ ...wsInv, kind: "workspace" });
+      setInvitation({ ...wsInv, kind: "workspace", workspaces: { name: wsInv.workspace_name } });
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { setStatus("needsAuth"); return; }
       await acceptWorkspaceInvitation(user.id);
       return;
     }
 
-    // 2. Try brand_book_invitations
-    const { data: bbInv } = await supabase
-      .from("brand_book_invitations")
-      .select("*, brand_books(name), workspaces(name)")
-      .eq("token", token!)
-      .is("accepted_at", null)
-      .maybeSingle();
+    // 2. Try brand_book_invitations via secure function
+    const { data: bbRows } = await supabase.rpc("get_brand_book_invitation_by_token", { p_token: token! });
+    const bbInv = Array.isArray(bbRows) ? bbRows[0] : null;
 
     if (bbInv) {
       setInvitation({
         ...bbInv,
         kind: "brand_book",
-        workspaces: { name: (bbInv as any).brand_books?.name ?? (bbInv as any).workspaces?.name },
+        workspaces: { name: bbInv.brand_book_name ?? bbInv.workspace_name },
       });
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { setStatus("needsAuth"); return; }

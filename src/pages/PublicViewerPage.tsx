@@ -261,15 +261,25 @@ const PublicViewerPage = () => {
   // ─── Fetch publication config ────────────────────────────────
   useEffect(() => {
     const load = async () => {
+      // Do NOT select password_hash — fetch only non-sensitive fields
       const { data } = await supabase
         .from("publication_configs")
-        .select("*")
+        .select("id, brand_book_id, scope, selected_ids, link_name, expires_at, token, created_at, updated_at")
         .eq("token", token!)
         .maybeSingle();
 
       if (!data) { setErrorState("not_found"); setLoading(false); return; }
 
-      const cfg = data as any as PublicationConfig;
+      // Probe password protection WITHOUT exposing the hash:
+      // count rows matching this token AND password_hash IS NOT NULL.
+      const { count: protectedCount } = await supabase
+        .from("publication_configs")
+        .select("id", { count: "exact", head: true })
+        .eq("token", token!)
+        .not("password_hash", "is", null);
+      const hasPassword = (protectedCount ?? 0) > 0;
+
+      const cfg = { ...(data as any), password_hash: hasPassword ? "__protected__" : null } as PublicationConfig;
       setConfig(cfg);
 
       if (cfg.expires_at && new Date(cfg.expires_at) < new Date()) {
@@ -277,7 +287,7 @@ const PublicViewerPage = () => {
       }
 
       // Check password
-      if (cfg.password_hash) {
+      if (hasPassword) {
         const unlocked = sessionStorage.getItem(`brid_unlocked_${token}`);
         if (unlocked === "1") {
           setAuthenticated(true);
@@ -436,17 +446,23 @@ const PublicViewerPage = () => {
     return () => container?.removeEventListener("scroll", handleScroll);
   }, [authenticated]);
 
-  // ─── Password submit ──────────────────────────────────────
+  // ─── Password submit (verified server-side) ───────────────
   const handlePasswordSubmit = async () => {
-    if (!config?.password_hash || !passwordInput) return;
-    const hash = await sha256(passwordInput);
-    if (hash === config.password_hash) {
+    if (!passwordInput) return;
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-publication-password", {
+        body: { token, password: passwordInput },
+      });
+      if (error || !data?.ok) {
+        toast.error("Mot de passe incorrect");
+        return;
+      }
       sessionStorage.setItem(`brid_unlocked_${token}`, "1");
       setAuthenticated(true);
       setNeedsPassword(false);
       setLoading(true);
-    } else {
-      toast.error("Mot de passe incorrect");
+    } catch {
+      toast.error("Erreur de vérification");
     }
   };
 
