@@ -6,56 +6,58 @@
   :root {
     --font-sans: 'Instrument Sans', system-ui, sans-serif;
 
-    /* "The Bold Curator" palette */
-    --background: 10 20% 98%;          /* #fcf8f8 surface */
-    --foreground: 0 2% 11%;            /* #1c1b1b on-surface */
+    /* "Titan" palette — gris chaud de précision, orange électrique */
+    --background: 40 14% 97%;          /* #F7F6F4 surface base */
+    --foreground: 30 5% 10%;           /* #1B1A18 on-surface */
 
     --card: 0 0% 100%;                 /* surface-container-lowest */
-    --card-foreground: 0 2% 11%;
+    --card-foreground: 30 5% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 2% 11%;
+    --popover-foreground: 30 5% 10%;
 
-    /* Primary #a33e00 */
-    --primary: 23 100% 32%;
-    /* Primary-container #ff6600 */
+    /* Primary #FF6600 — orange pur électrique */
+    --primary: 24 100% 50%;
+    /* Primary-container = même orange pur (pour cohérence visuelle) */
     --primary-container: 24 100% 50%;
+    /* Primary deep #CC4A00 pour pills/text on light orange */
+    --primary-deep: 21 100% 40%;
 
     --primary-foreground: 0 0% 100%;   /* on-primary */
 
-    /* Secondary #5f5e5e */
-    --secondary: 0 1% 37%;
+    /* Secondary #6E6C6A — mid gray warm */
+    --secondary: 30 3% 42%;
     --secondary-foreground: 0 0% 100%;
 
-    /* Muted = surface-container-low #f6f3f2 */
-    --muted: 20 14% 95%;
-    --muted-foreground: 0 1% 37%;
+    /* Muted = surface-container-low #EBEBEA */
+    --muted: 60 2% 92%;
+    --muted-foreground: 30 3% 42%;
 
-    /* Accent = surface-container #f0edec */
-    --accent: 15 12% 93%;
-    --accent-foreground: 0 2% 11%;
+    /* Accent = surface-container-high #DDDCDB */
+    --accent: 30 3% 86%;
+    --accent-foreground: 30 5% 10%;
 
     /* Destructive */
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    /* outline-variant #e3bfb1 */
-    --border: 17 46% 79%;
-    --input: 17 46% 79%;
+    /* outline-variant #DDDCDB */
+    --border: 30 3% 86%;
+    --input: 30 3% 86%;
     --ring: 24 100% 50%;
 
     --radius: 0.875rem;
 
-    /* Extended surfaces */
-    --surface: 10 20% 98%;
-    --surface-container-low: 20 14% 95%;
-    --surface-container: 15 12% 93%;
-    --surface-container-high: 15 9% 91%;
-    --surface-container-highest: 15 6% 89%;
+    /* Extended surfaces — Titan */
+    --surface: 40 14% 97%;             /* #F7F6F4 */
+    --surface-container-low: 60 2% 92%;     /* #EBEBEA sections alternées */
+    --surface-container: 45 4% 89%;         /* between mist and silver */
+    --surface-container-high: 30 3% 86%;    /* #DDDCDB cards, hover */
+    --surface-container-highest: 30 3% 82%;
     --surface-container-lowest: 0 0% 100%;
-    --inverse-surface: 0 1% 19%;       /* #313030 */
-    --on-surface-variant: 18 19% 29%;  /* #5a4136 */
-    --outline-variant: 17 46% 79%;     /* #e3bfb1 */
+    --inverse-surface: 30 8% 14%;      /* #272420 dark forge */
+    --on-surface-variant: 30 3% 42%;   /* #6E6C6A labels */
+    --outline-variant: 30 3% 86%;      /* #DDDCDB */
 
     /* Semantic */
     --success: 142 72% 36%;
@@ -63,14 +65,14 @@
     --error: 0 72% 51%;
     --info: 189 93% 37%;
 
-    /* Sidebar */
-    --sidebar-background: 20 14% 95%;
-    --sidebar-foreground: 0 2% 11%;
+    /* Sidebar — Titan */
+    --sidebar-background: 0 0% 100%;       /* white sidebar (cf. mockup) */
+    --sidebar-foreground: 30 5% 10%;
     --sidebar-primary: 24 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 15 12% 93%;
-    --sidebar-accent-foreground: 0 2% 11%;
-    --sidebar-border: 17 46% 79%;
+    --sidebar-accent: 60 2% 92%;           /* #EBEBEA active item */
+    --sidebar-accent-foreground: 30 5% 10%;
+    --sidebar-border: 30 3% 86%;
     --sidebar-ring: 24 100% 50%;
   }
 }
