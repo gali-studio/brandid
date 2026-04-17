@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink } from "lucide-react";
+import { ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ViewerTopBarProps {
@@ -73,6 +73,9 @@ const ViewerTopBar = ({
           </button>
           <Button variant="ghost" size="sm" onClick={onPresent} className="h-7 gap-1 text-[11px] text-muted-foreground hover:bg-surface-container-high">
             <Play className="h-3 w-3" /> Présenter
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => navigate(`/brand/${slug}/settings`)} className="h-7 w-7 text-muted-foreground hover:bg-surface-container-high" title="Paramètres">
+            <Settings className="h-3.5 w-3.5" />
           </Button>
           <Button
             size="sm"
