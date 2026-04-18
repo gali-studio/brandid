@@ -122,14 +122,16 @@ const DocumentationPage = () => {
             </>
           )}
 
-          {active !== "intro" && (
-            <div>
-              <h1 className="text-5xl font-extrabold tracking-[-0.02em] mb-8 text-foreground">
-                {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}
-              </h1>
-              <p className="text-foreground/60 leading-[1.6]">Contenu en cours de rédaction. Revenez bientôt.</p>
+              {active !== "intro" && (
+                <div>
+                  <h1 className="titan-h1 mb-4">
+                    {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}
+                  </h1>
+                  <p className="titan-lead">Contenu en cours de rédaction. Revenez bientôt.</p>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
 
