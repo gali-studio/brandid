@@ -6,13 +6,14 @@ import {
   Code, Palette, Minus, GripVertical, X, Copy, Check,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
   Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks,
-  Component, LayoutGrid
+  Component, LayoutGrid, Shapes
 } from "lucide-react";
 import TokenBlock from "@/components/blocks/TokenBlock";
 import ColorBlockPro from "@/components/blocks/ColorBlockPro";
 import DoDontBlock from "@/components/blocks/DoDontBlock";
 import ComponentCardBlock from "@/components/blocks/ComponentCardBlock";
 import PatternCardBlock from "@/components/blocks/PatternCardBlock";
+import IconLibraryBlock from "@/components/blocks/IconLibraryBlock";
 
 // ─── Types ────────────────────────────────────────────────────
 interface Block {
@@ -43,6 +44,7 @@ const BLOCK_TYPES = [
   { type: "dodont", label: "Do/Don't", icon: <ListChecks className="h-4 w-4" /> },
   { type: "component_card", label: "Composant", icon: <Component className="h-4 w-4" /> },
   { type: "pattern_card", label: "Pattern", icon: <LayoutGrid className="h-4 w-4" /> },
+  { type: "icon_library", label: "Icônes", icon: <Shapes className="h-4 w-4" /> },
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
@@ -121,6 +123,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
   const [showMenu, setShowMenu] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [brandBookId, setBrandBookId] = useState<string | null>(null);
   const brandBookIdRef = useRef<string | null>(null);
 
   // Resolve brand_book_id from sectionId (cached) for audit logging
@@ -133,12 +136,14 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
       .maybeSingle();
     const id = (data as any)?.chapters?.brand_book_id ?? null;
     brandBookIdRef.current = id;
+    setBrandBookId(id);
     return id;
   }, [sectionId]);
 
   // Fetch blocks
   useEffect(() => {
     brandBookIdRef.current = null;
+    setBrandBookId(null);
     const fetch = async () => {
       const { data } = await (supabase as any).from("section_blocks")
         .select("*")
@@ -146,9 +151,11 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
         .order("position");
       setBlocks(data || []);
       setLoading(false);
+      // Prefetch brandBookId so blocks (icon library upload) get it on first render
+      getBrandBookId();
     };
     fetch();
-  }, [sectionId]);
+  }, [sectionId, getBrandBookId]);
 
   // Save block content
   const saveBlock = useCallback(async (blockId: string, content: any) => {
@@ -286,7 +293,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
           )}
 
           {/* Block renderer */}
-          <BlockRenderer block={block} canEdit={canEdit} onSave={saveBlock} />
+          <BlockRenderer block={block} canEdit={canEdit} onSave={saveBlock} brandBookId={brandBookId} />
         </div>
       ))}
 
@@ -329,7 +336,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
 // ═══════════════════════════════════════════════════════════════
 // BLOCK RENDERER
 // ═══════════════════════════════════════════════════════════════
-function BlockRenderer({ block, canEdit, onSave }: { block: Block; canEdit: boolean; onSave: (id: string, content: any) => void }) {
+function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; canEdit: boolean; onSave: (id: string, content: any) => void; brandBookId?: string | null }) {
   switch (block.block_type) {
     case "text": return <TextBlock block={block} canEdit={canEdit} onSave={onSave} />;
     case "heading": return <HeadingBlock block={block} canEdit={canEdit} onSave={onSave} />;
@@ -377,6 +384,16 @@ function BlockRenderer({ block, canEdit, onSave }: { block: Block; canEdit: bool
       return (
         <PatternCardBlock
           blockId={block.id}
+          content={block.content || {}}
+          canEdit={canEdit}
+          onChange={(next) => onSave(block.id, next)}
+        />
+      );
+    case "icon_library":
+      return (
+        <IconLibraryBlock
+          blockId={block.id}
+          brandBookId={brandBookId}
           content={block.content || {}}
           canEdit={canEdit}
           onChange={(next) => onSave(block.id, next)}
