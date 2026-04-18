@@ -15,20 +15,18 @@ const BlogPage = () => {
     <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
-      {/* Hero asymétrique */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-24 sm:pt-32 mb-16 sm:mb-24">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-end">
-          <div className="md:col-span-2">
-            <div className="text-primary-container font-bold uppercase tracking-[0.05em] text-xs block mb-4">Insights & Resources</div>
-            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-[-0.02em] leading-[0.9] text-foreground">
-              Resources &<br />insights
-            </h1>
-          </div>
-          <p className="text-base sm:text-lg text-secondary leading-[1.6] max-w-sm">
+      {/* Hero — Titan Pro */}
+      <section className="titan-container pt-8 md:pt-12">
+        <div className="titan-card">
+          <span className="titan-eyebrow">Insights & Resources</span>
+          <h1 className="titan-h1 mt-3 mb-4">
+            Ressources & insights
+          </h1>
+          <p className="titan-lead max-w-xl">
             Branding, identité visuelle et gestion clients. Pensé pour les agences créatives modernes.
           </p>
         </div>
-      </div>
+      </section>
 
       {/* Featured post */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 mb-16 sm:mb-24">
