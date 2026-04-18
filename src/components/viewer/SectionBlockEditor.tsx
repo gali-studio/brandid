@@ -5,11 +5,14 @@ import {
   Type, Heading, ImageIcon, Video, Music, Paperclip,
   Code, Palette, Minus, GripVertical, X, Copy, Check,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
-  Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks
+  Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks,
+  Component, LayoutGrid
 } from "lucide-react";
 import TokenBlock from "@/components/blocks/TokenBlock";
 import ColorBlockPro from "@/components/blocks/ColorBlockPro";
 import DoDontBlock from "@/components/blocks/DoDontBlock";
+import ComponentCardBlock from "@/components/blocks/ComponentCardBlock";
+import PatternCardBlock from "@/components/blocks/PatternCardBlock";
 
 // ─── Types ────────────────────────────────────────────────────
 interface Block {
@@ -38,6 +41,8 @@ const BLOCK_TYPES = [
   { type: "colors_pro", label: "Palette Pro", icon: <Droplets className="h-4 w-4" /> },
   { type: "tokens", label: "Tokens", icon: <Layers className="h-4 w-4" /> },
   { type: "dodont", label: "Do/Don't", icon: <ListChecks className="h-4 w-4" /> },
+  { type: "component_card", label: "Composant", icon: <Component className="h-4 w-4" /> },
+  { type: "pattern_card", label: "Pattern", icon: <LayoutGrid className="h-4 w-4" /> },
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
@@ -353,6 +358,24 @@ function BlockRenderer({ block, canEdit, onSave }: { block: Block; canEdit: bool
     case "dodont":
       return (
         <DoDontBlock
+          blockId={block.id}
+          content={block.content || {}}
+          canEdit={canEdit}
+          onChange={(next) => onSave(block.id, next)}
+        />
+      );
+    case "component_card":
+      return (
+        <ComponentCardBlock
+          blockId={block.id}
+          content={block.content || {}}
+          canEdit={canEdit}
+          onChange={(next) => onSave(block.id, next)}
+        />
+      );
+    case "pattern_card":
+      return (
+        <PatternCardBlock
           blockId={block.id}
           content={block.content || {}}
           canEdit={canEdit}

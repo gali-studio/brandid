@@ -7,6 +7,10 @@ import { Menu, X, Download, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import ComponentCardBlock from "@/components/blocks/ComponentCardBlock";
+import PatternCardBlock from "@/components/blocks/PatternCardBlock";
+import ThemeToggle from "@/components/viewer/ThemeToggle";
+import { useViewerTheme } from "@/hooks/useViewerTheme";
 
 // ─── Types ────────────────────────────────────────────────────
 interface PublicationConfig {
@@ -216,6 +220,26 @@ function ReadOnlyBlock({ block }: { block: Block }) {
             </div>
           ))}
         </div>
+      );
+
+    case "component_card":
+      return (
+        <ComponentCardBlock
+          blockId={block.id}
+          content={block.content || {}}
+          canEdit={false}
+          onChange={() => {}}
+        />
+      );
+
+    case "pattern_card":
+      return (
+        <PatternCardBlock
+          blockId={block.id}
+          content={block.content || {}}
+          canEdit={false}
+          onChange={() => {}}
+        />
       );
 
     case "divider":
