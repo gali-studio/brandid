@@ -5,6 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
+import SearchableSelect from "@/components/ui/SearchableSelect";
+import { INDUSTRIES } from "@/data/industries";
+import { COUNTRIES } from "@/data/countries";
 
 const stepLabels = ["Identité", "Template", "Membres", "Révision"];
 
