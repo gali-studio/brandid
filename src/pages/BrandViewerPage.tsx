@@ -293,6 +293,7 @@ const BrandViewerPage = () => {
           shareToken={bb.share_token}
           currentStatus={bb.status}
           onStatusChange={(s) => setBrandBook({ ...bb, status: s })}
+          initialTags={Array.isArray((bb as any).tags) ? (bb as any).tags : []}
         />
       </div>
 

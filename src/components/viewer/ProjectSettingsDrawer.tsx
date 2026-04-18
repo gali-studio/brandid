@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useUser } from "@/hooks/useUser";
+import TagInput from "@/components/ui/TagInput";
 
 // ─── Types ────────────────────────────────────────────────────
 interface ProjectSettingsDrawerProps {
@@ -14,6 +15,7 @@ interface ProjectSettingsDrawerProps {
   shareToken: string | null;
   currentStatus: string;
   onStatusChange: (status: string) => void;
+  initialTags?: string[];
 }
 
 // ─── Plan ranking ────────────────────────────────────────────
@@ -145,6 +147,7 @@ const ProjectSettingsDrawer = ({
   shareToken,
   currentStatus,
   onStatusChange,
+  initialTags = [],
 }: ProjectSettingsDrawerProps) => {
   const navigate = useNavigate();
   const { subscription } = useUser();
@@ -371,6 +374,19 @@ const ProjectSettingsDrawer = ({
                 onClick={() => navigate(`/brand/${slug}/settings`)}
               />
             </div>
+          </section>
+
+          <div className="mx-4 h-px bg-[rgba(0,0,0,0.06)]" />
+
+          {/* SECTION 2.5 — Tags / mots-clés */}
+          <section className="px-4 py-4">
+            <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.1em] text-[#9E9A97]">
+              Mots-clés
+            </p>
+            <TagInput brandBookId={brandBookId} initialTags={initialTags} />
+            <p className="mt-2 text-xs text-[#9E9A97]">
+              Utilisés pour organiser et retrouver vos projets
+            </p>
           </section>
 
           <div className="mx-4 h-px bg-[rgba(0,0,0,0.06)]" />
