@@ -6,13 +6,14 @@ import {
   Code, Palette, Minus, GripVertical, X, Copy, Check,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
   Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks,
-  Component, LayoutGrid
+  Component, LayoutGrid, Shapes
 } from "lucide-react";
 import TokenBlock from "@/components/blocks/TokenBlock";
 import ColorBlockPro from "@/components/blocks/ColorBlockPro";
 import DoDontBlock from "@/components/blocks/DoDontBlock";
 import ComponentCardBlock from "@/components/blocks/ComponentCardBlock";
 import PatternCardBlock from "@/components/blocks/PatternCardBlock";
+import IconLibraryBlock from "@/components/blocks/IconLibraryBlock";
 
 // ─── Types ────────────────────────────────────────────────────
 interface Block {
@@ -43,6 +44,7 @@ const BLOCK_TYPES = [
   { type: "dodont", label: "Do/Don't", icon: <ListChecks className="h-4 w-4" /> },
   { type: "component_card", label: "Composant", icon: <Component className="h-4 w-4" /> },
   { type: "pattern_card", label: "Pattern", icon: <LayoutGrid className="h-4 w-4" /> },
+  { type: "icon_library", label: "Icônes", icon: <Shapes className="h-4 w-4" /> },
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
@@ -377,6 +379,16 @@ function BlockRenderer({ block, canEdit, onSave }: { block: Block; canEdit: bool
       return (
         <PatternCardBlock
           blockId={block.id}
+          content={block.content || {}}
+          canEdit={canEdit}
+          onChange={(next) => onSave(block.id, next)}
+        />
+      );
+    case "icon_library":
+      return (
+        <IconLibraryBlock
+          blockId={block.id}
+          brandBookId={brandBookIdRef.current}
           content={block.content || {}}
           canEdit={canEdit}
           onChange={(next) => onSave(block.id, next)}
