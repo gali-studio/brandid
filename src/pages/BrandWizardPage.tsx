@@ -5,33 +5,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
+import SearchableSelect from "@/components/ui/SearchableSelect";
+import { INDUSTRIES } from "@/data/industries";
+import { COUNTRIES } from "@/data/countries";
 
 const stepLabels = ["Identité", "Template", "Membres", "Révision"];
 
-const countries = [
-  { value: "CI", label: "Côte d'Ivoire" },
-  { value: "SN", label: "Sénégal" },
-  { value: "ML", label: "Mali" },
-  { value: "CM", label: "Cameroun" },
-  { value: "GH", label: "Ghana" },
-  { value: "MA", label: "Maroc" },
-  { value: "TN", label: "Tunisie" },
-  { value: "FR", label: "France" },
-  { value: "BE", label: "Belgique" },
-  { value: "OTHER", label: "Autre" },
-];
-
-const sectors = [
-  "Design & Créatif",
-  "Restauration",
-  "Retail",
-  "Tech",
-  "Santé",
-  "Éducation",
-  "Mode",
-  "Finance",
-  "Autre",
-];
 
 const CHAPTER_COLORS = [
   "#FF6600", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
@@ -348,7 +327,7 @@ const BrandWizardPage = () => {
           {name || "Nom du projet"}
         </p>
         <p className={`text-xs truncate ${sector ? "text-[#6B6967]" : "text-[#9E9A97]"}`}>
-          {sector || "Secteur"}
+          {INDUSTRIES.find((s) => s.value === sector)?.label || "Secteur"}
         </p>
       </div>
     </div>
@@ -474,29 +453,23 @@ const BrandWizardPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                 <div>
                   <label className={labelClass}>Secteur d'activité</label>
-                  <select
+                  <SearchableSelect
+                    options={INDUSTRIES}
                     value={sector}
-                    onChange={(e) => setSector(e.target.value)}
-                    className={`${inputClass} appearance-none cursor-pointer`}
-                  >
-                    <option value="">Sélectionner...</option>
-                    {sectors.map((s) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
+                    onChange={setSector}
+                    placeholder="Sélectionner un secteur..."
+                    searchPlaceholder="Rechercher un secteur d'activité..."
+                  />
                 </div>
                 <div>
                   <label className={labelClass}>Pays</label>
-                  <select
+                  <SearchableSelect
+                    options={COUNTRIES}
                     value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    className={`${inputClass} appearance-none cursor-pointer`}
-                  >
-                    <option value="">Sélectionner...</option>
-                    {countries.map((c) => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
-                    ))}
-                  </select>
+                    onChange={setCountry}
+                    placeholder="Sélectionner un pays..."
+                    searchPlaceholder="Rechercher un pays..."
+                  />
                 </div>
               </div>
 
@@ -669,8 +642,8 @@ const BrandWizardPage = () => {
                 {[
                   { label: "Nom du projet", value: name || "—", editStep: 0 },
                   { label: "Client", value: client || "—", editStep: 0 },
-                  { label: "Secteur", value: sector || "—", editStep: 0 },
-                  { label: "Pays", value: countries.find((c) => c.value === country)?.label || "—", editStep: 0 },
+                  { label: "Secteur", value: INDUSTRIES.find((s) => s.value === sector)?.label || "—", editStep: 0 },
+                  { label: "Pays", value: COUNTRIES.find((c) => c.value === country)?.label || "—", editStep: 0 },
                   { label: "Template", value: template?.name || "—", editStep: 1 },
                   { label: "Chapitres", value: template ? `${template.chapters.length} chapitres` : "—", editStep: 1 },
                   {
