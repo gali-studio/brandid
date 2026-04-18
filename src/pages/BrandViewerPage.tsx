@@ -6,7 +6,7 @@ import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
-import PublishPanel from "@/components/viewer/PublishPanel";
+import ProjectSettingsDrawer from "@/components/viewer/ProjectSettingsDrawer";
 import PresentationMode from "@/components/viewer/PresentationMode";
 import { ChapterHeader, SectionBlock, getChapterIcon } from "@/components/viewer/SectionContent";
 import type { ChapterWithSections, SectionData } from "@/components/viewer/SectionContent";
@@ -285,18 +285,15 @@ const BrandViewerPage = () => {
             onClose={() => setShowComments(false)}
           />
         )}
-        {showPublish && (
-          <PublishPanel
-            brandBookId={bb.id}
-            slug={slug!}
-            shareToken={bb.share_token}
-            currentStatus={bb.status}
-            chapters={chapters.map((ch) => ({ id: ch.id, title: ch.title }))}
-            sections={allSections.map((s) => ({ id: s.id, title: s.title }))}
-            onClose={() => setShowPublish(false)}
-            onStatusChange={(s) => setBrandBook({ ...bb, status: s })}
-          />
-        )}
+        <ProjectSettingsDrawer
+          open={showPublish}
+          onClose={() => setShowPublish(false)}
+          brandBookId={bb.id}
+          slug={slug!}
+          shareToken={bb.share_token}
+          currentStatus={bb.status}
+          onStatusChange={(s) => setBrandBook({ ...bb, status: s })}
+        />
       </div>
 
       {/* Mobile floating chapters button */}
