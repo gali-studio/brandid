@@ -21,6 +21,7 @@ import BlockPicker from "@/components/blocks/BlockPicker";
 import TextFormatToolbar from "@/components/blocks/TextFormatToolbar";
 
 // ─── Types ────────────────────────────────────────────────────
+type BlockWidth = "full" | "half" | "third";
 interface Block {
   id: string;
   section_id: string;
@@ -28,6 +29,8 @@ interface Block {
   position: number;
   content: any;
   created_at: string;
+  width?: BlockWidth;
+  height?: number;
 }
 
 interface SectionBlockEditorProps {
@@ -226,6 +229,69 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
         });
       }
     } catch { /* silent */ }
+  };
+
+  // Duplicate block (P3)
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const duplicateBlock = async (block: Block) => {
+    const currentPos = block.position ?? 0;
+    // Shift positions of blocks AFTER the current one (in DB)
+    const blocksAfter = blocks
+      .filter(b => b.position > currentPos)
+      .sort((a, b) => a.position - b.position);
+    for (const b of blocksAfter) {
+      await (supabase as any)
+        .from("section_blocks")
+        .update({ position: b.position + 1 })
+        .eq("id", b.id);
+    }
+    // Insert duplicate at currentPos + 1
+    const { data: newBlock, error } = await (supabase as any)
+      .from("section_blocks")
+      .insert({
+        section_id: block.section_id,
+        block_type: block.block_type,
+        content: block.content ?? {},
+        position: currentPos + 1,
+        width: block.width ?? "full",
+        height: block.height ?? 1,
+      })
+      .select()
+      .single();
+    if (error || !newBlock) {
+      toast.error("Erreur lors de la duplication");
+      return;
+    }
+    setBlocks(prev => {
+      const shifted = prev.map(b =>
+        b.position > currentPos ? { ...b, position: b.position + 1 } : b
+      );
+      return [...shifted, newBlock].sort((a, b) => a.position - b.position);
+    });
+    setHighlightedId(newBlock.id);
+    setTimeout(() => setHighlightedId(null), 1500);
+    toast.success("Bloc dupliqué ✓");
+  };
+
+  // Resize block (P5)
+  const resizeBlock = async (blockId: string, width: BlockWidth, height: number) => {
+    const prev = blocks.find(b => b.id === blockId);
+    if (!prev) return;
+    // Optimistic update
+    setBlocks(curr =>
+      curr.map(b => (b.id === blockId ? { ...b, width, height } : b))
+    );
+    const { error } = await (supabase as any)
+      .from("section_blocks")
+      .update({ width, height })
+      .eq("id", blockId);
+    if (error) {
+      // Rollback
+      setBlocks(curr =>
+        curr.map(b => (b.id === blockId ? { ...b, width: prev.width, height: prev.height } : b))
+      );
+      toast.error("Erreur de sauvegarde");
+    }
   };
 
   // Drag & drop reorder
