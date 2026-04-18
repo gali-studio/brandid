@@ -42,6 +42,12 @@ interface Template {
 
 const templates: Template[] = [
   { id: "complete", name: "Complet", desc: "Charte complète 12 chapitres", color: "#FF6600", pro: false, chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page", "Papeterie", "Digital", "Réseaux sociaux", "Ton de voix", "Applications"] },
+  { id: "design-system", name: "Design System", desc: "17 chapitres · façon Atlassian", color: "#8B5CF6", pro: false, chapters: [
+    "Identité de marque", "Logo", "Design Tokens", "Couleurs", "Typographie",
+    "Espacement", "Grille & Layout", "Iconographie", "Illustrations",
+    "Élévation & Ombres", "Bordures & Radius", "Composants", "Patterns",
+    "Motion & Animation", "Ton de voix", "Accessibilité", "Applications",
+  ] },
   { id: "visual", name: "Visuel", desc: "Focus identité visuelle", color: "#3B82F6", pro: false, chapters: ["Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page"] },
   { id: "minimal", name: "Minimal", desc: "Essentiel en 4 chapitres", color: "#10B981", pro: false, chapters: ["Logo", "Couleurs", "Typographie", "Ton de voix"] },
   { id: "motion", name: "Motion", desc: "Animation & mouvement", color: "#8B5CF6", pro: true, chapters: ["Logo animé", "Transitions", "Micro-interactions", "Guidelines vidéo", "Sound design"] },
@@ -163,10 +169,21 @@ const BrandWizardPage = () => {
 
     const sectionsByChapter: Record<string, { title: string; type: string }[]> = {
       "Identité": [{ title: "Vision & Mission", type: "default" }, { title: "Valeurs", type: "default" }, { title: "Positionnement", type: "default" }],
+      "Identité de marque": [{ title: "Vision & Mission", type: "default" }, { title: "Valeurs", type: "default" }, { title: "Positionnement", type: "default" }],
       "Logo": [{ title: "Logo principal", type: "logo" }, { title: "Versions", type: "logo" }, { title: "Zone de protection", type: "default" }, { title: "Usages interdits", type: "default" }],
+      "Design Tokens": [{ title: "Reference tokens", type: "default" }, { title: "Semantic tokens", type: "default" }, { title: "Component tokens", type: "default" }],
       "Couleurs": [{ title: "Palette principale", type: "colors" }, { title: "Couleurs secondaires", type: "colors" }, { title: "Dégradés", type: "default" }, { title: "Applications couleur", type: "default" }],
       "Typographie": [{ title: "Police primaire", type: "typography" }, { title: "Police secondaire", type: "typography" }, { title: "Hiérarchie", type: "default" }],
+      "Espacement": [{ title: "Échelle d'espacement", type: "default" }, { title: "Règles d'usage", type: "default" }],
+      "Grille & Layout": [{ title: "Grille de base", type: "default" }, { title: "Breakpoints", type: "default" }],
       "Iconographie": [{ title: "Style d'icônes", type: "default" }, { title: "Grille", type: "default" }],
+      "Illustrations": [{ title: "Style", type: "default" }, { title: "Banque", type: "default" }],
+      "Élévation & Ombres": [{ title: "Niveaux d'élévation", type: "default" }, { title: "Ombres système", type: "default" }],
+      "Bordures & Radius": [{ title: "Échelle de radius", type: "default" }, { title: "Bordures", type: "default" }],
+      "Composants": [{ title: "Boutons", type: "default" }, { title: "Inputs", type: "default" }, { title: "Cards", type: "default" }],
+      "Patterns": [{ title: "Navigation", type: "default" }, { title: "Formulaires", type: "default" }],
+      "Motion & Animation": [{ title: "Easing & durées", type: "default" }, { title: "Micro-interactions", type: "default" }],
+      "Accessibilité": [{ title: "Contraste", type: "default" }, { title: "Focus & clavier", type: "default" }],
       "Photographie": [{ title: "Direction artistique", type: "default" }, { title: "Cadrage", type: "default" }],
       "Mise en page": [{ title: "Grille de mise en page", type: "default" }, { title: "Marges", type: "default" }],
       "Papeterie": [{ title: "Carte de visite", type: "default" }, { title: "En-tête", type: "default" }],
