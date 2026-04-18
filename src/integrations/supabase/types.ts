@@ -223,15 +223,19 @@ export type Database = {
           chapters_count: number
           country: string | null
           created_at: string
+          custom_slug: string | null
           id: string
           members_count: number
           name: string
           primary_color: string
+          scheduled_at: string | null
           score: number
           sector: string | null
+          share_password: string | null
           share_token: string | null
           slug: string
           status: string
+          tags: string[]
           unresolved_comments: number
           updated_at: string
           workspace_id: string
@@ -241,15 +245,19 @@ export type Database = {
           chapters_count?: number
           country?: string | null
           created_at?: string
+          custom_slug?: string | null
           id?: string
           members_count?: number
           name: string
           primary_color?: string
+          scheduled_at?: string | null
           score?: number
           sector?: string | null
+          share_password?: string | null
           share_token?: string | null
           slug: string
           status?: string
+          tags?: string[]
           unresolved_comments?: number
           updated_at?: string
           workspace_id: string
@@ -259,15 +267,19 @@ export type Database = {
           chapters_count?: number
           country?: string | null
           created_at?: string
+          custom_slug?: string | null
           id?: string
           members_count?: number
           name?: string
           primary_color?: string
+          scheduled_at?: string | null
           score?: number
           sector?: string | null
+          share_password?: string | null
           share_token?: string | null
           slug?: string
           status?: string
+          tags?: string[]
           unresolved_comments?: number
           updated_at?: string
           workspace_id?: string
