@@ -186,7 +186,7 @@ const DashboardPage = () => {
           </div>
 
           {/* Activity */}
-          <div className="rounded-[24px] bg-white p-5 sm:p-6">
+          <div className="rounded-2xl bg-white p-5 sm:p-6">
             <ActivityFeed />
           </div>
         </main>
