@@ -12,29 +12,27 @@ interface MetricCardProps {
 const MetricCard = ({ icon: Icon, label, value, change, href }: MetricCardProps) => {
   const navigate = useNavigate();
 
-  const scoreColor = typeof value === "string" && value.endsWith("%")
-    ? (() => {
-        const num = parseInt(value);
-        if (num >= 80) return "text-success";
-        if (num >= 50) return "text-warning";
-        return "text-destructive";
-      })()
-    : "text-foreground";
+  const valueColor = (() => {
+    if (typeof value !== "string" || !value.endsWith("%")) return "text-[#1A1A18]";
+    const num = parseInt(value);
+    if (num >= 81) return "text-[#FF6600]";
+    if (num >= 61) return "text-[#16a34a]";
+    if (num >= 31) return "text-[#d97706]";
+    return "text-[#f87171]";
+  })();
 
   return (
     <div
       onClick={() => href && navigate(href)}
-      className="group relative flex items-center gap-3 rounded-2xl bg-white p-5 cursor-pointer transition-colors hover:bg-[#FAFAF9] animate-slideUp"
+      className="group relative flex items-start gap-3 rounded-[20px] bg-white p-5 cursor-pointer transition-colors hover:bg-[#FAFAF9] animate-slideUp"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(255,102,0,0.08)]">
-        <Icon className="h-5 w-5 text-[#FF6600]" />
-      </div>
-      <div className="min-w-0">
+      <Icon className="h-5 w-5 text-[#9E9A97] shrink-0 mt-0.5" />
+      <div className="min-w-0 flex-1">
         <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9E9A97] truncate">{label}</p>
-        <p className={`text-3xl font-bold leading-tight ${scoreColor === "text-foreground" ? "text-[#1A1A18]" : scoreColor}`} style={{ letterSpacing: "-0.02em" }}>
+        <p className={`text-3xl font-bold leading-tight ${valueColor}`} style={{ letterSpacing: "-0.02em" }}>
           {value}
         </p>
-        {change && <p className="text-[11px] text-success">{change}</p>}
+        {change && <p className="text-[11px] text-[#16a34a]">{change}</p>}
       </div>
     </div>
   );
