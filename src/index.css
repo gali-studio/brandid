@@ -4,60 +4,82 @@
 
 @layer base {
   :root {
-    --font-sans: 'Instrument Sans', system-ui, sans-serif;
+    --font-sans: 'Geist', 'Inter', 'Instrument Sans', system-ui, sans-serif;
 
-    /* "Titan" palette — gris chaud de précision, orange électrique */
-    --background: 40 14% 97%;          /* #F7F6F4 surface base */
-    --foreground: 30 5% 10%;           /* #1B1A18 on-surface */
+    /* ============================================
+       TITAN PRO — designsystems.surf inspired
+       Page grise chaude, cartes blanches flottantes
+       ============================================ */
 
-    --card: 0 0% 100%;                 /* surface-container-lowest */
-    --card-foreground: 30 5% 10%;
+    /* ── Raw palette (hex reference) ── */
+    --page-bg:        #EDEDEC;
+    --card-bg:        #FFFFFF;
+    --card-dark:      #1E1E1C;
+    --card-inner:     #F5F4F2;
+
+    --text-primary:   #1A1A18;
+    --text-secondary: #6B6967;
+    --text-tertiary:  #9E9A97;
+    --text-on-dark:   #FFFFFF;
+    --text-on-dark-muted: rgba(255,255,255,0.55);
+
+    --orange:         #FF6600;
+    --orange-hover:   #E55A00;
+
+    --border:         rgba(0,0,0,0.06);
+    --border-medium:  rgba(0,0,0,0.10);
+    --border-strong:  rgba(0,0,0,0.16);
+
+    --r-pill:    999px;
+    --r-card:    28px;
+    --r-card-sm: 16px;
+    --r-tag:     10px;
+    --section-pad: 48px 40px;
+
+    /* ── Tailwind semantic tokens (HSL) — remapped to Titan Pro ── */
+    --background: 60 5% 92%;            /* #EDEDEC page bg */
+    --foreground: 40 6% 10%;            /* #1A1A18 */
+
+    --card: 0 0% 100%;                  /* #FFFFFF floating cards */
+    --card-foreground: 40 6% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 30 5% 10%;
+    --popover-foreground: 40 6% 10%;
 
-    /* Primary #FF6600 — orange pur électrique */
-    --primary: 24 100% 50%;
-    /* Primary-container = même orange pur (pour cohérence visuelle) */
+    --primary: 24 100% 50%;             /* #FF6600 */
     --primary-container: 24 100% 50%;
-    /* Primary deep #CC4A00 pour pills/text on light orange */
-    --primary-deep: 21 100% 40%;
+    --primary-deep: 21 100% 45%;        /* #E55A00 hover */
+    --primary-foreground: 0 0% 100%;
 
-    --primary-foreground: 0 0% 100%;   /* on-primary */
-
-    /* Secondary #6E6C6A — mid gray warm */
-    --secondary: 30 3% 42%;
+    --secondary: 30 2% 41%;             /* #6B6967 */
     --secondary-foreground: 0 0% 100%;
 
-    /* Muted = surface-container-low #EBEBEA */
-    --muted: 60 2% 92%;
-    --muted-foreground: 30 3% 42%;
+    --muted: 30 5% 96%;                 /* #F5F4F2 card-inner */
+    --muted-foreground: 30 2% 41%;
 
-    /* Accent = surface-container-high #DDDCDB */
-    --accent: 30 3% 86%;
-    --accent-foreground: 30 5% 10%;
+    --accent: 30 5% 96%;
+    --accent-foreground: 40 6% 10%;
 
-    /* Destructive */
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    /* outline-variant #DDDCDB */
-    --border: 30 3% 86%;
-    --input: 30 3% 86%;
+    /* Bordures très fines (rgba via custom utility) */
+    --border: 0 0% 0%;                  /* used with /6 opacity */
+    --input: 30 5% 96%;
     --ring: 24 100% 50%;
 
-    --radius: 0.875rem;
+    --radius: 1.75rem;                  /* 28px = card */
 
-    /* Extended surfaces — Titan */
-    --surface: 40 14% 97%;             /* #F7F6F4 */
-    --surface-container-low: 60 2% 92%;     /* #EBEBEA sections alternées */
-    --surface-container: 45 4% 89%;         /* between mist and silver */
-    --surface-container-high: 30 3% 86%;    /* #DDDCDB cards, hover */
-    --surface-container-highest: 30 3% 82%;
+    /* Surfaces étendues — alias compatibility */
+    --surface: 60 5% 92%;
+    --surface-container-low: 30 5% 96%;
+    --surface-container: 30 5% 94%;
+    --surface-container-high: 30 4% 90%;
+    --surface-container-highest: 30 4% 88%;
     --surface-container-lowest: 0 0% 100%;
-    --inverse-surface: 30 8% 14%;      /* #272420 dark forge */
-    --on-surface-variant: 30 3% 42%;   /* #6E6C6A labels */
-    --outline-variant: 30 3% 86%;      /* #DDDCDB */
+    --inverse-surface: 40 4% 12%;       /* #1E1E1C card-dark */
+    --on-surface-variant: 30 2% 41%;
+    --outline-variant: 30 4% 88%;
 
     /* Semantic */
     --success: 142 72% 36%;
@@ -65,36 +87,222 @@
     --error: 0 72% 51%;
     --info: 189 93% 37%;
 
-    /* Sidebar — Titan */
-    --sidebar-background: 0 0% 100%;       /* white sidebar (cf. mockup) */
-    --sidebar-foreground: 30 5% 10%;
+    /* Sidebar — blanche flottante */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 40 6% 10%;
     --sidebar-primary: 24 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 60 2% 92%;           /* #EBEBEA active item */
-    --sidebar-accent-foreground: 30 5% 10%;
-    --sidebar-border: 30 3% 86%;
+    --sidebar-accent: 30 5% 96%;        /* #F5F4F2 active */
+    --sidebar-accent-foreground: 40 6% 10%;
+    --sidebar-border: 0 0% 0%;
     --sidebar-ring: 24 100% 50%;
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: rgba(0, 0, 0, 0.06);
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    background: var(--page-bg);
+    color: var(--text-primary);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-sans);
     font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   button, input, select, textarea {
     font-family: var(--font-sans);
   }
+}
+
+/* ============================================
+   TITAN PRO — Component classes
+   ============================================ */
+@layer components {
+  /* ── Cards ── */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--r-card);
+    border: none;
+    padding: var(--section-pad);
+  }
+  .card-inner {
+    background: var(--card-inner);
+    border-radius: var(--r-card-sm);
+    border: 0.5px solid var(--border);
+    padding: 20px;
+  }
+  .card-dark {
+    background: var(--card-dark);
+    color: var(--text-on-dark);
+    border-radius: var(--r-card);
+    padding: var(--section-pad);
+  }
+  .card-feature {
+    background: var(--card-bg);
+    border-radius: var(--r-card-sm);
+    border: 0.5px solid var(--border);
+    padding: 24px;
+  }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: var(--r-pill);
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms ease, transform 100ms ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary:hover  { background: var(--orange-hover); }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-black {
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--r-pill);
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 150ms ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-black:hover { opacity: 0.85; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-primary);
+    border: 0.5px solid var(--border-medium);
+    border-radius: var(--r-pill);
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 150ms, background 150ms;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-strong);
+    background: rgba(0,0,0,0.02);
+  }
+
+  .btn-fullwidth {
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--r-pill);
+    padding: 20px 40px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+    display: block;
+    transition: opacity 150ms;
+  }
+  .btn-fullwidth:hover { opacity: 0.88; }
+
+  /* ── Badges ── */
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0,0,0,0.06);
+    color: var(--text-secondary);
+    border-radius: var(--r-pill);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+  }
+  .badge-orange {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255,102,0,0.1);
+    color: var(--orange);
+    border-radius: var(--r-pill);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+  }
+  .section-num {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  /* ── Inputs ── */
+  .input-pill {
+    background: var(--card-inner);
+    border: 0.5px solid var(--border);
+    border-radius: var(--r-pill);
+    color: var(--text-primary);
+    font-size: 14px;
+    padding: 10px 18px;
+    width: 100%;
+    outline: none;
+    transition: border-color 150ms;
+  }
+  .input-pill::placeholder { color: var(--text-tertiary); }
+  .input-pill:focus {
+    border-color: var(--border-strong);
+    background: var(--card-bg);
+  }
+  .input-search {
+    border-radius: var(--r-pill);
+    padding-left: 40px;
+  }
+
+  /* ── Navbar ── */
+  .navbar-titan {
+    background: var(--page-bg);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .nav-logo {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .nav-link-titan {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 100ms;
+  }
+  .nav-link-titan:hover { color: var(--text-primary); }
 }
 
 /* Animations */

@@ -11,7 +11,7 @@
 ## Memories
 - [Project Description](mem://project/description) — Platform for brand identity, guidelines, and assets
 - [Typography](mem://style/typographie) — Instrument Sans extrabold/black, specific tracking/leading rules
-- [Color Palette](mem://style/color-palette) — Titan: #F7F6F4 base, #1B1A18 text, #272420 dark, #FF6600 primary, #6E6C6A secondary
+- [Color Palette](mem://style/color-palette) — Titan Pro: #EDEDEC page, white floating cards, pill buttons, 28px radius, #FF6600 accent
 - [Brand Viewer](mem://features/brand-viewer) — Sticky sidebar, collaborative comments, section status
 - [Block Editor](mem://features/block-editor) — No external libs (no TipTap), 9 block types, native drag-and-drop
 - [Assets Hub](mem://features/assets-hub) — Centralized grid, visual comparison slider

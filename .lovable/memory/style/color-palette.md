@@ -1,31 +1,48 @@
 ---
-name: Color Palette — Titan
-description: Active design system. Warm titanium grays, pure electric orange, asymmetric cinematic layouts.
+name: Color Palette — Titan Pro
+description: Active design system. Warm gray page bg, white floating cards, pill buttons, 28px radius
 type: design
 ---
-**Palette "Titan" (active)** — Gris chaud de précision, orange électrique.
 
-## Surfaces (light)
-- `--background` / `--surface` : `#F7F6F4` (warm titanium base)
-- `--surface-container-lowest` : `#FFFFFF` (cards, popovers)
-- `--surface-container-low` / `--muted` : `#EBEBEA` (sections alternées)
-- `--surface-container-high` / `--accent` / `--border` : `#DDDCDB` (hover, ghost border)
-- `--inverse-surface` : `#272420` (deep forge — sections ROI dark)
+# Titan Pro (designsystems.surf inspired)
+
+## Page & surfaces
+- `--page-bg` / `--background` : `#EDEDEC` (warm gray page)
+- `--card-bg` / `--card` : `#FFFFFF` (floating white cards)
+- `--card-dark` / `--inverse-surface` : `#1E1E1C` (pricing/inverse)
+- `--card-inner` / `--muted` : `#F5F4F2` (cards inside cards)
 
 ## Text
-- `--foreground` / `on-surface` : `#1B1A18` (titres, corps)
-- `--secondary` / `--muted-foreground` / `on-surface-variant` : `#6E6C6A` (labels, sous-titres)
+- Primary `#1A1A18` (--foreground)
+- Secondary `#6B6967` (--muted-foreground)
+- Tertiary `#9E9A97`
 
-## Brand
-- `--primary` / `--primary-container` / `--ring` : `#FF6600` (orange pur électrique)
-- `--primary-deep` : `#CC4A00` (texte sur fonds orange clair, pills)
-- Pill orange clair : `bg-primary/10 text-[hsl(var(--primary-deep))]`
+## Accent
+- Orange `#FF6600` (--primary), hover `#E55A00` (--primary-deep)
 
-## Sidebar
-- Background : `#FFFFFF` (blanc pur, cf. mockup)
-- Active item : `bg-sidebar-accent` (#EBEBEA) + dot `bg-primary`
+## Borders (very subtle, 0.5px)
+- `rgba(0,0,0,0.06)` default · `0.10` medium · `0.16` strong
 
-## Règles
-- Toujours utiliser tokens sémantiques (`bg-background`, `text-foreground`, etc.) — JAMAIS `#FF6600` en dur sauf cas isolés.
-- Le primary `#FF6600` est numériquement identique à l'ancien `--primary-container` ; ce qui change c'est qu'il devient le primary principal partout.
-- Conserver radius 14px (`--radius: 0.875rem`).
+## Radius
+- Pill `999px` (buttons, badges, inputs) → `rounded-full`
+- Card `28px` (containers) → `rounded-[28px]`
+- Card-sm `16px` (inner) → `rounded-2xl`
+- Tag `10px` → `rounded-[10px]`
+
+## Component classes (in index.css @layer components)
+`.card`, `.card-inner`, `.card-dark`, `.card-feature`,
+`.btn-primary`, `.btn-black`, `.btn-ghost`, `.btn-fullwidth`,
+`.badge-pill`, `.badge-orange`, `.section-num`,
+`.input-pill`, `.input-search`,
+`.navbar-titan`, `.nav-logo`, `.nav-link-titan`
+
+## Typography
+Geist (primary) → Inter → Instrument Sans fallback.
+Headings: 700, letter-spacing -0.02em.
+
+## Migration rules
+- NO solid borders by default (use `border-[rgba(0,0,0,0.06)]` 0.5px when needed)
+- NO shadows (page/card contrast is enough)
+- ALL buttons → `rounded-full` pill
+- ALL containers → `rounded-[28px]`, inner → `rounded-2xl`
+- Navbar fonds dans le page-bg (no border-bottom, no blur)
