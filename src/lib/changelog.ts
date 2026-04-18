@@ -42,7 +42,8 @@ export async function logChange(params: LogParams): Promise<void> {
       userName = prof?.full_name ?? user.email ?? null;
     }
 
-    await supabase.from("brand_book_changelog").insert({
+    // Cast: types.ts is regenerated post-migration; table exists at runtime.
+    await (supabase.from as any)("brand_book_changelog").insert({
       brand_book_id: params.brand_book_id,
       user_id: user?.id ?? null,
       user_name: userName,
