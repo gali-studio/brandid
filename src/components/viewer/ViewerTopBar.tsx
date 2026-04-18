@@ -16,6 +16,8 @@ import {
   generateStyleDictionaryJSON,
   downloadFile,
 } from "@/lib/exportTokens";
+import ThemeToggle from "@/components/viewer/ThemeToggle";
+import type { ViewerTheme } from "@/hooks/useViewerTheme";
 
 interface ViewerTopBarProps {
   slug: string;
@@ -30,6 +32,8 @@ interface ViewerTopBarProps {
   showPublish: boolean;
   onTogglePublish: () => void;
   onPresent: () => void;
+  viewerTheme?: ViewerTheme;
+  onViewerThemeChange?: (theme: ViewerTheme) => void;
 }
 
 const safeName = (n: string) =>
@@ -38,6 +42,7 @@ const safeName = (n: string) =>
 const ViewerTopBar = ({
   slug, brandBookId, projectName, primaryColor, approvedCount, totalSections,
   commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent,
+  viewerTheme, onViewerThemeChange,
 }: ViewerTopBarProps) => {
   const navigate = useNavigate();
   const pct = totalSections > 0 ? Math.round((approvedCount / totalSections) * 100) : 0;
@@ -202,6 +207,9 @@ const ViewerTopBar = ({
               </span>
             )}
           </button>
+          {viewerTheme && onViewerThemeChange && (
+            <ThemeToggle theme={viewerTheme} onChange={onViewerThemeChange} />
+          )}
           <Button variant="ghost" size="sm" onClick={onPresent} className="h-7 gap-1 text-[11px] text-muted-foreground hover:bg-surface-container-high">
             <Play className="h-3 w-3" /> Présenter
           </Button>
