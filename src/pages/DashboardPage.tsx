@@ -81,13 +81,13 @@ const DashboardPage = () => {
   const unresolvedTotal = projects.reduce((s, p) => s + p.unresolved_comments, 0);
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden">
+    <div className="flex h-screen flex-col bg-[#EDEDEC] overflow-hidden">
       <TopBar />
 
       <div className="flex flex-1 overflow-hidden">
         <DashboardSidebar onUpgrade={() => setUpgradeOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
+        <main className="flex-1 overflow-y-auto px-4 py-4 md:px-6 md:py-5 bg-[#EDEDEC]">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 animate-slideUp">
             <div>
