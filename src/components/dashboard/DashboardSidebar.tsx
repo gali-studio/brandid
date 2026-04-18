@@ -87,21 +87,23 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
             </span>
           </div>
           <div className="space-y-0.5">
-            {recentProjects.map((p) => (
-              <button
-                key={p.slug}
-                onClick={() => navigate(`/brand/${p.slug}`)}
-                className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-[12px] text-[#6B6967] hover:text-[#1A1A18] hover:bg-black/[0.03] transition-colors"
-              >
-                <div
-                  className="h-5 w-5 rounded flex items-center justify-center text-[9px] font-bold shrink-0"
-                  style={{ backgroundColor: p.primary_color + "22", color: p.primary_color }}
+            {recentProjects.map((p) => {
+              const active = location.pathname === `/brand/${p.slug}`;
+              return (
+                <button
+                  key={p.slug}
+                  onClick={() => navigate(`/brand/${p.slug}`)}
+                  className={cn(
+                    "block w-full text-left px-3 py-1.5 rounded-lg text-sm truncate transition-colors",
+                    active
+                      ? "bg-black/[0.04] text-[#1A1A18] font-medium"
+                      : "text-[#6B6967] hover:text-[#1A1A18] hover:bg-black/[0.03]"
+                  )}
                 >
-                  {p.name.charAt(0)}
-                </div>
-                <span className="truncate">{p.name}</span>
-              </button>
-            ))}
+                  {p.name}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
