@@ -523,7 +523,7 @@
     @apply min-h-screen bg-[#EDEDEC];
   }
   .titan-container {
-    @apply max-w-5xl mx-auto px-6 md:px-10;
+    @apply max-w-7xl mx-auto px-6 md:px-10;
   }
   .titan-card {
     @apply bg-white rounded-[28px] p-8 md:p-10;
@@ -532,32 +532,32 @@
     @apply bg-[#F5F4F2] rounded-[28px] p-8 md:p-10;
   }
   .titan-card-dark {
-    @apply bg-[#1E1E1C] rounded-[28px] p-8 md:p-10 text-white;
+    @apply bg-[#1A1A18] rounded-[28px] p-8 md:p-10 text-white;
   }
   .titan-card-inner {
     @apply bg-white rounded-2xl p-6;
     border: 0.5px solid rgba(0,0,0,0.06);
   }
   .titan-cta-orange {
-    @apply inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white rounded-full px-6 py-2.5 text-sm font-semibold shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] hover:from-[#F04B14] hover:to-[#FF9933] active:scale-[0.97] transition-all;
+    @apply inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white rounded-full px-7 py-3 text-sm font-semibold shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] hover:from-[#F04B14] hover:to-[#FF9933] active:scale-[0.97] transition-all;
   }
   .titan-cta-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 bg-transparent text-[#1A1A18] rounded-full px-6 py-2.5 text-sm font-medium hover:bg-[rgba(0,0,0,0.02)] transition-all;
-    border: 0.5px solid rgba(0,0,0,0.10);
+    @apply inline-flex items-center justify-center gap-1.5 bg-white text-[#1A1A18] rounded-full px-7 py-3 text-sm font-semibold hover:bg-[#F5F4F2] hover:border-[rgba(0,0,0,0.24)] transition-colors;
+    border: 1px solid rgba(0,0,0,0.12);
   }
   .titan-cta-dark {
-    @apply inline-flex items-center justify-center gap-1.5 bg-[#1A1A18] text-white rounded-full px-6 py-2.5 text-sm font-semibold hover:opacity-85 active:scale-[0.97] transition-all;
+    @apply inline-flex items-center justify-center gap-1.5 bg-[#1A1A18] text-white rounded-full px-7 py-3 text-sm font-semibold hover:opacity-85 active:scale-[0.97] transition-all;
   }
   .titan-h1 {
-    @apply text-[32px] md:text-[44px] font-bold leading-[1.05] tracking-[-0.02em] text-[#1A1A18];
+    @apply text-[40px] md:text-[56px] lg:text-[64px] font-bold leading-[0.95] tracking-[-0.03em] text-[#1A1A18];
   }
   .titan-h2 {
-    @apply text-2xl md:text-3xl font-bold tracking-[-0.02em] text-[#1A1A18];
+    @apply text-3xl md:text-4xl font-bold tracking-tight text-[#1A1A18];
   }
   .titan-eyebrow {
-    @apply text-[10px] uppercase tracking-[0.08em] font-semibold text-[#9E9A97];
+    @apply inline-block bg-[rgba(255,102,0,0.08)] text-[#FF6600] rounded-full px-3 py-1 text-xs font-medium;
   }
   .titan-lead {
-    @apply text-[#6B6967] text-sm leading-relaxed;
+    @apply text-[#6B6967] text-base md:text-lg leading-relaxed;
   }
 }
