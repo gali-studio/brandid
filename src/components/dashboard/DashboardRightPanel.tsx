@@ -132,15 +132,13 @@ const DashboardRightPanel = ({ inline }: DashboardRightPanelProps) => {
             </div>
           ))}
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
+        <button
           onClick={() => navigate("/settings?tab=members")}
-          className="w-full gap-1.5 text-sm"
+          className="w-full flex items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm text-[#1A1A18] hover:bg-[#FAFAF9] transition-colors"
         >
           <Plus className="h-3 w-3" />
           {tSettings("invite_btn")}
-        </Button>
+        </button>
       </div>
     </aside>
   );
