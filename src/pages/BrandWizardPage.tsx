@@ -79,7 +79,7 @@ const BrandWizardPage = () => {
   const [client, setClient] = useState("");
   const [country, setCountry] = useState("");
   const [sector, setSector] = useState("");
-  const [color] = useState("#FF6600");
+  const [color, setColor] = useState("#FF6600");
 
   // Étape 2 — pas de template sélectionné par défaut (l'aperçu reste en mode placeholder)
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
