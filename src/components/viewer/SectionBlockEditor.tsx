@@ -429,7 +429,12 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
         />
       );
     case "divider": return <DividerBlock />;
-    default: return <div className="text-[12px] text-muted-foreground">Bloc inconnu: {block.block_type}</div>;
+    default:
+      return (
+        <div className="rounded-[12px] bg-[#F5F4F2] px-4 py-6 text-center text-[12px] text-[#9E9A97]">
+          Bloc « {block.block_type} » en cours de développement
+        </div>
+      );
   }
 }
 
