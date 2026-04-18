@@ -123,7 +123,7 @@ const PricingPage = () => {
                 <div key={f} className="flex items-center gap-3 text-sm text-[#1A1A18]"><span className="text-[#FF6600]">✓</span>{f}</div>
               ))}
             </div>
-            <button onClick={() => window.location.href = "mailto:hello@brandid.online"} className="titan-cta-ghost mt-auto w-full">
+            <button onClick={() => window.location.href = "mailto:studio@brandid.online"} className="titan-cta-ghost mt-auto w-full">
               Contacter l'équipe
             </button>
           </div>

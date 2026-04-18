@@ -74,7 +74,7 @@ const RoadmapPage = () => {
             <h3 className="text-base font-bold text-[#1A1A18] mb-1">Une idée ? Influencez la roadmap</h3>
             <p className="titan-lead">Votre feedback façonne le produit.</p>
           </div>
-          <a href="mailto:hello@brandid.online" className="titan-cta-orange whitespace-nowrap">
+          <a href="mailto:studio@brandid.online" className="titan-cta-orange whitespace-nowrap">
             Soumettre une idée →
           </a>
         </div>

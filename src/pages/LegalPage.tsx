@@ -20,11 +20,11 @@ const LegalPage = () => {
             <LegalSection title="Éditeur du site">
               <p><strong>BrandId</strong><br />Plateforme SaaS de brand books<br />
                 Site web : <a href="https://brandid.online" target="_blank" rel="noreferrer" className="text-[#FF6600] hover:underline">brandid.online</a><br />
-                Email : <a href="mailto:hello@brandid.online" className="text-[#FF6600] hover:underline">hello@brandid.online</a>
+                Email : <a href="mailto:studio@brandid.online" className="text-[#FF6600] hover:underline">studio@brandid.online</a>
               </p>
             </LegalSection>
             <LegalSection title="Responsable de la publication">
-              <p>Équipe BrandId<br /><a href="mailto:legal@brandid.online" className="text-[#FF6600] hover:underline">legal@brandid.online</a></p>
+              <p>Équipe BrandId<br /><a href="mailto:studio@brandid.online" className="text-[#FF6600] hover:underline">studio@brandid.online</a></p>
             </LegalSection>
             <LegalSection title="Hébergement">
               <p><strong>Application web</strong> : Vercel Inc. · San Francisco, CA · vercel.com</p>
@@ -43,8 +43,8 @@ const LegalPage = () => {
 
           <div className="bg-[#F5F4F2] rounded-2xl p-6 mt-12">
             <h3 className="text-base font-bold text-[#1A1A18] mb-2">Contact juridique</h3>
-            <a href="mailto:legal@brandid.online" className="text-[#FF6600] font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
-              legal@brandid.online →
+            <a href="mailto:studio@brandid.online" className="text-[#FF6600] font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
+              studio@brandid.online →
             </a>
           </div>
         </div>

@@ -42,13 +42,13 @@ const CguPage = () => {
               <p>Les présentes CGU sont régies par le droit applicable au siège de l'éditeur.</p>
             </LegalSection>
             <LegalSection title="8. Contact">
-              <p>Pour toute question : <a href="mailto:hello@brandid.online" className="text-[#FF6600] hover:underline">hello@brandid.online</a></p>
+              <p>Pour toute question : <a href="mailto:studio@brandid.online" className="text-[#FF6600] hover:underline">studio@brandid.online</a></p>
             </LegalSection>
           </div>
 
           <div className="bg-[#F5F4F2] rounded-2xl p-6 mt-12">
             <h3 className="text-base font-bold text-[#1A1A18] mb-2">Des questions sur ces conditions ?</h3>
-            <a href="mailto:hello@brandid.online" className="text-[#FF6600] font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
+            <a href="mailto:studio@brandid.online" className="text-[#FF6600] font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
               Contactez-nous →
             </a>
           </div>
