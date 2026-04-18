@@ -1,86 +1,29 @@
 import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-const taglines = [
-  "Votre charte.",
-  "Vos clients.",
-  "En un lien.",
-  "En quelques minutes.",
-  "Sans InDesign.",
-];
-
+/**
+ * Titan Pro auth layout — page #EDEDEC, single white floating card centered.
+ */
 const AuthLayout = ({ children }: { children: ReactNode }) => {
   return (
-    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
-      {/* Left — Dark branding panel */}
-      <div className="hidden lg:flex flex-col justify-between p-12 bg-inverse-surface">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-0">
-          <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20, color: "#fff" }}>
-            brand
-          </span>
-          <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20 }} className="text-primary">
-            id
-          </span>
-        </Link>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#EDEDEC] px-4 py-10">
+      {/* Logo top */}
+      <Link to="/" className="mb-6 text-base font-bold text-[#1A1A18]">
+        BrandId
+      </Link>
 
-        {/* Taglines */}
-        <div className="flex flex-col gap-2">
-          {taglines.map((line, i) => (
-            <span
-              key={i}
-              className="animate-fadeIn"
-              style={{
-                fontFamily: "'Instrument Sans', sans-serif",
-                fontWeight: 700,
-                fontSize: 30,
-                color: "#fff",
-                letterSpacing: "-0.02em",
-                animationDelay: `${i * 150}ms`,
-                animationFillMode: "both",
-              }}
-            >
-              {line}
-            </span>
-          ))}
-        </div>
-
-        {/* Avatars + social proof */}
-        <div className="flex items-center gap-3">
-          <div className="flex -space-x-2">
-            {["hsl(var(--primary))", "#7C3AED", "#0891B2"].map((bg, i) => (
-              <div
-                key={i}
-                className="flex h-9 w-9 items-center justify-center rounded-full"
-                style={{ background: bg, boxShadow: "0 0 0 2px hsl(var(--inverse-surface))" }}
-              >
-                <span className="text-xs font-semibold text-white">
-                  {["A", "M", "S"][i]}
-                </span>
-              </div>
-            ))}
-          </div>
-          <span className="text-[13px] font-medium text-surface-container-highest">
-            120+ agences
-          </span>
-        </div>
+      {/* Card */}
+      <div className="bg-white rounded-[28px] w-full max-w-[400px] p-10">
+        {children}
       </div>
 
-      {/* Right — Form panel */}
-      <div className="flex items-center justify-center px-6 py-12 bg-surface-container-low">
-        <div className="w-full max-w-[360px]">
-          {/* Mobile logo */}
-          <div className="flex lg:hidden items-center gap-0 mb-10">
-            <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20 }} className="text-foreground">
-              brand
-            </span>
-            <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: 20 }} className="text-primary">
-              id
-            </span>
-          </div>
-          {children}
-        </div>
-      </div>
+      {/* Footer link */}
+      <Link
+        to="/"
+        className="mt-6 text-[11px] text-[#9E9A97] hover:text-[#1A1A18] transition-colors"
+      >
+        ← Retour à l'accueil
+      </Link>
     </div>
   );
 };

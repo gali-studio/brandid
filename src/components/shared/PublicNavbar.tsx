@@ -3,12 +3,16 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 
 const navLinks = [
-  { label: "Accueil", href: "/" },
   { label: "Fonctionnalités", href: "/fonctionnalites" },
   { label: "Tarifs", href: "/pricing" },
+  { label: "Templates", href: "/templates" },
   { label: "Blog", href: "/blog" },
 ];
 
+/**
+ * Titan Pro navbar — invisible (fond identique à la page #EDEDEC).
+ * Pas de border-bottom, pas de shadow, pas de blur.
+ */
 const PublicNavbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -16,9 +20,14 @@ const PublicNavbar = () => {
 
   return (
     <>
-      <nav className="fixed top-0 w-full z-[100] h-20 bg-[#fcf8f8]/80 backdrop-blur-[24px] flex justify-between items-center px-8">
+      <nav
+        className="sticky top-0 z-50 w-full bg-[#EDEDEC] flex items-center justify-between px-6 md:px-10 py-4"
+      >
         {/* Logo */}
-        <button onClick={() => navigate("/")} className="text-2xl font-bold tracking-[-0.02em] text-foreground">
+        <button
+          onClick={() => navigate("/")}
+          className="text-base font-bold text-[#1A1A18] tracking-[-0.01em]"
+        >
           BrandId
         </button>
 
@@ -30,10 +39,8 @@ const PublicNavbar = () => {
               <Link
                 key={l.href}
                 to={l.href}
-                className={`text-sm font-medium tracking-tight transition-colors ${
-                  active
-                    ? "text-primary-container font-semibold border-b-2 border-primary-container pb-1"
-                    : "text-foreground/60 hover:text-foreground"
+                className={`text-sm font-normal transition-colors ${
+                  active ? "text-[#1A1A18] font-medium" : "text-[#6B6967] hover:text-[#1A1A18]"
                 }`}
               >
                 {l.label}
@@ -43,23 +50,24 @@ const PublicNavbar = () => {
         </div>
 
         {/* Right */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link
             to="/login"
-            className="hidden sm:inline-flex text-sm font-medium text-foreground/70 hover:opacity-100 transition-opacity"
+            className="hidden sm:inline-flex items-center px-5 py-2 text-sm font-medium text-[#1A1A18] rounded-full border-[0.5px] border-[rgba(0,0,0,0.10)] hover:border-[rgba(0,0,0,0.16)] hover:bg-[rgba(0,0,0,0.02)] transition-colors"
           >
-            Login
+            Se connecter
           </Link>
           <Link
             to="/register"
-            className="bg-primary-container text-on-primary px-6 py-2.5 rounded-[14px] font-bold text-sm active:scale-95 transition-transform duration-200"
+            className="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-[#FF6600] rounded-full hover:bg-[#E55A00] active:scale-[0.97] transition-all"
           >
-            Register
+            Commencer
           </Link>
           {/* Mobile hamburger */}
           <button
             onClick={() => setOpen(!open)}
-            className="flex md:hidden h-9 w-9 items-center justify-center rounded-xl text-foreground/60 hover:bg-surface-container-high"
+            className="flex md:hidden h-9 w-9 items-center justify-center rounded-full text-[#6B6967] hover:bg-[rgba(0,0,0,0.04)]"
+            aria-label="Menu"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -69,26 +77,24 @@ const PublicNavbar = () => {
       {/* Mobile drawer */}
       {open && (
         <>
-          <div className="fixed inset-0 top-20 z-[98] bg-foreground/40" onClick={() => setOpen(false)} />
-          <div className="fixed inset-y-0 left-0 top-20 z-[99] w-72 bg-surface-container-lowest p-4 animate-slideInLeft md:hidden">
+          <div className="fixed inset-0 top-[64px] z-40 bg-black/30" onClick={() => setOpen(false)} />
+          <div className="fixed inset-y-0 left-0 top-[64px] z-50 w-72 bg-white p-4 animate-slideInLeft md:hidden">
             <nav className="flex flex-col gap-1">
               {navLinks.map((l) => (
                 <button
                   key={l.href}
                   onClick={() => { navigate(l.href); setOpen(false); }}
-                  className="flex w-full items-center px-4 py-3 text-sm font-medium text-foreground/60 hover:bg-surface-container-high rounded-xl transition-colors"
+                  className="flex w-full items-center px-4 py-3 text-sm font-medium text-[#6B6967] hover:bg-[rgba(0,0,0,0.04)] hover:text-[#1A1A18] rounded-2xl transition-colors"
                 >
                   {l.label}
                 </button>
               ))}
-              <div className="mt-4 pt-4">
-                <button
-                  onClick={() => { navigate("/login"); setOpen(false); }}
-                  className="flex w-full items-center px-4 py-3 text-sm text-foreground/60 hover:bg-surface-container-high rounded-xl"
-                >
-                  Se connecter
-                </button>
-              </div>
+              <button
+                onClick={() => { navigate("/login"); setOpen(false); }}
+                className="mt-4 flex w-full items-center px-4 py-3 text-sm text-[#6B6967] hover:bg-[rgba(0,0,0,0.04)] rounded-2xl"
+              >
+                Se connecter
+              </button>
             </nav>
           </div>
         </>
