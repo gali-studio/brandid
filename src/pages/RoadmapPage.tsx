@@ -7,27 +7,27 @@ const RoadmapPage = () => {
 
   const columns = [
     {
-      quarter: "Q2 2026", label: "En cours", icon: "🔨", dotColor: "bg-primary-container",
+      quarter: "Q2 2026", label: "En cours", dotColor: "bg-[#FF6600]",
       items: [
-        { title: "Import PDF → sections", badge: "Dev", badgeBg: "bg-primary-container/10 text-primary" },
-        { title: "Responsive mobile complet", badge: "Dev", badgeBg: "bg-primary-container/10 text-primary" },
-        { title: "Webhook personnalisé", badge: "Dev", badgeBg: "bg-primary-container/10 text-primary" },
+        { title: "Import PDF → sections", badge: "Dev", badgeBg: "bg-[rgba(255,102,0,0.1)] text-[#FF6600]" },
+        { title: "Responsive mobile complet", badge: "Dev", badgeBg: "bg-[rgba(255,102,0,0.1)] text-[#FF6600]" },
+        { title: "Webhook personnalisé", badge: "Dev", badgeBg: "bg-[rgba(255,102,0,0.1)] text-[#FF6600]" },
       ],
     },
     {
-      quarter: "Q3 2026", label: "Planifié", icon: "📅", dotColor: "bg-warning",
+      quarter: "Q3 2026", label: "Planifié", dotColor: "bg-[#F59E0B]",
       items: [
-        { title: "IA — génération de sections", badge: "Planifié", badgeBg: "bg-warning/10 text-warning" },
-        { title: "Export PDF haute qualité", badge: "Planifié", badgeBg: "bg-warning/10 text-warning" },
-        { title: "Templates personnalisés", badge: "Planifié", badgeBg: "bg-warning/10 text-warning" },
+        { title: "IA — génération de sections", badge: "Planifié", badgeBg: "bg-[rgba(245,158,11,0.1)] text-[#d97706]" },
+        { title: "Export PDF haute qualité", badge: "Planifié", badgeBg: "bg-[rgba(245,158,11,0.1)] text-[#d97706]" },
+        { title: "Templates personnalisés", badge: "Planifié", badgeBg: "bg-[rgba(245,158,11,0.1)] text-[#d97706]" },
       ],
     },
     {
-      quarter: "Q4 2026", label: "À l'étude", icon: "💡", dotColor: "bg-secondary",
+      quarter: "Q4 2026", label: "À l'étude", dotColor: "bg-[#7C3AED]",
       items: [
-        { title: "Plugin Figma natif", badge: "À l'étude · 23 votes", badgeBg: "bg-surface-container/50 text-secondary" },
-        { title: "Portail client white-label", badge: "À l'étude · 18 votes", badgeBg: "bg-surface-container/50 text-secondary" },
-        { title: "Application mobile", badge: "À l'étude · 12 votes", badgeBg: "bg-surface-container/50 text-secondary" },
+        { title: "Plugin Figma natif", badge: "À l'étude · 23 votes", badgeBg: "bg-[rgba(124,58,237,0.1)] text-[#7c3aed]" },
+        { title: "Portail client white-label", badge: "À l'étude · 18 votes", badgeBg: "bg-[rgba(124,58,237,0.1)] text-[#7c3aed]" },
+        { title: "Application mobile", badge: "À l'étude · 12 votes", badgeBg: "bg-[rgba(124,58,237,0.1)] text-[#7c3aed]" },
       ],
     },
   ];
