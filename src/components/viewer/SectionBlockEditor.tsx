@@ -5,8 +5,10 @@ import {
   Type, Heading, ImageIcon, Video, Music, Paperclip,
   Code, Palette, Minus, GripVertical, X, Copy, Check,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
-  Strikethrough, Link as LinkIcon
+  Strikethrough, Link as LinkIcon, Layers, Droplets
 } from "lucide-react";
+import TokenBlock from "@/components/blocks/TokenBlock";
+import ColorBlockPro from "@/components/blocks/ColorBlockPro";
 
 // ─── Types ────────────────────────────────────────────────────
 interface Block {
@@ -32,6 +34,8 @@ const BLOCK_TYPES = [
   { type: "file", label: "Fichier", icon: <Paperclip className="h-4 w-4" /> },
   { type: "code", label: "Code", icon: <Code className="h-4 w-4" /> },
   { type: "color_swatch", label: "Couleurs", icon: <Palette className="h-4 w-4" /> },
+  { type: "colors_pro", label: "Palette Pro", icon: <Droplets className="h-4 w-4" /> },
+  { type: "tokens", label: "Tokens", icon: <Layers className="h-4 w-4" /> },
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
@@ -280,6 +284,22 @@ function BlockRenderer({ block, canEdit, onSave }: { block: Block; canEdit: bool
     case "file": return <FileBlock block={block} canEdit={canEdit} onSave={onSave} />;
     case "code": return <CodeBlock block={block} canEdit={canEdit} onSave={onSave} />;
     case "color_swatch": return <ColorSwatchBlock block={block} />;
+    case "colors_pro":
+      return (
+        <ColorBlockPro
+          content={block.content || {}}
+          canEdit={canEdit}
+          onChange={(next) => onSave(block.id, next)}
+        />
+      );
+    case "tokens":
+      return (
+        <TokenBlock
+          content={block.content || {}}
+          canEdit={canEdit}
+          onChange={(next) => onSave(block.id, next)}
+        />
+      );
     case "divider": return <DividerBlock />;
     default: return <div className="text-[12px] text-muted-foreground">Bloc inconnu: {block.block_type}</div>;
   }
