@@ -261,34 +261,34 @@ const BrandSettingsPage = () => {
   ];
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden">
+    <div className="flex h-screen flex-col bg-[#EDEDEC] overflow-hidden">
       <TopBar />
       <div className="flex flex-1 overflow-hidden">
         <DashboardSidebar onUpgrade={() => navigate("/pricing")} />
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto bg-[#EDEDEC]">
           <div className="max-w-3xl mx-auto px-8 pt-8 pb-16">
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-1.5 text-xs text-muted-foreground mb-3">
-              <Link to="/dashboard" className="hover:text-foreground">Dashboard</Link>
-              <ChevronRight className="h-3 w-3" />
-              <Link to={`/brand/${slug}`} className="hover:text-foreground">{brandBook.name}</Link>
-              <ChevronRight className="h-3 w-3" />
-              <span className="text-foreground">Paramètres</span>
+            <nav className="flex items-center gap-1.5 text-sm text-[#9E9A97] mb-6">
+              <Link to="/dashboard" className="hover:text-[#1A1A18]">Dashboard</Link>
+              <ChevronRight className="h-3 w-3 text-[rgba(0,0,0,0.2)]" />
+              <Link to={`/brand/${slug}`} className="hover:text-[#1A1A18]">{brandBook.name}</Link>
+              <ChevronRight className="h-3 w-3 text-[rgba(0,0,0,0.2)]" />
+              <span className="text-[#1A1A18]">Paramètres</span>
             </nav>
 
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Paramètres</h1>
-            <p className="text-sm text-muted-foreground mt-1 mb-6">{brandBook.name}</p>
+            <h1 className="text-3xl font-bold tracking-tight text-[#1A1A18]">Paramètres</h1>
+            <p className="text-sm text-[#6B6967] mt-1 mb-8">{brandBook.name}</p>
 
             {/* Tabs */}
-            <div className="flex gap-6 mb-8 bg-surface-container-low rounded-[14px] p-1">
+            <div className="inline-flex bg-white rounded-full p-1 mb-8">
               {TABS.map((t) => (
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`px-4 py-2 text-sm font-medium rounded-[10px] transition-colors ${
+                  className={`px-5 py-2 text-sm font-medium rounded-full transition-colors ${
                     tab === t.key
-                      ? "bg-surface-container-lowest text-primary shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                      ? "bg-white shadow-sm text-[#FF6600]"
+                      : "text-[#6B6967] hover:text-[#1A1A18]"
                   }`}
                 >
                   {t.label}

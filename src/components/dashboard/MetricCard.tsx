@@ -24,20 +24,17 @@ const MetricCard = ({ icon: Icon, label, value, change, href }: MetricCardProps)
   return (
     <div
       onClick={() => href && navigate(href)}
-      className="group relative flex items-center gap-3 rounded-[20px] bg-white p-4 sm:p-5 cursor-pointer transition-all hover:bg-[#FAFAF9] animate-slideUp overflow-hidden"
+      className="group relative flex items-center gap-3 rounded-2xl bg-white p-5 cursor-pointer transition-colors hover:bg-[#FAFAF9] animate-slideUp"
     >
-      {/* Subtle gradient accent on hover */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-      
-      <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-        <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(255,102,0,0.08)]">
+        <Icon className="h-5 w-5 text-[#FF6600]" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">{label}</p>
-        <p className={`text-[20px] sm:text-[26px] font-bold leading-tight ${scoreColor}`} style={{ letterSpacing: "-0.02em" }}>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9E9A97] truncate">{label}</p>
+        <p className={`text-3xl font-bold leading-tight ${scoreColor === "text-foreground" ? "text-[#1A1A18]" : scoreColor}`} style={{ letterSpacing: "-0.02em" }}>
           {value}
         </p>
-        {change && <p className="text-[10px] sm:text-[11px] text-success">{change}</p>}
+        {change && <p className="text-[11px] text-success">{change}</p>}
       </div>
     </div>
   );

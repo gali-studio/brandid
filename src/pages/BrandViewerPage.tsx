@@ -173,7 +173,7 @@ const BrandViewerPage = () => {
   const bb = brandBook as any;
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden">
+    <div className="flex h-screen flex-col bg-[#EDEDEC] overflow-hidden">
       {/* Mobile editor gate */}
       <div className="editor-mobile-gate hidden flex-col items-center justify-center h-screen p-6 bg-background">
         <div className="w-full max-w-[340px] rounded-xl border border-brand-border bg-accent p-6 text-center">
@@ -228,9 +228,9 @@ const BrandViewerPage = () => {
       )}
 
       {/* Progress bar */}
-      <div className="h-[2px] bg-secondary">
+      <div className="h-[2px] bg-black/[0.06]">
         <div
-          className="h-full bg-success transition-all duration-500"
+          className="h-full bg-[#FF6600] transition-all duration-500"
           style={{ width: allSections.length > 0 ? `${(approvedCount / allSections.length) * 100}%` : "0%" }}
         />
       </div>

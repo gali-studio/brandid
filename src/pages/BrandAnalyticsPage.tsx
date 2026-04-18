@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useMemo } from "react";
 import { ArrowLeft, Users, Eye, Smartphone, Globe, Download, BarChart3, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
@@ -171,31 +172,31 @@ const BrandAnalyticsPage = () => {
   const bb = brandBook as any;
 
   const pageContent = (
-    <div className="flex flex-col h-screen bg-background overflow-hidden">
+    <div className="flex flex-col h-screen bg-[#EDEDEC] overflow-hidden">
       {/* Header */}
-      <header className="h-[52px] shrink-0 flex items-center justify-between px-4 border-b border-border bg-card">
+      <header className="h-[56px] shrink-0 flex items-center justify-between px-4 bg-[#EDEDEC]">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" /> Viewer
           </button>
-          <div className="h-4 w-px bg-border" />
+          <span className="text-[rgba(0,0,0,0.15)]">|</span>
           <div className="flex items-center gap-2">
-            <div className="h-[22px] w-[22px] rounded-md flex items-center justify-center text-[10px] font-bold text-primary-foreground" style={{ backgroundColor: bb.primary_color }}>
+            <div className="h-6 w-6 rounded-md flex items-center justify-center text-[10px] font-bold text-white" style={{ backgroundColor: bb.primary_color }}>
               {bb.name.charAt(0)}
             </div>
-            <span className="text-[13px] font-semibold text-foreground">{bb.name}</span>
-            <span className="text-[12px] text-muted-foreground">· Analytics</span>
+            <span className="text-sm font-semibold text-[#1A1A18]">{bb.name}</span>
+            <span className="text-sm text-[#9E9A97]">· Analytics</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {/* Period pills */}
-          <div className="flex rounded-lg border border-border overflow-hidden">
+          <div className="flex bg-white rounded-full p-1">
             {(Object.keys(PERIOD_LABELS) as Period[]).map(p => (
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className={`px-3 py-1.5 text-[11px] font-medium transition-colors ${
-                  period === p ? "bg-foreground text-background" : "bg-card text-muted-foreground hover:text-foreground"
+                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                  period === p ? "bg-[#1A1A18] text-white" : "text-[#6B6967] hover:text-[#1A1A18]"
                 }`}
               >
                 {PERIOD_LABELS[p]}
@@ -204,7 +205,7 @@ const BrandAnalyticsPage = () => {
           </div>
           <button
             onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(0,0,0,0.12)] bg-transparent px-4 py-1.5 text-xs font-medium text-[#6B6967] hover:text-[#1A1A18] hover:bg-white transition-colors"
           >
             <Download className="h-3.5 w-3.5" /> CSV
           </button>
@@ -213,37 +214,34 @@ const BrandAnalyticsPage = () => {
 
       <main className="flex-1 overflow-y-auto p-6 space-y-6 max-w-5xl mx-auto w-full">
         {/* Metric cards */}
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { icon: <Eye className="h-4 w-4" />, label: "VUES TOTALES", value: totalViews },
             { icon: <Users className="h-4 w-4" />, label: "VISITEURS UNIQ.", value: uniqueVisitors },
             { icon: <Smartphone className="h-4 w-4" />, label: "TAUX MOBILE", value: `${mobileRate}%` },
             { icon: <Globe className="h-4 w-4" />, label: "PAYS TOP", value: topCountry },
           ].map(m => (
-            <div key={m.label} className="rounded-[14px] border border-border bg-card p-4">
+            <div key={m.label} className="rounded-2xl bg-white p-5">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-muted-foreground">{m.icon}</span>
-                <p className="text-[11px] uppercase font-semibold text-muted-foreground">{m.label}</p>
+                <span className="text-[#9E9A97]">{m.icon}</span>
+                <p className="text-[10px] uppercase tracking-[0.1em] font-semibold text-[#9E9A97]">{m.label}</p>
               </div>
-              <p className="text-[28px] font-bold text-foreground tracking-tight">{m.value}</p>
+              <p className="text-3xl font-bold text-[#1A1A18] tracking-tight">{m.value}</p>
             </div>
           ))}
         </div>
 
         {/* Empty state */}
         {sessions.length === 0 ? (
-          <div className="text-center py-16">
-            <span className="text-[64px]">📊</span>
-            <p className="text-[16px] font-semibold text-foreground mt-3 mb-1">Aucune donnée</p>
-            <p className="text-[13px] text-muted-foreground mb-4">
+          <div className="text-center py-20">
+            <BarChart3 className="h-[72px] w-[72px] mx-auto text-black/[0.1]" strokeWidth={1.5} />
+            <p className="text-base font-semibold text-[#1A1A18] mt-4 mb-1">Aucune donnée</p>
+            <p className="text-sm text-[#6B6967] mb-5 max-w-xs mx-auto">
               Partagez le lien public de votre brand book pour commencer à collecter des données.
             </p>
-            <button
-              onClick={() => navigate(`/brand/${slug}`)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
+            <Button onClick={() => navigate(`/brand/${slug}`)} size="sm">
               Voir la page publique
-            </button>
+            </Button>
           </div>
         ) : (
           <>

@@ -81,13 +81,13 @@ const DashboardPage = () => {
   const unresolvedTotal = projects.reduce((s, p) => s + p.unresolved_comments, 0);
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden">
+    <div className="flex h-screen flex-col bg-[#EDEDEC] overflow-hidden">
       <TopBar />
 
       <div className="flex flex-1 overflow-hidden">
         <DashboardSidebar onUpgrade={() => setUpgradeOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
+        <main className="flex-1 overflow-y-auto px-4 py-4 md:px-6 md:py-5 bg-[#EDEDEC]">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 animate-slideUp">
             <div>
@@ -112,12 +112,12 @@ const DashboardPage = () => {
                 return (
                   <Button
                     onClick={() => (blocked ? setUpgradeOpen(true) : navigate("/brand/new"))}
-                    className="h-9 gap-1.5 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-foreground hover:bg-[#E55A00] flex-1 sm:flex-initial btn-press"
+                    className="gap-1.5 px-5 flex-1 sm:flex-initial"
                   >
                     {blocked ? <Lock className="h-3.5 w-3.5" /> : <Plus className="h-4 w-4" />}
                     {t("new_brand")}
                     {blocked && (
-                      <span className="ml-1 inline-flex items-center rounded-full bg-on-primary/20 px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                      <span className="ml-1 inline-flex items-center rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] font-bold uppercase">
                         Pro
                       </span>
                     )}
@@ -164,7 +164,8 @@ const DashboardPage = () => {
                 <p className="text-[12px] text-muted-foreground mb-4">{t("no_projects_sub")}</p>
                 <Button
                   onClick={() => navigate("/brand/new")}
-                  className="h-9 gap-1.5 rounded-full bg-primary px-5 text-[12px] font-semibold text-primary-foreground hover:bg-[#E55A00] btn-press"
+                  size="sm"
+                  className="gap-1.5 px-5"
                 >
                   <Plus className="h-3.5 w-3.5" /> {t("new_project")}
                 </Button>
@@ -185,7 +186,7 @@ const DashboardPage = () => {
           </div>
 
           {/* Activity */}
-          <div className="rounded-[24px] bg-white p-5 sm:p-6">
+          <div className="rounded-2xl bg-white p-5 sm:p-6">
             <ActivityFeed />
           </div>
         </main>

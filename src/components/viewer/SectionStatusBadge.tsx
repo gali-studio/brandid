@@ -6,10 +6,10 @@ import { toast } from "sonner";
 type ValidationStatus = "approved" | "in_review" | "needs_changes" | "pending";
 
 const statusConfig: Record<ValidationStatus, { label: string; bg: string; text: string; dot: string }> = {
-  approved: { label: "Approuvé", bg: "bg-success/10", text: "text-success", dot: "bg-success" },
-  in_review: { label: "En revue", bg: "bg-info/10", text: "text-info", dot: "bg-info" },
-  needs_changes: { label: "À modifier", bg: "bg-warning/10", text: "text-warning", dot: "bg-warning" },
-  pending: { label: "En attente", bg: "bg-secondary", text: "text-muted-foreground", dot: "bg-border" },
+  approved: { label: "Approuvé", bg: "bg-[rgba(34,197,94,0.1)]", text: "text-[#16a34a]", dot: "bg-[#16a34a]" },
+  in_review: { label: "En revue", bg: "bg-[rgba(251,191,36,0.1)]", text: "text-[#d97706]", dot: "bg-[#d97706]" },
+  needs_changes: { label: "À modifier", bg: "bg-[rgba(239,68,68,0.1)]", text: "text-[#dc2626]", dot: "bg-[#dc2626]" },
+  pending: { label: "En attente", bg: "bg-black/[0.06]", text: "text-[#6B6967]", dot: "bg-[#9E9A97]" },
 };
 
 interface SectionStatusBadgeProps {
@@ -71,19 +71,19 @@ const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatus
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(!open)}
-        className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors", config.bg, config.text)}
+        className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors", config.bg, config.text)}
       >
         <div className={cn("h-[5px] w-[5px] rounded-full", config.dot)} />
         {config.label}
       </button>
       {open && (
-        <div className="absolute left-0 top-8 z-50 w-40 rounded-lg bg-card shadow-[0_12px_40px_rgba(28,27,27,0.04)] animate-scaleIn origin-top-left">
+        <div className="absolute left-0 top-9 z-50 w-44 rounded-2xl bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)] py-1 animate-scaleIn origin-top-left">
           {(Object.keys(statusConfig) as ValidationStatus[]).map((s) => (
             <button
               key={s}
               onClick={() => handleSelect(s)}
               className={cn(
-                "flex w-full items-center gap-2 px-3 py-2 text-[11px] transition-colors hover:bg-secondary/50",
+                "flex w-full items-center gap-2 px-3 py-2 text-xs transition-colors hover:bg-[#F5F4F2]",
                 s === status ? "font-semibold" : ""
               )}
             >
