@@ -20,91 +20,76 @@ const TemplatesPage = () => {
       <PublicNavbar />
 
       {/* Hero */}
-      <div className="max-w-7xl mx-auto px-8 pt-40 pb-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <div>
-            <div className="text-primary-container text-xs font-bold uppercase tracking-[0.05em] mb-4">Foundation Selection</div>
-            <h1 className="text-5xl md:text-6xl font-extrabold tracking-[-0.02em] leading-[1.1] text-foreground">
-              Choisissez votre<br />point de départ
-            </h1>
-          </div>
-          <p className="text-secondary text-lg max-w-sm leading-[1.6]">4 templates pensés pour les agences. Entièrement personnalisables.</p>
+      <section className="titan-container pt-8 md:pt-12">
+        <div className="titan-card">
+          <span className="titan-eyebrow">Foundation Selection</span>
+          <h1 className="titan-h1 mt-3 mb-3">
+            Choisissez votre point de départ
+          </h1>
+          <p className="titan-lead max-w-xl">4 templates pensés pour les agences. Entièrement personnalisables.</p>
         </div>
-      </div>
+      </section>
 
       {/* Grid */}
-      <div className="max-w-7xl mx-auto px-8 pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-          {templates.map((t) => (
-            <div
-              key={t.name}
-              onClick={() => navigate(`/brand/new?template=${t.name.toLowerCase()}`)}
-              className={`bg-surface-container-lowest p-6 rounded-xl cursor-pointer hover:ring-2 hover:ring-primary-container/20 transition-all ${t.selected ? "ring-2 ring-primary" : ""}`}
-            >
-              {/* Preview */}
-              <div className="aspect-[4/3] rounded-lg overflow-hidden bg-surface-container-low mb-6 relative p-4">
-                <div className="absolute inset-0 bg-gradient-to-t from-foreground/10 to-transparent" />
-                {/* Simulated bars */}
-                <div className="flex items-center gap-2 mb-3 relative">
-                  <div className="w-8 h-8 rounded-lg" style={{ background: t.color }} />
-                  <div className="flex-1">
-                    <div className="h-2 rounded bg-surface-container-high w-3/4 mb-1.5" />
-                    <div className="h-2 rounded bg-surface-container-high w-1/2" />
+      <section className="titan-container mt-6">
+        <div className="titan-card">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {templates.map((t) => (
+              <div
+                key={t.name}
+                onClick={() => navigate(`/brand/new?template=${t.name.toLowerCase()}`)}
+                className={`bg-[#F5F4F2] p-5 rounded-2xl cursor-pointer transition-all hover:bg-white ${t.selected ? "ring-2 ring-[#FF6600]" : ""}`}
+                style={{ border: "0.5px solid rgba(0,0,0,0.06)" }}
+              >
+                <div className="aspect-[4/3] rounded-xl overflow-hidden bg-white mb-4 relative p-4">
+                  <div className="flex items-center gap-2 mb-3 relative">
+                    <div className="w-8 h-8 rounded-lg" style={{ background: t.color }} />
+                    <div className="flex-1">
+                      <div className="h-2 rounded bg-[#EDEDEC] w-3/4 mb-1.5" />
+                      <div className="h-2 rounded bg-[#EDEDEC] w-1/2" />
+                    </div>
                   </div>
+                  <div className="flex flex-col gap-1.5 relative">
+                    <div className="h-2 rounded bg-[#EDEDEC]" />
+                    <div className="h-2 rounded bg-[#EDEDEC]" />
+                    <div className="h-2 rounded bg-[#EDEDEC] w-3/5" />
+                  </div>
+                  {t.badge && (
+                    <div className={`absolute top-3 right-3 ${t.badgeBg} px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-[0.05em]`}>
+                      {t.badge}
+                    </div>
+                  )}
+                  {t.selected && (
+                    <div className="absolute bottom-3 left-3 w-5 h-5 bg-[#FF6600] text-white rounded-full flex items-center justify-center text-[10px]">✓</div>
+                  )}
                 </div>
-                <div className="flex flex-col gap-1.5 relative">
-                  <div className="h-2 rounded bg-surface-container-high" />
-                  <div className="h-2 rounded bg-surface-container-high" />
-                  <div className="h-2 rounded bg-surface-container-high w-3/5" />
+                <h3 className="text-sm font-bold text-[#1A1A18] mb-1">{t.name}</h3>
+                <p className="text-xs text-[#6B6967] mb-3">{t.chapters} chapitres · {t.desc}</p>
+                <div className="flex flex-col gap-1.5">
+                  {t.items.map(item => (
+                    <div key={item} className="flex items-center gap-2 text-[11px] text-[#6B6967]">
+                      <span className="text-[#FF6600] text-[12px]">●</span>{item}
+                    </div>
+                  ))}
+                  <div className="text-[#9E9A97] text-[11px] mt-1">{t.more}</div>
                 </div>
-                {t.badge && (
-                  <div className={`absolute top-4 right-4 ${t.badgeBg} px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.05em]`}>
-                    {t.badge}
-                  </div>
-                )}
-                {t.selected && (
-                  <div className="absolute bottom-4 left-4 w-6 h-6 bg-primary-container text-on-primary rounded-full flex items-center justify-center text-xs">✓</div>
-                )}
               </div>
-
-              <h3 className="text-lg font-bold text-foreground mb-1">{t.name}</h3>
-              <p className="text-sm text-foreground/60 mb-3">{t.chapters} chapitres · {t.desc}</p>
-              <div className="flex flex-col gap-1.5">
-                {t.items.map(item => (
-                  <div key={item} className="flex items-center gap-2 text-xs text-foreground/50">
-                    <span className="text-primary text-[14px]">●</span>{item}
-                  </div>
-                ))}
-                <div className="text-foreground/40 text-xs mt-1">{t.more}</div>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
-
-      {/* Footer wizard sticky */}
-      <div className="sticky bottom-0 bg-surface/80 backdrop-blur-[24px] py-8 px-12">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <button onClick={() => navigate(-1)} className="bg-surface-container-highest rounded-[14px] px-6 py-3 font-bold text-foreground flex items-center gap-2">
-            ← Retour
-          </button>
-          <button onClick={() => navigate("/brand/new")} className="bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-[14px] font-bold px-8 py-3 shadow-lg active:scale-95 transition-transform duration-200 flex items-center gap-2">
-            Continuer →
-          </button>
-        </div>
-      </div>
+      </section>
 
       {/* Custom template */}
-      <div className="max-w-7xl mx-auto px-8 py-16">
-        <div className="bg-surface-container-low rounded-xl p-10 text-center">
-          <div className="text-primary text-3xl mb-4">✨</div>
-          <h3 className="text-xl font-bold text-foreground mb-2">Templates personnalisés sur Studio</h3>
-          <p className="text-secondary text-sm max-w-sm mx-auto mb-6">Sauvegardez n'importe quel brand book comme template réutilisable.</p>
-          <button onClick={() => navigate("/pricing")} className="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-3 rounded-[14px] font-bold">
+      <section className="titan-container mt-6 mb-16">
+        <div className="titan-card text-center">
+          <div className="text-[#FF6600] text-3xl mb-3">✨</div>
+          <h3 className="titan-h2 mb-2">Templates personnalisés sur Studio</h3>
+          <p className="titan-lead max-w-md mx-auto mb-6">Sauvegardez n'importe quel brand book comme template réutilisable.</p>
+          <button onClick={() => navigate("/pricing")} className="titan-cta-orange">
             Voir le plan Studio
           </button>
         </div>
-      </div>
+      </section>
 
       <Footer />
     </div>
