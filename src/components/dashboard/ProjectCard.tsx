@@ -29,18 +29,22 @@ interface ProjectCardProps {
 const ProjectCard = forwardRef<HTMLAnchorElement, ProjectCardProps>(({ project, onShare, onDelete }, ref) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const scoreColor =
-    project.score >= 80 ? "bg-success" : project.score >= 50 ? "bg-warning" : "bg-destructive";
-  const scoreTextColor =
-    project.score >= 80 ? "text-success" : project.score >= 50 ? "text-warning" : "text-destructive";
+  // Soft, non-aggressive score colors
+  const scoreFill =
+    project.score >= 81 ? "bg-[#FF6600]"
+    : project.score >= 61 ? "bg-[#4ade80]"
+    : project.score >= 31 ? "bg-[#fbbf24]"
+    : "bg-[#f87171]";
+  const scoreText =
+    project.score >= 81 ? "text-[#FF6600]"
+    : project.score >= 61 ? "text-[#16a34a]"
+    : project.score >= 31 ? "text-[#d97706]"
+    : "text-[#f87171]";
 
   return (
     <Link ref={ref} to={`/brand/${project.slug}`} className="block group">
-      <div className="relative rounded-2xl bg-white overflow-hidden card-hover animate-slideUp transition-colors hover:bg-[#FAFAF9]">
-        {/* Color band */}
-        <div className="h-[3px]" style={{ backgroundColor: project.primary_color }} />
-
-        <div className="p-3.5 sm:p-4">
+      <div className="relative rounded-[20px] bg-white overflow-hidden card-hover animate-slideUp transition-colors hover:bg-[#FAFAF9]">
+        <div className="p-4 sm:p-5">
           {/* Header */}
           <div className="flex items-start justify-between mb-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -107,40 +111,42 @@ const ProjectCard = forwardRef<HTMLAnchorElement, ProjectCardProps>(({ project, 
             </div>
           </div>
 
-          {/* Score bar */}
-          <div className="flex items-center gap-2.5 mb-3">
-            <div className="h-1.5 flex-1 rounded-full bg-surface-container-high overflow-hidden">
-              <div
-                className={`h-full rounded-full ${scoreColor} score-bar-animate`}
-                style={{ width: `${project.score}%` }}
-              />
-            </div>
-            <span className={`text-[12px] font-bold tabular-nums ${scoreTextColor}`}>
-              {project.score}%
-            </span>
-          </div>
-
-          {/* Stats footer */}
-          <div className="flex items-center gap-2 sm:gap-3 text-[11px] text-muted-foreground mb-2 flex-wrap">
+          {/* Stats */}
+          <div className="flex items-center gap-2 sm:gap-3 text-[11px] text-[#9E9A97] mb-3 flex-wrap">
             <span>{project.chapters_count} chapitres</span>
-            <span className="text-on-surface-variant">·</span>
+            <span>·</span>
             <span>{project.assets_count} assets</span>
-            <span className="text-on-surface-variant">·</span>
+            <span>·</span>
             <span>{project.members_count} membres</span>
           </div>
 
           {/* Alerts */}
-          <div className="flex items-center gap-2 flex-wrap">
-            {project.score < 40 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning">
-                <AlertTriangle className="h-3 w-3" /> Score faible
-              </span>
-            )}
-            {project.unresolved_comments > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-info/10 px-2 py-0.5 text-[10px] font-medium text-info">
-                <MessageCircle className="h-3 w-3" /> {project.unresolved_comments}
-              </span>
-            )}
+          {(project.score < 40 || project.unresolved_comments > 0) && (
+            <div className="flex items-center gap-2 flex-wrap mb-3">
+              {project.score < 40 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(251,191,36,0.1)] px-2 py-0.5 text-[10px] font-medium text-[#d97706]">
+                  <AlertTriangle className="h-3 w-3" /> Score faible
+                </span>
+              )}
+              {project.unresolved_comments > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2 py-0.5 text-[10px] font-medium text-[#6B6967]">
+                  <MessageCircle className="h-3 w-3" /> {project.unresolved_comments}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Score bar — bottom */}
+          <div className="flex items-center gap-2.5">
+            <div className="h-1.5 flex-1 rounded-full bg-black/[0.06] overflow-hidden">
+              <div
+                className={`h-full rounded-full ${scoreFill} score-bar-animate`}
+                style={{ width: `${project.score}%` }}
+              />
+            </div>
+            <span className={`text-xs font-medium tabular-nums ${scoreText}`}>
+              {project.score}%
+            </span>
           </div>
         </div>
       </div>
