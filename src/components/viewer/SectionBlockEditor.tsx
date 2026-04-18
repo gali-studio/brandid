@@ -17,6 +17,7 @@ import IconLibraryBlock from "@/components/blocks/IconLibraryBlock";
 import ElevationBlock from "@/components/blocks/ElevationBlock";
 import AccessibilityBlock from "@/components/blocks/AccessibilityBlock";
 import IllustrationsBlock from "@/components/blocks/IllustrationsBlock";
+import BlockPicker from "@/components/blocks/BlockPicker";
 
 // ─── Types ────────────────────────────────────────────────────
 interface Block {
@@ -131,6 +132,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [brandBookId, setBrandBookId] = useState<string | null>(null);
   const brandBookIdRef = useRef<string | null>(null);
+  const addBtnRef = useRef<HTMLButtonElement>(null);
 
   // Resolve brand_book_id from sectionId (cached) for audit logging
   const getBrandBookId = useCallback(async (): Promise<string | null> => {
@@ -314,25 +316,18 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
       {canEdit && (
         <div className="relative">
           <button
-            onClick={() => setShowMenu(!showMenu)}
+            ref={addBtnRef}
+            onClick={() => setShowMenu(v => !v)}
             className="w-full rounded-lg ring-2 ring-dashed ring-muted-foreground/15 py-2.5 text-[13px] text-muted-foreground hover:ring-primary/30 hover:text-primary transition-colors"
           >
             + Ajouter un bloc
           </button>
-          {showMenu && (
-            <div className="absolute bottom-full left-0 right-0 mb-2 z-50 grid grid-cols-3 gap-1 rounded-xl bg-card p-2 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-              {BLOCK_TYPES.map(bt => (
-                <button
-                  key={bt.type}
-                  onClick={() => addBlock(bt.type)}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-medium text-foreground hover:bg-secondary transition-colors"
-                >
-                  {bt.icon}
-                  {bt.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <BlockPicker
+            open={showMenu}
+            onClose={() => setShowMenu(false)}
+            onSelect={(type) => addBlock(type)}
+            anchorRef={addBtnRef}
+          />
         </div>
       )}
     </div>
