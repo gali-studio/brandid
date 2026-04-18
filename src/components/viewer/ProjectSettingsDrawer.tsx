@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useUser } from "@/hooks/useUser";
+import TagInput from "@/components/ui/TagInput";
 
 // ─── Types ────────────────────────────────────────────────────
 interface ProjectSettingsDrawerProps {
@@ -14,6 +15,7 @@ interface ProjectSettingsDrawerProps {
   shareToken: string | null;
   currentStatus: string;
   onStatusChange: (status: string) => void;
+  initialTags?: string[];
 }
 
 // ─── Plan ranking ────────────────────────────────────────────
@@ -145,6 +147,7 @@ const ProjectSettingsDrawer = ({
   shareToken,
   currentStatus,
   onStatusChange,
+  initialTags = [],
 }: ProjectSettingsDrawerProps) => {
   const navigate = useNavigate();
   const { subscription } = useUser();
