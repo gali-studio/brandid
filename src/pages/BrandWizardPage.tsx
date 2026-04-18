@@ -642,8 +642,8 @@ const BrandWizardPage = () => {
                 {[
                   { label: "Nom du projet", value: name || "—", editStep: 0 },
                   { label: "Client", value: client || "—", editStep: 0 },
-                  { label: "Secteur", value: sector || "—", editStep: 0 },
-                  { label: "Pays", value: countries.find((c) => c.value === country)?.label || "—", editStep: 0 },
+                  { label: "Secteur", value: INDUSTRIES.find((s) => s.value === sector)?.label || "—", editStep: 0 },
+                  { label: "Pays", value: COUNTRIES.find((c) => c.value === country)?.label || "—", editStep: 0 },
                   { label: "Template", value: template?.name || "—", editStep: 1 },
                   { label: "Chapitres", value: template ? `${template.chapters.length} chapitres` : "—", editStep: 1 },
                   {
