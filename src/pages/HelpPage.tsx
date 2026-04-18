@@ -25,73 +25,73 @@ const HelpPage = () => {
   const filtered = faqs.filter(f => f.q.toLowerCase().includes(search.toLowerCase()) || f.a.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
       {/* Hero */}
-      <div className="text-center max-w-7xl mx-auto px-8 pt-32 mb-20">
-        <h1 className="text-5xl font-extrabold tracking-[-0.02em] text-foreground mb-8">Comment pouvons-nous vous aider ?</h1>
-        <div className="max-w-xl mx-auto mt-8 relative">
-          <div className="bg-surface-container-low rounded-xl pl-12 pr-4 py-4 focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40">🔍</span>
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher dans la documentation…"
-              className="w-full bg-transparent border-none outline-none text-sm text-foreground"
-            />
-            <kbd className="absolute right-4 top-1/2 -translate-y-1/2 text-foreground/40 text-xs">⌘K</kbd>
+      <section className="titan-container pt-8 md:pt-12">
+        <div className="titan-card text-center">
+          <span className="titan-eyebrow">Help Center</span>
+          <h1 className="titan-h1 mt-3 mb-6">Comment pouvons-nous vous aider ?</h1>
+          <div className="max-w-xl mx-auto relative">
+            <div className="bg-[#F5F4F2] rounded-full pl-12 pr-4 py-3 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#FF6600]/30 transition-all" style={{ border: "0.5px solid rgba(0,0,0,0.06)" }}>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9E9A97]">🔍</span>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Rechercher dans la documentation…"
+                className="w-full bg-transparent border-none outline-none text-sm text-[#1A1A18]"
+              />
+              <kbd className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9E9A97] text-xs">⌘K</kbd>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* 3 cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto px-8 mb-16">
-        <div onClick={() => navigate("/documentation")} className="bg-surface-container-low rounded-xl p-8 hover:bg-surface-container-lowest transition-all cursor-pointer">
-          <div className="text-primary text-3xl mb-4">📚</div>
-          <h3 className="text-lg font-bold text-foreground mb-2">Documentation</h3>
-          <p className="text-sm text-foreground/60">Guides pas à pas pour créer et gérer vos brand books.</p>
+      <section className="titan-container mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div onClick={() => navigate("/documentation")} className="titan-card cursor-pointer hover:bg-[#F5F4F2] transition-all">
+            <div className="text-[#FF6600] text-3xl mb-3">📚</div>
+            <h3 className="text-base font-bold text-[#1A1A18] mb-2">Documentation</h3>
+            <p className="text-xs text-[#6B6967] leading-relaxed">Guides pas à pas pour créer et gérer vos brand books.</p>
+          </div>
+          <a href="mailto:brandid@galistudioci.com" className="titan-card hover:bg-[#F5F4F2] transition-all no-underline">
+            <div className="text-[#FF6600] text-3xl mb-3">✉️</div>
+            <h3 className="text-base font-bold text-[#1A1A18] mb-2">Support par email</h3>
+            <p className="text-xs text-[#6B6967] leading-relaxed">Notre équipe répond en moins de 24h (jours ouvrés).</p>
+          </a>
+          <div onClick={() => toast.info("Bientôt disponible !")} className="titan-card cursor-pointer hover:bg-[#F5F4F2] transition-all">
+            <div className="text-[#FF6600] text-3xl mb-3">💬</div>
+            <h3 className="text-base font-bold text-[#1A1A18] mb-2">Communauté</h3>
+            <p className="text-xs text-[#6B6967] leading-relaxed">Échangez avec d'autres agences utilisatrices de BrandId.</p>
+          </div>
         </div>
-        <a href="mailto:brandid@galistudioci.com" className="bg-surface-container-low rounded-xl p-8 hover:bg-surface-container-lowest transition-all no-underline">
-          <div className="text-primary text-3xl mb-4">✉️</div>
-          <h3 className="text-lg font-bold text-foreground mb-2">Support par email</h3>
-          <p className="text-sm text-foreground/60">Notre équipe répond en moins de 24h (jours ouvrés).</p>
-        </a>
-        <div onClick={() => toast.info("Bientôt disponible !")} className="bg-surface-container-low rounded-xl p-8 hover:bg-surface-container-lowest transition-all cursor-pointer">
-          <div className="text-primary text-3xl mb-4">💬</div>
-          <h3 className="text-lg font-bold text-foreground mb-2">Communauté</h3>
-          <p className="text-sm text-foreground/60">Échangez avec d'autres agences utilisatrices de BrandId.</p>
-        </div>
-      </div>
+      </section>
 
       {/* FAQ */}
-      <div className="max-w-7xl mx-auto px-8 pb-32">
-        <div className="bg-surface-container-lowest rounded-xl p-8 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-          <h2 className="text-2xl font-bold text-foreground mb-8 tracking-[-0.02em]">Questions fréquentes</h2>
-          <div className="flex flex-col gap-3">
+      <section className="titan-container mt-6 mb-16">
+        <div className="titan-card">
+          <h2 className="titan-h2 mb-6">Questions fréquentes</h2>
+          <div className="flex flex-col gap-2">
             {filtered.map((f, i) => (
-              <div
-                key={i}
-                className="rounded-xl hover:bg-surface-container-high transition-colors"
-              >
+              <div key={i} className="rounded-2xl hover:bg-[#F5F4F2] transition-colors">
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="flex w-full items-center justify-between px-4 py-4 text-left text-sm font-semibold text-foreground gap-4"
+                  className="flex w-full items-center justify-between px-4 py-4 text-left text-sm font-semibold text-[#1A1A18] gap-4"
                 >
                   {f.q}
-                  <span className="text-xl text-foreground/40 min-w-[20px] text-center transition-transform" style={{ transform: openFaq === i ? "rotate(180deg)" : "" }}>
-                    ▾
-                  </span>
+                  <span className="text-[#9E9A97] text-lg min-w-[20px] text-center transition-transform" style={{ transform: openFaq === i ? "rotate(180deg)" : "" }}>▾</span>
                 </button>
                 {openFaq === i && (
-                  <div className="px-4 pb-4 text-sm text-foreground/60 leading-[1.6]">{f.a}</div>
+                  <div className="px-4 pb-4 text-sm text-[#6B6967] leading-relaxed">{f.a}</div>
                 )}
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
       <Footer />
     </div>

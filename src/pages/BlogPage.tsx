@@ -12,87 +12,66 @@ const BlogPage = () => {
   const rest = blogArticles.slice(1);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
-      {/* Hero asymétrique */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-24 sm:pt-32 mb-16 sm:mb-24">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-end">
-          <div className="md:col-span-2">
-            <div className="text-primary-container font-bold uppercase tracking-[0.05em] text-xs block mb-4">Insights & Resources</div>
-            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-[-0.02em] leading-[0.9] text-foreground">
-              Resources &<br />insights
-            </h1>
-          </div>
-          <p className="text-base sm:text-lg text-secondary leading-[1.6] max-w-sm">
+      {/* Hero — Titan Pro */}
+      <section className="titan-container pt-8 md:pt-12">
+        <div className="titan-card">
+          <span className="titan-eyebrow">Insights & Resources</span>
+          <h1 className="titan-h1 mt-3 mb-4">
+            Ressources & insights
+          </h1>
+          <p className="titan-lead max-w-xl">
             Branding, identité visuelle et gestion clients. Pensé pour les agences créatives modernes.
           </p>
         </div>
-      </div>
+      </section>
 
-      {/* Featured post */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 mb-16 sm:mb-24">
-        <Link
-          to={`/blog/${featured.slug}`}
-          className="group relative overflow-hidden rounded-xl h-[350px] sm:h-[500px] md:h-[600px] flex items-end bg-surface-container-highest cursor-pointer block"
-        >
-          <img
-            src={featured.image}
-            alt={featured.title}
-            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1c1b1b]/80 via-transparent to-transparent" />
-          <div className="relative p-6 sm:p-10 md:p-12 max-w-4xl">
-            <div className="flex items-center gap-4 mb-4">
-              <span className={`${featured.tagColor} text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-[0.05em]`}>{featured.tag}</span>
-              <span className="text-white/80 text-sm">{featured.readTime} read</span>
+      {/* Featured */}
+      <section className="titan-container mt-6">
+        <Link to={`/blog/${featured.slug}`} className="group relative overflow-hidden rounded-[28px] h-[320px] md:h-[480px] flex items-end cursor-pointer block bg-[#1E1E1C]">
+          <img src={featured.image} alt={featured.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="eager" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <div className="relative p-8 md:p-10 max-w-3xl">
+            <div className="flex items-center gap-3 mb-3">
+              <span className={`${featured.tagColor} text-white px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-[0.05em]`}>{featured.tag}</span>
+              <span className="text-white/80 text-xs">{featured.readTime} read</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl md:text-6xl font-extrabold text-white tracking-[-0.02em] leading-tight mb-4 sm:mb-6">
-              {featured.title}
-            </h2>
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-xs font-bold text-foreground">B</div>
-              <span className="text-white font-bold text-sm">{featured.author}</span>
-              <span className="text-white/70 text-xs">{featured.date}</span>
+            <h2 className="text-2xl md:text-4xl font-bold text-white tracking-[-0.02em] leading-tight mb-4">{featured.title}</h2>
+            <div className="text-[11px] flex items-center gap-2 text-white/85">
+              <span className="font-semibold">{featured.author}</span>
+              <span className="opacity-50">·</span>
+              <span>{featured.date}</span>
             </div>
           </div>
         </Link>
-      </div>
+      </section>
 
       {/* Articles grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 pb-24 sm:pb-32">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 sm:gap-x-8 gap-y-12 sm:gap-y-16">
-          {rest.map((a) => (
-            <Link key={a.slug} to={`/blog/${a.slug}`} className="group block">
-              {/* Image */}
-              <div className="aspect-[4/3] rounded-xl overflow-hidden mb-5 sm:mb-6 bg-surface-container-high">
-                <img
-                  src={a.image}
-                  alt={a.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
-                  width={600}
-                  height={450}
-                />
-              </div>
-
-              <div className="flex justify-between items-center mb-3 sm:mb-4">
-                <span className="text-primary-container font-bold uppercase text-[10px] tracking-[0.05em]">{a.tag}</span>
-                <span className="text-secondary text-[11px]">⏱ {a.readTime} read</span>
-              </div>
-
-              <h3 className="text-xl sm:text-2xl font-bold tracking-tight mb-3 sm:mb-4 group-hover:text-primary-container transition-colors text-foreground">{a.title}</h3>
-
-              <div className="text-[11px] flex items-center gap-2">
-                <span className="font-bold text-foreground">{a.author}</span>
-                <span className="opacity-30">|</span>
-                <span className="text-secondary">{a.date}</span>
-              </div>
-            </Link>
-          ))}
+      <section className="titan-container mt-6 mb-16">
+        <div className="titan-card">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+            {rest.map((a) => (
+              <Link key={a.slug} to={`/blog/${a.slug}`} className="group block">
+                <div className="aspect-[4/3] rounded-2xl overflow-hidden mb-4 bg-[#F5F4F2]">
+                  <img src={a.image} alt={a.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" width={600} height={450} />
+                </div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-[#FF6600] font-semibold uppercase text-[10px] tracking-[0.06em]">{a.tag}</span>
+                  <span className="text-[#9E9A97] text-[11px]">⏱ {a.readTime} read</span>
+                </div>
+                <h3 className="text-base font-bold tracking-tight mb-2 group-hover:text-[#FF6600] transition-colors text-[#1A1A18] leading-snug">{a.title}</h3>
+                <div className="text-[11px] flex items-center gap-2">
+                  <span className="font-semibold text-[#1A1A18]">{a.author}</span>
+                  <span className="text-[#9E9A97]">·</span>
+                  <span className="text-[#6B6967]">{a.date}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
       <Footer />
       <ScrollToTop />

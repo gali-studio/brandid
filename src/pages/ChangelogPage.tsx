@@ -11,92 +11,72 @@ const ChangelogPage = () => {
   });
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
       {/* Hero */}
-      <div className="max-w-7xl mx-auto px-8 pt-40 pb-20">
-        <div className="text-primary-container text-sm font-bold uppercase tracking-[0.05em] mb-4">Evolution</div>
-        <h1 className="text-6xl md:text-8xl font-extrabold tracking-[-0.02em] leading-[0.9] text-foreground">
-          Product<br />Updates.
-        </h1>
-      </div>
+      <section className="titan-container pt-8 md:pt-12">
+        <div className="titan-card">
+          <span className="titan-eyebrow">Evolution</span>
+          <h1 className="titan-h1 mt-3 mb-3">Product Updates</h1>
+          <p className="titan-lead max-w-xl">L'historique des nouveautés, améliorations et corrections.</p>
+        </div>
+      </section>
 
       {/* Timeline */}
-      <div className="relative px-8 max-w-7xl mx-auto pb-32">
-        {/* Central line */}
-        <div className="absolute left-4 md:left-1/2 w-[2px] bg-surface-container-high top-0 bottom-0" />
-
-        <div className="space-y-24">
-          {changelog.map((v, vi) => (
-            <div key={v.ver} className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-24 relative">
-              {/* Dot */}
-              <div className="absolute left-4 md:left-1/2 -translate-x-1/2 z-10">
-                <div className={`w-4 h-4 rounded-full ${v.current ? "bg-primary-container animate-pulse" : "bg-surface-container-high"}`} />
-              </div>
-
-              {/* Date side */}
-              <div className={`${vi % 2 === 0 ? "md:text-right" : "md:order-2"} pt-2 pl-10 md:pl-0`}>
-                <div className="flex items-center gap-3 md:justify-end">
-                  <span className="text-sm font-bold text-foreground">v{v.ver}</span>
+      <section className="titan-container mt-6 mb-16">
+        <div className="titan-card">
+          <div className="flex flex-col gap-6">
+            {changelog.map((v) => (
+              <div key={v.ver} className="titan-card-inner">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-sm font-bold text-[#1A1A18]">v{v.ver}</span>
                   {v.current && (
-                    <span className="bg-primary-container text-on-primary text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-[0.05em]">
+                    <span className="bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-[0.05em]">
                       Current
                     </span>
                   )}
+                  <span className="text-xs text-[#9E9A97] ml-auto">{v.date}</span>
                 </div>
-                <div className="text-sm text-secondary mt-1">{v.date}</div>
+                <h3 className="text-base font-bold text-[#1A1A18] mb-3">{v.title}</h3>
+
+                {v.nouveau && v.nouveau.length > 0 && (
+                  <div className="mb-3">
+                    <div className="text-[#FF6600] text-[10px] font-bold uppercase tracking-[0.05em] mb-1.5">✨ Nouveau</div>
+                    <div className="flex flex-col gap-1">
+                      {v.nouveau.map((item) => (
+                        <div key={item} className="text-xs text-[#6B6967] leading-relaxed">→ {item}</div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {v.ameliorations && v.ameliorations.length > 0 && (
+                  <div className="mb-3">
+                    <div className="text-[#0c8fac] text-[10px] font-bold uppercase tracking-[0.05em] mb-1.5">⚡ Améliorations</div>
+                    <div className="flex flex-col gap-1">
+                      {v.ameliorations.map((item) => (
+                        <div key={item} className="text-xs text-[#6B6967] leading-relaxed">→ {item}</div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {v.corrections && v.corrections.length > 0 && (
+                  <div>
+                    <div className="text-[#16a34a] text-[10px] font-bold uppercase tracking-[0.05em] mb-1.5">🛠 Corrections</div>
+                    <div className="flex flex-col gap-1">
+                      {v.corrections.map((item) => (
+                        <div key={item} className="text-xs text-[#6B6967] leading-relaxed">→ {item}</div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-
-              {/* Content card */}
-              <div className={`${vi % 2 === 0 ? "" : "md:order-1"} pl-10 md:pl-0`}>
-                <div className="bg-surface-container-lowest rounded-xl p-8 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-                  <h3 className="text-xl font-bold text-foreground mb-4">{v.title}</h3>
-
-                  {v.nouveau && v.nouveau.length > 0 && (
-                    <div className="mb-4">
-                      <div className="text-primary-container text-xs font-bold uppercase tracking-[0.05em] mb-2">
-                        ✨ Nouveau
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        {v.nouveau.map((item) => (
-                          <div key={item} className="text-sm text-foreground/80 leading-[1.6]">→ {item}</div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {v.ameliorations && v.ameliorations.length > 0 && (
-                    <div className="mb-4">
-                      <div className="text-info text-xs font-bold uppercase tracking-[0.05em] mb-2">
-                        ⚡ Améliorations
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        {v.ameliorations.map((item) => (
-                          <div key={item} className="text-sm text-foreground/80 leading-[1.6]">→ {item}</div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {v.corrections && v.corrections.length > 0 && (
-                    <div>
-                      <div className="text-success text-xs font-bold uppercase tracking-[0.05em] mb-2">
-                        🛠 Corrections
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        {v.corrections.map((item) => (
-                          <div key={item} className="text-sm text-foreground/80 leading-[1.6]">→ {item}</div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
       <Footer />
     </div>

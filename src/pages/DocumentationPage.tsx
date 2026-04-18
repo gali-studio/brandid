@@ -14,24 +14,24 @@ const DocumentationPage = () => {
   const [active, setActive] = useState("intro");
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
-      <div className="flex min-h-screen pt-20">
-        {/* Sidebar glassy */}
-        <div className="hidden md:flex w-72 bg-surface-container-low/70 backdrop-blur-[24px] sticky top-20 h-[calc(100vh-5rem)] px-8 py-12 overflow-y-auto flex-col gap-6">
+      <div className="flex min-h-screen pt-16">
+        {/* Sidebar */}
+        <aside className="hidden md:flex w-72 sticky top-16 h-[calc(100vh-4rem)] px-6 py-8 overflow-y-auto flex-col gap-6 bg-white" style={{ borderRight: "0.5px solid rgba(0,0,0,0.06)" }}>
           {sidebar.map((sec) => (
             <div key={sec.cat}>
-              <div className="text-[10px] uppercase tracking-[0.05em] font-bold text-on-surface-variant/50 mb-4">{sec.cat}</div>
+              <div className="text-[10px] uppercase tracking-[0.08em] font-semibold text-[#9E9A97] mb-3 px-3">{sec.cat}</div>
               <div className="flex flex-col gap-1">
                 {sec.items.map((item) => (
                   <button
                     key={item.id}
                     onClick={() => setActive(item.id)}
-                    className={`relative text-left px-4 py-2.5 rounded-xl text-sm transition-colors ${
+                    className={`relative text-left px-3 py-2 rounded-xl text-sm transition-colors ${
                       active === item.id
-                        ? "bg-surface-container-highest text-primary font-semibold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-5 before:bg-primary before:rounded-r-full"
-                        : "text-foreground/60 hover:bg-surface-container-high"
+                        ? "bg-[#F5F4F2] text-[#FF6600] font-semibold"
+                        : "text-[#6B6967] hover:bg-[#F5F4F2]/60"
                     }`}
                   >
                     {item.label}
@@ -40,18 +40,20 @@ const DocumentationPage = () => {
               </div>
             </div>
           ))}
-        </div>
+        </aside>
 
         {/* Content */}
-        <div className="flex-1 max-w-5xl px-8 md:px-20 py-16">
-          <div className="text-xs text-foreground/40 mb-6">Documentation / {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}</div>
+        <div className="flex-1 px-6 md:px-10 py-8 md:py-12">
+          <div className="titan-container !mx-0 !px-0">
+            <div className="titan-card">
+              <div className="text-xs text-[#9E9A97] mb-4">Documentation / {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}</div>
 
-          {active === "intro" && (
-            <>
-              <h1 className="text-5xl md:text-7xl font-extrabold tracking-[-0.02em] mb-8 text-foreground">Bienvenue dans BrandId.</h1>
-              <p className="text-xl md:text-2xl text-foreground/60 leading-[1.6] max-w-3xl mb-16">
-                La plateforme de brand books en ligne pensée pour les agences créatives, studios et freelances.
-              </p>
+              {active === "intro" && (
+                <>
+                  <h1 className="titan-h1 mb-4">Bienvenue dans BrandId.</h1>
+                  <p className="titan-lead text-base mb-10 max-w-2xl">
+                    La plateforme de brand books en ligne pensée pour les agences créatives, studios et freelances.
+                  </p>
 
               <div className="grid md:grid-cols-3 gap-12 mb-16">
                 <div className="md:col-span-2">
@@ -120,14 +122,16 @@ const DocumentationPage = () => {
             </>
           )}
 
-          {active !== "intro" && (
-            <div>
-              <h1 className="text-5xl font-extrabold tracking-[-0.02em] mb-8 text-foreground">
-                {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}
-              </h1>
-              <p className="text-foreground/60 leading-[1.6]">Contenu en cours de rédaction. Revenez bientôt.</p>
+              {active !== "intro" && (
+                <div>
+                  <h1 className="titan-h1 mb-4">
+                    {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}
+                  </h1>
+                  <p className="titan-lead">Contenu en cours de rédaction. Revenez bientôt.</p>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
 

@@ -21,7 +21,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-[#FF6600] text-white hover:bg-[#E55A00]",
+          "bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] hover:from-[#F04B14] hover:to-[#FF9933] hover:shadow-[0_10px_28px_-8px_rgba(255,90,31,0.7)]",
         black:
           "bg-[#1A1A18] text-white hover:opacity-85",
         ghost:
@@ -35,7 +35,7 @@ const buttonVariants = cva(
         link:
           "text-[#FF6600] underline-offset-4 hover:underline rounded-none",
         premium:
-          "bg-[#FF6600] text-white hover:bg-[#E55A00]",
+          "bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] hover:from-[#F04B14] hover:to-[#FF9933]",
       },
       size: {
         default: "h-10 px-6 py-2.5",

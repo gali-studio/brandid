@@ -30,87 +30,71 @@ const FeaturesPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
-      {/* Hero asymétrique */}
-      <div className="max-w-7xl mx-auto px-8 pt-32 pb-32">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-end">
-          <div className="md:col-span-2">
-            <div className="text-primary text-xs font-bold uppercase tracking-[0.05em] mb-6">Product Tour</div>
-            <h1 className="text-6xl md:text-8xl font-black tracking-[-0.02em] leading-[0.9] text-foreground">
-              Tout ce dont<br />votre marque<br />a besoin
-            </h1>
-          </div>
-          <p className="text-lg text-secondary leading-[1.6] max-w-sm">
+      {/* Hero — Titan Pro */}
+      <section className="titan-container pt-8 md:pt-12">
+        <div className="titan-card">
+          <span className="titan-eyebrow">Product Tour</span>
+          <h1 className="titan-h1 mt-3 mb-4 max-w-3xl">
+            Tout ce dont votre marque a besoin
+          </h1>
+          <p className="titan-lead max-w-xl">
             De la création à la livraison client, BrandId couvre l'ensemble du cycle de vie d'une identité de marque.
           </p>
         </div>
-      </div>
+      </section>
 
       {/* Bento Grid */}
-      <div className="max-w-7xl mx-auto px-8 pb-32">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {features.map((f) => (
-            <div key={f.title} className="group bg-surface-container-low rounded-xl p-8 hover:bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] transition-all duration-300">
-              <div className="w-12 h-12 rounded-xl bg-surface-container-highest mb-6 flex items-center justify-center text-2xl group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
-                {f.icon}
+      <section className="titan-container mt-6">
+        <div className="titan-card">
+          <h2 className="titan-h2 mb-2">Fonctionnalités</h2>
+          <p className="titan-lead mb-8 max-w-xl">Tout ce qu'il faut pour livrer un brand book pro.</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {features.map((f) => (
+              <div key={f.title} className="titan-card-inner">
+                <div className="text-2xl mb-3">{f.icon}</div>
+                <h3 className="text-sm font-semibold text-[#1A1A18] mb-2">{f.title}</h3>
+                <p className="text-xs text-[#6B6967] leading-relaxed">{f.desc}</p>
               </div>
-              <h3 className="text-lg font-bold text-foreground mb-2">{f.title}</h3>
-              <p className="text-sm text-foreground/60 leading-[1.6]">{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Blocks editor section */}
-      <section className="py-32 max-w-7xl mx-auto px-8">
-        <div className="flex flex-col md:flex-row gap-16 items-start">
-          <div className="md:w-1/3 md:sticky md:top-32">
-            <h2 className="text-4xl font-black tracking-[-0.02em] mb-6 text-foreground">Blocs de contenu modulaires</h2>
-            <p className="text-foreground/60 leading-[1.6] mb-4">Composez vos sections avec des blocs riches : texte, image, vidéo, code, couleurs et plus.</p>
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-sm"><span className="text-primary-container">✓</span> Drag & drop natif</div>
-              <div className="flex items-center gap-2 text-sm"><span className="text-primary-container">✓</span> Sauvegarde automatique</div>
-            </div>
-          </div>
-          <div className="md:w-2/3 grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-4">
-              {blocks.slice(0, 4).map(b => (
-                <div key={b.name} className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-                  <div className="text-primary-container text-2xl mb-2">{b.icon}</div>
-                  <div className="text-sm font-bold text-foreground">{b.name}</div>
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-col gap-4 pt-12">
-              {blocks.slice(4).map(b => (
-                <div key={b.name} className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-                  <div className="text-primary-container text-2xl mb-2">{b.icon}</div>
-                  <div className="text-sm font-bold text-foreground">{b.name}</div>
-                </div>
-              ))}
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* CTA sombre */}
-      <div className="max-w-7xl mx-auto px-8 mb-40">
-        <div className="bg-inverse-surface rounded-3xl p-12 md:p-24 text-center">
-          <h2 className="text-4xl md:text-6xl font-black text-white tracking-[-0.02em] mb-8">
+      {/* Blocks editor section */}
+      <section className="titan-container mt-6">
+        <div className="titan-card">
+          <h2 className="titan-h2 mb-2">Blocs de contenu modulaires</h2>
+          <p className="titan-lead mb-8 max-w-xl">Composez vos sections avec des blocs riches : texte, image, vidéo, code, couleurs et plus.</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {blocks.map(b => (
+              <div key={b.name} className="titan-card-inner">
+                <div className="text-2xl mb-2">{b.icon}</div>
+                <div className="text-sm font-semibold text-[#1A1A18]">{b.name}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA final */}
+      <section className="titan-container mt-6 mb-16">
+        <div className="titan-card-dark text-center">
+          <h2 className="text-2xl md:text-3xl font-bold text-white tracking-[-0.02em] mb-6">
             Prêt à créer votre premier brand book ?
           </h2>
-          <div className="flex justify-center gap-4 flex-wrap">
-            <Link to="/register" className="bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-4 rounded-[14px] font-bold active:scale-95 transition-transform duration-200">
+          <div className="flex justify-center gap-3 flex-wrap">
+            <Link to="/register" className="titan-cta-orange">
               Commencer gratuitement
             </Link>
-            <Link to="/pricing" className="bg-white/10 backdrop-blur text-white px-8 py-4 rounded-[14px] font-bold">
+            <Link to="/pricing" className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur text-white rounded-full px-6 py-2.5 text-sm font-semibold hover:bg-white/15 transition-all">
               Voir les tarifs
             </Link>
           </div>
         </div>
-      </div>
+      </section>
 
       <Footer />
     </div>
