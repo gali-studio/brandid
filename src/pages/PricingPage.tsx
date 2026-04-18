@@ -132,31 +132,33 @@ const PricingPage = () => {
       </section>
 
       {/* Comparison table */}
-      <div className="max-w-7xl mx-auto px-8 mt-32 pb-32">
-        <h2 className="text-4xl font-black tracking-[-0.02em] text-center mb-16 text-foreground">Comparaison détaillée</h2>
-        <div className="bg-surface-container-lowest rounded-xl shadow-[0_12px_40px_rgba(28,27,27,0.04)] overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-surface-container-low">
-                <th className="text-left px-6 py-4 text-[10px] uppercase tracking-[0.05em] font-bold text-foreground/60" style={{ width: "40%" }}>Fonctionnalité</th>
-                <th className="text-left px-6 py-4 text-[10px] uppercase tracking-[0.05em] font-bold text-foreground/60">Gratuit</th>
-                <th className="text-left px-6 py-4 text-[10px] uppercase tracking-[0.05em] font-bold text-foreground/60">Pro</th>
-                <th className="text-left px-6 py-4 text-[10px] uppercase tracking-[0.05em] font-bold text-foreground/60">Studio</th>
-              </tr>
-            </thead>
-            <tbody>
-              {features.map((r) => (
-                <tr key={r.feat} className="hover:bg-surface-container transition-colors">
-                  <td className="px-6 py-4 text-foreground">{r.feat}</td>
-                  <td className="px-6 py-4">{renderVal(r.free)}</td>
-                  <td className="px-6 py-4">{renderVal(r.pro)}</td>
-                  <td className="px-6 py-4">{renderVal(r.studio)}</td>
+      <section className="titan-container mt-6 mb-16">
+        <div className="titan-card">
+          <h2 className="titan-h2 text-center mb-8">Comparaison détaillée</h2>
+          <div className="overflow-x-auto -mx-2">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-[10px] uppercase tracking-wide text-[#9E9A97]">
+                  <th className="text-left font-medium py-3 px-2" style={{ width: "40%" }}>Fonctionnalité</th>
+                  <th className="text-left font-medium py-3 px-2">Gratuit</th>
+                  <th className="text-left font-medium py-3 px-2">Pro</th>
+                  <th className="text-left font-medium py-3 px-2">Studio</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="text-[#6B6967]">
+                {features.map((r, i) => (
+                  <tr key={r.feat} className={i > 0 ? "border-t-[0.5px] border-[rgba(0,0,0,0.06)]" : ""}>
+                    <td className="py-3 px-2 text-[#1A1A18] font-medium">{r.feat}</td>
+                    <td className="py-3 px-2">{renderVal(r.free)}</td>
+                    <td className="py-3 px-2">{renderVal(r.pro)}</td>
+                    <td className="py-3 px-2">{renderVal(r.studio)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </section>
 
       <Footer />
     </div>
