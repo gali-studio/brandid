@@ -379,9 +379,9 @@ const BrandWizardPage = () => {
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] text-[#9E9A97]">Brand Score</p>
-                    <p className="text-xl font-bold text-[#FF6600] leading-tight">0</p>
+                    <p className="text-xl font-bold leading-tight" style={{ color }}>0</p>
                     <div className="h-1.5 bg-[rgba(0,0,0,0.08)] rounded-full mt-1 w-full overflow-hidden">
-                      <div className="h-full bg-[#FF6600] rounded-full" style={{ width: "0%" }} />
+                      <div className="h-full rounded-full" style={{ width: "0%", backgroundColor: color }} />
                     </div>
                   </div>
                   <span className="bg-[rgba(0,0,0,0.05)] rounded-full text-[10px] text-[#9E9A97] px-3 py-1 shrink-0">
