@@ -6,10 +6,10 @@ import { toast } from "sonner";
 type ValidationStatus = "approved" | "in_review" | "needs_changes" | "pending";
 
 const statusConfig: Record<ValidationStatus, { label: string; bg: string; text: string; dot: string }> = {
-  approved: { label: "Approuvé", bg: "bg-success/10", text: "text-success", dot: "bg-success" },
-  in_review: { label: "En revue", bg: "bg-info/10", text: "text-info", dot: "bg-info" },
-  needs_changes: { label: "À modifier", bg: "bg-warning/10", text: "text-warning", dot: "bg-warning" },
-  pending: { label: "En attente", bg: "bg-secondary", text: "text-muted-foreground", dot: "bg-border" },
+  approved: { label: "Approuvé", bg: "bg-[rgba(34,197,94,0.1)]", text: "text-[#16a34a]", dot: "bg-[#16a34a]" },
+  in_review: { label: "En revue", bg: "bg-[rgba(251,191,36,0.1)]", text: "text-[#d97706]", dot: "bg-[#d97706]" },
+  needs_changes: { label: "À modifier", bg: "bg-[rgba(239,68,68,0.1)]", text: "text-[#dc2626]", dot: "bg-[#dc2626]" },
+  pending: { label: "En attente", bg: "bg-black/[0.06]", text: "text-[#6B6967]", dot: "bg-[#9E9A97]" },
 };
 
 interface SectionStatusBadgeProps {
