@@ -238,12 +238,16 @@ const BrandViewerPage = () => {
       <div className="flex flex-1 overflow-hidden">
         <ViewerSidebar
           slug={slug!}
+          brandBookId={bb.id}
           projectName={bb.name}
+          description={bb.description ?? ""}
           primaryColor={bb.primary_color}
           sector={bb.sector}
           chapters={sidebarChapters}
           activeSectionId={activeSectionId}
           onSectionClick={scrollToSection}
+          canEdit={true}
+          onProjectUpdate={(next) => setBrandBook((curr: any) => ({ ...curr, ...next }))}
         />
 
         {/* Main content */}

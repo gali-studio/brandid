@@ -12,6 +12,7 @@ export interface Project {
   score: number;
   sector?: string | null;
   country?: string | null;
+  description?: string | null;
   chapters_count: number;
   assets_count: number;
   members_count: number;
@@ -59,6 +60,12 @@ const ProjectCard = forwardRef<HTMLAnchorElement, ProjectCardProps>(({ project, 
                 <h3 className="text-[14px] sm:text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors truncate">
                   {project.name}
                 </h3>
+                {project.description && (
+                  <p className="text-[11px] text-[#9E9A97] mt-0.5 line-clamp-1">
+                    {project.description.slice(0, 60)}
+                    {project.description.length > 60 ? "…" : ""}
+                  </p>
+                )}
                 <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                   {project.sector && (
                     <span className="inline-flex items-center rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
