@@ -462,6 +462,91 @@ const BrandSettingsPage = () => {
               </div>
             )}
 
+            {/* CHANGELOG */}
+            {tab === "changelog" && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs uppercase tracking-[.05em] text-muted-foreground font-semibold">
+                    Historique des modifications
+                  </h3>
+                  <span className="text-xs text-muted-foreground">
+                    {changelog.length} {changelog.length > 1 ? "entrées" : "entrée"}
+                  </span>
+                </div>
+
+                {loadingChangelog ? (
+                  <p className="text-sm text-muted-foreground/70 px-2 py-8 text-center">Chargement…</p>
+                ) : changelog.length === 0 ? (
+                  <div className="bg-surface-container-lowest rounded-xl p-8 text-center shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
+                    <Clock className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
+                    <p className="text-sm text-muted-foreground">Aucune action enregistrée pour l'instant.</p>
+                    <p className="text-xs text-muted-foreground/60 mt-1">
+                      Les publications, archivages et suppressions s'afficheront ici.
+                    </p>
+                  </div>
+                ) : (
+                  <ol className="space-y-2">
+                    {changelog.map((entry) => {
+                      const ICONS: Record<string, JSX.Element> = {
+                        publish: <Rocket className="h-4 w-4" />,
+                        unpublish: <Archive className="h-4 w-4" />,
+                        delete: <Trash2 className="h-4 w-4" />,
+                        create: <Plus className="h-4 w-4" />,
+                        update: <Pencil className="h-4 w-4" />,
+                        status_changed: <Archive className="h-4 w-4" />,
+                      };
+                      const COLORS: Record<string, string> = {
+                        publish: "bg-success/10 text-success",
+                        unpublish: "bg-warning/10 text-warning",
+                        delete: "bg-destructive/10 text-destructive",
+                        create: "bg-primary/10 text-primary",
+                        update: "bg-muted-foreground/10 text-muted-foreground",
+                        status_changed: "bg-warning/10 text-warning",
+                      };
+                      const LABELS: Record<string, string> = {
+                        publish: "Publié",
+                        unpublish: "Dépublié",
+                        delete: "Supprimé",
+                        create: "Créé",
+                        update: "Modifié",
+                        status_changed: "Statut modifié",
+                      };
+                      const meta = entry.metadata || {};
+                      return (
+                        <li
+                          key={entry.id}
+                          className="flex items-start gap-3 bg-surface-container-lowest rounded-xl p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)]"
+                        >
+                          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${COLORS[entry.action] ?? "bg-muted-foreground/10 text-muted-foreground"}`}>
+                            {ICONS[entry.action] ?? <Clock className="h-4 w-4" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm text-foreground">
+                              <span className="font-semibold">{LABELS[entry.action] ?? entry.action}</span>
+                              {entry.entity_label ? <> · <span className="text-muted-foreground">{entry.entity_label}</span></> : null}
+                              {meta.from && meta.to ? (
+                                <span className="text-xs text-muted-foreground"> ({meta.from} → {meta.to})</span>
+                              ) : null}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {entry.user_name || "Système"} ·{" "}
+                              {new Date(entry.created_at).toLocaleString("fr-FR", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </div>
+            )}
+
             {/* DANGER */}
             {tab === "danger" && (
               <div className="space-y-4">
