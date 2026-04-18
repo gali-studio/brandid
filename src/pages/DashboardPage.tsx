@@ -64,6 +64,7 @@ const DashboardPage = () => {
         unresolved_comments: d.unresolved_comments,
         share_token: d.share_token,
         updated_at: d.updated_at,
+        tags: Array.isArray(d.tags) ? d.tags : [],
       })));
     }
     setLoading(false);

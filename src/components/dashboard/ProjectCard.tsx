@@ -18,6 +18,7 @@ export interface Project {
   unresolved_comments: number;
   share_token?: string | null;
   updated_at: string;
+  tags?: string[];
 }
 
 interface ProjectCardProps {
@@ -131,6 +132,25 @@ const ProjectCard = forwardRef<HTMLAnchorElement, ProjectCardProps>(({ project, 
               {project.unresolved_comments > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2 py-0.5 text-[10px] font-medium text-[#6B6967]">
                   <MessageCircle className="h-3 w-3" /> {project.unresolved_comments}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Tags */}
+          {project.tags && project.tags.length > 0 && (
+            <div className="mt-2 mb-3 flex flex-wrap gap-1">
+              {project.tags.slice(0, 3).map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full bg-black/[0.04] px-2 py-0.5 text-[10px] text-[#9E9A97]"
+                >
+                  {t}
+                </span>
+              ))}
+              {project.tags.length > 3 && (
+                <span className="rounded-full bg-black/[0.04] px-2 py-0.5 text-[10px] text-[#9E9A97]">
+                  +{project.tags.length - 3}
                 </span>
               )}
             </div>
