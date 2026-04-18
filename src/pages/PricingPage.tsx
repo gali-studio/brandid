@@ -36,9 +36,9 @@ const PricingPage = () => {
   ];
 
   const renderVal = (v: boolean | string) => {
-    if (v === true) return <span className="text-primary-container text-lg">✓</span>;
-    if (v === false) return <span className="opacity-20 text-lg">✕</span>;
-    return <span className="text-foreground font-medium">{v}</span>;
+    if (v === true) return <span className="text-[#16a34a] text-lg">✓</span>;
+    if (v === false) return <span className="text-[#9E9A97]/40 text-lg">✕</span>;
+    return <span className="text-[#1A1A18] font-medium">{v}</span>;
   };
 
   return (
@@ -49,7 +49,7 @@ const PricingPage = () => {
       {/* Hero — Titan Pro card */}
       <section className="titan-container pt-8 md:pt-12">
         <div className="titan-card text-center">
-          <span className="titan-eyebrow">Flexible Plans</span>
+          <span className="titan-eyebrow">Tarifs flexibles</span>
           <h1 className="titan-h1 mt-3 mb-4">
             Tarifs simples,<br />possibilités illimitées.
           </h1>

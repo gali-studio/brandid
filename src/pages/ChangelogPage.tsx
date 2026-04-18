@@ -17,8 +17,8 @@ const ChangelogPage = () => {
       {/* Hero */}
       <section className="titan-container pt-8 md:pt-12">
         <div className="titan-card">
-          <span className="titan-eyebrow">Evolution</span>
-          <h1 className="titan-h1 mt-3 mb-3">Product Updates</h1>
+          <span className="titan-eyebrow">Évolution produit</span>
+          <h1 className="titan-h1 mt-3 mb-3">Changelog</h1>
           <p className="titan-lead max-w-xl">L'historique des nouveautés, améliorations et corrections.</p>
         </div>
       </section>

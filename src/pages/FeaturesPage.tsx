@@ -36,7 +36,7 @@ const FeaturesPage = () => {
       {/* Hero — Titan Pro */}
       <section className="titan-container pt-8 md:pt-12">
         <div className="titan-card">
-          <span className="titan-eyebrow">Product Tour</span>
+          <span className="titan-eyebrow">Tour produit</span>
           <h1 className="titan-h1 mt-3 mb-4 max-w-3xl">
             Tout ce dont votre marque a besoin
           </h1>
@@ -79,20 +79,18 @@ const FeaturesPage = () => {
         </div>
       </section>
 
-      {/* CTA final */}
+      {/* CTA final — style home */}
       <section className="titan-container mt-6 mb-16">
-        <div className="titan-card-dark text-center">
-          <h2 className="text-2xl md:text-3xl font-bold text-white tracking-[-0.02em] mb-6">
-            Prêt à créer votre premier brand book ?
+        <div className="titan-card text-center px-6 md:px-20 py-16">
+          <h2 className="text-3xl md:text-5xl font-bold text-[#1A1A18] tracking-tight leading-[1.05] mb-4">
+            Créez votre premier brand book en 5 minutes.
           </h2>
-          <div className="flex justify-center gap-3 flex-wrap">
-            <Link to="/register" className="titan-cta-orange">
-              Commencer gratuitement
-            </Link>
-            <Link to="/pricing" className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur text-white rounded-full px-6 py-2.5 text-sm font-semibold hover:bg-white/15 transition-all">
-              Voir les tarifs
-            </Link>
-          </div>
+          <p className="text-base md:text-lg text-[#9E9A97] mb-10">
+            Gratuit · Sans carte bancaire · Sans installation
+          </p>
+          <Link to="/register" className="titan-cta-orange">
+            Commencer gratuitement →
+          </Link>
         </div>
       </section>
 
