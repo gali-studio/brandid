@@ -18,6 +18,7 @@ import ElevationBlock from "@/components/blocks/ElevationBlock";
 import AccessibilityBlock from "@/components/blocks/AccessibilityBlock";
 import IllustrationsBlock from "@/components/blocks/IllustrationsBlock";
 import BlockPicker from "@/components/blocks/BlockPicker";
+import TextFormatToolbar from "@/components/blocks/TextFormatToolbar";
 
 // ─── Types ────────────────────────────────────────────────────
 interface Block {
@@ -443,62 +444,37 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
 // ═══════════════════════════════════════════════════════════════
 function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean; onSave: (id: string, c: any) => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [showToolbar, setShowToolbar] = useState(false);
-  const [toolbarPos, setToolbarPos] = useState({ top: 0, left: 0 });
-  const [showFontPanel, setShowFontPanel] = useState(false);
-  const [fontSearch, setFontSearch] = useState("");
-
-  const handleSelection = () => {
-    if (!canEdit) return;
-    const sel = window.getSelection();
-    if (!sel || sel.isCollapsed || !ref.current?.contains(sel.anchorNode)) {
-      setShowToolbar(false);
-      return;
-    }
-    const range = sel.getRangeAt(0);
-    const rect = range.getBoundingClientRect();
-    const parentRect = ref.current!.getBoundingClientRect();
-    setToolbarPos({ top: rect.top - parentRect.top - 44, left: rect.left - parentRect.left + rect.width / 2 - 120 });
-    setShowToolbar(true);
-  };
-
-  const execCmd = (cmd: string, val?: string) => {
-    document.execCommand(cmd, false, val);
-    ref.current?.focus();
-  };
 
   const handleBlur = () => {
-    setTimeout(() => setShowToolbar(false), 200);
-    if (ref.current) {
-      onSave(block.id, { ...block.content, html: ref.current.innerHTML });
-    }
+    if (!ref.current) return;
+    onSave(block.id, {
+      ...block.content,
+      html: ref.current.innerHTML,
+      text: ref.current.innerText,
+    });
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.currentTarget.blur();
+      return;
+    }
     if (e.key === "s" && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
-      if (ref.current) onSave(block.id, { ...block.content, html: ref.current.innerHTML });
+      if (ref.current) {
+        onSave(block.id, {
+          ...block.content,
+          html: ref.current.innerHTML,
+          text: ref.current.innerText,
+        });
+      }
     }
   };
-
-  const applyFont = (fontName: string) => {
-    // Load Google Font if needed
-    if (GOOGLE_FONTS.includes(fontName)) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = `https://fonts.googleapis.com/css2?family=${fontName.replace(/ /g, "+")}&display=swap`;
-      document.head.appendChild(link);
-    }
-    execCmd("fontName", fontName);
-    setShowFontPanel(false);
-  };
-
-  const filteredGoogleFonts = GOOGLE_FONTS.filter(f => f.toLowerCase().includes(fontSearch.toLowerCase()));
 
   if (!canEdit) {
     return (
       <div
-        className="text-[14px] text-foreground leading-[1.7] prose prose-sm max-w-none"
+        className="prose prose-sm max-w-none text-[14px] leading-[1.7] text-foreground"
         style={{ fontFamily: block.content?.fontFamily }}
         dangerouslySetInnerHTML={{ __html: block.content?.html || "" }}
       />
@@ -506,98 +482,29 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   }
 
   return (
-    <div className="relative">
-      {/* Floating toolbar */}
-      {showToolbar && (
-        <div
-          className="absolute z-50 flex items-center gap-0.5 rounded-lg bg-foreground px-2 py-1 shadow-lg"
-          style={{ top: toolbarPos.top, left: Math.max(0, toolbarPos.left) }}
-          onMouseDown={e => e.preventDefault()}
-        >
-          <ToolBtn onClick={() => execCmd("bold")} title="Gras"><Bold className="h-3.5 w-3.5 text-background" /></ToolBtn>
-          <ToolBtn onClick={() => execCmd("italic")} title="Italique"><Italic className="h-3.5 w-3.5 text-background" /></ToolBtn>
-          <ToolBtn onClick={() => execCmd("underline")} title="Souligné"><Underline className="h-3.5 w-3.5 text-background" /></ToolBtn>
-          <ToolBtn onClick={() => execCmd("strikeThrough")} title="Barré"><Strikethrough className="h-3.5 w-3.5 text-background" /></ToolBtn>
-          <div className="w-px h-4 bg-muted-foreground/30 mx-1" />
-          <ToolBtn onClick={() => {
-            const url = prompt("URL du lien :");
-            if (url) execCmd("createLink", url);
-          }} title="Lien"><LinkIcon className="h-3.5 w-3.5 text-background" /></ToolBtn>
-          <div className="w-px h-4 bg-muted-foreground/30 mx-1" />
-          <ToolBtn onClick={() => execCmd("justifyLeft")} title="Gauche"><AlignLeft className="h-3.5 w-3.5 text-background" /></ToolBtn>
-          <ToolBtn onClick={() => execCmd("justifyCenter")} title="Centre"><AlignCenter className="h-3.5 w-3.5 text-background" /></ToolBtn>
-          <ToolBtn onClick={() => execCmd("justifyRight")} title="Droite"><AlignRight className="h-3.5 w-3.5 text-background" /></ToolBtn>
-          <div className="w-px h-4 bg-muted-foreground/30 mx-1" />
-          {/* Font panel trigger */}
-          <div className="relative">
-            <ToolBtn onClick={() => setShowFontPanel(!showFontPanel)} title="Police">
-              <Type className="h-3.5 w-3.5 text-background" />
-            </ToolBtn>
-            {showFontPanel && (
-              <div
-                className="absolute top-full left-0 mt-2 w-[280px] rounded-xl bg-card p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)] z-50 space-y-3"
-                onMouseDown={e => e.preventDefault()}
-              >
-                <div>
-                  <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-1.5">Polices système</p>
-                  <div className="space-y-0.5">
-                    {SYSTEM_FONTS.map(f => (
-                      <button key={f} onClick={() => applyFont(f)} className="block w-full text-left px-2 py-1 rounded text-[12px] hover:bg-secondary" style={{ fontFamily: f }}>{f}</button>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-1.5">Google Fonts</p>
-                  <input
-                    type="text"
-                    value={fontSearch}
-                    onChange={e => setFontSearch(e.target.value)}
-                    placeholder="Rechercher une police…"
-                    className="w-full rounded-lg bg-muted px-2.5 py-1.5 text-[12px] mb-1.5 outline-none focus:ring-2 focus:ring-primary/30"
-                  />
-                  <div className="max-h-[200px] overflow-y-auto space-y-0.5">
-                    {filteredGoogleFonts.map(f => (
-                      <button key={f} onClick={() => applyFont(f)} className="block w-full text-left px-2 py-1 rounded text-[12px] hover:bg-secondary">{f}</button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-          {/* Font size */}
-          <select
-            onChange={e => execCmd("fontSize", e.target.value)}
-            className="bg-transparent text-background text-[11px] border-none outline-none cursor-pointer"
-            defaultValue=""
-            onMouseDown={e => e.preventDefault()}
-          >
-            <option value="" disabled>Taille</option>
-            {FONT_SIZES.map(s => <option key={s} value={String(s)}>{s}px</option>)}
-          </select>
-          {/* Color */}
-          <label className="cursor-pointer" title="Couleur texte">
-            <input
-              type="color"
-              className="w-4 h-4 border-none cursor-pointer"
-              onChange={e => execCmd("foreColor", e.target.value)}
-            />
-          </label>
-        </div>
-      )}
+    <div className="group relative rounded-xl ring-1 ring-transparent transition-colors hover:ring-[rgba(255,102,0,0.15)]">
+      {/* Hover hint icon */}
+      <span
+        className="material-symbols-rounded pointer-events-none absolute right-2 top-2 text-[#9E9A97] opacity-0 transition-opacity group-hover:opacity-100"
+        style={{ fontSize: 12, lineHeight: 1 }}
+        title="Cliquez pour éditer"
+      >
+        edit_note
+      </span>
 
       <div
         ref={ref}
         contentEditable
         suppressContentEditableWarning
-        className="min-h-[40px] text-[14px] text-foreground leading-[1.7] outline-none focus:ring-0 prose prose-sm max-w-none"
-        style={{ fontFamily: block.content?.fontFamily }}
-        dangerouslySetInnerHTML={{ __html: block.content?.html || "" }}
-        onMouseUp={handleSelection}
-        onKeyUp={handleSelection}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
-        data-placeholder="Commencez à écrire…"
+        data-placeholder="Commencez à écrire..."
+        className="empty:before:text-[#9E9A97] min-h-[60px] rounded-lg p-2 text-sm leading-relaxed text-[#1A1A18] outline-none transition-colors focus:bg-[rgba(0,0,0,0.02)] empty:before:content-[attr(data-placeholder)]"
+        style={{ fontFamily: block.content?.fontFamily }}
+        dangerouslySetInnerHTML={{ __html: block.content?.html || "" }}
       />
+
+      <TextFormatToolbar editorRef={ref} />
     </div>
   );
 }
