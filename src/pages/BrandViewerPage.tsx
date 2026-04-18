@@ -190,6 +190,7 @@ const BrandViewerPage = () => {
       <div className="editor-desktop-content flex flex-col h-screen overflow-hidden">
       <ViewerTopBar
         slug={slug!}
+        brandBookId={bb.id}
         projectName={bb.name}
         primaryColor={bb.primary_color}
         approvedCount={approvedCount}
