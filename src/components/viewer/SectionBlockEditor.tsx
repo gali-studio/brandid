@@ -143,6 +143,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
   // Fetch blocks
   useEffect(() => {
     brandBookIdRef.current = null;
+    setBrandBookId(null);
     const fetch = async () => {
       const { data } = await (supabase as any).from("section_blocks")
         .select("*")
@@ -150,9 +151,11 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
         .order("position");
       setBlocks(data || []);
       setLoading(false);
+      // Prefetch brandBookId so blocks (icon library upload) get it on first render
+      getBrandBookId();
     };
     fetch();
-  }, [sectionId]);
+  }, [sectionId, getBrandBookId]);
 
   // Save block content
   const saveBlock = useCallback(async (blockId: string, content: any) => {
