@@ -1,9 +1,25 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink, Settings, Search } from "lucide-react";
+import {
+  ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink,
+  Settings, Search, Download, FileCode, FileJson, Printer,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  DropdownMenuLabel, DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
+import {
+  fetchBrandBookTokens,
+  generateCSS,
+  generateStyleDictionaryJSON,
+  downloadFile,
+} from "@/lib/exportTokens";
 
 interface ViewerTopBarProps {
   slug: string;
+  brandBookId?: string;
   projectName: string;
   primaryColor: string;
   approvedCount: number;
@@ -16,15 +32,76 @@ interface ViewerTopBarProps {
   onPresent: () => void;
 }
 
+const safeName = (n: string) =>
+  n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tokens";
+
 const ViewerTopBar = ({
-  slug, projectName, primaryColor, approvedCount, totalSections,
+  slug, brandBookId, projectName, primaryColor, approvedCount, totalSections,
   commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent,
 }: ViewerTopBarProps) => {
   const navigate = useNavigate();
   const pct = totalSections > 0 ? Math.round((approvedCount / totalSections) * 100) : 0;
+  const [exporting, setExporting] = useState<null | "css" | "json" | "pdf">(null);
+
+  const handleExportCSS = async () => {
+    if (!brandBookId) return;
+    setExporting("css");
+    try {
+      const tokens = await fetchBrandBookTokens(brandBookId);
+      const total =
+        tokens.layers.reference.length +
+        tokens.layers.semantic.length +
+        tokens.layers.component.length;
+      if (total === 0) {
+        toast.error("Aucun token trouvé dans ce brand book.");
+        return;
+      }
+      downloadFile(`${safeName(projectName)}-tokens.css`, "text/css", generateCSS(tokens));
+      toast.success(`Export CSS · ${total} variables`);
+    } catch (e: any) {
+      toast.error("Erreur export CSS : " + (e?.message ?? "inconnue"));
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const handleExportJSON = async () => {
+    if (!brandBookId) return;
+    setExporting("json");
+    try {
+      const tokens = await fetchBrandBookTokens(brandBookId);
+      const total =
+        tokens.layers.reference.length +
+        tokens.layers.semantic.length +
+        tokens.layers.component.length;
+      if (total === 0) {
+        toast.error("Aucun token trouvé dans ce brand book.");
+        return;
+      }
+      downloadFile(
+        `${safeName(projectName)}-tokens.json`,
+        "application/json",
+        generateStyleDictionaryJSON(tokens),
+      );
+      toast.success(`Export JSON · ${total} tokens (Style Dictionary)`);
+    } catch (e: any) {
+      toast.error("Erreur export JSON : " + (e?.message ?? "inconnue"));
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const handleExportPDF = () => {
+    setExporting("pdf");
+    // Give the browser a tick to dismiss the dropdown before opening print dialog
+    setTimeout(() => {
+      window.print();
+      setExporting(null);
+    }, 150);
+  };
 
   return (
-    <header className="sticky top-0 z-[100] h-[56px] bg-background">
+    <header className="sticky top-0 z-[100] h-[56px] bg-background no-print" data-print-hide="true">
       <div className="flex h-full items-center px-4">
         {/* Left */}
         <div className="flex w-[240px] items-center gap-3 shrink-0">
@@ -69,6 +146,51 @@ const ViewerTopBar = ({
           <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/assets`)} className="h-7 gap-1 text-[11px] text-muted-foreground hover:bg-surface-container-high">
             <Diamond className="h-3 w-3" /> Assets
           </Button>
+
+          {/* Export dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1 text-[11px] text-muted-foreground hover:bg-surface-container-high"
+                title="Exporter"
+              >
+                <Download className="h-3 w-3" /> Exporter
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                Design tokens
+              </DropdownMenuLabel>
+              <DropdownMenuItem onClick={handleExportCSS} disabled={!brandBookId || exporting === "css"}>
+                <FileCode className="mr-2 h-3.5 w-3.5" />
+                <div className="flex flex-col">
+                  <span className="text-[12px]">CSS variables</span>
+                  <span className="text-[10px] text-muted-foreground">:root {"{ --token: value }"}</span>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportJSON} disabled={!brandBookId || exporting === "json"}>
+                <FileJson className="mr-2 h-3.5 w-3.5" />
+                <div className="flex flex-col">
+                  <span className="text-[12px]">JSON · Style Dictionary</span>
+                  <span className="text-[10px] text-muted-foreground">Compatible Theo / Figma Tokens</span>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                Document
+              </DropdownMenuLabel>
+              <DropdownMenuItem onClick={handleExportPDF} disabled={exporting === "pdf"}>
+                <Printer className="mr-2 h-3.5 w-3.5" />
+                <div className="flex flex-col">
+                  <span className="text-[12px]">PDF · Imprimer</span>
+                  <span className="text-[10px] text-muted-foreground">Vue print du brand book</span>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <button
             onClick={onToggleComments}
             className={`relative flex h-7 w-7 items-center justify-center rounded-[14px] transition-colors ${showComments ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-surface-container-high"}`}
