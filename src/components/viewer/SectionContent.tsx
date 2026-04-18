@@ -1,4 +1,5 @@
 import SectionStatusBadge, { type ValidationStatus, statusConfig } from "./SectionStatusBadge";
+import ChapterStatusBadge, { type ChapterStatus } from "./ChapterStatusBadge";
 import SectionBlockEditor from "./SectionBlockEditor";
 import { MessageCircle } from "lucide-react";
 
@@ -17,11 +18,14 @@ interface ChapterWithSections {
   title: string;
   sort_order: number;
   icon: string;
+  status?: ChapterStatus;
   sections: SectionData[];
 }
 
 interface ChapterHeaderProps {
   chapter: ChapterWithSections;
+  canEdit?: boolean;
+  onChapterStatusChange?: (chapterId: string, next: ChapterStatus) => void;
 }
 
 const chapterIcons: Record<string, string> = {
@@ -35,9 +39,10 @@ export function getChapterIcon(title: string) {
   return chapterIcons[title] || "📄";
 }
 
-export const ChapterHeader = ({ chapter }: ChapterHeaderProps) => {
+export const ChapterHeader = ({ chapter, canEdit = true, onChapterStatusChange }: ChapterHeaderProps) => {
   const approved = chapter.sections.filter((s) => s.validation_status === "approved").length;
   const total = chapter.sections.length;
+  const chapterStatus: ChapterStatus = (chapter.status as ChapterStatus) || "stable";
 
   return (
     <div className="px-12 pt-10 pb-7 border-b border-secondary">
@@ -46,6 +51,12 @@ export const ChapterHeader = ({ chapter }: ChapterHeaderProps) => {
         <h2 className="text-[26px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
           {chapter.title}
         </h2>
+        <ChapterStatusBadge
+          chapterId={chapter.id}
+          status={chapterStatus}
+          canEdit={canEdit}
+          onStatusChange={(s) => onChapterStatusChange?.(chapter.id, s)}
+        />
       </div>
       <div className="flex items-center gap-2">
         <div className="flex gap-1">
