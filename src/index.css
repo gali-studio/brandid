@@ -561,3 +561,11 @@
     @apply text-[#6B6967] text-base md:text-lg leading-relaxed;
   }
 }
+
+/* Scrollbar fine pour SearchableSelect */
+.searchable-select-list::-webkit-scrollbar { width: 4px; }
+.searchable-select-list::-webkit-scrollbar-track { background: transparent; }
+.searchable-select-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+}
