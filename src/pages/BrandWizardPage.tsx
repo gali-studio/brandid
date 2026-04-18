@@ -79,7 +79,7 @@ const BrandWizardPage = () => {
   const [client, setClient] = useState("");
   const [country, setCountry] = useState("");
   const [sector, setSector] = useState("");
-  const [color] = useState("#FF6600");
+  const [color, setColor] = useState("#FF6600");
 
   // Étape 2 — pas de template sélectionné par défaut (l'aperçu reste en mode placeholder)
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
@@ -319,7 +319,10 @@ const BrandWizardPage = () => {
   // ─── Header de l'aperçu (avatar + nom + secteur) ───
   const PreviewHeader = () => (
     <div className="flex items-center gap-3">
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(255,102,0,0.15)] text-[#FF6600] text-sm font-bold shrink-0">
+      <div
+        className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold shrink-0"
+        style={{ backgroundColor: `${color}26`, color }}
+      >
         {name ? name.charAt(0).toUpperCase() : "?"}
       </div>
       <div className="min-w-0">
@@ -376,9 +379,9 @@ const BrandWizardPage = () => {
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] text-[#9E9A97]">Brand Score</p>
-                    <p className="text-xl font-bold text-[#FF6600] leading-tight">0</p>
+                    <p className="text-xl font-bold leading-tight" style={{ color }}>0</p>
                     <div className="h-1.5 bg-[rgba(0,0,0,0.08)] rounded-full mt-1 w-full overflow-hidden">
-                      <div className="h-full bg-[#FF6600] rounded-full" style={{ width: "0%" }} />
+                      <div className="h-full rounded-full" style={{ width: "0%", backgroundColor: color }} />
                     </div>
                   </div>
                   <span className="bg-[rgba(0,0,0,0.05)] rounded-full text-[10px] text-[#9E9A97] px-3 py-1 shrink-0">
@@ -470,7 +473,63 @@ const BrandWizardPage = () => {
                     placeholder="Sélectionner un pays..."
                     searchPlaceholder="Rechercher un pays..."
                   />
+              </div>
+
+              {/* Couleur primaire */}
+              <div className="mt-4">
+                <label className={labelClass}>Couleur primaire</label>
+                <div className="bg-[#F5F4F2] border border-[rgba(0,0,0,0.06)] rounded-2xl p-3 flex items-center gap-3">
+                  <label
+                    className="relative h-10 w-10 rounded-xl shrink-0 cursor-pointer ring-1 ring-black/5 overflow-hidden"
+                    style={{ backgroundColor: color }}
+                    aria-label="Choisir une couleur personnalisée"
+                  >
+                    <input
+                      type="color"
+                      value={color}
+                      onChange={(e) => setColor(e.target.value)}
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={color.toUpperCase()}
+                    onChange={(e) => {
+                      const v = e.target.value.trim();
+                      if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) setColor(v);
+                    }}
+                    spellCheck={false}
+                    className="bg-white rounded-xl px-3 py-2 text-sm font-mono text-[#1A1A18] w-28 outline-none border border-[rgba(0,0,0,0.06)] focus:border-[rgba(255,102,0,0.3)] transition-colors"
+                  />
+                  <div className="flex flex-wrap gap-1.5 flex-1">
+                    {[
+                      "#FF6600", "#1A1A18", "#E11D48", "#F59E0B",
+                      "#16A34A", "#06B6D4", "#3B82F6", "#8B5CF6",
+                      "#EC4899", "#A33E00",
+                    ].map((preset) => {
+                      const active = preset.toLowerCase() === color.toLowerCase();
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setColor(preset)}
+                          aria-label={`Choisir ${preset}`}
+                          className={`h-6 w-6 rounded-lg transition-transform hover:scale-110 ${
+                            active ? "ring-2 ring-offset-2 ring-offset-[#F5F4F2]" : "ring-1 ring-black/5"
+                          }`}
+                          style={{
+                            backgroundColor: preset,
+                            ...(active ? { boxShadow: `0 0 0 2px ${preset}` } : {}),
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
                 </div>
+                <p className="text-[11px] text-[#9E9A97] mt-1.5">
+                  Cette couleur sera utilisée comme accent principal de votre brand book.
+                </p>
+              </div>
               </div>
 
               <div className="bg-[rgba(255,102,0,0.06)] rounded-2xl p-4 flex gap-3 items-start mt-4">
