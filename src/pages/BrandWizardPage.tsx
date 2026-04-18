@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, Check, X, Lightbulb, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, X, Lightbulb, Sparkles, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
@@ -33,7 +33,6 @@ const sectors = [
   "Autre",
 ];
 
-// Couleurs de chapitres (préservées)
 const CHAPTER_COLORS = [
   "#FF6600", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
   "#EF4444", "#3B82F6", "#EC4899", "#84CC16", "#E8A838",
@@ -45,7 +44,7 @@ interface Template {
   id: string;
   name: string;
   desc: string;
-  badge?: string;
+  badge?: { label: string; bg: string; text: string };
   pro: boolean;
   chapters: string[];
 }
@@ -55,7 +54,7 @@ const templates: Template[] = [
     id: "complete",
     name: "Complet",
     desc: "Charte complète couvrant tous les aspects de votre identité.",
-    badge: "Recommandé",
+    badge: { label: "Recommandé", bg: "rgba(255,102,0,0.1)", text: "#FF6600" },
     pro: false,
     chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page", "Papeterie", "Digital", "Réseaux sociaux", "Ton de voix", "Applications"],
   },
@@ -63,7 +62,7 @@ const templates: Template[] = [
     id: "essential",
     name: "Essentiel",
     desc: "Les fondamentaux d'une marque cohérente en 8 chapitres.",
-    badge: "Populaire",
+    badge: { label: "Populaire", bg: "rgba(22,163,74,0.1)", text: "#16a34a" },
     pro: false,
     chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Mise en page", "Ton de voix", "Applications"],
   },
@@ -78,7 +77,7 @@ const templates: Template[] = [
     id: "startup",
     name: "Startup",
     desc: "Pensé pour les jeunes marques agiles et évolutives.",
-    badge: "Agile",
+    badge: { label: "Agile", bg: "rgba(139,92,246,0.1)", text: "#7c3aed" },
     pro: false,
     chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Digital"],
   },
@@ -103,15 +102,16 @@ const BrandWizardPage = () => {
   const [sector, setSector] = useState("");
   const [color] = useState("#FF6600");
 
-  // Étape 2
-  const [selectedTemplate, setSelectedTemplate] = useState("complete");
+  // Étape 2 — pas de template sélectionné par défaut (l'aperçu reste en mode placeholder)
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
 
   // Étape 3
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("editor");
   const [members, setMembers] = useState<InvitedMember[]>([]);
 
-  const template = templates.find((t) => t.id === selectedTemplate)!;
+  const template = templates.find((t) => t.id === selectedTemplate) ?? null;
+
   const slug =
     (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "projet") +
     "-" +
@@ -133,6 +133,7 @@ const BrandWizardPage = () => {
   };
 
   const handleCreate = async () => {
+    if (!template) return;
     const { data: { user: currentUser } } = await supabase.auth.getUser();
     if (!currentUser) {
       toast.error("Veuillez vous connecter");
@@ -325,7 +326,7 @@ const BrandWizardPage = () => {
             </button>
             {i < stepLabels.length - 1 && (
               <div
-                className={`w-24 h-px mx-3 mb-6 ${
+                className={`w-20 h-px mx-3 mb-6 ${
                   step > i ? "bg-[#1A1A18]" : "bg-[rgba(0,0,0,0.1)]"
                 }`}
               />
@@ -336,97 +337,118 @@ const BrandWizardPage = () => {
     </div>
   );
 
-  // ─── Aperçu (réutilisé étapes 1, 2, 4) ───
-  const PreviewCard = () => (
-    <div className="bg-white rounded-[28px] p-6 sticky top-12">
-      <p className="text-[10px] uppercase tracking-[0.1em] text-[#9E9A97] mb-4">Aperçu</p>
-      <div className="bg-[#F5F4F2] rounded-[20px] p-5">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(255,102,0,0.15)] text-[#FF6600] text-sm font-bold">
-            {name ? name.charAt(0).toUpperCase() : "?"}
-          </div>
-          <div className="min-w-0">
-            <p className={`text-sm font-semibold truncate ${name ? "text-[#1A1A18]" : "text-[#9E9A97]"}`}>
-              {name || "Nom du projet"}
-            </p>
-            <p className="text-xs text-[#9E9A97] truncate">
-              {sector || "Secteur non défini"}
-            </p>
-          </div>
-        </div>
-
-        <p className="text-[10px] uppercase tracking-[0.1em] text-[#9E9A97] mb-3">Chapitres</p>
-        <div className="space-y-0">
-          {template.chapters.map((ch, i) => (
-            <div key={i} className="flex items-center gap-2 py-1.5">
-              <span
-                className="h-1.5 w-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: CHAPTER_COLORS[i % CHAPTER_COLORS.length] }}
-              />
-              <span className="text-xs text-[#6B6967]">{ch}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-4">
-          <span className="inline-flex bg-[rgba(0,0,0,0.04)] rounded-full text-[10px] text-[#9E9A97] px-3 py-1">
-            {template.chapters.length} chapitres · Template {template.name}
-          </span>
-        </div>
-
-        {members.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-[rgba(0,0,0,0.06)]">
-            <p className="text-[10px] uppercase tracking-[0.1em] text-[#9E9A97] mb-2">
-              Membres invités ({members.length})
-            </p>
-            <div className="flex -space-x-1.5">
-              {members.slice(0, 6).map((m, i) => (
-                <div
-                  key={i}
-                  className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-bold text-[#1A1A18] border-2 border-[#F5F4F2]"
-                >
-                  {m.email.charAt(0).toUpperCase()}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+  // ─── Header de l'aperçu (avatar + nom + secteur) ───
+  const PreviewHeader = () => (
+    <div className="flex items-center gap-3">
+      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(255,102,0,0.15)] text-[#FF6600] text-sm font-bold shrink-0">
+        {name ? name.charAt(0).toUpperCase() : "?"}
+      </div>
+      <div className="min-w-0">
+        <p className={`text-sm font-semibold truncate ${name ? "text-[#1A1A18]" : "text-[#9E9A97]"}`}>
+          {name || "Nom du projet"}
+        </p>
+        <p className={`text-xs truncate ${sector ? "text-[#6B6967]" : "text-[#9E9A97]"}`}>
+          {sector || "Secteur"}
+        </p>
       </div>
     </div>
   );
 
+  // ─── Aperçu adaptatif ───
+  const PreviewCard = () => {
+    const showChapters = !!template;
+    return (
+      <div className="bg-white rounded-[28px] p-6 sticky top-[88px]">
+        <p className="text-[10px] uppercase tracking-[0.1em] text-[#9E9A97] mb-4">Aperçu</p>
+
+        <div className="bg-[#F5F4F2] rounded-[20px] p-5">
+          <PreviewHeader />
+
+          {!showChapters && (
+            <>
+              <div className="h-px bg-[rgba(0,0,0,0.06)] my-4" />
+              <div className="flex flex-col items-center text-center py-6">
+                <FileText className="h-8 w-8 text-[rgba(0,0,0,0.12)]" strokeWidth={1.5} />
+                <p className="text-xs text-[#9E9A97] leading-relaxed mt-3">
+                  Choisissez un template à l'étape suivante pour voir les chapitres apparaître ici.
+                </p>
+              </div>
+            </>
+          )}
+
+          {showChapters && template && (
+            <div className="animate-in fade-in duration-200">
+              <p className="text-[10px] uppercase tracking-[0.1em] text-[#9E9A97] mt-4 mb-3">
+                Chapitres
+              </p>
+              <div className="space-y-0">
+                {template.chapters.map((ch, i) => (
+                  <div key={i} className="flex items-center gap-2 py-1">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: CHAPTER_COLORS[i % CHAPTER_COLORS.length] }}
+                    />
+                    <span className="text-xs text-[#6B6967]">{ch}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-[rgba(0,0,0,0.06)]">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] text-[#9E9A97]">Brand Score</p>
+                    <p className="text-xl font-bold text-[#FF6600] leading-tight">0</p>
+                    <div className="h-1.5 bg-[rgba(0,0,0,0.08)] rounded-full mt-1 w-full overflow-hidden">
+                      <div className="h-full bg-[#FF6600] rounded-full" style={{ width: "0%" }} />
+                    </div>
+                  </div>
+                  <span className="bg-[rgba(0,0,0,0.05)] rounded-full text-[10px] text-[#9E9A97] px-3 py-1 shrink-0">
+                    {template.chapters.length} ch · {template.name}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#EDEDEC] flex flex-col">
       {/* Topbar minimale */}
-      <header className="px-8 pt-6 pb-2">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+      <header className="px-8 pt-6 pb-2 relative">
+        <div className="max-w-5xl mx-auto flex items-center justify-between relative">
           <button
             onClick={() => navigate("/dashboard")}
             className="flex items-center gap-1.5 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" /> Retour
           </button>
-          <Link to="/" className="text-base font-bold text-[#1A1A18]">
+          <Link
+            to="/"
+            className="absolute left-1/2 -translate-x-1/2 text-base font-bold text-[#1A1A18]"
+          >
             brandid
           </Link>
-          <div className="w-16" />
+          <div style={{ width: 80 }} />
         </div>
       </header>
 
-      {/* Contenu principal */}
-      <main className="flex-1 max-w-5xl mx-auto w-full px-8 pt-12 pb-32">
+      {/* Contenu */}
+      <main className="flex-1 max-w-5xl mx-auto w-full px-8 pt-12 pb-28">
         <Stepper />
 
-        {/* ─── ÉTAPE 1 : Identité ─── */}
+        {/* ÉTAPE 1 — Identité */}
         {step === 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start animate-scaleIn">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
             <div className="bg-white rounded-[28px] p-8">
               <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Identité du projet</h2>
               <p className="text-sm text-[#9E9A97] mb-8">
                 Donnez un nom à votre brand book et précisez le contexte.
               </p>
 
-              <div className="flex flex-col gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className={labelClass}>Nom du projet</label>
                   <input
@@ -437,7 +459,6 @@ const BrandWizardPage = () => {
                     className={inputClass}
                   />
                 </div>
-
                 <div>
                   <label className={labelClass}>Nom du client</label>
                   <input
@@ -448,44 +469,44 @@ const BrandWizardPage = () => {
                     className={inputClass}
                   />
                 </div>
+              </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelClass}>Secteur d'activité</label>
-                    <select
-                      value={sector}
-                      onChange={(e) => setSector(e.target.value)}
-                      className={`${inputClass} appearance-none cursor-pointer`}
-                    >
-                      <option value="">Sélectionner...</option>
-                      {sectors.map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className={labelClass}>Pays</label>
-                    <select
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      className={`${inputClass} appearance-none cursor-pointer`}
-                    >
-                      <option value="">Sélectionner...</option>
-                      {countries.map((c) => (
-                        <option key={c.value} value={c.value}>{c.label}</option>
-                      ))}
-                    </select>
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                <div>
+                  <label className={labelClass}>Secteur d'activité</label>
+                  <select
+                    value={sector}
+                    onChange={(e) => setSector(e.target.value)}
+                    className={`${inputClass} appearance-none cursor-pointer`}
+                  >
+                    <option value="">Sélectionner...</option>
+                    {sectors.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
                 </div>
+                <div>
+                  <label className={labelClass}>Pays</label>
+                  <select
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    className={`${inputClass} appearance-none cursor-pointer`}
+                  >
+                    <option value="">Sélectionner...</option>
+                    {countries.map((c) => (
+                      <option key={c.value} value={c.value}>{c.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
 
-                <div className="bg-[rgba(255,102,0,0.06)] rounded-2xl p-4 flex gap-3 items-start mt-2">
-                  <Lightbulb className="h-[18px] w-[18px] text-[#FF6600] mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-xs font-semibold text-[#FF6600] mb-0.5">Conseil</p>
-                    <p className="text-xs text-[#6B6967] leading-relaxed">
-                      Les clients peuvent être invités plus tard. Assurez-vous que le nom du projet est unique dans votre portfolio.
-                    </p>
-                  </div>
+              <div className="bg-[rgba(255,102,0,0.06)] rounded-2xl p-4 flex gap-3 items-start mt-4">
+                <Lightbulb className="h-[18px] w-[18px] text-[#FF6600] mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-xs font-semibold text-[#FF6600] uppercase mb-0.5">Conseil</p>
+                  <p className="text-xs text-[#6B6967] leading-relaxed">
+                    Les clients peuvent être invités plus tard. Assurez-vous que le nom est unique dans votre portfolio.
+                  </p>
                 </div>
               </div>
             </div>
@@ -494,9 +515,9 @@ const BrandWizardPage = () => {
           </div>
         )}
 
-        {/* ─── ÉTAPE 2 : Template ─── */}
+        {/* ÉTAPE 2 — Template */}
         {step === 1 && (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start animate-scaleIn">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
             <div className="bg-white rounded-[28px] p-8">
               <h2 className="text-xl font-bold text-[#1A1A18] mb-1">
                 Choisissez votre point de départ
@@ -505,7 +526,7 @@ const BrandWizardPage = () => {
                 Le template définit les chapitres initiaux. Vous pourrez en ajouter ou supprimer après création.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
                 {templates.map((t) => {
                   const selected = selectedTemplate === t.id;
                   return (
@@ -521,8 +542,8 @@ const BrandWizardPage = () => {
                           : "border-transparent hover:border-[rgba(255,102,0,0.2)]"
                       }`}
                     >
-                      <div className="flex justify-between items-start mb-3 gap-2">
-                        <h3 className="text-sm font-semibold text-[#1A1A18] flex items-center gap-2">
+                      <div className="flex justify-between items-start mb-2 gap-2">
+                        <h3 className="text-sm font-bold text-[#1A1A18] flex items-center gap-2">
                           {t.name}
                           {t.pro && (
                             <span className="inline-flex items-center gap-0.5 rounded-full bg-[#1A1A18] px-2 py-0.5 text-[9px] font-bold text-white">
@@ -530,18 +551,17 @@ const BrandWizardPage = () => {
                             </span>
                           )}
                         </h3>
-                        <span className="bg-white rounded-full text-[10px] text-[#9E9A97] px-2 py-0.5 shrink-0">
-                          {t.chapters.length} ch.
-                        </span>
+                        {t.badge && (
+                          <span
+                            className="rounded-full text-[10px] px-2 py-0.5 shrink-0 font-medium"
+                            style={{ backgroundColor: t.badge.bg, color: t.badge.text }}
+                          >
+                            {t.badge.label}
+                          </span>
+                        )}
                       </div>
 
-                      {t.badge && (
-                        <span className="inline-block bg-[rgba(255,102,0,0.1)] text-[#FF6600] rounded-full text-[10px] px-2 py-0.5 mb-2">
-                          {t.badge}
-                        </span>
-                      )}
-
-                      <p className="text-xs text-[#9E9A97] leading-relaxed mb-4">{t.desc}</p>
+                      <p className="text-xs text-[#9E9A97] leading-relaxed mb-3">{t.desc}</p>
 
                       <div className="flex flex-wrap gap-1">
                         {t.chapters.slice(0, 3).map((c) => (
@@ -568,13 +588,13 @@ const BrandWizardPage = () => {
           </div>
         )}
 
-        {/* ─── ÉTAPE 3 : Membres ─── */}
+        {/* ÉTAPE 3 — Membres */}
         {step === 2 && (
-          <div className="max-w-xl mx-auto animate-scaleIn">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
             <div className="bg-white rounded-[28px] p-8">
               <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Invitez votre équipe</h2>
               <p className="text-sm text-[#9E9A97] mb-8">
-                Optionnel — vous pouvez inviter des membres après la création.
+                Optionnel · vous pouvez inviter après la création.
               </p>
 
               <div className="flex gap-3">
@@ -589,7 +609,7 @@ const BrandWizardPage = () => {
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value)}
-                  className={`${inputClass} w-36 appearance-none cursor-pointer`}
+                  className={`${inputClass} w-28 appearance-none cursor-pointer`}
                 >
                   <option value="editor">Éditeur</option>
                   <option value="viewer">Viewer</option>
@@ -631,16 +651,18 @@ const BrandWizardPage = () => {
                 Passer cette étape →
               </button>
             </div>
+
+            <PreviewCard />
           </div>
         )}
 
-        {/* ─── ÉTAPE 4 : Révision ─── */}
+        {/* ÉTAPE 4 — Révision */}
         {step === 3 && (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start animate-scaleIn">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
             <div className="bg-white rounded-[28px] p-8">
               <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Prêt à créer ?</h2>
               <p className="text-sm text-[#9E9A97] mb-8">
-                Vérifiez les informations avant de lancer la création.
+                Vérifiez avant de lancer la création.
               </p>
 
               <div className="flex flex-col">
@@ -649,23 +671,25 @@ const BrandWizardPage = () => {
                   { label: "Client", value: client || "—", editStep: 0 },
                   { label: "Secteur", value: sector || "—", editStep: 0 },
                   { label: "Pays", value: countries.find((c) => c.value === country)?.label || "—", editStep: 0 },
-                  { label: "Template", value: template.name, editStep: 1 },
-                  { label: "Chapitres", value: `${template.chapters.length} chapitres`, editStep: 1 },
+                  { label: "Template", value: template?.name || "—", editStep: 1 },
+                  { label: "Chapitres", value: template ? `${template.chapters.length} chapitres` : "—", editStep: 1 },
                   {
-                    label: "Membres",
+                    label: "Membres invités",
                     value: members.length > 0 ? `${members.length} invités` : "Aucun pour l'instant",
                     editStep: 2,
                   },
                 ].map((row) => (
                   <div
                     key={row.label}
-                    className="flex justify-between items-center py-3 border-b border-[rgba(0,0,0,0.06)] last:border-0"
+                    className="flex justify-between items-center py-3 border-b border-[rgba(0,0,0,0.06)] last:border-0 gap-3"
                   >
-                    <span className="text-xs text-[#9E9A97] uppercase tracking-wide">
+                    <span className="text-[10px] uppercase tracking-wide text-[#9E9A97]">
                       {row.label}
                     </span>
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-medium text-[#1A1A18]">{row.value}</span>
+                      <span className="text-sm font-medium text-[#1A1A18] text-right">
+                        {row.value}
+                      </span>
                       <button
                         onClick={() => setStep(row.editStep)}
                         className="text-xs text-[#FF6600] hover:underline"
@@ -683,8 +707,8 @@ const BrandWizardPage = () => {
         )}
       </main>
 
-      {/* Barre de navigation bas (sticky) */}
-      <div className="sticky bottom-0 bg-[#EDEDEC]/80 backdrop-blur-sm py-5 border-t border-[rgba(0,0,0,0.06)]">
+      {/* Barre sticky bas */}
+      <div className="fixed bottom-0 left-0 right-0 bg-[rgba(237,237,236,0.9)] backdrop-blur-sm border-t border-[rgba(0,0,0,0.06)] py-4 z-40">
         <div className="max-w-5xl mx-auto px-8 flex justify-between items-center">
           {step === 0 ? (
             <button
@@ -719,8 +743,8 @@ const BrandWizardPage = () => {
           ) : (
             <button
               onClick={handleCreate}
-              disabled={creating}
-              className="bg-[#FF6600] text-white rounded-full px-8 py-2.5 text-sm font-semibold hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center gap-2"
+              disabled={creating || !template}
+              className="bg-[#1A1A18] text-white rounded-full px-8 py-3 text-sm font-bold hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center gap-2"
             >
               {creating ? (
                 <>
