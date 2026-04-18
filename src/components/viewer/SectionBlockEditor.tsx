@@ -509,6 +509,14 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   );
 }
 
+function ToolBtn({ onClick, title, children }: { onClick: () => void; title: string; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} title={title} className="p-1 rounded hover:bg-muted-foreground/20 transition-colors">
+      {children}
+    </button>
+  );
+}
+
 // ═══════════════════════════════════════════════════════════════
 // HEADING BLOCK
 // ═══════════════════════════════════════════════════════════════
