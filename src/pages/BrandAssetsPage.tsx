@@ -171,57 +171,55 @@ const BrandAssetsPage = () => {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden">
+    <div className="flex h-screen flex-col bg-[#EDEDEC] overflow-hidden">
       {/* Header */}
-      <header className="sticky top-0 z-[100] flex h-[52px] items-center justify-between border-b border-border bg-card px-4">
+      <header className="sticky top-0 z-[100] flex h-[56px] items-center justify-between bg-[#EDEDEC] px-4">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" /> Retour
           </button>
-          <div className="h-4 w-px bg-border" />
-          <span className="text-[16px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
-            brand<span className="text-primary">id</span>
-          </span>
-          <span className="text-[13px] font-medium text-foreground">{bb.name}</span>
-          <span className="text-[12px] text-muted-foreground">· Assets</span>
+          <span className="text-[rgba(0,0,0,0.15)]">|</span>
+          <span className="text-sm font-bold text-[#1A1A18]" style={{ letterSpacing: "-0.01em" }}>brandid</span>
+          <span className="text-sm text-[#9E9A97]">·</span>
+          <span className="text-sm font-medium text-[#1A1A18]">{bb.name}</span>
+          <span className="text-sm text-[#9E9A97]">· Assets</span>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => toast.info("Export ZIP en cours…")} className="h-7 gap-1 text-[11px]">
-            <Download className="h-3 w-3" /> Export ZIP
+          <Button variant="ghost" size="sm" onClick={() => toast.info("Export ZIP en cours…")} className="gap-1 text-sm text-[#6B6967]">
+            <Download className="h-3.5 w-3.5" /> Export ZIP
           </Button>
-          <Button variant="outline" size="sm" onClick={() => navigate(`/brand/${slug}/cdn-links`)} className="h-7 gap-1 text-[11px]">
-            <Link2 className="h-3 w-3" /> Live Links
+          <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/cdn-links`)} className="gap-1 text-sm text-[#6B6967]">
+            <Link2 className="h-3.5 w-3.5" /> Live Links
           </Button>
-          <Button variant="outline" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="h-7 gap-1 text-[11px]">
-            <BarChart3 className="h-3 w-3" /> Analytics
+          <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
+            <BarChart3 className="h-3.5 w-3.5" /> Analytics
           </Button>
         </div>
       </header>
 
       <main className="flex-1 overflow-y-auto px-6 py-6 max-w-5xl mx-auto w-full">
         {/* Brand Header Card */}
-        <div className="rounded-xl border border-border bg-card overflow-hidden mb-6 animate-slideUp">
-          <div className="h-1" style={{ backgroundColor: bb.primary_color }} />
-          <div className="flex items-center justify-between p-4">
+        <div className="rounded-2xl bg-white p-5 mb-4 animate-slideUp">
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl text-[16px] font-bold text-white" style={{ backgroundColor: bb.primary_color }}>
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl text-base font-bold text-white" style={{ backgroundColor: bb.primary_color }}>
                 {bb.name.charAt(0)}
               </div>
               <div>
-                <p className="text-[14px] font-semibold text-foreground">{bb.name}</p>
-                <div className="flex gap-1.5">
-                  {bb.sector && <span className="text-[10px] rounded-full bg-secondary px-2 py-0.5 text-muted-foreground">{bb.sector}</span>}
-                  {bb.country && <span className="text-[10px] rounded-full bg-secondary px-2 py-0.5 text-muted-foreground">{bb.country}</span>}
+                <p className="text-sm font-semibold text-[#1A1A18]">{bb.name}</p>
+                <div className="flex gap-1.5 mt-0.5">
+                  {bb.sector && <span className="text-[10px] rounded-full bg-[#F5F4F2] px-2 py-0.5 text-[#6B6967]">{bb.sector}</span>}
+                  {bb.country && <span className="text-[10px] rounded-full bg-[#F5F4F2] px-2 py-0.5 text-[#6B6967]">{bb.country}</span>}
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right">
-                <p className={`text-[28px] font-bold ${scoreColor}`} style={{ letterSpacing: "-0.02em" }}>{bb.score}%</p>
-                <p className="text-[10px] text-muted-foreground">Brand Score</p>
+                <p className="text-2xl font-bold text-[#FF6600]" style={{ letterSpacing: "-0.02em" }}>{bb.score}%</p>
+                <p className="text-xs text-[#9E9A97]">Brand Score</p>
               </div>
-              <Button variant="outline" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="h-7 gap-1 text-[11px]">
-                <TrendingUp className="h-3 w-3" /> Analytics
+              <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
+                <TrendingUp className="h-3.5 w-3.5" /> Analytics
               </Button>
             </div>
           </div>
@@ -231,31 +229,31 @@ const BrandAssetsPage = () => {
         <div
           {...getRootProps()}
           className={cn(
-            "rounded-xl border-2 border-dashed p-5 mb-6 text-center cursor-pointer transition-all duration-150",
+            "rounded-2xl border-2 border-dashed p-12 mb-4 text-center cursor-pointer transition-all",
             isDragActive
-              ? "border-primary bg-accent"
-              : "border-border bg-card hover:border-primary/30"
+              ? "border-[rgba(255,102,0,0.3)] bg-white"
+              : "border-[rgba(0,0,0,0.12)] bg-transparent hover:bg-white hover:border-[rgba(255,102,0,0.3)]"
           )}
         >
           <input {...getInputProps()} />
-          <Upload className={cn("h-8 w-8 mx-auto mb-2", isDragActive ? "text-primary" : "text-muted-foreground/40")} />
-          <p className="text-[13px] font-medium text-foreground mb-1">
+          <Upload className={cn("h-8 w-8 mx-auto mb-2", isDragActive ? "text-[#FF6600]" : "text-[#9E9A97]")} />
+          <p className="text-sm font-medium text-[#6B6967] mb-1">
             {isDragActive ? "Déposez les fichiers ici" : "Glisser-déposer ou cliquer pour uploader"}
           </p>
-          <p className="text-[11px] text-muted-foreground">PNG, JPG, SVG, PDF — Max 20 MB</p>
+          <p className="text-xs text-[#9E9A97]">PNG, JPG, SVG, PDF — Max 20 MB</p>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1.5 mb-5">
+        <div className="flex gap-2 mb-5 flex-wrap">
           {tabs.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={cn(
-                "rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors",
+                "rounded-full px-4 py-2 text-sm font-medium transition-colors",
                 activeTab === tab
-                  ? "bg-foreground text-background"
-                  : "bg-secondary text-muted-foreground hover:text-foreground"
+                  ? "bg-[#1A1A18] text-white"
+                  : "bg-white text-[#6B6967] hover:text-[#1A1A18]"
               )}
             >
               {tab} ({counts[tab]})
