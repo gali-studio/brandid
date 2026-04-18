@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import AuthLayout from "@/components/auth/AuthLayout";
+import { getAuthError } from "@/lib/auth-errors";
 
 const inputClass =
   "w-full rounded-[14px] bg-surface-container-low px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors";
@@ -40,8 +41,8 @@ const ResetPasswordPage = () => {
       toast.error("Veuillez entrer un mot de passe");
       return;
     }
-    if (password.length < 6) {
-      toast.error("Le mot de passe doit contenir au moins 6 caractères");
+    if (password.length < 8) {
+      toast.error("Minimum 8 caractères");
       return;
     }
     if (password !== confirmPassword) {
@@ -54,7 +55,7 @@ const ResetPasswordPage = () => {
     setLoading(false);
 
     if (error) {
-      toast.error(error.message);
+      toast.error(getAuthError(error));
     } else {
       toast.success("Mot de passe mis à jour avec succès !");
       navigate("/dashboard");
