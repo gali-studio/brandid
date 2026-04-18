@@ -47,19 +47,21 @@ const FeaturesPage = () => {
       </section>
 
       {/* Bento Grid */}
-      <div className="max-w-7xl mx-auto px-8 pb-32">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {features.map((f) => (
-            <div key={f.title} className="group bg-surface-container-low rounded-xl p-8 hover:bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] transition-all duration-300">
-              <div className="w-12 h-12 rounded-xl bg-surface-container-highest mb-6 flex items-center justify-center text-2xl group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
-                {f.icon}
+      <section className="titan-container mt-6">
+        <div className="titan-card">
+          <h2 className="titan-h2 mb-2">Fonctionnalités</h2>
+          <p className="titan-lead mb-8 max-w-xl">Tout ce qu'il faut pour livrer un brand book pro.</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {features.map((f) => (
+              <div key={f.title} className="titan-card-inner">
+                <div className="text-2xl mb-3">{f.icon}</div>
+                <h3 className="text-sm font-semibold text-[#1A1A18] mb-2">{f.title}</h3>
+                <p className="text-xs text-[#6B6967] leading-relaxed">{f.desc}</p>
               </div>
-              <h3 className="text-lg font-bold text-foreground mb-2">{f.title}</h3>
-              <p className="text-sm text-foreground/60 leading-[1.6]">{f.desc}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Blocks editor section */}
       <section className="py-32 max-w-7xl mx-auto px-8">
