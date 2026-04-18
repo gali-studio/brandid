@@ -112,12 +112,12 @@ const DashboardPage = () => {
                 return (
                   <Button
                     onClick={() => (blocked ? setUpgradeOpen(true) : navigate("/brand/new"))}
-                    className="h-9 gap-1.5 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-foreground hover:bg-[#E55A00] flex-1 sm:flex-initial btn-press"
+                    className="gap-1.5 px-5 flex-1 sm:flex-initial"
                   >
                     {blocked ? <Lock className="h-3.5 w-3.5" /> : <Plus className="h-4 w-4" />}
                     {t("new_brand")}
                     {blocked && (
-                      <span className="ml-1 inline-flex items-center rounded-full bg-on-primary/20 px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                      <span className="ml-1 inline-flex items-center rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] font-bold uppercase">
                         Pro
                       </span>
                     )}
