@@ -298,7 +298,7 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
       {canEdit && (
         <button
           onClick={() => addToken(tab)}
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg ring-2 ring-dashed ring-muted-foreground/15 py-1.5 text-[12px] text-muted-foreground hover:ring-primary/30 hover:text-primary transition-colors"
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[rgba(0,0,0,0.12)] py-2 text-xs text-[#9E9A97] hover:text-[#1A1A18] hover:border-[rgba(0,0,0,0.24)] transition-colors"
         >
           <Plus className="h-3.5 w-3.5" /> Ajouter un token {LAYER_LABELS[tab].toLowerCase()}
         </button>
