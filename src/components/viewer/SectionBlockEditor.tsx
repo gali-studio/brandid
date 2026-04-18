@@ -6,7 +6,7 @@ import {
   Code, Palette, Minus, GripVertical, X, Copy, Check,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
   Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks,
-  Component, LayoutGrid, Shapes
+  Component, LayoutGrid, Shapes, Box
 } from "lucide-react";
 import TokenBlock from "@/components/blocks/TokenBlock";
 import ColorBlockPro from "@/components/blocks/ColorBlockPro";
@@ -14,6 +14,7 @@ import DoDontBlock from "@/components/blocks/DoDontBlock";
 import ComponentCardBlock from "@/components/blocks/ComponentCardBlock";
 import PatternCardBlock from "@/components/blocks/PatternCardBlock";
 import IconLibraryBlock from "@/components/blocks/IconLibraryBlock";
+import ElevationBlock from "@/components/blocks/ElevationBlock";
 
 // ─── Types ────────────────────────────────────────────────────
 interface Block {
@@ -45,6 +46,7 @@ const BLOCK_TYPES = [
   { type: "component_card", label: "Composant", icon: <Component className="h-4 w-4" /> },
   { type: "pattern_card", label: "Pattern", icon: <LayoutGrid className="h-4 w-4" /> },
   { type: "icon_library", label: "Icônes", icon: <Shapes className="h-4 w-4" /> },
+  { type: "elevation", label: "Élévation", icon: <Box className="h-4 w-4" /> },
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
@@ -394,6 +396,15 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
         <IconLibraryBlock
           blockId={block.id}
           brandBookId={brandBookId}
+          content={block.content || {}}
+          canEdit={canEdit}
+          onChange={(next) => onSave(block.id, next)}
+        />
+      );
+    case "elevation":
+      return (
+        <ElevationBlock
+          blockId={block.id}
           content={block.content || {}}
           canEdit={canEdit}
           onChange={(next) => onSave(block.id, next)}
