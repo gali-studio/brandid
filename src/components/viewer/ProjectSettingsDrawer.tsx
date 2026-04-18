@@ -378,6 +378,19 @@ const ProjectSettingsDrawer = ({
 
           <div className="mx-4 h-px bg-[rgba(0,0,0,0.06)]" />
 
+          {/* SECTION 2.5 — Tags / mots-clés */}
+          <section className="px-4 py-4">
+            <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.1em] text-[#9E9A97]">
+              Mots-clés
+            </p>
+            <TagInput brandBookId={brandBookId} initialTags={initialTags} />
+            <p className="mt-2 text-xs text-[#9E9A97]">
+              Utilisés pour organiser et retrouver vos projets
+            </p>
+          </section>
+
+          <div className="mx-4 h-px bg-[rgba(0,0,0,0.06)]" />
+
           {/* SECTION 3 — Publish */}
           <section className="px-4 py-4">
             <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.1em] text-[#9E9A97]">
