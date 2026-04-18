@@ -41,7 +41,7 @@ const Footer = () => (
           Instagram
         </a>
         <a
-          href="mailto:hello@brandid.online"
+          href="mailto:studio@brandid.online"
           className="hover:text-[#1A1A18] transition-colors"
         >
           Contact
