@@ -63,6 +63,10 @@ const BrandSettingsPage = () => {
   const [confirmName, setConfirmName] = useState("");
   const [deleting, setDeleting] = useState(false);
 
+  // Changelog
+  const [changelog, setChangelog] = useState<ChangelogEntry[]>([]);
+  const [loadingChangelog, setLoadingChangelog] = useState(false);
+
   // Stats
   const [stats, setStats] = useState<{ count: number; lastVisit: string | null }>({ count: 0, lastVisit: null });
 
@@ -178,9 +182,31 @@ const BrandSettingsPage = () => {
     fetchAll();
   };
 
+  const fetchChangelog = useCallback(async () => {
+    if (!brandBook) return;
+    setLoadingChangelog(true);
+    const { data } = await (supabase.from as any)("brand_book_changelog")
+      .select("id, action, entity_type, entity_label, user_name, metadata, created_at")
+      .eq("brand_book_id", brandBook.id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    setChangelog((data as ChangelogEntry[]) || []);
+    setLoadingChangelog(false);
+  }, [brandBook]);
+
+  useEffect(() => {
+    if (tab === "changelog") fetchChangelog();
+  }, [tab, fetchChangelog]);
+
   const handleArchive = async () => {
     if (!brandBook) return;
     await supabase.from("brand_books").update({ status: "archived" }).eq("id", brandBook.id);
+    await logChange({
+      brand_book_id: brandBook.id,
+      action: "status_changed",
+      entity_label: brandBook.name,
+      metadata: { from: brandBook.status, to: "archived" },
+    });
     toast.success("Brand book archivé");
     navigate("/dashboard");
   };
@@ -188,6 +214,12 @@ const BrandSettingsPage = () => {
   const handleDelete = async () => {
     if (!brandBook || confirmName !== brandBook.name) return;
     setDeleting(true);
+    // Log BEFORE delete (FK won't cascade since changelog has no FK)
+    await logChange({
+      brand_book_id: brandBook.id,
+      action: "delete",
+      entity_label: brandBook.name,
+    });
     const { error } = await supabase.from("brand_books").delete().eq("id", brandBook.id);
     if (error) {
       toast.error(error.message);
