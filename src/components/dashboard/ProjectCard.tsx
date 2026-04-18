@@ -36,7 +36,7 @@ const ProjectCard = forwardRef<HTMLAnchorElement, ProjectCardProps>(({ project, 
 
   return (
     <Link ref={ref} to={`/brand/${project.slug}`} className="block group">
-      <div className="relative rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] overflow-hidden card-hover animate-slideUp">
+      <div className="relative rounded-[24px] bg-white overflow-hidden card-hover animate-slideUp transition-colors hover:bg-[#FAFAF9]">
         {/* Color band */}
         <div className="h-[3px]" style={{ backgroundColor: project.primary_color }} />
 

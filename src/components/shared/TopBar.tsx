@@ -106,8 +106,8 @@ function timeAgo(date: string) {
 
   return (
     <>
-      <header className="sticky top-0 z-[100] h-[52px] bg-surface/80 backdrop-blur-[24px]">
-        <div className="flex h-full items-center justify-between px-3 md:px-4">
+      <header className="sticky top-0 z-[100] h-[56px] bg-background">
+        <div className="flex h-full items-center justify-between px-4 md:px-6">
           {/* Left */}
           <div className="flex items-center gap-2">
             {/* Mobile hamburger */}
@@ -213,7 +213,7 @@ function timeAgo(date: string) {
             {/* New project — hide label on mobile */}
             <Button
               onClick={() => navigate("/brand/new")}
-              className="h-8 gap-1.5 rounded-[14px] bg-gradient-to-br from-primary to-primary-container px-2.5 md:px-3 text-[13px] font-semibold text-on-primary hover:opacity-90 active:scale-95"
+              className="h-8 gap-1.5 rounded-full bg-primary px-3 md:px-4 text-[13px] font-semibold text-primary-foreground hover:bg-[#E55A00] active:scale-95"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t("new_project")}</span>

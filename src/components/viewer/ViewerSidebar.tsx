@@ -42,11 +42,11 @@ const ViewerSidebar = ({
 
   return (
     <aside className={cn(
-      "flex flex-col bg-surface-container-low/70 backdrop-blur-[24px] overflow-y-auto",
-      variant === "desktop" ? "hidden md:flex w-[240px] shrink-0" : "flex w-full h-full"
+      "flex flex-col bg-white overflow-y-auto",
+      variant === "desktop" ? "hidden md:flex w-[260px] shrink-0 m-3 rounded-[24px] max-h-[calc(100vh-80px)]" : "flex w-full h-full"
     )}>
       {/* Header */}
-      <div className="p-4 bg-surface-container">
+      <div className="p-4 bg-[#F5F4F2] rounded-t-[24px]">
         <div className="flex items-center gap-2.5">
           <div
             className="flex h-9 w-9 items-center justify-center rounded-[14px] text-[13px] font-bold text-white shrink-0"
@@ -115,7 +115,7 @@ const ViewerSidebar = ({
       </nav>
 
       {/* Footer */}
-      <div className="p-3 bg-surface-container space-y-1.5">
+      <div className="p-3 bg-[#F5F4F2] rounded-b-[24px] space-y-1.5">
         <button
           onClick={() => navigate(`/brand/${slug}/assets`)}
           className="flex w-full items-center gap-2 rounded-[14px] px-2.5 py-2 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:bg-surface-container-high transition-colors"

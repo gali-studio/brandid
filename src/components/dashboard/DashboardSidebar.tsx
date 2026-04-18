@@ -54,9 +54,9 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
     : "Starter";
 
   return (
-    <aside className="hidden md:flex w-[240px] shrink-0 flex-col bg-surface-container-low/70 backdrop-blur-[24px] overflow-y-auto">
-      {/* Nav */}
-      <div className="p-2 space-y-0.5">
+    <aside className="hidden md:flex w-[240px] shrink-0 flex-col bg-background overflow-y-auto p-3">
+      {/* Nav — pill items on transparent bg */}
+      <div className="p-1 space-y-1">
         {navItems.map((item) => {
           const active = location.pathname === item.href || location.pathname.startsWith(item.href + "/");
           return (
@@ -64,10 +64,10 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
               key={item.href}
               onClick={() => navigate(item.href)}
               className={cn(
-                "relative flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-[13px] font-medium transition-colors",
+                "flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors",
                 active
-                  ? "bg-surface-container-highest text-foreground before:absolute before:left-0 before:w-1 before:h-6 before:bg-primary-container before:rounded-r-full"
-                  : "text-muted-foreground hover:bg-surface-container-high hover:text-foreground"
+                  ? "bg-black/[0.05] text-foreground"
+                  : "text-[#6B6967] hover:bg-black/[0.03] hover:text-foreground"
               )}
             >
               <item.icon className="h-4 w-4" />
@@ -109,8 +109,8 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
       {/* Spacer */}
       <div className="flex-1" />
 
-      {/* Plan card */}
-      <div className="m-3 rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3">
+      {/* Plan card — floating white card */}
+      <div className="m-1 rounded-[20px] bg-white p-4">
         <div className="flex items-center gap-1.5 mb-2">
           <span className="text-[11px] font-semibold text-foreground">
             {tSettings("plan_label")} {planName}
@@ -128,7 +128,7 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
         {(!subscription || subscription.plan === "starter") && (
           <Button
             onClick={onUpgrade}
-            className="w-full h-7 gap-1 rounded-[14px] bg-foreground text-[11px] font-semibold text-background hover:bg-foreground/90"
+            className="w-full h-8 gap-1 rounded-full bg-foreground text-[11px] font-semibold text-background hover:opacity-85"
           >
             <Sparkles className="h-3 w-3" />
             {tSettings("upgrade_pro")}
