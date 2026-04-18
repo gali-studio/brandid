@@ -45,7 +45,7 @@ const Index = () => {
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => navigate("/register")}
-                className="inline-flex items-center gap-1.5 bg-[#FF6600] text-white rounded-full px-6 py-2.5 text-sm font-semibold hover:bg-[#E55A00] active:scale-[0.97] transition-all"
+                className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] rounded-full px-6 py-2.5 text-sm font-semibold hover:from-[#F04B14] hover:to-[#FF9933] active:scale-[0.97] transition-all"
               >
                 Commencer gratuitement
                 <ArrowRight className="w-4 h-4" />
@@ -213,7 +213,7 @@ const Index = () => {
           <div className="flex flex-wrap items-center gap-4 mt-8">
             <button
               onClick={() => navigate("/register")}
-              className="inline-flex items-center gap-1.5 bg-[#FF6600] text-white rounded-full px-6 py-2.5 text-sm font-semibold hover:bg-[#E55A00] active:scale-[0.97] transition-all"
+              className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] rounded-full px-6 py-2.5 text-sm font-semibold hover:from-[#F04B14] hover:to-[#FF9933] active:scale-[0.97] transition-all"
             >
               Commencer gratuitement
             </button>
@@ -316,7 +316,7 @@ const Index = () => {
 
             <button
               onClick={() => navigate("/pricing")}
-              className="mt-auto w-full inline-flex items-center justify-center gap-1.5 bg-[#FF6600] text-white rounded-full px-6 py-2.5 text-sm font-semibold hover:bg-[#E55A00] active:scale-[0.97] transition-all"
+              className="mt-auto w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] rounded-full px-6 py-2.5 text-sm font-semibold hover:from-[#F04B14] hover:to-[#FF9933] active:scale-[0.97] transition-all"
             >
               Passer au Pro
               <ArrowRight className="w-4 h-4" />

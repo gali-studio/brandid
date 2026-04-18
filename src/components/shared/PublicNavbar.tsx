@@ -59,7 +59,7 @@ const PublicNavbar = () => {
           </Link>
           <Link
             to="/register"
-            className="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-[#FF6600] rounded-full hover:bg-[#E55A00] active:scale-[0.97] transition-all"
+            className="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-[#FF6600] rounded-full hover:from-[#F04B14] hover:to-[#FF9933] active:scale-[0.97] transition-all"
           >
             Commencer
           </Link>
