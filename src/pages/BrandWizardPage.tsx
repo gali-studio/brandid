@@ -1,57 +1,87 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, ArrowRight, Check, X, Sparkles, Lightbulb, Mail } from "lucide-react";
+import { ArrowLeft, Check, X, Lightbulb, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 
-const stepLabels = ["Info", "Template", "Members", "Review"];
+const stepLabels = ["Identité", "Template", "Membres", "Révision"];
 
 const countries = [
+  { value: "CI", label: "Côte d'Ivoire" },
+  { value: "SN", label: "Sénégal" },
+  { value: "ML", label: "Mali" },
+  { value: "CM", label: "Cameroun" },
+  { value: "GH", label: "Ghana" },
+  { value: "MA", label: "Maroc" },
+  { value: "TN", label: "Tunisie" },
   { value: "FR", label: "France" },
   { value: "BE", label: "Belgique" },
-  { value: "CH", label: "Suisse" },
-  { value: "CA", label: "Canada" },
-  { value: "LU", label: "Luxembourg" },
-  { value: "US", label: "United States" },
-  { value: "GB", label: "United Kingdom" },
-  { value: "DE", label: "Germany" },
-  { value: "ES", label: "Spain" },
-  { value: "IT", label: "Italy" },
-  { value: "NL", label: "Netherlands" },
-  { value: "PT", label: "Portugal" },
-  { value: "JP", label: "Japan" },
+  { value: "OTHER", label: "Autre" },
 ];
 
 const sectors = [
-  "Technology", "Fashion", "Automotive", "Food & Beverage",
-  "Finance", "Santé", "Éducation", "Retail", "Agroalimentaire", "Immobilier", "Média",
+  "Design & Créatif",
+  "Restauration",
+  "Retail",
+  "Tech",
+  "Santé",
+  "Éducation",
+  "Mode",
+  "Finance",
+  "Autre",
+];
+
+// Couleurs de chapitres (préservées)
+const CHAPTER_COLORS = [
+  "#FF6600", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
+  "#EF4444", "#3B82F6", "#EC4899", "#84CC16", "#E8A838",
+  "#14B8A6", "#F97316", "#A855F7", "#22C55E", "#0EA5E9",
+  "#FB7185", "#6366F1",
 ];
 
 interface Template {
   id: string;
   name: string;
   desc: string;
-  color: string;
+  badge?: string;
   pro: boolean;
   chapters: string[];
 }
 
 const templates: Template[] = [
-  { id: "complete", name: "Complet", desc: "Charte complète 12 chapitres", color: "#FF6600", pro: false, chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page", "Papeterie", "Digital", "Réseaux sociaux", "Ton de voix", "Applications"] },
-  { id: "design-system", name: "Design System", desc: "17 chapitres · façon Atlassian", color: "#8B5CF6", pro: false, chapters: [
-    "Identité de marque", "Logo", "Design Tokens", "Couleurs", "Typographie",
-    "Espacement", "Grille & Layout", "Iconographie", "Illustrations",
-    "Élévation & Ombres", "Bordures & Radius", "Composants", "Patterns",
-    "Motion & Animation", "Ton de voix", "Accessibilité", "Applications",
-  ] },
-  { id: "visual", name: "Visuel", desc: "Focus identité visuelle", color: "#3B82F6", pro: false, chapters: ["Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page"] },
-  { id: "minimal", name: "Minimal", desc: "Essentiel en 4 chapitres", color: "#10B981", pro: false, chapters: ["Logo", "Couleurs", "Typographie", "Ton de voix"] },
-  { id: "motion", name: "Motion", desc: "Animation & mouvement", color: "#8B5CF6", pro: true, chapters: ["Logo animé", "Transitions", "Micro-interactions", "Guidelines vidéo", "Sound design"] },
-  { id: "retail", name: "Retail", desc: "Packaging & point de vente", color: "#EC4899", pro: true, chapters: ["Packaging", "PLV", "Signalétique", "Merchandising", "Uniformes"] },
-  { id: "bespoke", name: "Bespoke", desc: "Sur mesure haut de gamme", color: "#E8A838", pro: true, chapters: ["Stratégie", "Identité", "Univers visuel", "Expérience", "Guidelines complètes"] },
+  {
+    id: "complete",
+    name: "Complet",
+    desc: "Charte complète couvrant tous les aspects de votre identité.",
+    badge: "Recommandé",
+    pro: false,
+    chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page", "Papeterie", "Digital", "Réseaux sociaux", "Ton de voix", "Applications"],
+  },
+  {
+    id: "essential",
+    name: "Essentiel",
+    desc: "Les fondamentaux d'une marque cohérente en 8 chapitres.",
+    badge: "Populaire",
+    pro: false,
+    chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Mise en page", "Ton de voix", "Applications"],
+  },
+  {
+    id: "minimal",
+    name: "Minimal",
+    desc: "L'essentiel pour démarrer rapidement, sans superflu.",
+    pro: false,
+    chapters: ["Logo", "Couleurs", "Typographie", "Ton de voix"],
+  },
+  {
+    id: "startup",
+    name: "Startup",
+    desc: "Pensé pour les jeunes marques agiles et évolutives.",
+    badge: "Agile",
+    pro: false,
+    chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Digital"],
+  },
 ];
 
 interface InvitedMember {
@@ -59,43 +89,37 @@ interface InvitedMember {
   role: string;
 }
 
-const quickAddMembers = [
-  { name: "Sarah Chen", role: "Art Director", initials: "SC" },
-  { name: "Marcus V.", role: "Copywriter", initials: "MV" },
-  { name: "Julian D.", role: "Strategist", initials: "JD" },
-  { name: "Elena R.", role: "Client Lead", initials: "ER" },
-];
-
 const BrandWizardPage = () => {
   const navigate = useNavigate();
-  const { workspace, loading: userLoading, user } = useUser();
+  const { workspace, loading: userLoading } = useUser();
   const [step, setStep] = useState(0);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  // Step 0
+  // Étape 1
   const [name, setName] = useState("");
   const [client, setClient] = useState("");
-  const [domain, setDomain] = useState("");
   const [country, setCountry] = useState("");
   const [sector, setSector] = useState("");
-  const [color, setColor] = useState("#FF6600");
+  const [color] = useState("#FF6600");
 
-  // Step 1
+  // Étape 2
   const [selectedTemplate, setSelectedTemplate] = useState("complete");
 
-  // Step 2
+  // Étape 3
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("editor");
   const [members, setMembers] = useState<InvitedMember[]>([]);
 
   const template = templates.find((t) => t.id === selectedTemplate)!;
-  const slug = (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "projet")
-    + "-" + Math.random().toString(36).slice(2, 6);
+  const slug =
+    (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "projet") +
+    "-" +
+    Math.random().toString(36).slice(2, 6);
 
   const canNext = [
-    name.trim() !== "" && client.trim() !== "",
-    true,
+    name.trim() !== "",
+    !!selectedTemplate,
     true,
     true,
   ];
@@ -105,12 +129,16 @@ const BrandWizardPage = () => {
     if (members.some((m) => m.email === inviteEmail)) return;
     setMembers([...members, { email: inviteEmail, role: inviteRole }]);
     setInviteEmail("");
-    toast.success(`${inviteEmail} invité`);
+    toast.success(`${inviteEmail} ajouté à la liste d'invitations`);
   };
 
   const handleCreate = async () => {
     const { data: { user: currentUser } } = await supabase.auth.getUser();
-    if (!currentUser) { toast.error("Veuillez vous connecter"); navigate("/login"); return; }
+    if (!currentUser) {
+      toast.error("Veuillez vous connecter");
+      navigate("/login");
+      return;
+    }
 
     let { data: ws } = await supabase
       .from("workspaces")
@@ -170,19 +198,9 @@ const BrandWizardPage = () => {
       "Identité": [{ title: "Vision & Mission", type: "default" }, { title: "Valeurs", type: "default" }, { title: "Positionnement", type: "default" }],
       "Identité de marque": [{ title: "Vision & Mission", type: "default" }, { title: "Valeurs", type: "default" }, { title: "Positionnement", type: "default" }],
       "Logo": [{ title: "Logo principal", type: "logo" }, { title: "Versions", type: "logo" }, { title: "Zone de protection", type: "default" }, { title: "Usages interdits", type: "default" }],
-      "Design Tokens": [{ title: "Reference tokens", type: "default" }, { title: "Semantic tokens", type: "default" }, { title: "Component tokens", type: "default" }],
       "Couleurs": [{ title: "Palette principale", type: "colors" }, { title: "Couleurs secondaires", type: "colors" }, { title: "Dégradés", type: "default" }, { title: "Applications couleur", type: "default" }],
       "Typographie": [{ title: "Police primaire", type: "typography" }, { title: "Police secondaire", type: "typography" }, { title: "Hiérarchie", type: "default" }],
-      "Espacement": [{ title: "Échelle d'espacement", type: "default" }, { title: "Règles d'usage", type: "default" }],
-      "Grille & Layout": [{ title: "Grille de base", type: "default" }, { title: "Breakpoints", type: "default" }],
       "Iconographie": [{ title: "Style d'icônes", type: "default" }, { title: "Grille", type: "default" }],
-      "Illustrations": [{ title: "Style", type: "default" }, { title: "Banque", type: "default" }],
-      "Élévation & Ombres": [{ title: "Niveaux d'élévation", type: "default" }, { title: "Ombres système", type: "default" }],
-      "Bordures & Radius": [{ title: "Échelle de radius", type: "default" }, { title: "Bordures", type: "default" }],
-      "Composants": [{ title: "Boutons", type: "default" }, { title: "Inputs", type: "default" }, { title: "Cards", type: "default" }],
-      "Patterns": [{ title: "Navigation", type: "default" }, { title: "Formulaires", type: "default" }],
-      "Motion & Animation": [{ title: "Easing & durées", type: "default" }, { title: "Micro-interactions", type: "default" }],
-      "Accessibilité": [{ title: "Contraste", type: "default" }, { title: "Focus & clavier", type: "default" }],
       "Photographie": [{ title: "Direction artistique", type: "default" }, { title: "Cadrage", type: "default" }],
       "Mise en page": [{ title: "Grille de mise en page", type: "default" }, { title: "Marges", type: "default" }],
       "Papeterie": [{ title: "Carte de visite", type: "default" }, { title: "En-tête", type: "default" }],
@@ -219,7 +237,6 @@ const BrandWizardPage = () => {
       await supabase.from("sections").insert(sectionsToInsert as any);
     }
 
-    // Audit log: brand book created (best-effort)
     try {
       const { logChange } = await import("@/lib/changelog");
       await logChange({
@@ -231,20 +248,23 @@ const BrandWizardPage = () => {
       });
     } catch { /* silent */ }
 
-    toast.success(`✓ "${name}" créé avec succès — Bienvenue dans BrandId`);
+    toast.success(`✓ "${name}" créé avec succès`);
     navigate(`/brand/${(bb as any).slug}?new=true`);
   };
 
-  const inputClass = "w-full rounded-[10px] border border-border bg-background px-3.5 py-2.5 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors";
-  const labelClass = "block text-[12px] font-semibold text-foreground mb-1.5";
+  // ─── Styles partagés ───
+  const inputClass =
+    "w-full bg-[#F5F4F2] border border-[rgba(0,0,0,0.06)] rounded-2xl px-5 py-3.5 text-sm text-[#1A1A18] placeholder:text-[#9E9A97] focus:border-[rgba(255,102,0,0.3)] focus:bg-white focus:outline-none transition-all";
+  const labelClass =
+    "block text-xs font-medium text-[#6B6967] uppercase tracking-wide mb-1.5";
 
   if (userLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-muted">
+      <div className="flex h-screen items-center justify-center bg-[#EDEDEC]">
         <div className="space-y-4 w-[320px]">
-          <div className="h-4 w-3/4 rounded bg-border animate-pulse" />
-          <div className="h-4 w-full rounded bg-border animate-pulse" />
-          <div className="h-4 w-1/2 rounded bg-border animate-pulse" />
+          <div className="h-4 w-3/4 rounded bg-[rgba(0,0,0,0.06)] animate-pulse" />
+          <div className="h-4 w-full rounded bg-[rgba(0,0,0,0.06)] animate-pulse" />
+          <div className="h-4 w-1/2 rounded bg-[rgba(0,0,0,0.06)] animate-pulse" />
         </div>
       </div>
     );
@@ -252,386 +272,468 @@ const BrandWizardPage = () => {
 
   if (!userLoading && !workspace) {
     return (
-      <div className="flex h-screen items-center justify-center bg-muted">
-        <div className="rounded-2xl border border-border bg-card p-8 text-center max-w-sm">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive text-2xl">⚠️</div>
-          <h2 className="text-[18px] font-bold text-foreground mb-1">Workspace non trouvé</h2>
-          <p className="text-[13px] text-muted-foreground mb-4">Votre espace de travail n'a pas pu être chargé.</p>
+      <div className="flex h-screen items-center justify-center bg-[#EDEDEC]">
+        <div className="rounded-[28px] bg-white p-8 text-center max-w-sm">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[rgba(255,102,0,0.1)] text-[#FF6600] text-2xl">⚠️</div>
+          <h2 className="text-lg font-bold text-[#1A1A18] mb-1">Workspace introuvable</h2>
+          <p className="text-sm text-[#6B6967] mb-4">Votre espace de travail n'a pas pu être chargé.</p>
           <div className="flex gap-2 justify-center">
-            <Button onClick={() => window.location.reload()} variant="outline" className="text-[12px]">Réessayer</Button>
-            <Button asChild className="text-[12px]">
-              <a href="mailto:hello@brandid.online">Contacter le support</a>
-            </Button>
+            <button onClick={() => window.location.reload()} className="bg-white border border-[rgba(0,0,0,0.1)] rounded-full text-sm text-[#1A1A18] px-4 py-2 hover:bg-[rgba(0,0,0,0.02)]">
+              Réessayer
+            </button>
+            <a href="mailto:hello@brandid.online" className="bg-[#FF6600] text-white rounded-full text-sm px-4 py-2 hover:opacity-90">
+              Contacter le support
+            </a>
           </div>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="flex h-screen flex-col bg-muted overflow-hidden">
-      {/* Header */}
-      <header className="sticky top-0 z-[100] flex h-[52px] items-center justify-between border-b border-border bg-card px-5">
-        <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Retour
-        </button>
-        <div className="flex items-center gap-2">
-          <Link to="/dashboard" className="flex items-center">
-            <span className="text-[20px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>brand</span>
-            <span className="text-[20px] font-bold text-primary" style={{ letterSpacing: "-0.01em" }}>id</span>
-          </Link>
-        </div>
-        <div className="w-20" />
-      </header>
-
-      {/* Stepper */}
-      <div className="flex items-center justify-center gap-0 py-5 bg-card border-b border-border">
-        {stepLabels.map((label, i) => (
+  // ─── Stepper ───
+  const Stepper = () => (
+    <div className="flex items-center justify-center mb-12">
+      {stepLabels.map((label, i) => {
+        const isCurrent = step === i;
+        const isDone = step > i;
+        return (
           <div key={i} className="flex items-center">
             <button
+              type="button"
               onClick={() => { if (i < step) setStep(i); }}
-              className="flex items-center gap-2"
               disabled={i > step}
+              className="flex flex-col items-center gap-2"
             >
               <div
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold transition-all ${
-                  step > i
-                    ? "bg-success/10 text-success"
-                    : step === i
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground"
+                className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition-all ${
+                  isCurrent
+                    ? "bg-[#FF6600] text-white"
+                    : isDone
+                    ? "bg-[#1A1A18] text-white"
+                    : "bg-[rgba(0,0,0,0.08)] text-[#9E9A97]"
                 }`}
               >
-                {step > i ? <Check className="h-3.5 w-3.5" /> : String(i + 1).padStart(2, '0')}
+                {isDone ? <Check className="h-4 w-4" /> : i + 1}
               </div>
-              <span className={`text-[12px] font-medium ${step >= i ? "text-foreground" : "text-muted-foreground"}`}>
+              <span
+                className={`text-xs font-medium ${
+                  isCurrent ? "text-[#1A1A18]" : isDone ? "text-[#6B6967]" : "text-[#9E9A97]"
+                }`}
+              >
                 {label}
               </span>
             </button>
-            {i < 3 && <div className={`mx-3 h-px w-10 ${step > i ? "bg-success" : "bg-border"}`} />}
+            {i < stepLabels.length - 1 && (
+              <div
+                className={`w-24 h-px mx-3 mb-6 ${
+                  step > i ? "bg-[#1A1A18]" : "bg-[rgba(0,0,0,0.1)]"
+                }`}
+              />
+            )}
           </div>
-        ))}
+        );
+      })}
+    </div>
+  );
+
+  // ─── Aperçu (réutilisé étapes 1, 2, 4) ───
+  const PreviewCard = () => (
+    <div className="bg-white rounded-[28px] p-6 sticky top-12">
+      <p className="text-[10px] uppercase tracking-[0.1em] text-[#9E9A97] mb-4">Aperçu</p>
+      <div className="bg-[#F5F4F2] rounded-[20px] p-5">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(255,102,0,0.15)] text-[#FF6600] text-sm font-bold">
+            {name ? name.charAt(0).toUpperCase() : "?"}
+          </div>
+          <div className="min-w-0">
+            <p className={`text-sm font-semibold truncate ${name ? "text-[#1A1A18]" : "text-[#9E9A97]"}`}>
+              {name || "Nom du projet"}
+            </p>
+            <p className="text-xs text-[#9E9A97] truncate">
+              {sector || "Secteur non défini"}
+            </p>
+          </div>
+        </div>
+
+        <p className="text-[10px] uppercase tracking-[0.1em] text-[#9E9A97] mb-3">Chapitres</p>
+        <div className="space-y-0">
+          {template.chapters.map((ch, i) => (
+            <div key={i} className="flex items-center gap-2 py-1.5">
+              <span
+                className="h-1.5 w-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: CHAPTER_COLORS[i % CHAPTER_COLORS.length] }}
+              />
+              <span className="text-xs text-[#6B6967]">{ch}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4">
+          <span className="inline-flex bg-[rgba(0,0,0,0.04)] rounded-full text-[10px] text-[#9E9A97] px-3 py-1">
+            {template.chapters.length} chapitres · Template {template.name}
+          </span>
+        </div>
+
+        {members.length > 0 && (
+          <div className="mt-4 pt-4 border-t border-[rgba(0,0,0,0.06)]">
+            <p className="text-[10px] uppercase tracking-[0.1em] text-[#9E9A97] mb-2">
+              Membres invités ({members.length})
+            </p>
+            <div className="flex -space-x-1.5">
+              {members.slice(0, 6).map((m, i) => (
+                <div
+                  key={i}
+                  className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-bold text-[#1A1A18] border-2 border-[#F5F4F2]"
+                >
+                  {m.email.charAt(0).toUpperCase()}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
+    </div>
+  );
 
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-[880px] px-6 py-8 grid gap-6" style={{ gridTemplateColumns: "1fr 260px", alignItems: "start" }}>
-          {/* Main content */}
-          <div className="animate-scaleIn">
-            {/* Step 0 — Project Identity */}
-            {step === 0 && (
-              <div className="space-y-5">
-                <div className="rounded-[14px] border border-border bg-card p-6 space-y-5" style={{ borderWidth: "0.5px" }}>
+  return (
+    <div className="min-h-screen bg-[#EDEDEC] flex flex-col">
+      {/* Topbar minimale */}
+      <header className="px-8 pt-6 pb-2">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
+          <button
+            onClick={() => navigate("/dashboard")}
+            className="flex items-center gap-1.5 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" /> Retour
+          </button>
+          <Link to="/" className="text-base font-bold text-[#1A1A18]">
+            brandid
+          </Link>
+          <div className="w-16" />
+        </div>
+      </header>
+
+      {/* Contenu principal */}
+      <main className="flex-1 max-w-5xl mx-auto w-full px-8 pt-12 pb-32">
+        <Stepper />
+
+        {/* ─── ÉTAPE 1 : Identité ─── */}
+        {step === 0 && (
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start animate-scaleIn">
+            <div className="bg-white rounded-[28px] p-8">
+              <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Identité du projet</h2>
+              <p className="text-sm text-[#9E9A97] mb-8">
+                Donnez un nom à votre brand book et précisez le contexte.
+              </p>
+
+              <div className="flex flex-col gap-5">
+                <div>
+                  <label className={labelClass}>Nom du projet</label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ex : Identité Gali Studio 2026"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Nom du client</label>
+                  <input
+                    type="text"
+                    value={client}
+                    onChange={(e) => setClient(e.target.value)}
+                    placeholder="Ex : Gali Studio"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Project Identity</h2>
-                    <p className="text-[13px] text-muted-foreground">Define the foundation of your creative project. This information helps us categorize your assets and set up the workspace for your industry.</p>
+                    <label className={labelClass}>Secteur d'activité</label>
+                    <select
+                      value={sector}
+                      onChange={(e) => setSector(e.target.value)}
+                      className={`${inputClass} appearance-none cursor-pointer`}
+                    >
+                      <option value="">Sélectionner...</option>
+                      {sectors.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className={labelClass}>Project Name</label>
-                      <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Acme Corp" className={inputClass} />
-                    </div>
-                    <div>
-                      <label className={labelClass}>Client Name</label>
-                      <input type="text" value={client} onChange={(e) => setClient(e.target.value)} placeholder="Ex: Acme Inc." className={inputClass} />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className={labelClass}>Industry</label>
-                      <select value={sector} onChange={(e) => setSector(e.target.value)} className={inputClass}>
-                        <option value="">Select industry</option>
-                        {sectors.map((s) => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className={labelClass}>Country</label>
-                      <select value={country} onChange={(e) => setCountry(e.target.value)} className={inputClass}>
-                        <option value="">Select country</option>
-                        {countries.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                      </select>
-                    </div>
+                  <div>
+                    <label className={labelClass}>Pays</label>
+                    <select
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      className={`${inputClass} appearance-none cursor-pointer`}
+                    >
+                      <option value="">Sélectionner...</option>
+                      {countries.map((c) => (
+                        <option key={c.value} value={c.value}>{c.label}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
-                {/* Pro Tip */}
-                <div className="rounded-[14px] border border-brand-border bg-accent p-4 flex items-start gap-3" style={{ borderWidth: "0.5px" }}>
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                    <Lightbulb className="h-4 w-4 text-primary" />
-                  </div>
+                <div className="bg-[rgba(255,102,0,0.06)] rounded-2xl p-4 flex gap-3 items-start mt-2">
+                  <Lightbulb className="h-[18px] w-[18px] text-[#FF6600] mt-0.5 shrink-0" />
                   <div>
-                    <h4 className="text-[13px] font-semibold text-foreground mb-0.5">Pro Tip</h4>
-                    <p className="text-[12px] text-muted-foreground leading-relaxed">Clients can be invited later. For now, ensure the project name is unique within your agency portfolio.</p>
+                    <p className="text-xs font-semibold text-[#FF6600] mb-0.5">Conseil</p>
+                    <p className="text-xs text-[#6B6967] leading-relaxed">
+                      Les clients peuvent être invités plus tard. Assurez-vous que le nom du projet est unique dans votre portfolio.
+                    </p>
                   </div>
                 </div>
               </div>
-            )}
+            </div>
 
-            {/* Step 1 — Template */}
-            {step === 1 && (
-              <div className="rounded-[14px] border border-border bg-card p-6 space-y-5" style={{ borderWidth: "0.5px" }}>
-                <div>
-                  <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Choisir un template</h2>
-                  <p className="text-[13px] text-muted-foreground">Sélectionnez la structure de votre brand book</p>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  {templates.map((t) => {
-                    const selected = selectedTemplate === t.id;
-                    return (
-                      <button
-                        key={t.id}
-                        onClick={() => {
-                          if (t.pro) { setUpgradeOpen(true); return; }
-                          setSelectedTemplate(t.id);
-                        }}
-                        className={`relative rounded-xl border-2 p-4 text-left transition-all ${
-                          t.pro ? "opacity-50 cursor-not-allowed" :
-                          selected ? "border-current bg-current/5" : "border-border bg-card hover:border-current/30"
-                        }`}
-                        style={{ color: t.color } as any}
-                        disabled={t.pro}
-                      >
-                        {t.pro && (
-                          <span className="absolute top-3 right-3 inline-flex items-center gap-0.5 rounded-full bg-foreground px-2 py-0.5 text-[9px] font-bold text-background">
-                            <Sparkles className="h-2.5 w-2.5" /> Pro
+            <PreviewCard />
+          </div>
+        )}
+
+        {/* ─── ÉTAPE 2 : Template ─── */}
+        {step === 1 && (
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start animate-scaleIn">
+            <div className="bg-white rounded-[28px] p-8">
+              <h2 className="text-xl font-bold text-[#1A1A18] mb-1">
+                Choisissez votre point de départ
+              </h2>
+              <p className="text-sm text-[#9E9A97]">
+                Le template définit les chapitres initiaux. Vous pourrez en ajouter ou supprimer après création.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                {templates.map((t) => {
+                  const selected = selectedTemplate === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      onClick={() => {
+                        if (t.pro) { setUpgradeOpen(true); return; }
+                        setSelectedTemplate(t.id);
+                      }}
+                      className={`text-left bg-[#F5F4F2] rounded-[20px] p-5 cursor-pointer border-2 transition-all ${
+                        selected
+                          ? "border-[#FF6600] bg-[#FFF9F5]"
+                          : "border-transparent hover:border-[rgba(255,102,0,0.2)]"
+                      }`}
+                    >
+                      <div className="flex justify-between items-start mb-3 gap-2">
+                        <h3 className="text-sm font-semibold text-[#1A1A18] flex items-center gap-2">
+                          {t.name}
+                          {t.pro && (
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-[#1A1A18] px-2 py-0.5 text-[9px] font-bold text-white">
+                              <Sparkles className="h-2.5 w-2.5" /> Pro
+                            </span>
+                          )}
+                        </h3>
+                        <span className="bg-white rounded-full text-[10px] text-[#9E9A97] px-2 py-0.5 shrink-0">
+                          {t.chapters.length} ch.
+                        </span>
+                      </div>
+
+                      {t.badge && (
+                        <span className="inline-block bg-[rgba(255,102,0,0.1)] text-[#FF6600] rounded-full text-[10px] px-2 py-0.5 mb-2">
+                          {t.badge}
+                        </span>
+                      )}
+
+                      <p className="text-xs text-[#9E9A97] leading-relaxed mb-4">{t.desc}</p>
+
+                      <div className="flex flex-wrap gap-1">
+                        {t.chapters.slice(0, 3).map((c) => (
+                          <span
+                            key={c}
+                            className="bg-white rounded-full text-[10px] text-[#6B6967] px-2 py-0.5"
+                          >
+                            {c}
+                          </span>
+                        ))}
+                        {t.chapters.length > 3 && (
+                          <span className="text-[10px] text-[#9E9A97] self-center">
+                            +{t.chapters.length - 3} autres
                           </span>
                         )}
-                        <div className="h-[3px] w-10 rounded-full mb-3" style={{ backgroundColor: t.color }} />
-                        <p className="text-[13px] font-semibold text-foreground">{t.name}</p>
-                        <p className="text-[11px] text-muted-foreground">{t.desc}</p>
-                        <p className="text-[10px] text-muted-foreground mt-1">{t.chapters.length} chapitres</p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Step 2 — Collaboration */}
-            {step === 2 && (
-              <div className="space-y-5">
-                <div className="rounded-[14px] border border-border bg-card p-6 space-y-5" style={{ borderWidth: "0.5px" }}>
-                  <div>
-                    <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Invite your team</h2>
-                    <p className="text-[13px] text-muted-foreground">Collaborate with your agency members and clients by inviting them to this project.</p>
-                  </div>
-
-                  {/* Invite form */}
-                  <div className="flex items-end gap-2">
-                    <div className="flex-1">
-                      <label className={labelClass}>Email</label>
-                      <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <input
-                          type="email" value={inviteEmail}
-                          onChange={(e) => setInviteEmail(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && addMember()}
-                          placeholder="email@example.com" 
-                          className={`${inputClass} pl-9`}
-                        />
                       </div>
-                    </div>
-                    <div className="w-36">
-                      <label className={labelClass}>Role</label>
-                      <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className={inputClass}>
-                        <option value="admin">Administrator</option>
-                        <option value="editor">Editor</option>
-                        <option value="viewer">Viewer</option>
-                      </select>
-                    </div>
-                    <Button onClick={addMember} className="h-[42px] rounded-[10px] bg-primary px-5 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90">
-                      Invite
-                    </Button>
-                  </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-                  {/* Quick Add */}
-                  <div>
-                    <h3 className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wider mb-2.5">Quick Add</h3>
-                    <div className="grid grid-cols-2 gap-2">
-                      {quickAddMembers.map((m) => (
-                        <button
-                          key={m.name}
-                          onClick={() => {
-                            toast.info(`Quick Add: ${m.name} — fonctionnalité bientôt disponible`);
-                          }}
-                          className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-border bg-card hover:border-primary/30 transition-colors text-left"
-                          style={{ borderWidth: "0.5px" }}
-                        >
-                          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-[11px] font-bold text-foreground shrink-0">
-                            {m.initials}
-                          </div>
-                          <div>
-                            <div className="text-[13px] font-medium text-foreground">{m.name}</div>
-                            <div className="text-[11px] text-muted-foreground">{m.role}</div>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+            <PreviewCard />
+          </div>
+        )}
 
-                {/* Pending Invites */}
-                {members.length > 0 && (
-                  <div className="rounded-[14px] border border-border bg-card p-5" style={{ borderWidth: "0.5px" }}>
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-[13px] font-semibold text-foreground">Pending Invites</h3>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
-                        {members.length} ACTIVE
+        {/* ─── ÉTAPE 3 : Membres ─── */}
+        {step === 2 && (
+          <div className="max-w-xl mx-auto animate-scaleIn">
+            <div className="bg-white rounded-[28px] p-8">
+              <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Invitez votre équipe</h2>
+              <p className="text-sm text-[#9E9A97] mb-8">
+                Optionnel — vous pouvez inviter des membres après la création.
+              </p>
+
+              <div className="flex gap-3">
+                <input
+                  type="email"
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addMember())}
+                  placeholder="email@agence.com"
+                  className={`${inputClass} flex-1`}
+                />
+                <select
+                  value={inviteRole}
+                  onChange={(e) => setInviteRole(e.target.value)}
+                  className={`${inputClass} w-36 appearance-none cursor-pointer`}
+                >
+                  <option value="editor">Éditeur</option>
+                  <option value="viewer">Viewer</option>
+                </select>
+                <button
+                  onClick={addMember}
+                  className="bg-[#1A1A18] text-white rounded-full px-5 py-3 text-sm font-medium hover:opacity-90 shrink-0"
+                >
+                  + Ajouter
+                </button>
+              </div>
+
+              {members.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-4">
+                  {members.map((m, i) => (
+                    <div
+                      key={i}
+                      className="bg-[#F5F4F2] rounded-full px-4 py-2 text-sm text-[#1A1A18] flex items-center gap-2"
+                    >
+                      <span>{m.email}</span>
+                      <span className="text-[10px] text-[#9E9A97] uppercase tracking-wide">
+                        {m.role === "editor" ? "Éditeur" : "Viewer"}
                       </span>
-                    </div>
-                    <div className="space-y-2">
-                      {members.map((m, i) => (
-                        <div key={i} className="flex items-center justify-between rounded-[10px] border border-border px-3.5 py-2.5" style={{ borderWidth: "0.5px" }}>
-                          <div className="flex items-center gap-2.5">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">
-                              {m.email.substring(0, 2).toUpperCase()}
-                            </div>
-                            <div>
-                              <div className="text-[12px] text-foreground font-medium">{m.email}</div>
-                              <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                                <span className="text-[11px] text-muted-foreground capitalize">{m.role === "admin" ? "Administrator" : m.role === "editor" ? "Editor" : "Viewer"}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <button onClick={() => setMembers(members.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-destructive transition-colors p-1 rounded-md hover:bg-destructive/10">
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Project Owner */}
-                <div className="rounded-[14px] border border-border bg-muted/50 px-4 py-3 flex items-center gap-3" style={{ borderWidth: "0.5px" }}>
-                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[11px] font-bold text-primary-foreground shrink-0">
-                    {(user?.user_metadata?.full_name as string)?.charAt(0)?.toUpperCase() || "U"}
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Project Owner</div>
-                    <div className="text-[13px] font-medium text-foreground">{(user?.user_metadata?.full_name as string) || "You"}</div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Step 3 — Review */}
-            {step === 3 && (
-              <div className="rounded-[14px] border border-border bg-card p-6 space-y-5" style={{ borderWidth: "0.5px" }}>
-                <div>
-                  <h2 className="text-[18px] font-bold text-foreground mb-1" style={{ letterSpacing: "-0.01em" }}>Récapitulatif</h2>
-                  <p className="text-[13px] text-muted-foreground">Vérifiez avant de créer</p>
-                </div>
-                <div className="space-y-3">
-                  {[
-                    ["Projet", name || "—"],
-                    ["Client", client || "—"],
-                    ["Template", template.name],
-                    ["Chapitres", String(template.chapters.length)],
-                    ["Membres", String(1 + members.length)],
-                    ["Pays", countries.find((c) => c.value === country)?.label || "—"],
-                    ["Secteur", sector || "—"],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex items-center justify-between border-b border-border pb-2 last:border-0" style={{ borderBottomWidth: "0.5px" }}>
-                      <span className="text-[12px] text-muted-foreground">{k}</span>
-                      <span className="text-[12px] font-medium text-foreground">{v}</span>
+                      <button
+                        onClick={() => setMembers(members.filter((_, j) => j !== i))}
+                        className="text-[#9E9A97] hover:text-[#1A1A18] transition-colors"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   ))}
                 </div>
-              </div>
-            )}
-
-            {/* Nav buttons */}
-            <div className="mt-6 flex justify-between">
-              <button
-                onClick={() => step === 0 ? navigate("/dashboard") : setStep(step - 1)}
-                className="flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                {step === 0 ? "Cancel" : `Back to ${stepLabels[step - 1]}`}
-              </button>
-              {step < 3 ? (
-                <Button
-                  onClick={() => setStep(step + 1)}
-                  disabled={!canNext[step]}
-                  className="h-9 gap-1.5 rounded-[10px] bg-primary px-5 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
-                >
-                  Continue to {stepLabels[step + 1]} <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              ) : (
-                <Button
-                  onClick={handleCreate}
-                  disabled={creating}
-                  className="h-9 gap-1.5 rounded-[10px] bg-foreground px-5 text-[13px] font-semibold text-background hover:bg-foreground/90 disabled:opacity-60"
-                >
-                  {creating ? (
-                    <>
-                      <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" strokeDasharray="60" strokeLinecap="round" />
-                      </svg>
-                      Création en cours…
-                    </>
-                  ) : (
-                    <>
-                      <Check className="h-3.5 w-3.5" />
-                      Créer le projet BrandId →
-                    </>
-                  )}
-                </Button>
               )}
+
+              <button
+                onClick={() => setStep(3)}
+                className="text-sm text-[#9E9A97] hover:text-[#6B6967] mt-6 block text-center mx-auto transition-colors"
+              >
+                Passer cette étape →
+              </button>
             </div>
           </div>
+        )}
 
-          {/* Live preview */}
-          <div className="sticky top-[72px]">
-            <div className="rounded-[14px] border border-border bg-card overflow-hidden" style={{ borderWidth: "0.5px" }}>
-              <div className="h-[3px]" style={{ backgroundColor: color }} />
-              <div className="p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Aperçu</p>
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold" style={{ backgroundColor: color + "22", color }}>
-                    {name ? name.charAt(0).toUpperCase() : "?"}
-                  </div>
-                  <div>
-                    <p className="text-[13px] font-semibold text-foreground">{name || "Project Name"}</p>
-                    <div className="flex gap-1">
-                      {country && <span className="text-[9px] rounded-full bg-secondary px-1.5 py-0.5 text-muted-foreground">{countries.find(c => c.value === country)?.label || country}</span>}
-                      {sector && <span className="text-[9px] rounded-full bg-secondary px-1.5 py-0.5 text-muted-foreground">{sector}</span>}
+        {/* ─── ÉTAPE 4 : Révision ─── */}
+        {step === 3 && (
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start animate-scaleIn">
+            <div className="bg-white rounded-[28px] p-8">
+              <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Prêt à créer ?</h2>
+              <p className="text-sm text-[#9E9A97] mb-8">
+                Vérifiez les informations avant de lancer la création.
+              </p>
+
+              <div className="flex flex-col">
+                {[
+                  { label: "Nom du projet", value: name || "—", editStep: 0 },
+                  { label: "Client", value: client || "—", editStep: 0 },
+                  { label: "Secteur", value: sector || "—", editStep: 0 },
+                  { label: "Pays", value: countries.find((c) => c.value === country)?.label || "—", editStep: 0 },
+                  { label: "Template", value: template.name, editStep: 1 },
+                  { label: "Chapitres", value: `${template.chapters.length} chapitres`, editStep: 1 },
+                  {
+                    label: "Membres",
+                    value: members.length > 0 ? `${members.length} invités` : "Aucun pour l'instant",
+                    editStep: 2,
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex justify-between items-center py-3 border-b border-[rgba(0,0,0,0.06)] last:border-0"
+                  >
+                    <span className="text-xs text-[#9E9A97] uppercase tracking-wide">
+                      {row.label}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-medium text-[#1A1A18]">{row.value}</span>
+                      <button
+                        onClick={() => setStep(row.editStep)}
+                        className="text-xs text-[#FF6600] hover:underline"
+                      >
+                        Modifier
+                      </button>
                     </div>
                   </div>
-                </div>
-
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Chapitres</p>
-                <div className="space-y-1">
-                  {template.chapters.map((ch, i) => (
-                    <div key={i} className="flex items-center gap-2 rounded-md bg-secondary/50 px-2 py-1">
-                      <div className="h-1 w-1 rounded-full" style={{ backgroundColor: color }} />
-                      <span className="text-[11px] text-foreground">{ch}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {members.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-border">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Membres ({1 + members.length})</p>
-                    <div className="flex -space-x-1.5">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground border-2 border-card">
-                        You
-                      </div>
-                      {members.slice(0, 5).map((m, i) => (
-                        <div key={i} className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary text-[8px] font-bold text-foreground border-2 border-card">
-                          {m.email.charAt(0).toUpperCase()}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                ))}
               </div>
             </div>
+
+            <PreviewCard />
           </div>
+        )}
+      </main>
+
+      {/* Barre de navigation bas (sticky) */}
+      <div className="sticky bottom-0 bg-[#EDEDEC]/80 backdrop-blur-sm py-5 border-t border-[rgba(0,0,0,0.06)]">
+        <div className="max-w-5xl mx-auto px-8 flex justify-between items-center">
+          {step === 0 ? (
+            <button
+              onClick={() => navigate("/dashboard")}
+              className="text-sm text-[#9E9A97] hover:text-[#6B6967] transition-colors"
+            >
+              Annuler
+            </button>
+          ) : (
+            <button
+              onClick={() => setStep(step - 1)}
+              className="bg-white border border-[rgba(0,0,0,0.08)] rounded-full px-6 py-2.5 text-sm text-[#1A1A18] hover:bg-[rgba(0,0,0,0.02)] transition-colors flex items-center gap-1.5"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Retour
+            </button>
+          )}
+
+          <span className="text-xs text-[#9E9A97]">
+            Étape {step + 1} sur 4
+          </span>
+
+          {step < 3 ? (
+            <button
+              onClick={() => setStep(step + 1)}
+              disabled={!canNext[step]}
+              className={`bg-[#FF6600] text-white rounded-full px-8 py-2.5 text-sm font-medium transition-all ${
+                !canNext[step] ? "opacity-40 cursor-not-allowed" : "hover:opacity-90"
+              }`}
+            >
+              Continuer →
+            </button>
+          ) : (
+            <button
+              onClick={handleCreate}
+              disabled={creating}
+              className="bg-[#FF6600] text-white rounded-full px-8 py-2.5 text-sm font-semibold hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center gap-2"
+            >
+              {creating ? (
+                <>
+                  <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" strokeDasharray="60" strokeLinecap="round" />
+                  </svg>
+                  Création en cours...
+                </>
+              ) : (
+                <>✦ Créer le brand book</>
+              )}
+            </button>
+          )}
         </div>
       </div>
 
