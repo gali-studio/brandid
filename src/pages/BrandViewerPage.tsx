@@ -238,12 +238,16 @@ const BrandViewerPage = () => {
       <div className="flex flex-1 overflow-hidden">
         <ViewerSidebar
           slug={slug!}
+          brandBookId={bb.id}
           projectName={bb.name}
+          description={bb.description ?? ""}
           primaryColor={bb.primary_color}
           sector={bb.sector}
           chapters={sidebarChapters}
           activeSectionId={activeSectionId}
           onSectionClick={scrollToSection}
+          canEdit={true}
+          onProjectUpdate={(next) => setBrandBook((curr: any) => ({ ...curr, ...next }))}
         />
 
         {/* Main content */}
@@ -261,7 +265,7 @@ const BrandViewerPage = () => {
                   canEdit={true}
                   onChapterStatusChange={handleChapterStatusChange}
                 />
-                {ch.sections.map((sec) => (
+                {ch.sections.map((sec, idx) => (
                   <SectionBlock
                     key={sec.id}
                     section={sec}
@@ -269,6 +273,7 @@ const BrandViewerPage = () => {
                     primaryColor={bb.primary_color}
                     projectName={bb.name}
                     canEdit={true}
+                    isFirstInChapter={idx === 0}
                     onStatusChange={handleStatusChange}
                     onOpenComments={() => { setShowComments(true); setShowPublish(false); }}
                   />

@@ -1,8 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { ChevronDown, ChevronRight, Diamond, Download } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, ChevronRight, Diamond, Download, Pencil } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Section {
   id: string;
@@ -20,25 +21,72 @@ interface Chapter {
 
 interface ViewerSidebarProps {
   slug: string;
+  brandBookId?: string;
   projectName: string;
+  description?: string;
   primaryColor: string;
   sector?: string | null;
   chapters: Chapter[];
   activeSectionId: string | null;
   onSectionClick: (sectionId: string) => void;
   variant?: "desktop" | "mobile";
+  canEdit?: boolean;
+  onProjectUpdate?: (next: { name?: string; description?: string }) => void;
 }
 
 const ViewerSidebar = ({
-  slug, projectName, primaryColor, sector, chapters,
+  slug, brandBookId, projectName, description, primaryColor, sector, chapters,
   activeSectionId, onSectionClick, variant = "desktop",
+  canEdit = false, onProjectUpdate,
 }: ViewerSidebarProps) => {
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState<Record<string, boolean>>(
     () => Object.fromEntries(chapters.map((c) => [c.id, true]))
   );
 
+  // Inline edit state (P6)
+  const [editingName, setEditingName] = useState(false);
+  const [editingDesc, setEditingDesc] = useState(false);
+  const [nameValue, setNameValue] = useState(projectName);
+  const [descValue, setDescValue] = useState(description ?? "");
+
+  useEffect(() => { setNameValue(projectName); }, [projectName]);
+  useEffect(() => { setDescValue(description ?? ""); }, [description]);
+
   const toggle = (id: string) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  const handleSaveName = async () => {
+    setEditingName(false);
+    const trimmed = nameValue.trim();
+    if (!trimmed || trimmed === projectName || !brandBookId) return;
+    const { error } = await supabase
+      .from("brand_books")
+      .update({ name: trimmed })
+      .eq("id", brandBookId);
+    if (error) {
+      setNameValue(projectName);
+      toast.error("Erreur lors de la sauvegarde");
+    } else {
+      toast.success("Nom mis à jour ✓");
+      onProjectUpdate?.({ name: trimmed });
+    }
+  };
+
+  const handleSaveDesc = async () => {
+    setEditingDesc(false);
+    const trimmed = descValue.trim();
+    if (trimmed === (description ?? "") || !brandBookId) return;
+    const { error } = await supabase
+      .from("brand_books")
+      .update({ description: trimmed } as any)
+      .eq("id", brandBookId);
+    if (error) {
+      setDescValue(description ?? "");
+      toast.error("Erreur lors de la sauvegarde");
+    } else {
+      onProjectUpdate?.({ description: trimmed });
+    }
+  };
 
   return (
     <aside className={cn(
@@ -47,16 +95,76 @@ const ViewerSidebar = ({
     )}>
       {/* Header */}
       <div className="p-4 rounded-t-2xl">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-start gap-2.5">
           <div
             className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold text-white shrink-0"
             style={{ backgroundColor: primaryColor }}
           >
             {projectName.charAt(0)}
           </div>
-          <div>
-            <p className="text-sm font-semibold text-[#1A1A18]">{projectName}</p>
-            {sector && <p className="text-xs text-[#9E9A97]">{sector}</p>}
+          <div className="min-w-0 flex-1">
+            {/* Name */}
+            {canEdit && editingName ? (
+              <input
+                autoFocus
+                value={nameValue}
+                onChange={(e) => setNameValue(e.target.value)}
+                onBlur={handleSaveName}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                  if (e.key === "Escape") { setNameValue(projectName); setEditingName(false); }
+                }}
+                maxLength={60}
+                className="text-sm font-semibold text-[#1A1A18] bg-[#F5F4F2] border border-[rgba(255,102,0,0.3)] rounded-lg px-2 py-1 w-full outline-none"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => canEdit && setEditingName(true)}
+                className={cn(
+                  "text-sm font-semibold text-[#1A1A18] flex items-center gap-1.5 group/name w-full text-left",
+                  canEdit && "cursor-text hover:bg-[rgba(0,0,0,0.03)] rounded-lg px-2 py-1 -mx-2 transition-colors"
+                )}
+              >
+                <span className="truncate">{projectName}</span>
+                {canEdit && (
+                  <Pencil className="h-3 w-3 text-[#9E9A97] opacity-0 group-hover/name:opacity-100 transition-opacity shrink-0" />
+                )}
+              </button>
+            )}
+
+            {/* Description (P6) */}
+            {canEdit ? (
+              editingDesc ? (
+                <textarea
+                  autoFocus
+                  value={descValue}
+                  onChange={(e) => setDescValue(e.target.value)}
+                  onBlur={handleSaveDesc}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") { setDescValue(description ?? ""); setEditingDesc(false); }
+                  }}
+                  placeholder="Ajoutez une description..."
+                  maxLength={200}
+                  rows={2}
+                  className="mt-1 text-xs text-[#9E9A97] bg-[#F5F4F2] border border-[rgba(255,102,0,0.3)] rounded-lg px-2 py-1.5 w-full outline-none resize-none leading-relaxed"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditingDesc(true)}
+                  className="text-xs text-[#9E9A97] cursor-text mt-1 hover:bg-[rgba(0,0,0,0.03)] rounded-lg px-2 py-1 -mx-2 transition-colors leading-relaxed text-left w-full block"
+                >
+                  {descValue ? (
+                    <span className="line-clamp-2">{descValue}</span>
+                  ) : (
+                    <span className="italic text-[rgba(0,0,0,0.25)]">Ajouter une description...</span>
+                  )}
+                </button>
+              )
+            ) : (
+              sector && <p className="text-xs text-[#9E9A97]">{sector}</p>
+            )}
           </div>
         </div>
       </div>

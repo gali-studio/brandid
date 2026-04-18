@@ -21,6 +21,7 @@ import BlockPicker from "@/components/blocks/BlockPicker";
 import TextFormatToolbar from "@/components/blocks/TextFormatToolbar";
 
 // ─── Types ────────────────────────────────────────────────────
+type BlockWidth = "full" | "half" | "third";
 interface Block {
   id: string;
   section_id: string;
@@ -28,6 +29,8 @@ interface Block {
   position: number;
   content: any;
   created_at: string;
+  width?: BlockWidth;
+  height?: number;
 }
 
 interface SectionBlockEditorProps {
@@ -228,6 +231,69 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
     } catch { /* silent */ }
   };
 
+  // Duplicate block (P3)
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const duplicateBlock = async (block: Block) => {
+    const currentPos = block.position ?? 0;
+    // Shift positions of blocks AFTER the current one (in DB)
+    const blocksAfter = blocks
+      .filter(b => b.position > currentPos)
+      .sort((a, b) => a.position - b.position);
+    for (const b of blocksAfter) {
+      await (supabase as any)
+        .from("section_blocks")
+        .update({ position: b.position + 1 })
+        .eq("id", b.id);
+    }
+    // Insert duplicate at currentPos + 1
+    const { data: newBlock, error } = await (supabase as any)
+      .from("section_blocks")
+      .insert({
+        section_id: block.section_id,
+        block_type: block.block_type,
+        content: block.content ?? {},
+        position: currentPos + 1,
+        width: block.width ?? "full",
+        height: block.height ?? 1,
+      })
+      .select()
+      .single();
+    if (error || !newBlock) {
+      toast.error("Erreur lors de la duplication");
+      return;
+    }
+    setBlocks(prev => {
+      const shifted = prev.map(b =>
+        b.position > currentPos ? { ...b, position: b.position + 1 } : b
+      );
+      return [...shifted, newBlock].sort((a, b) => a.position - b.position);
+    });
+    setHighlightedId(newBlock.id);
+    setTimeout(() => setHighlightedId(null), 1500);
+    toast.success("Bloc dupliqué ✓");
+  };
+
+  // Resize block (P5)
+  const resizeBlock = async (blockId: string, width: BlockWidth, height: number) => {
+    const prev = blocks.find(b => b.id === blockId);
+    if (!prev) return;
+    // Optimistic update
+    setBlocks(curr =>
+      curr.map(b => (b.id === blockId ? { ...b, width, height } : b))
+    );
+    const { error } = await (supabase as any)
+      .from("section_blocks")
+      .update({ width, height })
+      .eq("id", blockId);
+    if (error) {
+      // Rollback
+      setBlocks(curr =>
+        curr.map(b => (b.id === blockId ? { ...b, width: prev.width, height: prev.height } : b))
+      );
+      toast.error("Erreur de sauvegarde");
+    }
+  };
+
   // Drag & drop reorder
   const handleDragStart = (id: string) => setDragId(id);
   const handleDragOver = (e: React.DragEvent) => e.preventDefault();
@@ -257,6 +323,40 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
     );
   }
 
+  // Block type label + icon mapping (P4)
+  const BLOCK_LABELS: Record<string, { label: string; icon: string }> = {
+    text: { label: "Texte", icon: "notes" },
+    heading: { label: "Titre", icon: "title" },
+    image: { label: "Image", icon: "image" },
+    video: { label: "Vidéo", icon: "play_circle" },
+    audio: { label: "Audio", icon: "music_note" },
+    file: { label: "Fichier", icon: "attach_file" },
+    code: { label: "Code", icon: "code" },
+    color_swatch: { label: "Couleurs", icon: "palette" },
+    colors_pro: { label: "Palette Pro", icon: "palette" },
+    tokens: { label: "Design Tokens", icon: "token" },
+    dodont: { label: "Do / Don't", icon: "rule" },
+    component_card: { label: "Composant", icon: "widgets" },
+    pattern_card: { label: "Pattern", icon: "grid_view" },
+    icon_library: { label: "Icônes", icon: "interests" },
+    elevation: { label: "Élévation", icon: "layers" },
+    accessibility: { label: "Accessibilité", icon: "accessibility_new" },
+    illustrations: { label: "Illustrations", icon: "brush" },
+    divider: { label: "Séparateur", icon: "horizontal_rule" },
+  };
+  const widthClass = (w?: BlockWidth) =>
+    w === "half" ? "col-span-12 md:col-span-6"
+    : w === "third" ? "col-span-12 md:col-span-4"
+    : "col-span-12";
+  const heightClass = (h?: number) => {
+    switch (h) {
+      case 2: return "min-h-[200px]";
+      case 3: return "min-h-[300px]";
+      case 4: return "min-h-[400px]";
+      default: return "";
+    }
+  };
+
   return (
     <div className="space-y-2">
       {/* Save indicator */}
@@ -277,34 +377,89 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
         </div>
       )}
 
-      {/* Blocks */}
-      {blocks.map(block => (
-        <div
-          key={block.id}
-          draggable={canEdit}
-          onDragStart={() => handleDragStart(block.id)}
-          onDragOver={handleDragOver}
-          onDrop={() => handleDrop(block.id)}
-          className={`group relative rounded-[10px] bg-card p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)] transition-shadow ${
-            dragId === block.id ? "opacity-50" : ""
-          }`}
-        >
-          {/* Edit controls */}
-          {canEdit && (
-            <div className="absolute -left-8 top-3 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <span className="cursor-grab text-muted-foreground hover:text-foreground">
-                <GripVertical className="h-4 w-4" />
-              </span>
-              <button onClick={() => deleteBlock(block.id)} className="text-destructive hover:text-destructive/80">
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
+      {/* Blocks — 12 cols grid (P5) */}
+      <div className="grid grid-cols-12 gap-3">
+        {blocks.map(block => {
+          const meta = BLOCK_LABELS[block.block_type] ?? { label: block.block_type, icon: "widgets" };
+          const isHighlighted = highlightedId === block.id;
+          return (
+            <div
+              key={block.id}
+              draggable={canEdit}
+              onDragStart={() => handleDragStart(block.id)}
+              onDragOver={handleDragOver}
+              onDrop={() => handleDrop(block.id)}
+              className={`group relative rounded-[10px] bg-card p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)] transition-all ${widthClass(block.width)} ${
+                dragId === block.id ? "opacity-50" : ""
+              } ${isHighlighted ? "ring-2 ring-[rgba(255,102,0,0.3)]" : ""}`}
+            >
+              {/* Block header (P4 chip + actions P3+P5) */}
+              {canEdit && (
+                <div className="flex items-center justify-between mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  {/* Left — chip title */}
+                  <div className="flex items-center gap-1.5 rounded-full bg-[#F5F4F2] px-2.5 py-1">
+                    <span
+                      className="material-symbols-rounded text-[#9E9A97]"
+                      style={{ fontSize: 14, lineHeight: 1 }}
+                    >
+                      {meta.icon}
+                    </span>
+                    <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B6967]">
+                      {meta.label}
+                    </span>
+                  </div>
 
-          {/* Block renderer */}
-          <BlockRenderer block={block} canEdit={canEdit} onSave={saveBlock} brandBookId={brandBookId} />
-        </div>
-      ))}
+                  {/* Right — actions */}
+                  <div className="flex items-center gap-1">
+                    {/* Width pills */}
+                    <div className="flex bg-[#F5F4F2] rounded-full p-0.5 gap-0.5 mr-1">
+                      {(["full", "half", "third"] as const).map(w => (
+                        <button
+                          key={w}
+                          onClick={() => resizeBlock(block.id, w, block.height ?? 1)}
+                          title={w === "full" ? "Pleine largeur" : w === "half" ? "Demi largeur" : "Tiers"}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-all ${
+                            (block.width ?? "full") === w
+                              ? "bg-white text-[#1A1A18] shadow-[0_1px_3px_rgba(0,0,0,0.1)]"
+                              : "text-[#9E9A97] hover:text-[#6B6967]"
+                          }`}
+                        >
+                          {w === "full" ? "⬛" : w === "half" ? "▬" : "▪"}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      title="Déplacer"
+                      className="cursor-grab text-[#9E9A97] hover:text-[#1A1A18] p-1"
+                    >
+                      <GripVertical className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => duplicateBlock(block)}
+                      title="Dupliquer"
+                      className="text-[#9E9A97] hover:text-[#1A1A18] transition-colors p-1"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => deleteBlock(block.id)}
+                      title="Supprimer"
+                      className="text-[#9E9A97] hover:text-destructive transition-colors p-1"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Block renderer */}
+              <div className={heightClass(block.height)}>
+                <BlockRenderer block={block} canEdit={canEdit} onSave={saveBlock} brandBookId={brandBookId} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
       {/* Empty state */}
       {blocks.length === 0 && !canEdit && (

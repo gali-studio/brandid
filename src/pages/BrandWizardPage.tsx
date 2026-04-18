@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, Check, X, Lightbulb, Sparkles, FileText } from "lucide-react";
+import { ArrowLeft, Check, X, Lightbulb, Sparkles, FileText, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
@@ -86,8 +86,9 @@ const BrandWizardPage = () => {
 
   // Étape 3
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("editor");
+  const [inviteRole, setInviteRole] = useState<"editor" | "viewer">("editor");
   const [members, setMembers] = useState<InvitedMember[]>([]);
+  const [inviteError, setInviteError] = useState("");
 
   const template = templates.find((t) => t.id === selectedTemplate) ?? null;
 
@@ -104,11 +105,17 @@ const BrandWizardPage = () => {
   ];
 
   const addMember = () => {
-    if (!inviteEmail.trim() || !inviteEmail.includes("@")) return;
-    if (members.some((m) => m.email === inviteEmail)) return;
-    setMembers([...members, { email: inviteEmail, role: inviteRole }]);
+    const trimmed = inviteEmail.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!trimmed) { setInviteError("Saisissez une adresse email"); return; }
+    if (!emailRegex.test(trimmed)) { setInviteError("Adresse email invalide"); return; }
+    if (members.some((m) => m.email === trimmed)) {
+      setInviteError("Cette adresse est déjà ajoutée");
+      return;
+    }
+    setMembers([...members, { email: trimmed, role: inviteRole }]);
     setInviteEmail("");
-    toast.success(`${inviteEmail} ajouté à la liste d'invitations`);
+    setInviteError("");
   };
 
   const handleCreate = async () => {
@@ -626,53 +633,100 @@ const BrandWizardPage = () => {
             <div className="bg-white rounded-[28px] p-8">
               <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Invitez votre équipe</h2>
               <p className="text-sm text-[#9E9A97] mb-8">
-                Optionnel · vous pouvez inviter après la création.
+                Optionnel — vous pouvez inviter après la création.
               </p>
 
-              <div className="flex gap-3">
-                <input
-                  type="email"
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addMember())}
-                  placeholder="email@agence.com"
-                  className={`${inputClass} flex-1`}
-                />
-                <select
-                  value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value)}
-                  className={`${inputClass} w-28 appearance-none cursor-pointer`}
-                >
-                  <option value="editor">Éditeur</option>
-                  <option value="viewer">Viewer</option>
-                </select>
+              {/* Form */}
+              <label className={labelClass}>Adresse email</label>
+              <div className="flex gap-3 items-start">
+                <div className="flex-1">
+                  <input
+                    type="email"
+                    value={inviteEmail}
+                    onChange={(e) => { setInviteEmail(e.target.value); setInviteError(""); }}
+                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addMember())}
+                    placeholder="email@agence.com"
+                    className={inputClass}
+                  />
+                  {inviteError && (
+                    <p className="text-xs text-[#dc2626] mt-1.5 flex items-center gap-1">
+                      <AlertCircle className="h-3 w-3" /> {inviteError}
+                    </p>
+                  )}
+                </div>
+
+                {/* Role pills */}
+                <div className="flex bg-[#F5F4F2] rounded-full p-1 gap-1 shrink-0">
+                  {(["editor", "viewer"] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setInviteRole(r)}
+                      className={`rounded-full px-4 py-2 text-sm transition-all ${
+                        inviteRole === r
+                          ? "bg-white text-[#1A1A18] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
+                          : "text-[#9E9A97]"
+                      }`}
+                    >
+                      {r === "editor" ? "Éditeur" : "Viewer"}
+                    </button>
+                  ))}
+                </div>
+
                 <button
                   onClick={addMember}
-                  className="bg-[#1A1A18] text-white rounded-full px-5 py-3 text-sm font-medium hover:opacity-90 shrink-0"
+                  className="bg-[#1A1A18] text-white rounded-full px-5 py-3 text-sm font-semibold hover:opacity-85 transition-opacity shrink-0"
                 >
                   + Ajouter
                 </button>
               </div>
 
+              {/* List */}
               {members.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-4">
-                  {members.map((m, i) => (
-                    <div
-                      key={i}
-                      className="bg-[#F5F4F2] rounded-full px-4 py-2 text-sm text-[#1A1A18] flex items-center gap-2"
-                    >
-                      <span>{m.email}</span>
-                      <span className="text-[10px] text-[#9E9A97] uppercase tracking-wide">
-                        {m.role === "editor" ? "Éditeur" : "Viewer"}
-                      </span>
-                      <button
-                        onClick={() => setMembers(members.filter((_, j) => j !== i))}
-                        className="text-[#9E9A97] hover:text-[#1A1A18] transition-colors"
+                <div className="mt-6">
+                  <p className="text-[10px] uppercase tracking-wide text-[#9E9A97] font-medium mb-3">
+                    {members.length} invitation{members.length > 1 ? "s" : ""} en attente
+                  </p>
+                  <div className="space-y-2">
+                    {members.map((m, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-3 bg-[#F5F4F2] rounded-2xl px-4 py-3"
                       >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
+                        <div
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white shrink-0"
+                          style={{ backgroundColor: CHAPTER_COLORS[i % CHAPTER_COLORS.length] }}
+                        >
+                          {m.email[0].toUpperCase()}
+                        </div>
+                        <span className="text-sm text-[#1A1A18] flex-1 min-w-0 truncate">{m.email}</span>
+                        <span className="text-[10px] uppercase tracking-wide text-[#6B6967] font-medium">
+                          {m.role === "editor" ? "Éditeur" : "Viewer"}
+                        </span>
+                        <button
+                          onClick={() => setMembers(members.filter((_, j) => j !== i))}
+                          className="text-[#9E9A97] hover:text-[#dc2626] transition-colors text-lg leading-none ml-1"
+                          aria-label={`Retirer ${m.email}`}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Info bloc */}
+              {members.length === 0 && (
+                <div className="mt-6 bg-[#F5F4F2] rounded-2xl p-5 flex gap-3">
+                  <span className="text-base">💡</span>
+                  <div>
+                    <p className="text-xs font-semibold text-[#1A1A18] mb-1.5">Droits d'accès</p>
+                    <p className="text-xs text-[#6B6967] leading-relaxed">
+                      <strong>Éditeur</strong> — peut modifier les chapitres et blocs.<br />
+                      <strong>Viewer</strong> — lecture seule, peut approuver les sections.
+                    </p>
+                  </div>
                 </div>
               )}
 
@@ -766,8 +820,10 @@ const BrandWizardPage = () => {
             <button
               onClick={() => setStep(step + 1)}
               disabled={!canNext[step]}
-              className={`bg-[#FF6600] text-white rounded-full px-8 py-2.5 text-sm font-medium transition-all ${
-                !canNext[step] ? "opacity-40 cursor-not-allowed" : "hover:opacity-90"
+              className={`bg-gradient-to-br from-[#FF6600] to-[#FF8C00] text-white rounded-full px-8 py-2.5 text-sm font-semibold shadow-[0_4px_16px_rgba(255,102,0,0.35)] transition-all duration-150 ${
+                !canNext[step]
+                  ? "opacity-40 cursor-not-allowed"
+                  : "hover:from-[#FF7A1A] hover:to-[#FF9A1A] hover:shadow-[0_6px_24px_rgba(255,102,0,0.45)] active:scale-[0.97] active:shadow-none"
               }`}
             >
               Continuer →

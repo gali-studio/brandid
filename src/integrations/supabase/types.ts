@@ -224,6 +224,7 @@ export type Database = {
           country: string | null
           created_at: string
           custom_slug: string | null
+          description: string
           id: string
           members_count: number
           name: string
@@ -246,6 +247,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           custom_slug?: string | null
+          description?: string
           id?: string
           members_count?: number
           name: string
@@ -268,6 +270,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           custom_slug?: string | null
+          description?: string
           id?: string
           members_count?: number
           name?: string
@@ -677,25 +680,31 @@ export type Database = {
           block_type: string
           content: Json
           created_at: string
+          height: number
           id: string
           position: number
           section_id: string
+          width: string
         }
         Insert: {
           block_type?: string
           content?: Json
           created_at?: string
+          height?: number
           id?: string
           position?: number
           section_id: string
+          width?: string
         }
         Update: {
           block_type?: string
           content?: Json
           created_at?: string
+          height?: number
           id?: string
           position?: number
           section_id?: string
+          width?: string
         }
         Relationships: [
           {
