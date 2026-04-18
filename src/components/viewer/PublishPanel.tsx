@@ -116,6 +116,20 @@ const PublishPanel = ({
       .update({ status: "published", share_token: token } as any)
       .eq("id", brandBookId);
 
+    // Audit log (best-effort)
+    const { logChange } = await import("@/lib/changelog");
+    await logChange({
+      brand_book_id: brandBookId,
+      action: "publish",
+      entity_type: "brand_book",
+      metadata: {
+        scope,
+        link_name: linkName || null,
+        password_protected: !!(usePassword && password),
+        expires_at: expiresAt || null,
+      },
+    });
+
     const url = `${window.location.origin}/p/${token}`;
     await navigator.clipboard.writeText(url);
     toast.success("✓ Publié ! Lien copié.");

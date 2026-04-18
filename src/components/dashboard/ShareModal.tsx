@@ -32,6 +32,13 @@ const ShareModal = ({ project, onClose, onPublished }: ShareModalProps) => {
     if (error) {
       toast.error(error.message);
     } else {
+      const { logChange } = await import("@/lib/changelog");
+      await logChange({
+        brand_book_id: project.id,
+        action: "publish",
+        entity_type: "brand_book",
+        entity_label: project.name,
+      });
       toast.success("Projet publié !");
       onPublished?.();
       onClose();
