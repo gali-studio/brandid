@@ -25,9 +25,9 @@ const buttonVariants = cva(
         black:
           "bg-[#1A1A18] text-white hover:opacity-85",
         ghost:
-          "bg-transparent text-[#1A1A18] border-[0.5px] border-[rgba(0,0,0,0.10)] hover:border-[rgba(0,0,0,0.16)] hover:bg-[rgba(0,0,0,0.02)]",
+          "bg-white text-[#1A1A18] border border-[rgba(0,0,0,0.12)] hover:border-[rgba(0,0,0,0.24)] hover:bg-[#F5F4F2]",
         outline:
-          "bg-transparent text-[#1A1A18] border-[0.5px] border-[rgba(0,0,0,0.10)] hover:border-[rgba(0,0,0,0.16)] hover:bg-[rgba(0,0,0,0.02)]",
+          "bg-white text-[#1A1A18] border border-[rgba(0,0,0,0.12)] hover:border-[rgba(0,0,0,0.24)] hover:bg-[#F5F4F2]",
         secondary:
           "bg-[#F5F4F2] text-[#1A1A18] hover:bg-[rgba(0,0,0,0.06)]",
         destructive:
