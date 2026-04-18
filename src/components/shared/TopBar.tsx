@@ -213,7 +213,8 @@ function timeAgo(date: string) {
             {/* New project — hide label on mobile */}
             <Button
               onClick={() => navigate("/brand/new")}
-              className="h-8 gap-1.5 rounded-full bg-primary px-3 md:px-4 text-[13px] font-semibold text-primary-foreground hover:bg-[#E55A00] active:scale-95"
+              size="sm"
+              className="h-9 gap-1.5 px-4"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t("new_project")}</span>
