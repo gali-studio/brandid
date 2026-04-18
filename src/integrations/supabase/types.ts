@@ -117,6 +117,45 @@ export type Database = {
           },
         ]
       }
+      brand_book_changelog: {
+        Row: {
+          action: string
+          brand_book_id: string
+          created_at: string
+          entity_id: string | null
+          entity_label: string | null
+          entity_type: string
+          id: string
+          metadata: Json
+          user_id: string | null
+          user_name: string | null
+        }
+        Insert: {
+          action: string
+          brand_book_id: string
+          created_at?: string
+          entity_id?: string | null
+          entity_label?: string | null
+          entity_type?: string
+          id?: string
+          metadata?: Json
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Update: {
+          action?: string
+          brand_book_id?: string
+          created_at?: string
+          entity_id?: string | null
+          entity_label?: string | null
+          entity_type?: string
+          id?: string
+          metadata?: Json
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Relationships: []
+      }
       brand_book_invitations: {
         Row: {
           accepted_at: string | null
