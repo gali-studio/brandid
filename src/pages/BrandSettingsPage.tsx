@@ -256,6 +256,7 @@ const BrandSettingsPage = () => {
   const TABS: { key: Tab; label: string }[] = [
     { key: "members", label: "Membres" },
     { key: "publication", label: "Publication" },
+    { key: "changelog", label: "Historique" },
     { key: "danger", label: "Danger" },
   ];
 
