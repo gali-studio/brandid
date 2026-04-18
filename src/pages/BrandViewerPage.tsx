@@ -173,7 +173,7 @@ const BrandViewerPage = () => {
   const bb = brandBook as any;
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden">
+    <div className="flex h-screen flex-col bg-[#EDEDEC] overflow-hidden">
       {/* Mobile editor gate */}
       <div className="editor-mobile-gate hidden flex-col items-center justify-center h-screen p-6 bg-background">
         <div className="w-full max-w-[340px] rounded-xl border border-brand-border bg-accent p-6 text-center">
