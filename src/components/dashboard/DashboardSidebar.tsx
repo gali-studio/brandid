@@ -54,9 +54,9 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
     : "Starter";
 
   return (
-    <aside className="hidden md:flex w-[240px] shrink-0 flex-col bg-background overflow-y-auto p-3">
-      {/* Nav — pill items on transparent bg */}
-      <div className="p-1 space-y-1">
+    <aside className="hidden md:flex w-[208px] shrink-0 flex-col bg-[#EDEDEC] overflow-y-auto p-3">
+      {/* Nav — items on transparent bg, active = white card */}
+      <div className="space-y-1">
         {navItems.map((item) => {
           const active = location.pathname === item.href || location.pathname.startsWith(item.href + "/");
           return (
@@ -64,10 +64,10 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
               key={item.href}
               onClick={() => navigate(item.href)}
               className={cn(
-                "flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors",
+                "flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition-colors",
                 active
-                  ? "bg-black/[0.05] text-foreground"
-                  : "text-[#6B6967] hover:bg-black/[0.03] hover:text-foreground"
+                  ? "bg-white rounded-xl text-[#1A1A18]"
+                  : "text-[#6B6967] hover:text-[#1A1A18] rounded-xl"
               )}
             >
               <item.icon className="h-4 w-4" />
@@ -79,10 +79,10 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
 
       {/* Recents */}
       {recentProjects.length > 0 && (
-        <div className="mt-4 px-3">
+        <div className="mt-4 px-2">
           <div className="flex items-center gap-1.5 mb-2">
-            <Clock className="h-3 w-3 text-muted-foreground" />
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <Clock className="h-3 w-3 text-[#9E9A97]" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9E9A97]">
               {t("recent")}
             </span>
           </div>
@@ -91,7 +91,7 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
               <button
                 key={p.slug}
                 onClick={() => navigate(`/brand/${p.slug}`)}
-                className="flex w-full items-center gap-2.5 rounded-[14px] px-2 py-1.5 text-[12px] text-foreground hover:bg-surface-container-high transition-colors"
+                className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-[12px] text-[#6B6967] hover:text-[#1A1A18] hover:bg-black/[0.03] transition-colors"
               >
                 <div
                   className="h-5 w-5 rounded flex items-center justify-center text-[9px] font-bold shrink-0"
@@ -110,25 +110,27 @@ const DashboardSidebar = ({ onUpgrade }: DashboardSidebarProps) => {
       <div className="flex-1" />
 
       {/* Plan card — floating white card */}
-      <div className="m-1 rounded-[20px] bg-white p-4">
+      <div className="rounded-2xl bg-white p-4">
         <div className="flex items-center gap-1.5 mb-2">
-          <span className="text-[11px] font-semibold text-foreground">
+          <span className="text-sm font-semibold text-[#1A1A18]">
             {tSettings("plan_label")} {planName}
           </span>
         </div>
         <div className="mb-2">
-          <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
+          <div className="flex items-center justify-between text-[10px] text-[#9E9A97] mb-1.5">
             <span>{projectCount} / {maxProjects} {t("projects_count")}</span>
             <span>{pct}%</span>
           </div>
-          <div className="h-1.5 rounded-full bg-surface-container-high overflow-hidden">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+          <div className="h-1.5 rounded-full bg-black/[0.08] overflow-hidden">
+            <div className="h-full rounded-full bg-[#FF6600]" style={{ width: `${pct}%` }} />
           </div>
         </div>
         {(!subscription || subscription.plan === "starter") && (
           <Button
             onClick={onUpgrade}
-            className="w-full h-8 gap-1 rounded-full bg-foreground text-[11px] font-semibold text-background hover:opacity-85"
+            variant="black"
+            size="sm"
+            className="w-full mt-3 gap-1 text-xs"
           >
             <Sparkles className="h-3 w-3" />
             {tSettings("upgrade_pro")}
