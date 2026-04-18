@@ -1,227 +1,384 @@
 import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Sparkles } from "lucide-react";
 import PublicNavbar from "@/components/shared/PublicNavbar";
 import Footer from "@/components/shared/Footer";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
+/**
+ * Titan Pro landing — page bg #EDEDEC, white floating cards (28px),
+ * pill buttons, no harsh borders, no shadows.
+ * Garde les textes FR existants, applique le nouveau layout.
+ */
 const Index = () => {
   const navigate = useNavigate();
 
   usePageMeta({
     title: "BrandId · Pour les Agences, Créatifs & Freelances",
-    description: "BrandId transforme vos livrables en brand books web interactifs — publiés en un clic, mis à jour en temps réel, consultables partout.",
+    description:
+      "BrandId transforme vos livrables en brand books web interactifs — publiés en un clic, mis à jour en temps réel, consultables partout.",
     robots: "index, follow",
   });
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
-      {/* ─── SECTION 1 — HERO ─── */}
-      <section className="bg-surface pt-32 pb-32">
-        <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-          {/* Left */}
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 bg-surface-container-low px-4 py-2 rounded-full mb-8">
-              <span className="text-xs font-bold uppercase tracking-[0.05em] text-on-surface-variant">Adopté par 120+ agences</span>
+      {/* ─── HERO ─────────────────────────────────── */}
+      <section className="max-w-5xl mx-auto px-6 md:px-10 pt-8 md:pt-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Col gauche — card blanche */}
+          <div className="bg-white rounded-[28px] p-8 md:p-10 flex flex-col justify-between min-h-[420px]">
+            <div>
+              {/* Eyebrow pills */}
+              <div className="flex gap-2 mb-6">
+                <span className="inline-flex items-center bg-[rgba(0,0,0,0.06)] text-[#6B6967] rounded-full text-[11px] font-medium px-2.5 py-1">
+                  AI
+                </span>
+                <span className="inline-flex items-center bg-[rgba(0,0,0,0.06)] text-[#6B6967] rounded-full text-[11px] font-medium px-2.5 py-1">
+                  DS
+                </span>
+                <span className="inline-flex items-center bg-[rgba(0,0,0,0.06)] text-[#6B6967] rounded-full text-[11px] font-medium px-2.5 py-1">
+                  PLAYBOOK
+                </span>
+              </div>
+
+              <h1 className="text-[32px] md:text-[40px] font-bold leading-[1.05] tracking-[-0.02em] text-[#1A1A18] mb-4">
+                Votre brand book
+                <br />
+                en un lien.
+              </h1>
+
+              <p className="text-[#6B6967] text-sm leading-relaxed mb-8 max-w-md">
+                BrandId transforme vos livrables en brand books interactifs —
+                publiés en un clic, mis à jour en temps réel, consultables partout.
+              </p>
             </div>
 
-            <h1 className="text-6xl md:text-7xl font-extrabold tracking-[-0.02em] leading-[1.05] mb-8 text-foreground">
-              Votre brand book{" "}
-              <span className="text-primary-container">en un lien.</span>
-              <br />
-              Approuvé en 24h.
-            </h1>
-
-            <p className="text-xl text-on-surface-variant leading-[1.6] mb-10 max-w-lg">
-              BrandId transforme vos livrables en brand books interactifs — publiés en un clic, consultables partout.
-            </p>
-
-            <div className="flex flex-wrap gap-4">
-              <Link
-                to="/register"
-                className="bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-4 rounded-[14px] font-bold shadow-lg active:scale-95 transition-transform duration-200"
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={() => navigate("/register")}
+                className="inline-flex items-center gap-1.5 bg-[#FF6600] text-white rounded-full px-6 py-2.5 text-sm font-semibold hover:bg-[#E55A00] active:scale-[0.97] transition-all"
               >
                 Commencer gratuitement
-              </Link>
-              <Link
-                to="/fonctionnalites"
-                className="bg-surface-container-highest text-foreground px-8 py-4 rounded-[14px] font-bold transition-colors hover:bg-surface-container-high"
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => navigate("/fonctionnalites")}
+                className="inline-flex items-center gap-1.5 bg-transparent text-[#1A1A18] border-[0.5px] border-[rgba(0,0,0,0.10)] rounded-full px-6 py-2.5 text-sm font-medium hover:border-[rgba(0,0,0,0.16)] hover:bg-[rgba(0,0,0,0.02)] transition-colors"
               >
                 Voir les fonctionnalités
-              </Link>
+              </button>
             </div>
           </div>
 
-          {/* Right — Mockup */}
-          <div className="lg:col-span-6 relative">
-            <div className="bg-surface-container-lowest rounded-2xl shadow-[0_12px_40px_rgba(28,27,27,0.08)] overflow-hidden">
-              {/* Browser bar */}
-              <div className="bg-surface-container-low px-4 py-3 rounded-t-2xl flex items-center gap-3">
-                <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-foreground/20" />
-                  <div className="w-3 h-3 rounded-full bg-foreground/20" />
-                  <div className="w-3 h-3 rounded-full bg-foreground/20" />
-                </div>
-                <div className="flex-1 bg-surface-container-highest rounded-lg px-3 py-1 text-[10px] text-foreground/40">brandid.online/brand/gali-studio</div>
+          {/* Col droite — card grise avec preview */}
+          <div className="bg-[#F5F4F2] rounded-[28px] p-8 md:p-10 flex flex-col justify-between min-h-[420px]">
+            <span className="section-num">PREVIEW</span>
+
+            {/* Prompt animé */}
+            <div className="flex flex-col gap-3">
+              <div
+                className="bg-white rounded-full px-6 py-3 flex items-center gap-2.5"
+                style={{ border: "0.5px solid rgba(0,0,0,0.08)" }}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#9E9A97]" />
+                <span className="text-[11px] tracking-[0.06em] uppercase text-[#1A1A18] font-medium">
+                  Créer un brand book
+                </span>
+                <ArrowRight className="w-4 h-4 ml-auto text-[#6B6967]" />
               </div>
-              {/* Viewer mockup */}
-              <div className="flex h-[400px]">
-                <div className="w-[200px] bg-surface-container-low p-4 hidden sm:block">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.05em] text-foreground/40 mb-3">Chapitres</div>
-                  {["Identité", "Logo", "Couleurs", "Typographie", "Ton de voix"].map((ch, i) => (
-                    <div key={ch} className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs mb-1 ${i === 0 ? "bg-surface-container-lowest font-semibold text-foreground" : "text-foreground/50"}`}>
-                      <span className="w-2 h-2 rounded-full" style={{ background: ["#ff6600", "#7C3AED", "#0891B2", "#16A34A", "#D97706"][i] }} />
-                      {ch}
-                    </div>
+
+              <div
+                className="bg-white rounded-2xl p-4"
+                style={{ border: "0.5px solid rgba(0,0,0,0.06)" }}
+              >
+                <div className="text-[10px] uppercase tracking-wide text-[#9E9A97] mb-2">
+                  Palette générée
+                </div>
+                <div className="flex gap-2">
+                  {["#FF6600", "#1A1A18", "#5A4136", "#E5E2E1"].map((c) => (
+                    <div
+                      key={c}
+                      className="w-10 h-10 rounded-xl"
+                      style={{ background: c }}
+                    />
                   ))}
-                  <div className="mt-4 pt-3">
-                    <div className="text-[10px] text-foreground/40 mb-1">Brand Score</div>
-                    <div className="text-2xl font-extrabold text-primary-container">87</div>
-                    <div className="h-1 bg-surface-container-high rounded-full mt-2 overflow-hidden">
-                      <div className="h-full bg-primary-container rounded-full" style={{ width: "87%" }} />
-                    </div>
-                  </div>
                 </div>
-                <div className="flex-1 bg-surface p-6">
-                  <div className="inline-flex items-center gap-1.5 bg-primary-container/10 text-primary-container px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.05em] mb-3">
-                    Identité
-                  </div>
-                  <div className="text-lg font-bold text-foreground mb-4">Positionnement stratégique</div>
-                  <div className="bg-surface-container-lowest rounded-xl p-4 shadow-[0_12px_40px_rgba(28,27,27,0.04)] mb-3">
-                    <div className="text-xs font-semibold mb-1.5">Mission & Vision</div>
-                    <div className="text-xs text-foreground/60 leading-[1.6]">Permettre à chaque agence africaine de livrer des chartes graphiques professionnelles.</div>
-                  </div>
-                  <div className="bg-surface-container-lowest rounded-xl p-4 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-                    <div className="text-xs font-semibold mb-2">Palette de couleurs</div>
-                    <div className="flex gap-2">
-                      {["#FF6600", "#1c1b1b", "#5a4136", "#e5e2e1"].map((c) => (
-                        <div key={c} className="w-8 h-8 rounded-lg" style={{ background: c }} />
-                      ))}
-                    </div>
-                  </div>
+              </div>
+
+              <div
+                className="bg-white rounded-2xl p-4"
+                style={{ border: "0.5px solid rgba(0,0,0,0.06)" }}
+              >
+                <div className="text-[10px] uppercase tracking-wide text-[#9E9A97] mb-1">
+                  Brand Score
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-bold text-[#FF6600]">87</span>
+                  <span className="text-xs text-[#6B6967]">/ 100</span>
                 </div>
               </div>
             </div>
-            {/* Floating badge */}
-            <div className="absolute -bottom-6 -right-6 bg-surface-container-lowest rounded-2xl shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary-container text-on-primary rounded-full flex items-center justify-center text-lg">✓</div>
-              <div>
-                <div className="text-foreground font-bold text-xs">Approuvé par le client</div>
-                <div className="text-on-surface-variant text-[10px]">il y a 2h</div>
-              </div>
+
+            <div className="text-[11px] text-[#9E9A97] mt-6">
+              Aperçu d'un brand book généré en moins d'une heure.
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 2 — SOCIAL PROOF ─── */}
-      <section className="bg-surface-container-low py-24">
-        <div className="max-w-7xl mx-auto px-8 grid grid-cols-2 md:grid-cols-4 gap-12">
-          {[
-            { val: "120+", label: "Agences" },
-            { val: "2 400", label: "Brand books" },
-            { val: "18 500", label: "Liens" },
-            { val: "4,9/5", label: "Note" },
-          ].map((s) => (
-            <div key={s.label} className="text-center">
-              <div className="text-4xl font-extrabold tracking-[-0.02em] text-foreground">{s.val}</div>
-              <div className="text-sm font-bold uppercase tracking-[0.05em] text-on-surface-variant mt-1">{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ─── SECTION 3 — FEATURES BENTO ─── */}
-      <section className="bg-surface py-32">
-        <div className="max-w-7xl mx-auto px-8">
-          <h2 className="text-4xl font-extrabold tracking-[-0.02em] mb-16 max-w-xl text-foreground">
-            Des fonctionnalités conçues pour la précision créative.
+      {/* ─── SECTION FEATURES ─────────────────────── */}
+      <section className="max-w-5xl mx-auto px-6 md:px-10 mt-6">
+        <div className="bg-white rounded-[28px] p-8 md:p-10">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-[-0.02em] text-[#1A1A18] mb-2 max-w-2xl">
+            Clarté, vitesse et structure pour votre marque.
           </h2>
+          <p className="text-[#6B6967] text-sm mb-10 max-w-xl">
+            Pensé pour les agences créatives qui veulent livrer plus vite, garder
+            l'historique propre, et faire valider sans friction.
+          </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
-              { icon: "🖥", title: "Brand book digital", desc: "Viewer interactif, navigation fluide, lecture immersive. Chaque chapitre est une expérience." },
-              { icon: "✓", title: "Score de complétude", desc: "Score automatique 0→100. Identifiez les sections manquantes en un coup d'œil." },
-              { icon: "⚡", title: "Validation client rapide", desc: "Commentaires par section, statuts temps réel. Approuvé en 24h, pas en 2 semaines." },
+              {
+                num: "01",
+                title: "Livrez plus vite",
+                desc:
+                  "Templates structurés, score de complétude, validation client en 24h plutôt qu'en 2 semaines.",
+              },
+              {
+                num: "02",
+                title: "Restez organisé",
+                desc:
+                  "Tous vos assets, tokens et pages au même endroit. Versionnés, partageables, toujours à jour.",
+              },
+              {
+                num: "03",
+                title: "Tokens sans chaos",
+                desc:
+                  "Architecture 3 couches (reference, semantic, component). Export CSS, JSON, SCSS en un clic.",
+              },
             ].map((f) => (
-              <div key={f.title} className="group bg-surface-container-lowest rounded-xl p-10 hover:bg-white transition-all duration-300 shadow-[0_12px_40px_rgba(28,27,27,0.04)] h-[420px] flex flex-col justify-between">
-                <div>
-                  <div className="w-12 h-12 bg-primary-container/10 text-primary-container rounded-xl flex items-center justify-center mb-8 text-2xl group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
-                    {f.icon}
-                  </div>
-                  <h3 className="text-xl font-bold text-foreground mb-3">{f.title}</h3>
-                  <p className="text-sm text-foreground/60 leading-[1.6]">{f.desc}</p>
-                </div>
-                {/* Decorative element */}
-                <div className="h-2 w-16 bg-surface-container-high rounded-full mt-8 group-hover:bg-primary-container/20 transition-colors" />
+              <div
+                key={f.num}
+                className="bg-white rounded-2xl p-6"
+                style={{ border: "0.5px solid rgba(0,0,0,0.06)" }}
+              >
+                <span className="section-num">{f.num}</span>
+                <h3 className="text-sm font-semibold text-[#1A1A18] mb-2">{f.title}</h3>
+                <p className="text-xs text-[#6B6967] leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 4 — ROI ─── */}
-      <section className="bg-inverse-surface py-32">
-        <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-          <h2 className="text-5xl font-extrabold tracking-[-0.02em] text-white leading-tight">
-            Des métriques réelles pour les Agences, Créatifs & Freelances
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[
-              { val: "-67%", label: "Temps en allers-retours" },
-              { val: "×3", label: "Productivité projet" },
-            ].map((m) => (
-              <div key={m.val} className="bg-white/5 rounded-2xl p-8">
-                <div className="text-5xl font-black text-primary-container tracking-[-0.02em]">{m.val}</div>
-                <div className="text-sm font-bold uppercase tracking-[0.05em] text-white/60 mt-2">{m.label}</div>
-              </div>
-            ))}
-            <div className="md:col-span-2 bg-white/5 rounded-2xl p-8">
-              <div className="text-5xl font-black text-primary-container tracking-[-0.02em]">24h</div>
-              <div className="text-sm font-bold uppercase tracking-[0.05em] text-white/60 mt-2">Délai moyen de validation client</div>
+      {/* ─── SECTION ROI ──────────────────────────── */}
+      <section className="max-w-5xl mx-auto px-6 md:px-10 mt-6">
+        <div className="bg-white rounded-[28px] p-8 md:p-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-bold tracking-[-0.02em] text-[#1A1A18] mb-2 max-w-xl">
+                Économisez 30–40 heures par projet.
+              </h2>
+              <p className="text-[#6B6967] text-sm max-w-lg">
+                Estimation moyenne sur la base de 120+ agences utilisatrices.
+              </p>
             </div>
+            <span className="text-[9px] uppercase tracking-wide text-[#9E9A97]">
+              Calculé sur un tarif de 50€/h
+            </span>
+          </div>
+
+          {/* Tableau ROI */}
+          <div className="overflow-x-auto -mx-2">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-[10px] uppercase tracking-wide text-[#9E9A97]">
+                  <th className="text-left font-medium py-3 px-2">Tâche</th>
+                  <th className="text-left font-medium py-3 px-2">⏱ Temps économisé</th>
+                  <th className="text-left font-medium py-3 px-2">💶 Valeur</th>
+                  <th className="text-left font-medium py-3 px-2">Sans BrandId</th>
+                </tr>
+              </thead>
+              <tbody className="text-[#6B6967]">
+                {[
+                  { task: "Brand book manuel", time: "12–15h", value: "600–750€", without: "InDesign + PDF" },
+                  { task: "Révisions client", time: "8–12h", value: "400–600€", without: "Mails + screenshots" },
+                  { task: "Assets éparpillés", time: "5–8h", value: "250–400€", without: "Drive + Slack" },
+                  { task: "Mise à jour marque", time: "5h", value: "250€", without: "Refonte complète PDF" },
+                ].map((row, i) => (
+                  <tr
+                    key={row.task}
+                    className={i > 0 ? "border-t-[0.5px] border-[rgba(0,0,0,0.06)]" : ""}
+                  >
+                    <td className="py-3 px-2 text-[#1A1A18] font-medium">{row.task}</td>
+                    <td className="py-3 px-2">{row.time}</td>
+                    <td className="py-3 px-2 text-[#FF6600] font-semibold">{row.value}</td>
+                    <td className="py-3 px-2 text-xs text-[#9E9A97]">{row.without}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 mt-8">
+            <button
+              onClick={() => navigate("/register")}
+              className="inline-flex items-center gap-1.5 bg-[#FF6600] text-white rounded-full px-6 py-2.5 text-sm font-semibold hover:bg-[#E55A00] active:scale-[0.97] transition-all"
+            >
+              Commencer gratuitement
+            </button>
+            <span className="text-xs text-[#6B6967]">
+              Économie totale : <strong className="text-[#1A1A18]">30–40h par projet</strong>
+            </span>
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 5 — CTA FINAL ─── */}
-      <section className="bg-surface-container-low py-32">
-        <div className="max-w-7xl mx-auto px-8">
-          <div className="bg-surface-container-lowest rounded-[2.5rem] p-16 text-center shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-            {/* Avatars */}
-            <div className="flex justify-center -space-x-4 mb-4">
+      {/* ─── WHO IT'S FOR ─────────────────────────── */}
+      <section className="max-w-5xl mx-auto px-6 md:px-10 mt-6">
+        <div className="bg-white rounded-[28px] p-8 md:p-10">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-[-0.02em] text-[#1A1A18] mb-2">
+            Pour qui ?
+          </h2>
+          <p className="text-[#6B6967] text-sm mb-10 max-w-xl">
+            BrandId s'adresse aux équipes créatives qui veulent professionnaliser
+            la livraison de marque sans complexifier leur workflow.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                title: "Agences créatives",
+                desc:
+                  "Multipliez les projets clients sans démultiplier les fichiers. Une URL par marque, mises à jour en temps réel.",
+                dots: 1,
+              },
+              {
+                title: "Freelances & DAM",
+                desc:
+                  "Livrez des chartes premium sans InDesign. Centralisez assets, tokens et guidelines en un seul endroit.",
+                dots: 2,
+              },
+              {
+                title: "Équipes design",
+                desc:
+                  "Gardez votre design system propre. Tokens versionnés, score de cohérence, validation par section.",
+                dots: 4,
+              },
+            ].map((p) => (
+              <div key={p.title}>
+                <div className="w-10 h-10 rounded-full bg-[rgba(0,0,0,0.04)] mb-4 flex items-center justify-center gap-1">
+                  {Array.from({ length: p.dots }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="w-1 h-1 rounded-full bg-[#6B6967]"
+                    />
+                  ))}
+                </div>
+                <h3 className="text-sm font-semibold text-[#1A1A18] mb-2">{p.title}</h3>
+                <p className="text-xs text-[#6B6967] leading-relaxed">{p.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── PRICING ──────────────────────────────── */}
+      <section className="max-w-5xl mx-auto px-6 md:px-10 mt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Card sombre — Pro */}
+          <div className="bg-[#1E1E1C] rounded-[28px] p-8 md:p-10 text-white flex flex-col">
+            <h3 className="text-xl font-bold mb-2">BrandId Pro</h3>
+            <p className="text-white/55 text-sm mb-6">
+              Pour les agences qui veulent livrer pro et scaler sans friction.
+            </p>
+
+            <div className="flex items-baseline gap-1 mb-6">
+              <span className="text-[48px] font-bold leading-none">10€</span>
+              <span className="text-white/55 text-sm">/ mois</span>
+            </div>
+
+            <div className="h-px bg-white/10 my-2" />
+
+            <div className="flex flex-col gap-3 my-6">
               {[
-                { initials: "GE", bg: "bg-primary-container" },
-                { initials: "AM", bg: "bg-[#7C3AED]" },
-                { initials: "KD", bg: "bg-[#0891B2]" },
-                { initials: "FT", bg: "bg-success" },
-              ].map((a, i) => (
-                <div key={a.initials} className={`w-10 h-10 rounded-full ${a.bg} flex items-center justify-center text-on-primary text-xs font-bold ring-2 ring-surface-container-lowest`} style={{ zIndex: 4 - i }}>
-                  {a.initials}
+                { label: "PLAN", value: "Toutes les fonctionnalités Pro" },
+                { label: "LIMITE", value: "Brand books illimités" },
+                { label: "BONUS", value: "CDN Links + Analytics" },
+              ].map((it) => (
+                <div key={it.label} className="flex items-baseline gap-3 text-sm">
+                  <span className="text-[10px] uppercase tracking-wide text-white/45 w-14 shrink-0">
+                    {it.label}
+                  </span>
+                  <span className="text-white">{it.value}</span>
                 </div>
               ))}
             </div>
-            <div className="text-primary-container text-lg mb-2">★★★★★</div>
-            <h2 className="text-5xl font-extrabold tracking-[-0.02em] mt-8 text-foreground">Adoptez BrandId dès aujourd'hui</h2>
-            <p className="text-foreground/60 text-lg max-w-xl mx-auto mt-4 mb-10 leading-[1.6]">
-              Créez votre premier brand book en ligne en moins d'une heure.
+
+            <div className="h-px bg-white/10 my-2" />
+
+            <ul className="flex flex-col gap-2.5 my-6 text-xs text-white/70">
+              <li>✓ Membres illimités</li>
+              <li>✓ CDN Links permanents</li>
+              <li>✓ Analytics & heatmaps</li>
+              <li>✓ Présentation mode plein écran</li>
+            </ul>
+
+            <button
+              onClick={() => navigate("/pricing")}
+              className="mt-auto w-full inline-flex items-center justify-center gap-1.5 bg-[#FF6600] text-white rounded-full px-6 py-2.5 text-sm font-semibold hover:bg-[#E55A00] active:scale-[0.97] transition-all"
+            >
+              Passer au Pro
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Card blanche — Gratuit */}
+          <div className="bg-white rounded-[28px] p-8 md:p-10 flex flex-col">
+            <h3 className="text-xl font-bold text-[#1A1A18] mb-2">Gratuit</h3>
+            <p className="text-[#6B6967] text-sm mb-6">
+              Pour découvrir BrandId et créer vos premiers brand books.
             </p>
-            <div className="flex justify-center gap-4 flex-wrap">
-              <Link
-                to="/register"
-                className="bg-foreground text-surface px-10 py-5 rounded-2xl font-bold active:scale-95 transition-transform duration-200"
-              >
-                Commencer gratuitement
-              </Link>
-              <Link
-                to="/login"
-                className="bg-white text-foreground px-10 py-5 rounded-2xl font-bold ring-1 ring-foreground/[0.08]"
-              >
-                Se connecter
-              </Link>
+
+            <div className="flex items-baseline gap-1 mb-6">
+              <span className="text-[48px] font-bold leading-none text-[#1A1A18]">0€</span>
+              <span className="text-[#6B6967] text-sm">/ mois</span>
             </div>
+
+            <div className="h-px bg-[rgba(0,0,0,0.06)] my-2" />
+
+            <ul className="flex flex-col gap-2.5 my-6 text-xs text-[#6B6967]">
+              <li>✓ 2 brand books</li>
+              <li>✓ 2 membres</li>
+              <li>✓ Page publique partageable</li>
+              <li className="text-[#9E9A97]">✗ CDN Links</li>
+              <li className="text-[#9E9A97]">✗ Analytics</li>
+            </ul>
+
+            <button
+              onClick={() => navigate("/register")}
+              className="mt-auto w-full inline-flex items-center justify-center gap-1.5 bg-transparent text-[#1A1A18] border-[0.5px] border-[rgba(0,0,0,0.10)] rounded-full px-6 py-2.5 text-sm font-medium hover:border-[rgba(0,0,0,0.16)] hover:bg-[rgba(0,0,0,0.02)] transition-colors"
+            >
+              Démarrer gratuitement
+            </button>
+
+            <p className="text-[11px] text-[#9E9A97] mt-4 text-center">
+              Sans carte bancaire · Setup en 1 minute
+            </p>
           </div>
         </div>
+      </section>
+
+      {/* ─── CTA FINAL pleine largeur ─────────────── */}
+      <section className="max-w-5xl mx-auto px-6 md:px-10 mt-6 mb-16">
+        <button
+          onClick={() => navigate("/register")}
+          className="block w-full bg-[#1A1A18] text-white rounded-full px-10 py-5 text-base font-semibold hover:opacity-88 transition-opacity"
+        >
+          Créer votre brand book gratuitement
+        </button>
       </section>
 
       <Footer />

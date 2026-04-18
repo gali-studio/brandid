@@ -4,24 +4,45 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * Titan Pro buttons — pill-shaped (rounded-full), no shadows, subtle hover.
+ * - default  → orange #FF6600 fill (primary CTA)
+ * - black    → dark fill (#1A1A18) inverted CTA
+ * - ghost    → transparent + 0.5px subtle border
+ * - outline  → alias of ghost (compat shadcn)
+ * - secondary→ neutral muted bg
+ * - destructive → red soft
+ * - link     → underline only
+ * - premium  → alias of default (compat)
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[13px] font-semibold ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-sm font-semibold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive: "bg-[hsl(var(--danger-bg))] text-destructive border border-[hsl(var(--danger-border))] hover:bg-destructive/10",
-        outline: "border border-input bg-background hover:bg-secondary hover:text-secondary-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-secondary hover:text-secondary-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        premium: "bg-primary text-primary-foreground shadow-md hover:bg-primary/90 hover:shadow-lg transition-all",
+        default:
+          "bg-[#FF6600] text-white hover:bg-[#E55A00]",
+        black:
+          "bg-[#1A1A18] text-white hover:opacity-85",
+        ghost:
+          "bg-transparent text-[#1A1A18] border-[0.5px] border-[rgba(0,0,0,0.10)] hover:border-[rgba(0,0,0,0.16)] hover:bg-[rgba(0,0,0,0.02)]",
+        outline:
+          "bg-transparent text-[#1A1A18] border-[0.5px] border-[rgba(0,0,0,0.10)] hover:border-[rgba(0,0,0,0.16)] hover:bg-[rgba(0,0,0,0.02)]",
+        secondary:
+          "bg-[#F5F4F2] text-[#1A1A18] hover:bg-[rgba(0,0,0,0.06)]",
+        destructive:
+          "bg-[rgba(239,68,68,0.1)] text-[#dc2626] hover:bg-[rgba(239,68,68,0.18)]",
+        link:
+          "text-[#FF6600] underline-offset-4 hover:underline rounded-none",
+        premium:
+          "bg-[#FF6600] text-white hover:bg-[#E55A00]",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 py-1.5 text-xs",
-        lg: "h-11 rounded-lg px-8",
-        icon: "h-9 w-9",
+        default: "h-10 px-6 py-2.5",
+        sm: "h-8 px-4 py-1.5 text-xs",
+        lg: "h-12 px-8 text-base",
+        xl: "h-14 px-10 text-base",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: {
