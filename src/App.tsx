@@ -42,6 +42,26 @@ import AccountSettingsPage from "./pages/AccountSettingsPage";
 
 const queryClient = new QueryClient();
 
+const GlobalCmdK = () => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((o) => !o);
+      }
+    };
+    const onCustom = () => setOpen(true);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("brandid:open-cmdk", onCustom);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("brandid:open-cmdk", onCustom);
+    };
+  }, []);
+  return <CmdKPalette open={open} onClose={() => setOpen(false)} />;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
@@ -52,6 +72,7 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <TrackingScripts />
+              <GlobalCmdK />
               <Routes>
                 {/* Public pages */}
                 <Route path="/" element={<Index />} />
