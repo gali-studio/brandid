@@ -106,27 +106,27 @@ function timeAgo(date: string) {
 
   return (
     <>
-      <header className="sticky top-0 z-[100] h-[56px] bg-background">
+      <header className="sticky top-0 z-[100] h-[56px] bg-[#EDEDEC]">
         <div className="flex h-full items-center justify-between px-4 md:px-6">
           {/* Left */}
           <div className="flex items-center gap-2">
             {/* Mobile hamburger */}
             <button
               onClick={() => setShowMobileMenu(!showMobileMenu)}
-              className="flex md:hidden h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-container-high transition-colors"
+              className="flex md:hidden h-8 w-8 items-center justify-center rounded-full text-[#6B6967] hover:bg-black/[0.05] transition-colors"
             >
               {showMobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
-            <Link to="/dashboard" className="flex items-center">
-              <span className="text-[18px] md:text-[20px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>brand</span>
-              <span className="text-[18px] md:text-[20px] font-bold text-primary" style={{ letterSpacing: "-0.01em" }}>id</span>
+            <Link to="/dashboard" className="flex items-center gap-2">
+              <span className="text-base font-bold text-[#1A1A18]" style={{ letterSpacing: "-0.01em" }}>brandid</span>
+              <span className="hidden sm:inline-flex items-center rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-medium text-[#6B6967]">A.I.</span>
             </Link>
             {workspace && (
-              <span className="hidden sm:block ml-2 text-[11px] text-muted-foreground truncate max-w-[120px]">{workspace.name}</span>
+              <span className="hidden sm:block ml-1 text-[11px] text-[#9E9A97] truncate max-w-[120px]">{workspace.name}</span>
             )}
           </div>
 
-          {/* Center — desktop only */}
+          {/* Center — desktop only · pill tabs */}
           <div className="hidden md:flex items-center justify-center gap-1">
             {navItems.map((item) => {
               const active = location.pathname === item.href || location.pathname.startsWith(item.href + "/");
@@ -135,8 +135,8 @@ function timeAgo(date: string) {
                   key={item.href}
                   onClick={() => navigate(item.href)}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors sidebar-link-transition",
-                    active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+                    "flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium transition-colors",
+                    active ? "bg-[#1A1A18] text-white" : "text-[#6B6967] hover:text-[#1A1A18]"
                   )}
                 >
                   <item.icon className="h-3.5 w-3.5" />
