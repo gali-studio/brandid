@@ -319,7 +319,10 @@ const BrandWizardPage = () => {
   // ─── Header de l'aperçu (avatar + nom + secteur) ───
   const PreviewHeader = () => (
     <div className="flex items-center gap-3">
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(255,102,0,0.15)] text-[#FF6600] text-sm font-bold shrink-0">
+      <div
+        className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold shrink-0"
+        style={{ backgroundColor: `${color}26`, color }}
+      >
         {name ? name.charAt(0).toUpperCase() : "?"}
       </div>
       <div className="min-w-0">
