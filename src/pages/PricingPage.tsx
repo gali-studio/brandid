@@ -46,35 +46,33 @@ const PricingPage = () => {
       <PricingJsonLd />
       <PublicNavbar />
 
-      {/* Hero */}
-      <div className="max-w-7xl mx-auto px-8 pt-40 pb-24 text-center">
-        <div className="inline-block bg-surface-container-high text-primary-container font-bold text-xs tracking-[0.05em] uppercase px-4 py-1.5 rounded-full mb-6">
-          Flexible Plans
-        </div>
-        <h1 className="text-6xl md:text-7xl font-black tracking-[-0.02em] leading-[0.9] mb-8 text-foreground">
-          Simple pricing,<br />limitless potential.
-        </h1>
-        <p className="text-secondary text-lg max-w-2xl mx-auto mb-12 leading-[1.6]">
-          Sans engagement, payez par mois, annulez à tout moment.
-        </p>
+      {/* Hero — Titan Pro card */}
+      <section className="titan-container pt-8 md:pt-12">
+        <div className="titan-card text-center">
+          <span className="titan-eyebrow">Flexible Plans</span>
+          <h1 className="titan-h1 mt-3 mb-4">
+            Tarifs simples,<br />possibilités illimitées.
+          </h1>
+          <p className="titan-lead max-w-xl mx-auto mb-8">
+            Sans engagement. Annulable à tout moment.
+          </p>
 
-        {/* Toggle */}
-        <div className="flex items-center justify-center gap-4 mb-20">
-          <span className={`text-sm font-semibold ${!annual ? "text-foreground" : "opacity-60"}`}>Monthly</span>
-          <button
-            onClick={() => setAnnual(!annual)}
-            className="bg-surface-container-highest rounded-full p-1 w-14 h-7 relative transition-colors"
-          >
-            <div
-              className={`w-5 h-5 bg-primary-container rounded-full transition-transform duration-200 ${annual ? "translate-x-7" : "translate-x-0"}`}
-            />
-          </button>
-          <span className={`text-sm font-semibold flex items-center gap-2 ${annual ? "text-foreground" : "opacity-60"}`}>
-            Annual
-            <span className="bg-primary/10 text-primary text-[10px] font-black px-2 rounded-full">-20%</span>
-          </span>
+          {/* Toggle */}
+          <div className="flex items-center justify-center gap-4">
+            <span className={`text-sm font-semibold ${!annual ? "text-[#1A1A18]" : "text-[#9E9A97]"}`}>Mensuel</span>
+            <button
+              onClick={() => setAnnual(!annual)}
+              className="bg-[#F5F4F2] rounded-full p-1 w-14 h-7 relative transition-colors"
+            >
+              <div className={`w-5 h-5 bg-[#FF6600] rounded-full transition-transform duration-200 ${annual ? "translate-x-7" : "translate-x-0"}`} />
+            </button>
+            <span className={`text-sm font-semibold flex items-center gap-2 ${annual ? "text-[#1A1A18]" : "text-[#9E9A97]"}`}>
+              Annuel
+              <span className="bg-[#FF6600]/10 text-[#FF6600] text-[10px] font-black px-2 py-0.5 rounded-full">-20%</span>
+            </span>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Pricing Grid */}
       <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-3 gap-8 pb-32">
