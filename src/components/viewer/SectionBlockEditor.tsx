@@ -123,6 +123,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
   const [showMenu, setShowMenu] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [brandBookId, setBrandBookId] = useState<string | null>(null);
   const brandBookIdRef = useRef<string | null>(null);
 
   // Resolve brand_book_id from sectionId (cached) for audit logging
@@ -135,6 +136,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
       .maybeSingle();
     const id = (data as any)?.chapters?.brand_book_id ?? null;
     brandBookIdRef.current = id;
+    setBrandBookId(id);
     return id;
   }, [sectionId]);
 
@@ -288,7 +290,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
           )}
 
           {/* Block renderer */}
-          <BlockRenderer block={block} canEdit={canEdit} onSave={saveBlock} />
+          <BlockRenderer block={block} canEdit={canEdit} onSave={saveBlock} brandBookId={brandBookId} />
         </div>
       ))}
 
@@ -331,7 +333,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
 // ═══════════════════════════════════════════════════════════════
 // BLOCK RENDERER
 // ═══════════════════════════════════════════════════════════════
-function BlockRenderer({ block, canEdit, onSave }: { block: Block; canEdit: boolean; onSave: (id: string, content: any) => void }) {
+function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; canEdit: boolean; onSave: (id: string, content: any) => void; brandBookId?: string | null }) {
   switch (block.block_type) {
     case "text": return <TextBlock block={block} canEdit={canEdit} onSave={onSave} />;
     case "heading": return <HeadingBlock block={block} canEdit={canEdit} onSave={onSave} />;
@@ -388,7 +390,7 @@ function BlockRenderer({ block, canEdit, onSave }: { block: Block; canEdit: bool
       return (
         <IconLibraryBlock
           blockId={block.id}
-          brandBookId={brandBookIdRef.current}
+          brandBookId={brandBookId}
           content={block.content || {}}
           canEdit={canEdit}
           onChange={(next) => onSave(block.id, next)}
