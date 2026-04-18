@@ -281,6 +281,7 @@ const PublicViewerPage = () => {
   const sessionIdRef = useRef<string | null>(null);
   const startTimeRef = useRef(Date.now());
   const isPreview = new URLSearchParams(window.location.search).get("preview") === "true";
+  const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("dark");
 
   // ─── Fetch publication config ────────────────────────────────
   useEffect(() => {
@@ -642,6 +643,7 @@ const PublicViewerPage = () => {
 
             {/* Right */}
             <div className="flex items-center gap-2">
+              <ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />
               <span className="badge-orange">Publié</span>
             </div>
           </div>
@@ -700,7 +702,7 @@ const PublicViewerPage = () => {
           </aside>
 
           {/* ─── CONTENT ──────────────────────────────────── */}
-          <main id="public-content" className="flex-1 overflow-y-auto p-3">
+          <main id="public-content" className="flex-1 overflow-y-auto p-3 viewer-themed">
             {chapters.map(ch => (
               <div key={ch.id} className="mb-3">
                 {/* Chapter card */}

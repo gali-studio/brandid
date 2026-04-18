@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Eye, Lock, Unlock, Calendar, ExternalLink } from "lucide-react";
+import { X, Eye, Lock, Unlock, Calendar, ExternalLink, Sun } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -263,6 +263,22 @@ const PublishPanel = ({
           <Eye className="h-3.5 w-3.5" />
           👁 Prévisualiser
         </button>
+
+        {/* Share in light mode */}
+        {publicUrl && (
+          <button
+            onClick={async () => {
+              const url = `${publicUrl}?theme=light`;
+              await navigator.clipboard.writeText(url);
+              toast.success("Lien (mode clair) copié ✓");
+            }}
+            className="w-full flex items-center justify-center gap-2 rounded-[14px] bg-surface-container-lowest py-2 text-[12px] font-medium text-foreground hover:bg-surface-container-high transition-colors"
+            title="Copie l'URL avec ?theme=light pour forcer l'aperçu clair"
+          >
+            <Sun className="h-3.5 w-3.5 text-warning" />
+            Partager en mode clair
+          </button>
+        )}
       </div>
 
       {/* Footer */}
