@@ -100,6 +100,25 @@ const ChapterStatusBadge = ({
       toast.error("Erreur mise à jour statut");
       return;
     }
+    // Audit log (best-effort)
+    try {
+      const { data: ch } = await supabase
+        .from("chapters")
+        .select("brand_book_id, title")
+        .eq("id", chapterId)
+        .maybeSingle();
+      if (ch) {
+        const { logChange } = await import("@/lib/changelog");
+        await logChange({
+          brand_book_id: (ch as any).brand_book_id,
+          action: "status_changed",
+          entity_type: "chapter",
+          entity_id: chapterId,
+          entity_label: (ch as any).title,
+          metadata: { from: safe, to: next },
+        });
+      }
+    } catch { /* silent */ }
     toast.success(`Statut → ${chapterStatusConfig[next].label}`);
     onStatusChange?.(next);
   };
