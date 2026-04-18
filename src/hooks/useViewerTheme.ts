@@ -11,7 +11,7 @@ const STORAGE_KEY = "brandid_viewer_theme";
  *   2. localStorage(brandid_viewer_theme)
  *   3. default 'dark'
  */
-export function useViewerTheme(defaultTheme: ViewerTheme = "dark") {
+export function useViewerTheme(defaultTheme: ViewerTheme = "light") {
   const readInitial = (): ViewerTheme => {
     if (typeof window === "undefined") return defaultTheme;
     try {
