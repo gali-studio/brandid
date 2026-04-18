@@ -72,6 +72,7 @@ const BrandViewerPage = () => {
         title: ch.title,
         sort_order: ch.sort_order,
         icon: getChapterIcon(ch.title),
+        status: (ch.status as any) || "stable",
         sections: sectionsMap[ch.id] || [],
       })));
 
@@ -136,6 +137,12 @@ const BrandViewerPage = () => {
           s.id === sectionId ? { ...s, validation_status: newStatus } : s
         ),
       }))
+    );
+  };
+
+  const handleChapterStatusChange = (chapterId: string, next: any) => {
+    setChapters((prev) =>
+      prev.map((ch) => (ch.id === chapterId ? { ...ch, status: next } : ch))
     );
   };
 
@@ -244,7 +251,11 @@ const BrandViewerPage = () => {
           ) : (
             chapters.map((ch) => (
               <div key={ch.id}>
-                <ChapterHeader chapter={ch} />
+                <ChapterHeader
+                  chapter={ch}
+                  canEdit={true}
+                  onChapterStatusChange={handleChapterStatusChange}
+                />
                 {ch.sections.map((sec) => (
                   <SectionBlock
                     key={sec.id}

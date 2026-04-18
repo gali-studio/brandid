@@ -1,0 +1,2 @@
+ALTER TABLE public.chapters
+  ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'stable';

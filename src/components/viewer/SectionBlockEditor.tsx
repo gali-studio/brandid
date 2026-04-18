@@ -5,10 +5,11 @@ import {
   Type, Heading, ImageIcon, Video, Music, Paperclip,
   Code, Palette, Minus, GripVertical, X, Copy, Check,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
-  Strikethrough, Link as LinkIcon, Layers, Droplets
+  Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks
 } from "lucide-react";
 import TokenBlock from "@/components/blocks/TokenBlock";
 import ColorBlockPro from "@/components/blocks/ColorBlockPro";
+import DoDontBlock from "@/components/blocks/DoDontBlock";
 
 // ─── Types ────────────────────────────────────────────────────
 interface Block {
@@ -36,6 +37,7 @@ const BLOCK_TYPES = [
   { type: "color_swatch", label: "Couleurs", icon: <Palette className="h-4 w-4" /> },
   { type: "colors_pro", label: "Palette Pro", icon: <Droplets className="h-4 w-4" /> },
   { type: "tokens", label: "Tokens", icon: <Layers className="h-4 w-4" /> },
+  { type: "dodont", label: "Do/Don't", icon: <ListChecks className="h-4 w-4" /> },
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
@@ -295,6 +297,15 @@ function BlockRenderer({ block, canEdit, onSave }: { block: Block; canEdit: bool
     case "tokens":
       return (
         <TokenBlock
+          content={block.content || {}}
+          canEdit={canEdit}
+          onChange={(next) => onSave(block.id, next)}
+        />
+      );
+    case "dodont":
+      return (
+        <DoDontBlock
+          blockId={block.id}
           content={block.content || {}}
           canEdit={canEdit}
           onChange={(next) => onSave(block.id, next)}
