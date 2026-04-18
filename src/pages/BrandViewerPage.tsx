@@ -261,7 +261,7 @@ const BrandViewerPage = () => {
                   canEdit={true}
                   onChapterStatusChange={handleChapterStatusChange}
                 />
-                {ch.sections.map((sec) => (
+                {ch.sections.map((sec, idx) => (
                   <SectionBlock
                     key={sec.id}
                     section={sec}
@@ -269,6 +269,7 @@ const BrandViewerPage = () => {
                     primaryColor={bb.primary_color}
                     projectName={bb.name}
                     canEdit={true}
+                    isFirstInChapter={idx === 0}
                     onStatusChange={handleStatusChange}
                     onOpenComments={() => { setShowComments(true); setShowPublish(false); }}
                   />

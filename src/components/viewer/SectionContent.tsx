@@ -1,6 +1,7 @@
 import SectionStatusBadge, { type ValidationStatus, statusConfig } from "./SectionStatusBadge";
 import ChapterStatusBadge, { type ChapterStatus } from "./ChapterStatusBadge";
 import SectionBlockEditor from "./SectionBlockEditor";
+import SectionDivider from "./SectionDivider";
 import { MessageCircle } from "lucide-react";
 
 interface SectionData {
@@ -35,6 +36,18 @@ const chapterIcons: Record<string, string> = {
   "Ton de voix": "🗣", "Applications": "🔧",
 };
 
+// Stable color per chapter title
+const CHAPTER_COLORS = [
+  "#FF6600", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
+  "#EF4444", "#3B82F6", "#EC4899", "#84CC16", "#E8A838",
+  "#14B8A6", "#F97316", "#A855F7", "#22C55E", "#0EA5E9",
+];
+function colorFor(title: string) {
+  let hash = 0;
+  for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) | 0;
+  return CHAPTER_COLORS[Math.abs(hash) % CHAPTER_COLORS.length];
+}
+
 export function getChapterIcon(title: string) {
   return chapterIcons[title] || "📄";
 }
@@ -45,7 +58,7 @@ export const ChapterHeader = ({ chapter, canEdit = true, onChapterStatusChange }
   const chapterStatus: ChapterStatus = (chapter.status as ChapterStatus) || "stable";
 
   return (
-    <div className="px-12 pt-10 pb-7 border-b border-secondary">
+    <div className="px-12 pt-10 pb-7">
       <div className="flex items-center gap-2.5 mb-3">
         <span className="text-[18px]">{chapter.icon}</span>
         <h2 className="text-[26px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
@@ -84,42 +97,54 @@ interface SectionBlockProps {
   canEdit?: boolean;
   onStatusChange: (sectionId: string, newStatus: ValidationStatus) => void;
   onOpenComments?: (sectionId: string) => void;
+  /** True for the first section under a chapter — disables the divider above it. */
+  isFirstInChapter?: boolean;
 }
 
 export const SectionBlock = ({
   section, chapterLabel, primaryColor, projectName,
-  canEdit = true, onStatusChange, onOpenComments,
+  canEdit = true, onStatusChange, onOpenComments, isFirstInChapter = false,
 }: SectionBlockProps) => {
+  const dotColor = colorFor(chapterLabel);
   return (
-    <section data-sid={section.id} className="px-12 py-10 border-b border-secondary">
-      {/* Header */}
-      <div className="mb-6">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">
-          {chapterLabel}
-        </p>
-        <div className="flex items-center gap-3">
-          <h3 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
-            {section.title}
-          </h3>
-          <SectionStatusBadge
-            sectionId={section.id}
-            status={section.validation_status as ValidationStatus}
-            onStatusChange={(ns) => onStatusChange(section.id, ns)}
-          />
-          {section.comments_count > 0 && (
-            <button
-              onClick={() => onOpenComments?.(section.id)}
-              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/15 transition-colors"
-            >
-              <MessageCircle className="h-3 w-3" /> {section.comments_count}
-            </button>
-          )}
+    <>
+      {!isFirstInChapter && <SectionDivider />}
+      <section data-sid={section.id} className="px-12 py-10">
+        {/* Header with category chip (P4) */}
+        <div className="mb-6">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[rgba(0,0,0,0.04)] px-2.5 py-1 mb-2">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: dotColor }}
+            />
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B6967]">
+              {chapterLabel}
+            </span>
+          </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h3 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
+              {section.title}
+            </h3>
+            <SectionStatusBadge
+              sectionId={section.id}
+              status={section.validation_status as ValidationStatus}
+              onStatusChange={(ns) => onStatusChange(section.id, ns)}
+            />
+            {section.comments_count > 0 && (
+              <button
+                onClick={() => onOpenComments?.(section.id)}
+                className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/15 transition-colors"
+              >
+                <MessageCircle className="h-3 w-3" /> {section.comments_count}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Block editor */}
-      <SectionBlockEditor sectionId={section.id} canEdit={canEdit} />
-    </section>
+        {/* Block editor */}
+        <SectionBlockEditor sectionId={section.id} canEdit={canEdit} />
+      </section>
+    </>
   );
 };
 
