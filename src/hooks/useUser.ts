@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { User } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/supabase-js";
 
 interface Workspace {
   id: string;
@@ -26,9 +26,9 @@ export const useUser = () => {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [loading, setLoading] = useState(true);
+  const handledSessionKeyRef = useRef<string | null>(null);
 
   const fetchWorkspaceAndSub = useCallback(async (userId: string, retryCount = 0): Promise<void> => {
-    // 1. Fetch workspace as owner
     let { data: ws } = await supabase
       .from("workspaces")
       .select("*")
@@ -37,7 +37,6 @@ export const useUser = () => {
       .limit(1)
       .maybeSingle();
 
-    // 2. If not owner, check as member
     if (!ws) {
       const { data: member } = await supabase
         .from("workspace_members")
@@ -48,13 +47,11 @@ export const useUser = () => {
       ws = (member as any)?.workspaces ?? null;
     }
 
-    // 3. Retry once after a short delay (race condition with register)
     if (!ws && retryCount < 2) {
-      await new Promise((r) => setTimeout(r, 800));
+      await new Promise((resolve) => setTimeout(resolve, 800));
       return fetchWorkspaceAndSub(userId, retryCount + 1);
     }
 
-    // 4. Auto-create workspace as last resort
     if (!ws) {
       const { data: profile } = await supabase
         .from("profiles")
@@ -80,62 +77,80 @@ export const useUser = () => {
 
     setWorkspace(ws);
 
-    // Fetch subscription
-    if (ws) {
-      const { data: sub } = await supabase
-        .from("subscriptions")
-        .select("*")
-        .eq("workspace_id", ws.id)
-        .maybeSingle();
-
-      // Auto-create starter subscription if missing
-      if (!sub) {
-        const { data: newSub } = await supabase
-          .from("subscriptions")
-          .insert({
-            user_id: userId,
-            workspace_id: ws.id,
-            plan: "starter" as const,
-            status: "active" as const,
-            max_projects: 5,
-            max_collaborators: 3,
-            features: {},
-          })
-          .select()
-          .maybeSingle();
-        setSubscription(newSub as any);
-      } else {
-        setSubscription(sub as any);
-      }
+    if (!ws) {
+      setSubscription(null);
+      return;
     }
+
+    const { data: sub } = await supabase
+      .from("subscriptions")
+      .select("*")
+      .eq("workspace_id", ws.id)
+      .maybeSingle();
+
+    if (!sub) {
+      const { data: newSub } = await supabase
+        .from("subscriptions")
+        .insert({
+          user_id: userId,
+          workspace_id: ws.id,
+          plan: "starter" as const,
+          status: "active" as const,
+          max_projects: 5,
+          max_collaborators: 3,
+          features: {},
+        })
+        .select()
+        .maybeSingle();
+      setSubscription(newSub as any);
+      return;
+    }
+
+    setSubscription(sub as any);
   }, []);
 
   useEffect(() => {
-    const init = async () => {
-      const {
-        data: { user: currentUser },
-      } = await supabase.auth.getUser();
-      setUser(currentUser);
-      if (currentUser) await fetchWorkspaceAndSub(currentUser.id);
-      setLoading(false);
-    };
+    let isActive = true;
 
-    init();
+    const applySession = (session: Session | null) => {
+      const sessionKey = session?.access_token ?? "signed_out";
+      if (handledSessionKeyRef.current === sessionKey) return;
+      handledSessionKeyRef.current = sessionKey;
+
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+
+      if (!currentUser) {
+        setWorkspace(null);
+        setSubscription(null);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      void fetchWorkspaceAndSub(currentUser.id)
+        .catch((error) => {
+          console.error("[useUser] session bootstrap failed:", error);
+        })
+        .finally(() => {
+          if (isActive) setLoading(false);
+        });
+    };
 
     const {
       data: { subscription: authSub },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      const u = session?.user ?? null;
-      setUser(u);
-      if (u) {
-        await fetchWorkspaceAndSub(u.id);
-      } else {
-        setWorkspace(null);
-        setSubscription(null);
-      }
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      applySession(session);
     });
 
-    return () => authSub.unsubscribe();
+    void supabase.auth.getSession().then(({ data: { session } }) => {
+      if (isActive) applySession(session);
+    });
+
+    return () => {
+      isActive = false;
+      authSub.unsubscribe();
+    };
   }, [fetchWorkspaceAndSub]);
 
   return { user, workspace, subscription, loading };
