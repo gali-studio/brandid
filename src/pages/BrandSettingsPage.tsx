@@ -8,9 +8,20 @@ import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { ChevronRight, X, Mail, Trash2, AlertTriangle, Archive, Copy } from "lucide-react";
+import { ChevronRight, X, Mail, Trash2, AlertTriangle, Archive, Copy, Clock, Rocket, Pencil, Plus } from "lucide-react";
+import { logChange } from "@/lib/changelog";
 
-type Tab = "members" | "publication" | "danger";
+type Tab = "members" | "publication" | "changelog" | "danger";
+
+interface ChangelogEntry {
+  id: string;
+  action: string;
+  entity_type: string;
+  entity_label: string | null;
+  user_name: string | null;
+  metadata: any;
+  created_at: string;
+}
 
 interface Member {
   id: string;
