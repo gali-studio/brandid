@@ -228,9 +228,9 @@ const BrandViewerPage = () => {
       )}
 
       {/* Progress bar */}
-      <div className="h-[2px] bg-secondary">
+      <div className="h-[2px] bg-black/[0.06]">
         <div
-          className="h-full bg-success transition-all duration-500"
+          className="h-full bg-[#FF6600] transition-all duration-500"
           style={{ width: allSections.length > 0 ? `${(approvedCount / allSections.length) * 100}%` : "0%" }}
         />
       </div>
