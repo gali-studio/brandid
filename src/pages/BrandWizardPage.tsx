@@ -220,6 +220,18 @@ const BrandWizardPage = () => {
       await supabase.from("sections").insert(sectionsToInsert as any);
     }
 
+    // Audit log: brand book created (best-effort)
+    try {
+      const { logChange } = await import("@/lib/changelog");
+      await logChange({
+        brand_book_id: (bb as any).id,
+        action: "create",
+        entity_type: "brand_book",
+        entity_label: (bb as any).name,
+        metadata: { template: template.name, chapters: template.chapters.length },
+      });
+    } catch { /* silent */ }
+
     toast.success(`✓ "${name}" créé avec succès — Bienvenue dans BrandId`);
     navigate(`/brand/${(bb as any).slug}?new=true`);
   };

@@ -33,6 +33,7 @@ const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatus
   const config = statusConfig[status] ?? statusConfig.pending;
 
   const handleSelect = async (newStatus: ValidationStatus) => {
+    const previous = status;
     const { error } = await supabase
       .from("sections")
       .update({ validation_status: newStatus } as any)
@@ -40,6 +41,26 @@ const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatus
 
     if (error) toast.error(error.message);
     else {
+      // Audit log (best-effort): retrieve brand_book_id via chapter
+      try {
+        const { data: sec } = await supabase
+          .from("sections")
+          .select("title, chapter_id, chapters(brand_book_id)")
+          .eq("id", sectionId)
+          .maybeSingle();
+        const brandBookId = (sec as any)?.chapters?.brand_book_id;
+        if (brandBookId) {
+          const { logChange } = await import("@/lib/changelog");
+          await logChange({
+            brand_book_id: brandBookId,
+            action: "status_changed",
+            entity_type: "section",
+            entity_id: sectionId,
+            entity_label: (sec as any)?.title ?? null,
+            metadata: { from: previous, to: newStatus },
+          });
+        }
+      } catch { /* silent */ }
       toast.success(`Statut → ${statusConfig[newStatus].label}`);
       onStatusChange(newStatus);
     }
