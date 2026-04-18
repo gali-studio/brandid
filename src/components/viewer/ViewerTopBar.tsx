@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink, Settings } from "lucide-react";
+import { ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink, Settings, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ViewerTopBarProps {
@@ -54,6 +54,15 @@ const ViewerTopBar = ({
 
         {/* Right */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent("brandid:open-cmdk"))}
+            className="hidden sm:inline-flex h-7 items-center gap-1.5 rounded-full bg-surface-container-high/60 px-3 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+            title="Recherche (⌘K)"
+          >
+            <Search className="h-3 w-3" />
+            <span>Rechercher</span>
+            <kbd className="ml-1 rounded bg-white px-1 py-px text-[9px] font-medium text-muted-foreground">⌘K</kbd>
+          </button>
           <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="h-7 gap-1 text-[11px] text-muted-foreground hover:bg-surface-container-high">
             <BarChart3 className="h-3 w-3" /> Analytics
           </Button>

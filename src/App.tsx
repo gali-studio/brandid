@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,6 +8,7 @@ import { TrackingScripts } from "@/components/shared/TrackingScripts";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import CmdKPalette from "@/components/shared/CmdKPalette";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -40,6 +42,26 @@ import AccountSettingsPage from "./pages/AccountSettingsPage";
 
 const queryClient = new QueryClient();
 
+const GlobalCmdK = () => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((o) => !o);
+      }
+    };
+    const onCustom = () => setOpen(true);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("brandid:open-cmdk", onCustom);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("brandid:open-cmdk", onCustom);
+    };
+  }, []);
+  return <CmdKPalette open={open} onClose={() => setOpen(false)} />;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
@@ -50,6 +72,7 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <TrackingScripts />
+              <GlobalCmdK />
               <Routes>
                 {/* Public pages */}
                 <Route path="/" element={<Index />} />
