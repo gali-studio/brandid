@@ -11,6 +11,7 @@ import PresentationMode from "@/components/viewer/PresentationMode";
 import { ChapterHeader, SectionBlock, getChapterIcon } from "@/components/viewer/SectionContent";
 import type { ChapterWithSections, SectionData } from "@/components/viewer/SectionContent";
 import type { ValidationStatus } from "@/components/viewer/SectionStatusBadge";
+import { useViewerTheme } from "@/hooks/useViewerTheme";
 
 const BrandViewerPage = () => {
   const { slug } = useParams();
@@ -28,6 +29,7 @@ const BrandViewerPage = () => {
   const [presenting, setPresenting] = useState(false);
   const [chaptersOpen, setChaptersOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("dark");
 
   useEffect(() => {
     if (userLoading) return;
@@ -201,6 +203,8 @@ const BrandViewerPage = () => {
         showPublish={showPublish}
         onTogglePublish={handleTogglePublish}
         onPresent={() => setPresenting(true)}
+        viewerTheme={viewerTheme}
+        onViewerThemeChange={setViewerTheme}
       />
 
       {/* Welcome banner (after wizard creation) */}
@@ -243,7 +247,7 @@ const BrandViewerPage = () => {
         />
 
         {/* Main content */}
-        <main ref={contentRef} className="flex-1 overflow-y-auto">
+        <main ref={contentRef} className="flex-1 overflow-y-auto viewer-themed">
           {chapters.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center">
               <p className="text-[14px] font-medium text-foreground mb-1">Aucune section</p>

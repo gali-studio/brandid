@@ -7,6 +7,10 @@ import { Menu, X, Download, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import ComponentCardBlock from "@/components/blocks/ComponentCardBlock";
+import PatternCardBlock from "@/components/blocks/PatternCardBlock";
+import ThemeToggle from "@/components/viewer/ThemeToggle";
+import { useViewerTheme } from "@/hooks/useViewerTheme";
 
 // ─── Types ────────────────────────────────────────────────────
 interface PublicationConfig {
@@ -218,6 +222,26 @@ function ReadOnlyBlock({ block }: { block: Block }) {
         </div>
       );
 
+    case "component_card":
+      return (
+        <ComponentCardBlock
+          blockId={block.id}
+          content={block.content || {}}
+          canEdit={false}
+          onChange={() => {}}
+        />
+      );
+
+    case "pattern_card":
+      return (
+        <PatternCardBlock
+          blockId={block.id}
+          content={block.content || {}}
+          canEdit={false}
+          onChange={() => {}}
+        />
+      );
+
     case "divider":
       return <hr className="border-none border-t border-border my-2" />;
 
@@ -257,6 +281,7 @@ const PublicViewerPage = () => {
   const sessionIdRef = useRef<string | null>(null);
   const startTimeRef = useRef(Date.now());
   const isPreview = new URLSearchParams(window.location.search).get("preview") === "true";
+  const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("dark");
 
   // ─── Fetch publication config ────────────────────────────────
   useEffect(() => {
@@ -618,6 +643,7 @@ const PublicViewerPage = () => {
 
             {/* Right */}
             <div className="flex items-center gap-2">
+              <ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />
               <span className="badge-orange">Publié</span>
             </div>
           </div>
@@ -676,7 +702,7 @@ const PublicViewerPage = () => {
           </aside>
 
           {/* ─── CONTENT ──────────────────────────────────── */}
-          <main id="public-content" className="flex-1 overflow-y-auto p-3">
+          <main id="public-content" className="flex-1 overflow-y-auto p-3 viewer-themed">
             {chapters.map(ch => (
               <div key={ch.id} className="mb-3">
                 {/* Chapter card */}

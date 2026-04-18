@@ -305,6 +305,48 @@
   .nav-link-titan:hover { color: var(--text-primary); }
 }
 
+/* ============================================
+   VIEWER THEME PREVIEW (dark / light)
+   Applied via [data-viewer-theme="..."] on documentElement.
+   The viewer wrapper uses .viewer-themed to opt-in.
+   ============================================ */
+:root {
+  --viewer-surface: 60 5% 92%;            /* default = page bg */
+  --viewer-text: 40 6% 10%;
+  --viewer-card: 0 0% 100%;
+  --viewer-border: 0 0% 0%;               /* used with /6 opacity */
+}
+
+/* Dark preview override */
+[data-viewer-theme="dark"] {
+  --viewer-surface: 40 6% 8%;             /* #14130F */
+  --viewer-text: 30 8% 95%;               /* near-white */
+  --viewer-card: 40 6% 12%;               /* #1F1D1A */
+  --viewer-border: 30 8% 95%;             /* used with /10 opacity */
+}
+
+/* Light preview override (explicit) */
+[data-viewer-theme="light"] {
+  --viewer-surface: 45 14% 97%;           /* #FAFAF8 */
+  --viewer-text: 36 13% 9%;               /* #1A1814 */
+  --viewer-card: 0 0% 100%;               /* #FFFFFF */
+  --viewer-border: 36 13% 9%;             /* used with /8 opacity */
+}
+
+.viewer-themed {
+  background: hsl(var(--viewer-surface));
+  color: hsl(var(--viewer-text));
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.viewer-themed .viewer-card {
+  background: hsl(var(--viewer-card));
+  color: hsl(var(--viewer-text));
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.viewer-themed .viewer-border {
+  border-color: hsl(var(--viewer-border) / 0.08);
+}
+
 /* Animations */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
