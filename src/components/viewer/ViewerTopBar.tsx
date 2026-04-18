@@ -24,7 +24,7 @@ const ViewerTopBar = ({
   const pct = totalSections > 0 ? Math.round((approvedCount / totalSections) * 100) : 0;
 
   return (
-    <header className="sticky top-0 z-[100] h-[52px] bg-surface/80 backdrop-blur-[24px]">
+    <header className="sticky top-0 z-[100] h-[56px] bg-background">
       <div className="flex h-full items-center px-4">
         {/* Left */}
         <div className="flex w-[240px] items-center gap-3 shrink-0">
@@ -80,7 +80,7 @@ const ViewerTopBar = ({
           <Button
             size="sm"
             onClick={onTogglePublish}
-            className={`h-7 gap-1 text-[11px] rounded-[14px] ${showPublish ? "bg-foreground text-background" : "bg-gradient-to-br from-primary to-primary-container text-on-primary hover:opacity-90"}`}
+            className={`h-8 gap-1 text-[11px] rounded-full px-4 ${showPublish ? "bg-foreground text-background" : "bg-primary text-primary-foreground hover:bg-[#E55A00]"}`}
           >
             <ExternalLink className="h-3 w-3" /> Publier
           </Button>

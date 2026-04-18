@@ -590,8 +590,8 @@ const PublicViewerPage = () => {
     <>
       <div className="flex h-screen flex-col bg-background overflow-hidden">
         {/* ─── TOPBAR ───────────────────────────────────────── */}
-        <header className="sticky top-0 z-[100] h-[52px] border-b border-border bg-card">
-          <div className="flex h-full items-center px-4 md:px-6">
+        <header className="sticky top-0 z-[100] h-[56px] bg-background">
+          <div className="flex h-full items-center px-4 md:px-8">
             {/* Left */}
             <div className="flex items-center gap-2">
               <span className="text-[16px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
@@ -599,9 +599,9 @@ const PublicViewerPage = () => {
               </span>
               {bb.primary_color && (
                 <>
-                  <div className="h-4 w-px bg-border" />
+                  <span className="text-muted-foreground/40 mx-1">·</span>
                   <div
-                    className="flex h-[22px] w-[22px] items-center justify-center rounded-md text-[9px] font-bold text-white"
+                    className="flex h-[22px] w-[22px] items-center justify-center rounded-full text-[9px] font-bold text-white"
                     style={{ backgroundColor: bb.primary_color }}
                   >
                     {bb.name.charAt(0)}
@@ -618,17 +618,14 @@ const PublicViewerPage = () => {
 
             {/* Right */}
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                style={{ backgroundColor: "hsl(142 72% 36% / 0.12)", color: "hsl(142 72% 36%)" }}>
-                Publié
-              </span>
+              <span className="badge-orange">Publié</span>
             </div>
           </div>
         </header>
 
         <div className="flex flex-1 overflow-hidden">
           {/* ─── SIDEBAR ──────────────────────────────────── */}
-          <aside className="hidden md:flex w-[240px] shrink-0 flex-col border-r border-border bg-card overflow-y-auto">
+          <aside className="hidden md:flex w-[260px] shrink-0 flex-col bg-white m-3 rounded-[24px] overflow-y-auto max-h-[calc(100vh-80px)]">
             <nav className="flex-1 p-2 space-y-0.5">
               {chapters.map(ch => (
                 <div key={ch.id}>
@@ -663,7 +660,7 @@ const PublicViewerPage = () => {
             </nav>
 
             {/* Score bar */}
-            <div className="p-3 border-t border-border">
+            <div className="p-3 mt-2">
               <p className="text-[10px] font-medium text-muted-foreground mb-1.5">Score du brand book</p>
               <div className="flex items-center gap-2">
                 <div className="flex-1 h-1.5 rounded-full bg-secondary overflow-hidden">
@@ -679,11 +676,11 @@ const PublicViewerPage = () => {
           </aside>
 
           {/* ─── CONTENT ──────────────────────────────────── */}
-          <main id="public-content" className="flex-1 overflow-y-auto">
+          <main id="public-content" className="flex-1 overflow-y-auto p-3">
             {chapters.map(ch => (
-              <div key={ch.id}>
-                {/* Chapter header */}
-                <div className="px-8 md:px-12 pt-10 pb-7 border-b border-secondary">
+              <div key={ch.id} className="mb-3">
+                {/* Chapter card */}
+                <div className="bg-white rounded-[24px] p-8 md:p-10 mb-3">
                   <h2 className="text-[26px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
                     {ch.title}
                   </h2>
@@ -699,9 +696,9 @@ const PublicViewerPage = () => {
                   </div>
                 </div>
 
-                {/* Sections */}
+                {/* Sections — chacune une carte blanche flottante */}
                 {ch.sections.map(s => (
-                  <section key={s.id} data-sid={s.id} data-stitle={s.title} className="px-8 md:px-12 py-10 border-b border-secondary">
+                  <section key={s.id} data-sid={s.id} data-stitle={s.title} className="bg-white rounded-[24px] p-8 md:p-10 mb-3">
                     <div className="mb-6">
                       <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">{ch.title}</p>
                       <div className="flex items-center gap-3">
@@ -716,19 +713,19 @@ const PublicViewerPage = () => {
                     {s.blocks.length > 0 ? (
                       <div className="space-y-3">
                         {s.blocks.map(block => (
-                          <div key={block.id} className="rounded-[10px] border border-border bg-card p-3">
+                          <div key={block.id} className="rounded-[16px] bg-[#F5F4F2] p-4">
                             <ReadOnlyBlock block={block} />
                           </div>
                         ))}
                       </div>
                     ) : (
                       /* Fallback to content_json */
-                      <div className="rounded-xl border border-border bg-card p-6">
+                      <div className="rounded-[16px] bg-[#F5F4F2] p-6">
                         {s.content_type === "colors" && s.content_json?.colors ? (
                           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                             {(s.content_json.colors as any[]).map((c: any, i: number) => (
                               <div key={i}>
-                                <div className="aspect-square rounded-xl border border-border" style={{ backgroundColor: c.hex || c }} />
+                                <div className="aspect-square rounded-[16px]" style={{ backgroundColor: c.hex || c }} />
                                 <p className="mt-1.5 text-[11px] font-medium text-foreground">{c.name || ""}</p>
                                 <p className="text-[10px] text-muted-foreground uppercase">{c.hex || c}</p>
                               </div>
@@ -749,7 +746,7 @@ const PublicViewerPage = () => {
             ))}
 
             {chapters.length === 0 && (
-              <div className="text-center py-20">
+              <div className="text-center py-20 bg-white rounded-[24px]">
                 <p className="text-[14px] text-muted-foreground">Aucun contenu publié.</p>
               </div>
             )}

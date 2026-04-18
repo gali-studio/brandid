@@ -112,7 +112,7 @@ const DashboardPage = () => {
                 return (
                   <Button
                     onClick={() => (blocked ? setUpgradeOpen(true) : navigate("/brand/new"))}
-                    className="h-9 gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-initial btn-press"
+                    className="h-9 gap-1.5 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-foreground hover:bg-[#E55A00] flex-1 sm:flex-initial btn-press"
                   >
                     {blocked ? <Lock className="h-3.5 w-3.5" /> : <Plus className="h-4 w-4" />}
                     {t("new_brand")}
@@ -129,7 +129,7 @@ const DashboardPage = () => {
 
           {/* Mobile members panel */}
           {showMobileMembers && (
-            <div className="lg:hidden mb-4 rounded-xl border border-border bg-card p-3 animate-slideUp">
+            <div className="lg:hidden mb-4 rounded-[20px] bg-white p-4 animate-slideUp">
               <DashboardRightPanel inline />
             </div>
           )}
@@ -164,7 +164,7 @@ const DashboardPage = () => {
                 <p className="text-[12px] text-muted-foreground mb-4">{t("no_projects_sub")}</p>
                 <Button
                   onClick={() => navigate("/brand/new")}
-                  className="h-8 gap-1.5 rounded-lg bg-primary px-4 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90 btn-press"
+                  className="h-9 gap-1.5 rounded-full bg-primary px-5 text-[12px] font-semibold text-primary-foreground hover:bg-[#E55A00] btn-press"
                 >
                   <Plus className="h-3.5 w-3.5" /> {t("new_project")}
                 </Button>
@@ -185,7 +185,7 @@ const DashboardPage = () => {
           </div>
 
           {/* Activity */}
-          <div className="rounded-xl border border-border bg-card p-3.5 sm:p-5">
+          <div className="rounded-[24px] bg-white p-5 sm:p-6">
             <ActivityFeed />
           </div>
         </main>
