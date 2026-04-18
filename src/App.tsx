@@ -9,6 +9,7 @@ import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import CmdKPalette from "@/components/shared/CmdKPalette";
+import ScrollToTop from "@/components/shared/ScrollToTop";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -71,6 +72,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <ScrollToTop />
               <TrackingScripts />
               <GlobalCmdK />
               <Routes>
