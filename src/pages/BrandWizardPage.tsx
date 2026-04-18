@@ -327,7 +327,7 @@ const BrandWizardPage = () => {
           {name || "Nom du projet"}
         </p>
         <p className={`text-xs truncate ${sector ? "text-[#6B6967]" : "text-[#9E9A97]"}`}>
-          {sector || "Secteur"}
+          {INDUSTRIES.find((s) => s.value === sector)?.label || "Secteur"}
         </p>
       </div>
     </div>
