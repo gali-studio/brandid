@@ -29,7 +29,7 @@ const BrandViewerPage = () => {
   const [presenting, setPresenting] = useState(false);
   const [chaptersOpen, setChaptersOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
-  const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("dark");
+  const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("light");
 
   useEffect(() => {
     if (userLoading) return;
