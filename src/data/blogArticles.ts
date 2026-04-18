@@ -1,6 +1,6 @@
 import chartePdfImg from "@/assets/blog/charte-pdf-obsolete.jpg";
 import brandBookVsCharteImg from "@/assets/blog/brand-book-vs-charte.jpg";
-import marcheBrandingImg from "@/assets/blog/marche-branding-cote-divoire.jpg";
+
 import brandBookJourneeImg from "@/assets/blog/brand-book-une-journee.jpg";
 import validationClientImg from "@/assets/blog/validation-client.jpg";
 import liveCdnImg from "@/assets/blog/live-cdn-links.jpg";
@@ -71,19 +71,6 @@ export const blogArticles: BlogArticle[] = [
     image: brandBookVsCharteImg,
     publishedDate: "2025-12-08",
     relatedSlugs: ["charte-pdf-obsolete", "brand-book-une-journee"],
-  },
-  {
-    slug: "marche-branding-cote-divoire-2026",
-    title: "Le marché du branding en Côte d'Ivoire : état des lieux 2026",
-    description: "Abidjan compte aujourd'hui plus de 200 agences de communication actives. Le marché grandit vite, les clients deviennent plus exigeants.",
-    tag: "AFRIQUE",
-    tagColor: "bg-[#D97706]",
-    author: "BrandId",
-    date: "Nov 2025",
-    readTime: "7 min",
-    image: marcheBrandingImg,
-    publishedDate: "2025-11-10",
-    relatedSlugs: ["brand-book-une-journee", "charte-pdf-obsolete"],
   },
   {
     slug: "brand-book-une-journee",

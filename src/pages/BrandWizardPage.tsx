@@ -10,20 +10,19 @@ import UpgradeModal from "@/components/dashboard/UpgradeModal";
 const stepLabels = ["Info", "Template", "Members", "Review"];
 
 const countries = [
-  { value: "CI", label: "Côte d'Ivoire" },
-  { value: "SN", label: "Sénégal" },
-  { value: "ML", label: "Mali" },
-  { value: "CM", label: "Cameroun" },
-  { value: "TG", label: "Togo" },
-  { value: "BJ", label: "Bénin" },
-  { value: "RW", label: "Rwanda" },
-  { value: "GN", label: "Guinée" },
-  { value: "MG", label: "Madagascar" },
+  { value: "FR", label: "France" },
+  { value: "BE", label: "Belgique" },
+  { value: "CH", label: "Suisse" },
+  { value: "CA", label: "Canada" },
+  { value: "LU", label: "Luxembourg" },
   { value: "US", label: "United States" },
   { value: "GB", label: "United Kingdom" },
   { value: "DE", label: "Germany" },
+  { value: "ES", label: "Spain" },
+  { value: "IT", label: "Italy" },
+  { value: "NL", label: "Netherlands" },
+  { value: "PT", label: "Portugal" },
   { value: "JP", label: "Japan" },
-  { value: "FR", label: "France" },
 ];
 
 const sectors = [
@@ -261,7 +260,7 @@ const BrandWizardPage = () => {
           <div className="flex gap-2 justify-center">
             <Button onClick={() => window.location.reload()} variant="outline" className="text-[12px]">Réessayer</Button>
             <Button asChild className="text-[12px]">
-              <a href="mailto:brandid@galistudioci.com">Contacter le support</a>
+              <a href="mailto:hello@brandid.online">Contacter le support</a>
             </Button>
           </div>
         </div>

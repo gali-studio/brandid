@@ -10,10 +10,10 @@ const faqs = [
   { q: "Comment partager avec un client ?", a: "Dans le viewer, cliquez 'Publier', choisissez les chapitres à inclure, activez le lien public. Copiez l'URL /p/[token] et partagez-la." },
   { q: "Mon client peut-il modifier ?", a: "Non, sauf si vous lui attribuez le rôle 'Éditeur'. Le rôle 'Viewer' permet uniquement la consultation et les commentaires." },
   { q: "Comment fonctionne le Brand Score ?", a: "Le Brand Score (0-100) mesure la complétude : 70% basés sur les statuts de validation, 30% sur le nombre d'assets. Il se recalcule automatiquement." },
-  { q: "Je ne reçois pas l'email de confirmation.", a: "Vérifiez votre dossier spam. Si le problème persiste, contactez brandid@galistudioci.com avec votre adresse email." },
+  { q: "Je ne reçois pas l'email de confirmation.", a: "Vérifiez votre dossier spam. Si le problème persiste, contactez hello@brandid.online avec votre adresse email." },
   { q: "Comment annuler mon abonnement ?", a: "Paramètres → Billing → Annuler l'abonnement. L'accès reste actif jusqu'à la fin de la période payée." },
   { q: "Puis-je utiliser pour plusieurs clients ?", a: "Oui. Chaque brand book est indépendant. Le plan Gratuit inclut 2 brand books, les plans Pro et Studio n'ont pas de limite." },
-  { q: "Quels moyens de paiement ?", a: "Carte bancaire, Wave, Orange Money, MTN MoMo via CinetPay. Paiement en euros ou FCFA." },
+  { q: "Quels moyens de paiement ?", a: "Carte bancaire via un prestataire de paiement sécurisé. Paiement en euros." },
 ];
 
 const HelpPage = () => {
@@ -57,7 +57,7 @@ const HelpPage = () => {
             <h3 className="text-base font-bold text-[#1A1A18] mb-2">Documentation</h3>
             <p className="text-xs text-[#6B6967] leading-relaxed">Guides pas à pas pour créer et gérer vos brand books.</p>
           </div>
-          <a href="mailto:brandid@galistudioci.com" className="titan-card hover:bg-[#F5F4F2] transition-all no-underline">
+          <a href="mailto:hello@brandid.online" className="titan-card hover:bg-[#F5F4F2] transition-all no-underline">
             <div className="text-[#FF6600] text-3xl mb-3">✉️</div>
             <h3 className="text-base font-bold text-[#1A1A18] mb-2">Support par email</h3>
             <p className="text-xs text-[#6B6967] leading-relaxed">Notre équipe répond en moins de 24h (jours ouvrés).</p>

@@ -10,16 +10,7 @@ const Footer = () => (
       <div className="flex flex-col gap-1">
         <span className="text-sm font-bold text-[#1A1A18]">BrandId</span>
         <span className="text-xs text-[#9E9A97]">
-          Par{" "}
-          <a
-            href="https://galistudioci.com"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-[#1A1A18] transition-colors"
-          >
-            Gali Studio
-          </a>{" "}
-          · Abidjan, CI
+          Brand books pour agences & créatifs
         </span>
       </div>
 
@@ -34,7 +25,7 @@ const Footer = () => (
       {/* Right — Social */}
       <div className="flex items-center gap-6 text-xs text-[#9E9A97]">
         <a
-          href="https://www.linkedin.com/company/galistudioci"
+          href="https://www.linkedin.com/company/brandid"
           target="_blank"
           rel="noreferrer"
           className="hover:text-[#1A1A18] transition-colors"
@@ -42,7 +33,7 @@ const Footer = () => (
           LinkedIn
         </a>
         <a
-          href="https://instagram.com/galistudio"
+          href="https://instagram.com/brandid"
           target="_blank"
           rel="noreferrer"
           className="hover:text-[#1A1A18] transition-colors"
@@ -50,7 +41,7 @@ const Footer = () => (
           Instagram
         </a>
         <a
-          href="mailto:brandid@galistudioci.com"
+          href="mailto:hello@brandid.online"
           className="hover:text-[#1A1A18] transition-colors"
         >
           Contact

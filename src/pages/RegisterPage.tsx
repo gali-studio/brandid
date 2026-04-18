@@ -185,7 +185,7 @@ const RegisterPage = () => {
             id="fullname"
             type="text"
             className={inputClass}
-            placeholder="Gali Studio"
+            placeholder="Studio Atelier"
             value={fullname}
             onChange={(e) => setFullname(e.target.value)}
             autoComplete="name"

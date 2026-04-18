@@ -49,9 +49,9 @@ const UpgradeModal = ({ open, onClose }: UpgradeModalProps) => {
 
         <div className="flex items-baseline gap-1 mb-4">
           <span className="text-[32px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
-            8 000
+            10€
           </span>
-          <span className="text-[13px] text-muted-foreground">FCFA/mois</span>
+          <span className="text-[13px] text-muted-foreground">/mois</span>
         </div>
 
         <Button className="w-full h-10 gap-1.5 rounded-lg bg-primary text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 btn-press">
@@ -59,7 +59,7 @@ const UpgradeModal = ({ open, onClose }: UpgradeModalProps) => {
           Commencer l'essai gratuit
         </Button>
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
-          14 jours d'essai · Sans engagement · Wave / Orange Money / Carte
+          14 jours d'essai · Sans engagement · Carte bancaire
         </p>
       </div>
     </div>

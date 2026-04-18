@@ -52,8 +52,8 @@ interface Member {
 
 const plans = [
   { name: "Starter", price: "Gratuit", current: true, features: ["5 brand books", "3 collaborateurs", "Templates de base", "Lien public"] },
-  { name: "Pro", price: "8 000 FCFA/mois", current: false, features: ["Brand books illimités", "5 collaborateurs", "Live CDN Links", "Analytics", "Figma + Canva", "Expirations"] },
-  { name: "Studio", price: "22 000 FCFA/mois", current: false, features: ["Tout Pro +", "Collaborateurs illimités", "API & Webhooks", "Marque blanche", "Support prioritaire"] },
+  { name: "Pro", price: "10€/mois", current: false, features: ["Brand books illimités", "5 collaborateurs", "Live CDN Links", "Analytics", "Figma + Canva", "Expirations"] },
+  { name: "Studio", price: "22€/mois", current: false, features: ["Tout Pro +", "Collaborateurs illimités", "API & Webhooks", "Marque blanche", "Support prioritaire"] },
   { name: "Bespoke", price: "Sur devis", current: false, features: ["Tout Studio +", "SLA", "Onboarding dédié", "Développement sur mesure"] },
 ];
 
@@ -465,7 +465,7 @@ const SettingsPage = () => {
                       {t("plan_label")} {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : "Starter"}
                     </p>
                     <p className="text-[12px] text-muted-foreground">
-                      {subscription?.plan === "pro" ? "8 000 FCFA/mois" : subscription?.plan === "studio" ? "22 000 FCFA/mois" : subscription?.plan === "bespoke" ? t("plan_quote") : t("plan_free")} — {subscription?.max_projects ?? 5} {t("plan_projects_max")}
+                      {subscription?.plan === "pro" ? "10€/mois" : subscription?.plan === "studio" ? "22€/mois" : subscription?.plan === "bespoke" ? t("plan_quote") : t("plan_free")} — {subscription?.max_projects ?? 5} {t("plan_projects_max")}
                     </p>
                     {subscription?.status === "trial" && subscription?.trial_ends_at && (
                       <p className="text-[11px] text-primary font-medium mt-0.5">
@@ -495,14 +495,14 @@ const SettingsPage = () => {
                   <Button className="h-8 gap-1.5 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
                     onClick={() => handleUpgradePlan("pro")}>
                     <Sparkles className="h-3 w-3" />
-                    {t("upgrade_pro")} — 8 000 FCFA/mois
+                    {t("upgrade_pro")} — 10€/mois
                   </Button>
                 )}
                 {subscription?.plan === "pro" && (
                   <Button className="h-8 gap-1.5 text-[12px] bg-foreground text-background hover:bg-foreground/90 w-full sm:w-auto"
                     onClick={() => handleUpgradePlan("studio")}>
                     <Sparkles className="h-3 w-3" />
-                    {t("upgrade_studio")} — 22 000 FCFA/mois
+                    {t("upgrade_studio")} — 22€/mois
                   </Button>
                 )}
               </div>

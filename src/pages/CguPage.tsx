@@ -16,7 +16,7 @@ const CguPage = () => {
 
           <div className="text-[15px] text-[#1A1A18]/85 leading-[1.7] space-y-10">
             <LegalSection title="1. Présentation du service">
-              <p>BrandId est une plateforme SaaS éditée par <strong>Gali Studio</strong>, studio de design hybride basé à Abidjan, Côte d'Ivoire, accessible à l'adresse <strong>brandid.online</strong>.</p>
+              <p>BrandId est une plateforme SaaS accessible à l'adresse <strong>brandid.online</strong>, dédiée à la création et au partage de brand books numériques.</p>
               <p>L'utilisation de BrandId implique l'acceptation pleine des présentes CGU.</p>
             </LegalSection>
             <LegalSection title="2. Accès au service">
@@ -30,25 +30,25 @@ const CguPage = () => {
               </ul>
             </LegalSection>
             <LegalSection title="4. Propriété intellectuelle">
-              <p>Les contenus que vous créez dans BrandId restent votre propriété exclusive. La plateforme BrandId est la propriété exclusive de Gali Studio.</p>
+              <p>Les contenus que vous créez dans BrandId restent votre propriété exclusive. La plateforme BrandId est la propriété exclusive de son éditeur.</p>
             </LegalSection>
             <LegalSection title="5. Conditions financières">
-              <p>Les paiements s'effectuent en euros ou en FCFA via CinetPay. L'abonnement est mensuel, sans engagement. Annulable à tout moment depuis vos paramètres.</p>
+              <p>Les paiements s'effectuent en euros par carte bancaire via un prestataire sécurisé. L'abonnement est mensuel, sans engagement. Annulable à tout moment depuis vos paramètres.</p>
             </LegalSection>
             <LegalSection title="6. Limitation de responsabilité">
               <p>BrandId est fourni "en l'état". L'Éditeur ne saurait être tenu responsable des dommages indirects résultant de l'utilisation du service.</p>
             </LegalSection>
             <LegalSection title="7. Droit applicable">
-              <p>Les présentes CGU sont régies par le droit ivoirien. Tout litige sera soumis aux tribunaux d'Abidjan.</p>
+              <p>Les présentes CGU sont régies par le droit applicable au siège de l'éditeur.</p>
             </LegalSection>
             <LegalSection title="8. Contact">
-              <p>Pour toute question : <a href="mailto:brandid@galistudioci.com" className="text-[#FF6600] hover:underline">brandid@galistudioci.com</a></p>
+              <p>Pour toute question : <a href="mailto:hello@brandid.online" className="text-[#FF6600] hover:underline">hello@brandid.online</a></p>
             </LegalSection>
           </div>
 
           <div className="bg-[#F5F4F2] rounded-2xl p-6 mt-12">
             <h3 className="text-base font-bold text-[#1A1A18] mb-2">Des questions sur ces conditions ?</h3>
-            <a href="mailto:brandid@galistudioci.com" className="text-[#FF6600] font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
+            <a href="mailto:hello@brandid.online" className="text-[#FF6600] font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
               Contactez-nous →
             </a>
           </div>
