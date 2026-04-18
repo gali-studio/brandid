@@ -36,9 +36,9 @@ const PricingPage = () => {
   ];
 
   const renderVal = (v: boolean | string) => {
-    if (v === true) return <span className="text-primary-container text-lg">✓</span>;
-    if (v === false) return <span className="opacity-20 text-lg">✕</span>;
-    return <span className="text-foreground font-medium">{v}</span>;
+    if (v === true) return <span className="text-[#16a34a] text-lg">✓</span>;
+    if (v === false) return <span className="text-[#9E9A97]/40 text-lg">✕</span>;
+    return <span className="text-[#1A1A18] font-medium">{v}</span>;
   };
 
   return (
