@@ -10,7 +10,7 @@ const PrivacyPage = () => {
       <PublicNavbar />
       <section className="titan-container pt-8 md:pt-12 mb-16">
         <div className="titan-card max-w-3xl mx-auto">
-          <span className="titan-eyebrow">Legal Documentation</span>
+          <span className="titan-eyebrow">Documentation légale</span>
           <h1 className="titan-h1 mt-3 mb-3">Politique de Confidentialité</h1>
           <p className="titan-lead mb-10">Dernière mise à jour : 18 mars 2026</p>
 

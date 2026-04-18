@@ -31,7 +31,7 @@ const HelpPage = () => {
       {/* Hero */}
       <section className="titan-container pt-8 md:pt-12">
         <div className="titan-card text-center">
-          <span className="titan-eyebrow">Help Center</span>
+          <span className="titan-eyebrow">Centre d'aide</span>
           <h1 className="titan-h1 mt-3 mb-6">Comment pouvons-nous vous aider ?</h1>
           <div className="max-w-xl mx-auto relative">
             <div className="bg-[#F5F4F2] rounded-full pl-12 pr-4 py-3 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#FF6600]/30 transition-all" style={{ border: "0.5px solid rgba(0,0,0,0.06)" }}>

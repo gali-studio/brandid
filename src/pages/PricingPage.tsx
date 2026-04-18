@@ -49,7 +49,7 @@ const PricingPage = () => {
       {/* Hero — Titan Pro card */}
       <section className="titan-container pt-8 md:pt-12">
         <div className="titan-card text-center">
-          <span className="titan-eyebrow">Flexible Plans</span>
+          <span className="titan-eyebrow">Tarifs flexibles</span>
           <h1 className="titan-h1 mt-3 mb-4">
             Tarifs simples,<br />possibilités illimitées.
           </h1>

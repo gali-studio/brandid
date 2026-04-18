@@ -36,7 +36,7 @@ const FeaturesPage = () => {
       {/* Hero — Titan Pro */}
       <section className="titan-container pt-8 md:pt-12">
         <div className="titan-card">
-          <span className="titan-eyebrow">Product Tour</span>
+          <span className="titan-eyebrow">Tour produit</span>
           <h1 className="titan-h1 mt-3 mb-4 max-w-3xl">
             Tout ce dont votre marque a besoin
           </h1>

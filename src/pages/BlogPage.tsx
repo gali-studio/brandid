@@ -18,7 +18,7 @@ const BlogPage = () => {
       {/* Hero — Titan Pro */}
       <section className="titan-container pt-8 md:pt-12">
         <div className="titan-card">
-          <span className="titan-eyebrow">Insights & Resources</span>
+          <span className="titan-eyebrow">Insights & Ressources</span>
           <h1 className="titan-h1 mt-3 mb-4">
             Ressources & insights
           </h1>

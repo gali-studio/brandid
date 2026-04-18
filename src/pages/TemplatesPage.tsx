@@ -22,7 +22,7 @@ const TemplatesPage = () => {
       {/* Hero */}
       <section className="titan-container pt-8 md:pt-12">
         <div className="titan-card">
-          <span className="titan-eyebrow">Foundation Selection</span>
+          <span className="titan-eyebrow">Templates</span>
           <h1 className="titan-h1 mt-3 mb-3">
             Choisissez votre point de départ
           </h1>
