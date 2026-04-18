@@ -42,7 +42,7 @@ const PricingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PricingJsonLd />
       <PublicNavbar />
 

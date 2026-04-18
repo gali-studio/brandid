@@ -33,7 +33,7 @@ const RoadmapPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
       <div className="max-w-7xl mx-auto px-8 pt-40 pb-20">

@@ -14,7 +14,7 @@ const DocumentationPage = () => {
   const [active, setActive] = useState("intro");
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
       <div className="flex min-h-screen pt-20">

@@ -6,7 +6,7 @@ const PrivacyPage = () => {
   usePageMeta({ title: "Confidentialité — BrandId", description: "Politique de confidentialité de BrandId.", robots: "index, follow" });
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
       <div className="max-w-[720px] mx-auto pt-40 pb-20 px-6">
         <div className="inline-block bg-surface-container-low rounded-[14px] text-[10px] font-bold tracking-[0.1em] uppercase text-foreground/50 px-3 py-1 mb-6">

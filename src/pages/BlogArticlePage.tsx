@@ -40,7 +40,7 @@ const BlogArticlePage = () => {
   const related = getRelatedArticles(article.relatedSlugs);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
       {/* Hero */}
