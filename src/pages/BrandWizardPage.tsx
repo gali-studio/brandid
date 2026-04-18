@@ -11,30 +11,6 @@ import { COUNTRIES } from "@/data/countries";
 
 const stepLabels = ["Identité", "Template", "Membres", "Révision"];
 
-const countries = [
-  { value: "CI", label: "Côte d'Ivoire" },
-  { value: "SN", label: "Sénégal" },
-  { value: "ML", label: "Mali" },
-  { value: "CM", label: "Cameroun" },
-  { value: "GH", label: "Ghana" },
-  { value: "MA", label: "Maroc" },
-  { value: "TN", label: "Tunisie" },
-  { value: "FR", label: "France" },
-  { value: "BE", label: "Belgique" },
-  { value: "OTHER", label: "Autre" },
-];
-
-const sectors = [
-  "Design & Créatif",
-  "Restauration",
-  "Retail",
-  "Tech",
-  "Santé",
-  "Éducation",
-  "Mode",
-  "Finance",
-  "Autre",
-];
 
 const CHAPTER_COLORS = [
   "#FF6600", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
