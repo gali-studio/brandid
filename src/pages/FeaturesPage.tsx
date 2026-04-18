@@ -33,20 +33,18 @@ const FeaturesPage = () => {
     <div className="min-h-screen bg-[#EDEDEC]">
       <PublicNavbar />
 
-      {/* Hero asymétrique */}
-      <div className="max-w-7xl mx-auto px-8 pt-32 pb-32">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-end">
-          <div className="md:col-span-2">
-            <div className="text-primary text-xs font-bold uppercase tracking-[0.05em] mb-6">Product Tour</div>
-            <h1 className="text-6xl md:text-8xl font-black tracking-[-0.02em] leading-[0.9] text-foreground">
-              Tout ce dont<br />votre marque<br />a besoin
-            </h1>
-          </div>
-          <p className="text-lg text-secondary leading-[1.6] max-w-sm">
+      {/* Hero — Titan Pro */}
+      <section className="titan-container pt-8 md:pt-12">
+        <div className="titan-card">
+          <span className="titan-eyebrow">Product Tour</span>
+          <h1 className="titan-h1 mt-3 mb-4 max-w-3xl">
+            Tout ce dont votre marque a besoin
+          </h1>
+          <p className="titan-lead max-w-xl">
             De la création à la livraison client, BrandId couvre l'ensemble du cycle de vie d'une identité de marque.
           </p>
         </div>
-      </div>
+      </section>
 
       {/* Bento Grid */}
       <div className="max-w-7xl mx-auto px-8 pb-32">
