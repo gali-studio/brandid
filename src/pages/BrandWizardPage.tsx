@@ -453,29 +453,23 @@ const BrandWizardPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                 <div>
                   <label className={labelClass}>Secteur d'activité</label>
-                  <select
+                  <SearchableSelect
+                    options={INDUSTRIES}
                     value={sector}
-                    onChange={(e) => setSector(e.target.value)}
-                    className={`${inputClass} appearance-none cursor-pointer`}
-                  >
-                    <option value="">Sélectionner...</option>
-                    {sectors.map((s) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
+                    onChange={setSector}
+                    placeholder="Sélectionner un secteur..."
+                    searchPlaceholder="Rechercher un secteur d'activité..."
+                  />
                 </div>
                 <div>
                   <label className={labelClass}>Pays</label>
-                  <select
+                  <SearchableSelect
+                    options={COUNTRIES}
                     value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    className={`${inputClass} appearance-none cursor-pointer`}
-                  >
-                    <option value="">Sélectionner...</option>
-                    {countries.map((c) => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
-                    ))}
-                  </select>
+                    onChange={setCountry}
+                    placeholder="Sélectionner un pays..."
+                    searchPlaceholder="Rechercher un pays..."
+                  />
                 </div>
               </div>
 
