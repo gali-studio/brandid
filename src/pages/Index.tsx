@@ -421,7 +421,7 @@ const Index = () => {
                 <div>
                   <div className="text-sm font-semibold text-[#1A1A18]">Amina Koné</div>
                   <div className="text-xs text-[#9E9A97]">
-                    Directrice créative · Studio AK · Abidjan
+                    Directrice créative · Studio AK
                   </div>
                 </div>
               </div>

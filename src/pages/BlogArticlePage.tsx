@@ -10,7 +10,6 @@ import ChartePdfObsolete from "@/components/blog/articles/ChartePdfObsolete";
 import ValidationClient from "@/components/blog/articles/ValidationClient";
 import LiveCdnLinks from "@/components/blog/articles/LiveCdnLinks";
 import BrandBookVsCharte from "@/components/blog/articles/BrandBookVsCharte";
-import MarcheBrandingCI from "@/components/blog/articles/MarcheBrandingCI";
 import BrandBookUneJournee from "@/components/blog/articles/BrandBookUneJournee";
 
 const articleComponents: Record<string, React.FC> = {
@@ -18,7 +17,6 @@ const articleComponents: Record<string, React.FC> = {
   "validation-client": ValidationClient,
   "live-cdn-links": LiveCdnLinks,
   "brand-book-vs-charte-graphique": BrandBookVsCharte,
-  "marche-branding-cote-divoire-2026": MarcheBrandingCI,
   "brand-book-une-journee": BrandBookUneJournee,
 };
 

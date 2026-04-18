@@ -18,33 +18,33 @@ const LegalPage = () => {
 
           <div className="text-[15px] text-[#1A1A18]/85 leading-[1.7] space-y-10">
             <LegalSection title="Éditeur du site">
-              <p><strong>Gali Studio</strong><br />Studio de Design Hybride<br />Abidjan, Côte d'Ivoire<br />
-                Site web : <a href="https://galistudioci.com" target="_blank" rel="noreferrer" className="text-[#FF6600] hover:underline">galistudioci.com</a><br />
-                Email : <a href="mailto:brandid@galistudioci.com" className="text-[#FF6600] hover:underline">brandid@galistudioci.com</a>
+              <p><strong>BrandId</strong><br />Plateforme SaaS de brand books<br />
+                Site web : <a href="https://brandid.online" target="_blank" rel="noreferrer" className="text-[#FF6600] hover:underline">brandid.online</a><br />
+                Email : <a href="mailto:hello@brandid.online" className="text-[#FF6600] hover:underline">hello@brandid.online</a>
               </p>
             </LegalSection>
             <LegalSection title="Responsable de la publication">
-              <p>A. E.<br />Chargé RGPD<br /><a href="mailto:dev@galistudioci.com" className="text-[#FF6600] hover:underline">dev@galistudioci.com</a></p>
+              <p>Équipe BrandId<br /><a href="mailto:legal@brandid.online" className="text-[#FF6600] hover:underline">legal@brandid.online</a></p>
             </LegalSection>
             <LegalSection title="Hébergement">
               <p><strong>Application web</strong> : Vercel Inc. · San Francisco, CA · vercel.com</p>
-              <p><strong>Base de données & Stockage</strong> : Cloud hosting · Singapour</p>
+              <p><strong>Base de données & Stockage</strong> : Cloud hosting</p>
             </LegalSection>
             <LegalSection title="Propriété intellectuelle">
-              <p>Tous les éléments de brandid.online sont la propriété exclusive de Gali Studio. Toute reproduction sans autorisation écrite est interdite.</p>
+              <p>Tous les éléments de brandid.online sont la propriété exclusive de BrandId. Toute reproduction sans autorisation écrite est interdite.</p>
             </LegalSection>
             <LegalSection title="Données personnelles">
               <p>Voir notre <button onClick={() => navigate("/confidentialite")} className="text-[#FF6600] hover:underline cursor-pointer bg-transparent border-none p-0 font-inherit text-inherit">Politique de Confidentialité</button>.</p>
             </LegalSection>
             <LegalSection title="Droit applicable">
-              <p>Droit de la République de Côte d'Ivoire. Tribunaux d'Abidjan compétents.</p>
+              <p>Les présentes mentions sont régies par le droit applicable au siège de l'éditeur.</p>
             </LegalSection>
           </div>
 
           <div className="bg-[#F5F4F2] rounded-2xl p-6 mt-12">
             <h3 className="text-base font-bold text-[#1A1A18] mb-2">Contact juridique</h3>
-            <a href="mailto:brandid@galistudioci.com" className="text-[#FF6600] font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
-              brandid@galistudioci.com →
+            <a href="mailto:legal@brandid.online" className="text-[#FF6600] font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
+              legal@brandid.online →
             </a>
           </div>
         </div>

@@ -123,12 +123,12 @@ const PricingPage = () => {
                 <div key={f} className="flex items-center gap-3 text-sm text-[#1A1A18]"><span className="text-[#FF6600]">✓</span>{f}</div>
               ))}
             </div>
-            <button onClick={() => window.location.href = "mailto:brandid@galistudioci.com"} className="titan-cta-ghost mt-auto w-full">
+            <button onClick={() => window.location.href = "mailto:hello@brandid.online"} className="titan-cta-ghost mt-auto w-full">
               Contacter l'équipe
             </button>
           </div>
         </div>
-        <p className="text-center text-[#9E9A97] text-xs pt-6">💳 Carte · Wave · Orange Money · MTN MoMo via CinetPay</p>
+        <p className="text-center text-[#9E9A97] text-xs pt-6">💳 Paiement sécurisé par carte bancaire</p>
       </section>
 
       {/* Comparison table */}
