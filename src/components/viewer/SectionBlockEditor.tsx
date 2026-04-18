@@ -423,6 +423,16 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
           onChange={(next) => onSave(block.id, next)}
         />
       );
+    case "illustrations":
+      return (
+        <IllustrationsBlock
+          blockId={block.id}
+          brandBookId={brandBookId}
+          content={block.content || {}}
+          canEdit={canEdit}
+          onChange={(next) => onSave(block.id, next)}
+        />
+      );
     case "divider": return <DividerBlock />;
     default: return <div className="text-[12px] text-muted-foreground">Bloc inconnu: {block.block_type}</div>;
   }
