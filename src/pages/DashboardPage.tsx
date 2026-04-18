@@ -164,7 +164,8 @@ const DashboardPage = () => {
                 <p className="text-[12px] text-muted-foreground mb-4">{t("no_projects_sub")}</p>
                 <Button
                   onClick={() => navigate("/brand/new")}
-                  className="h-9 gap-1.5 rounded-full bg-primary px-5 text-[12px] font-semibold text-primary-foreground hover:bg-[#E55A00] btn-press"
+                  size="sm"
+                  className="gap-1.5 px-5"
                 >
                   <Plus className="h-3.5 w-3.5" /> {t("new_project")}
                 </Button>
