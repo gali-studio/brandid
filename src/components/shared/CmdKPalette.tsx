@@ -168,9 +168,9 @@ const CmdKPalette = ({ open, onClose }: CmdKPaletteProps) => {
 
       if (cancelled) return;
 
-      const chapterById = new Map(chapters.map((c) => [c.id, c.title]));
-      const chapterBySection = new Map(
-        sectionList.map((s: any) => [s.id, chapterById.get(s.chapter_id) || ""])
+      const chapterById = new Map<string, string>(chapters.map((c) => [c.id, c.title]));
+      const chapterBySection = new Map<string, string>(
+        sectionList.map((s: any) => [s.id as string, chapterById.get(s.chapter_id) || ""])
       );
 
       const hits: BrandBlockHit[] = [];
