@@ -213,7 +213,7 @@ const ViewerTopBar = ({
           <Button variant="ghost" size="sm" onClick={onPresent} className="gap-1 text-sm text-[#6B6967]">
             <Play className="h-3.5 w-3.5" /> Présenter
           </Button>
-          <Button variant="ghost" size="icon" onClick={() => navigate(`/brand/${slug}/settings`)} className="h-9 w-9 text-[#6B6967]" title="Paramètres">
+          <Button variant="ghost" size="icon" onClick={onTogglePublish} className="h-9 w-9 text-[#6B6967]" title="Paramètres du projet">
             <Settings className="h-4 w-4" />
           </Button>
           <Button
