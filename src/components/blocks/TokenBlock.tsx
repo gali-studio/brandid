@@ -164,27 +164,27 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
   };
 
   return (
-    <div className="rounded-[12px] bg-card p-4 space-y-3">
+    <div className="rounded-2xl bg-white p-6 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[13px] font-bold text-foreground">Design Tokens</p>
-          <p className="text-[11px] text-muted-foreground">{LAYER_DESC[tab]}</p>
+          <p className="text-sm font-bold text-[#1A1A18]">Design Tokens</p>
+          <p className="text-xs text-[#9E9A97]">{LAYER_DESC[tab]}</p>
         </div>
         <div className="relative">
           <button
             onClick={() => setExportOpen((o) => !o)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-foreground text-background px-3 py-1.5 text-[12px] font-semibold hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-2 rounded-full bg-[#1A1A18] text-white px-4 py-2 text-xs font-semibold hover:opacity-85 transition-opacity"
           >
             <Download className="h-3.5 w-3.5" /> Exporter
           </button>
           {exportOpen && (
-            <div className="absolute top-full right-0 mt-1.5 z-50 min-w-[160px] rounded-lg bg-card shadow-[0_12px_40px_rgba(28,27,27,0.12)] py-1">
+            <div className="absolute top-full right-0 mt-1.5 z-50 min-w-[160px] rounded-2xl bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)] py-1">
               {(["css", "json", "scss"] as const).map((f) => (
                 <button
                   key={f}
                   onClick={() => handleExport(f)}
-                  className="w-full px-3 py-1.5 text-left text-[12px] text-foreground hover:bg-secondary transition-colors"
+                  className="w-full px-3 py-1.5 text-left text-xs text-[#1A1A18] hover:bg-[#F5F4F2] transition-colors"
                 >
                   {f === "css" ? "CSS Variables" : f === "scss" ? "SCSS" : "JSON"}
                 </button>
@@ -195,13 +195,13 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 p-1 rounded-lg bg-secondary">
+      <div className="flex gap-1">
         {(Object.keys(LAYER_LABELS) as TokenLayer[]).map((l) => (
           <button
             key={l}
             onClick={() => setTab(l)}
-            className={`flex-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
-              tab === l ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+              tab === l ? "bg-[#1A1A18] text-white" : "text-[#6B6967] hover:text-[#1A1A18]"
             }`}
           >
             {LAYER_LABELS[l]} <span className="opacity-60">({safe.layers[l].length})</span>
