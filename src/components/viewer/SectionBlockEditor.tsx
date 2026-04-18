@@ -116,9 +116,24 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
   const [showMenu, setShowMenu] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const brandBookIdRef = useRef<string | null>(null);
+
+  // Resolve brand_book_id from sectionId (cached) for audit logging
+  const getBrandBookId = useCallback(async (): Promise<string | null> => {
+    if (brandBookIdRef.current) return brandBookIdRef.current;
+    const { data } = await supabase
+      .from("sections")
+      .select("chapters(brand_book_id)")
+      .eq("id", sectionId)
+      .maybeSingle();
+    const id = (data as any)?.chapters?.brand_book_id ?? null;
+    brandBookIdRef.current = id;
+    return id;
+  }, [sectionId]);
 
   // Fetch blocks
   useEffect(() => {
+    brandBookIdRef.current = null;
     const fetch = async () => {
       const { data } = await (supabase as any).from("section_blocks")
         .select("*")
@@ -149,14 +164,47 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
       .insert({ section_id: sectionId, block_type: blockType, position: maxPos, content: {} })
       .select()
       .single();
-    if (data) setBlocks(prev => [...prev, data]);
+    if (data) {
+      setBlocks(prev => [...prev, data]);
+      // Audit log (best-effort)
+      try {
+        const brandBookId = await getBrandBookId();
+        if (brandBookId) {
+          const { logChange } = await import("@/lib/changelog");
+          await logChange({
+            brand_book_id: brandBookId,
+            action: "create",
+            entity_type: "block",
+            entity_id: data.id,
+            entity_label: blockType,
+            metadata: { section_id: sectionId },
+          });
+        }
+      } catch { /* silent */ }
+    }
     if (error) toast.error("Erreur ajout bloc");
   };
 
   // Delete block
   const deleteBlock = async (blockId: string) => {
+    const block = blocks.find(b => b.id === blockId);
     await (supabase as any).from("section_blocks").delete().eq("id", blockId);
     setBlocks(prev => prev.filter(b => b.id !== blockId));
+    // Audit log (best-effort)
+    try {
+      const brandBookId = await getBrandBookId();
+      if (brandBookId) {
+        const { logChange } = await import("@/lib/changelog");
+        await logChange({
+          brand_book_id: brandBookId,
+          action: "delete",
+          entity_type: "block",
+          entity_id: blockId,
+          entity_label: block?.block_type ?? null,
+          metadata: { section_id: sectionId },
+        });
+      }
+    } catch { /* silent */ }
   };
 
   // Drag & drop reorder
