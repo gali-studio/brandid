@@ -334,13 +334,11 @@ const PublicViewerPage = () => {
     if (!authenticated || !config) return;
 
     const loadContent = async () => {
-      const { data: bb } = await supabase
-        .from("brand_books")
-        .select("*")
-        .eq("id", config.brand_book_id)
-        .maybeSingle();
+      const { data: bbRows } = await supabase
+        .rpc("get_brand_book_by_publication_token", { p_token: token! });
+      const bb = Array.isArray(bbRows) ? bbRows[0] : null;
 
-      if (bb) setBrandBook(bb);
+      if (bb) setBrandBook(bb as any);
 
       const { data: chaps } = await supabase
         .from("chapters")
