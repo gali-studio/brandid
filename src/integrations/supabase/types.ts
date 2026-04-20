@@ -976,6 +976,28 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      get_brand_book_by_publication_token: {
+        Args: { p_token: string }
+        Returns: {
+          assets_count: number
+          chapters_count: number
+          country: string
+          created_at: string
+          custom_slug: string
+          description: string
+          id: string
+          members_count: number
+          name: string
+          primary_color: string
+          score: number
+          sector: string
+          slug: string
+          status: string
+          tags: string[]
+          updated_at: string
+          workspace_id: string
+        }[]
+      }
       get_brand_book_invitation_by_token: {
         Args: { p_token: string }
         Returns: {
