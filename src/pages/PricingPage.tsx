@@ -11,12 +11,13 @@ const PricingPage = () => {
 
   usePageMeta({
     title: "Tarifs — BrandId",
-    description: "Comparez les plans Starter, Pro et Studio de BrandId.",
+    description: "Comparez les plans Gratuit, Pro et Studio de BrandId.",
     robots: "index, follow",
   });
 
   const proPrice = annual ? "6€" : "10€";
   const studioPrice = annual ? "18€" : "22€";
+  const priceSuffix = annual ? "/mois · facturé annuellement" : "/mois";
 
   const features = [
     { feat: "Brand books", free: "2", pro: "Illimités", studio: "Illimités" },
@@ -26,13 +27,11 @@ const PricingPage = () => {
     { feat: "Brand Score automatique", free: true, pro: true, studio: true },
     { feat: "Commentaires & validation", free: true, pro: true, studio: true },
     { feat: "Éditeur de blocs riche", free: true, pro: true, studio: true },
-    { feat: "Live CDN Links", free: false, pro: true, studio: true },
-    { feat: "Analytics visiteurs + heatmap", free: false, pro: true, studio: true },
+    { feat: "Liens de partage permanents", free: false, pro: true, studio: true },
+    { feat: "Analytics visiteurs", free: false, pro: true, studio: true },
     { feat: "Mode présentation", free: false, pro: true, studio: true },
-    { feat: "Comparaison de versions", free: false, pro: true, studio: true },
-    { feat: "Marque blanche", free: false, pro: false, studio: true },
-    { feat: "API + Webhooks", free: false, pro: false, studio: true },
-    { feat: "Intégrations Figma · Canva · Slack", free: false, pro: false, studio: true },
+    { feat: "Historique des modifications", free: false, pro: true, studio: true },
+    { feat: "Support prioritaire", free: false, pro: false, studio: true },
   ];
 
   const renderVal = (v: boolean | string) => {
@@ -46,7 +45,7 @@ const PricingPage = () => {
       <PricingJsonLd />
       <PublicNavbar />
 
-      {/* Hero — Titan Pro card */}
+      {/* Hero */}
       <section className="titan-container pt-8 md:pt-12">
         <div className="titan-card text-center">
           <span className="titan-eyebrow">Tarifs flexibles</span>
@@ -57,19 +56,25 @@ const PricingPage = () => {
             Sans engagement. Annulable à tout moment.
           </p>
 
-          {/* Toggle */}
-          <div className="flex items-center justify-center gap-4">
-            <span className={`text-sm font-semibold ${!annual ? "text-[#1A1A18]" : "text-[#9E9A97]"}`}>Mensuel</span>
+          {/* Toggle Mensuel/Annuel — pill style */}
+          <div className="inline-flex items-center bg-[#F5F4F2] rounded-full p-1 gap-0.5">
             <button
-              onClick={() => setAnnual(!annual)}
-              className="bg-[#F5F4F2] rounded-full p-1 w-14 h-7 relative transition-colors"
+              onClick={() => setAnnual(false)}
+              className={`px-5 py-2 rounded-full text-sm font-semibold transition-all ${
+                !annual ? "bg-white text-[#1A1A18] shadow-sm" : "text-[#9E9A97]"
+              }`}
             >
-              <div className={`w-5 h-5 bg-[#FF6600] rounded-full transition-transform duration-200 ${annual ? "translate-x-7" : "translate-x-0"}`} />
+              Mensuel
             </button>
-            <span className={`text-sm font-semibold flex items-center gap-2 ${annual ? "text-[#1A1A18]" : "text-[#9E9A97]"}`}>
+            <button
+              onClick={() => setAnnual(true)}
+              className={`px-5 py-2 rounded-full text-sm font-semibold transition-all flex items-center gap-2 ${
+                annual ? "bg-white text-[#1A1A18] shadow-sm" : "text-[#9E9A97]"
+              }`}
+            >
               Annuel
-              <span className="bg-[#FF6600]/10 text-[#FF6600] text-[10px] font-black px-2 py-0.5 rounded-full">-20%</span>
-            </span>
+              <span className="bg-[#FF6600]/10 text-[#FF6600] text-[10px] font-black px-2 py-0.5 rounded-full">-40%</span>
+            </button>
           </div>
         </div>
       </section>
@@ -77,16 +82,18 @@ const PricingPage = () => {
       {/* Pricing Grid */}
       <section className="titan-container mt-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Starter */}
+          {/* Gratuit */}
           <div className="titan-card flex flex-col">
-            <h3 className="font-bold text-xl mb-2 text-[#1A1A18]">Starter</h3>
-            <div className="text-5xl font-black tracking-[-0.02em] text-[#1A1A18]">0€<span className="text-[#6B6967] text-sm">/mo</span></div>
-            <p className="titan-lead mb-8 mt-2">Pour découvrir BrandId, sans carte bancaire.</p>
+            <div className="h-7 mb-3" />
+            <h3 className="font-bold text-xl mb-2 text-[#1A1A18]">Gratuit</h3>
+            <div className="text-5xl font-black tracking-[-0.02em] text-[#1A1A18]">0€</div>
+            <p className="text-[#6B6967] text-sm mt-1">/mois</p>
+            <p className="titan-lead mb-8 mt-3">Pour découvrir BrandId, sans carte bancaire.</p>
             <div className="flex flex-col gap-3 mb-8">
               {["2 brand books", "2 membres par workspace", "Assets Hub illimité", "Page publique partageable", "Brand Score automatique"].map(f => (
                 <div key={f} className="flex items-center gap-3 text-sm text-[#1A1A18]"><span className="text-[#FF6600]">✓</span>{f}</div>
               ))}
-              {["Live CDN Links", "Analytics"].map(f => (
+              {["Liens de partage permanents", "Analytics"].map(f => (
                 <div key={f} className="flex items-center gap-3 text-sm text-[#9E9A97]"><span>✕</span>{f}</div>
               ))}
             </div>
@@ -95,16 +102,19 @@ const PricingPage = () => {
             </button>
           </div>
 
-          {/* Pro — dark card */}
+          {/* Pro */}
           <div className="titan-card-dark flex flex-col relative overflow-hidden">
-            <div className="absolute top-6 right-[-35px] bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white text-[10px] font-black py-1 px-10 rotate-45 tracking-[0.05em] uppercase">
-              Popular
+            <div className="h-7 mb-3">
+              <span className="inline-block bg-[#FF6600]/15 text-[#FFA94D] text-[10px] font-black uppercase tracking-[0.08em] px-3 py-1 rounded-full">
+                Recommandé
+              </span>
             </div>
             <h3 className="font-bold text-xl mb-2">Pro</h3>
-            <div className="text-5xl font-black tracking-[-0.02em]">{proPrice}<span className="text-white/55 text-sm">/mo</span></div>
-            <p className="text-white/55 text-sm mb-8 mt-2 leading-relaxed">Pour les agences qui livrent régulièrement.</p>
+            <div className="text-5xl font-black tracking-[-0.02em]">{proPrice}</div>
+            <p className="text-white/55 text-sm mt-1">{priceSuffix}</p>
+            <p className="text-white/55 text-sm mb-8 mt-3 leading-relaxed">Pour les agences qui livrent régulièrement.</p>
             <div className="flex flex-col gap-3 mb-8">
-              {["Brand books illimités", "5 membres par workspace", "Live CDN Links permanents", "Analytics visiteurs + heatmap", "Mode présentation plein écran", "Comparaison de versions"].map(f => (
+              {["Brand books illimités", "5 membres par workspace", "Liens de partage permanents", "Analytics visiteurs", "Mode présentation plein écran", "Historique des modifications"].map(f => (
                 <div key={f} className="flex items-center gap-3 text-sm text-white"><span className="text-[#FFA94D]">✓</span>{f}</div>
               ))}
             </div>
@@ -115,11 +125,13 @@ const PricingPage = () => {
 
           {/* Studio */}
           <div className="titan-card flex flex-col">
+            <div className="h-7 mb-3" />
             <h3 className="font-bold text-xl mb-2 text-[#1A1A18]">Studio</h3>
-            <div className="text-5xl font-black tracking-[-0.02em] text-[#1A1A18]">{studioPrice}<span className="text-[#6B6967] text-sm">/mo</span></div>
-            <p className="titan-lead mb-8 mt-2">Pour les studios et grandes agences.</p>
+            <div className="text-5xl font-black tracking-[-0.02em] text-[#1A1A18]">{studioPrice}</div>
+            <p className="text-[#6B6967] text-sm mt-1">{priceSuffix}</p>
+            <p className="titan-lead mb-8 mt-3">Pour les studios et grandes agences.</p>
             <div className="flex flex-col gap-3 mb-8">
-              {["Tout Pro inclus", "Membres illimités", "Marque blanche", "API + Webhooks", "Intégrations Figma · Canva · Slack", "Support prioritaire"].map(f => (
+              {["Tout Pro inclus", "Membres illimités", "Support prioritaire", "Onboarding personnalisé"].map(f => (
                 <div key={f} className="flex items-center gap-3 text-sm text-[#1A1A18]"><span className="text-[#FF6600]">✓</span>{f}</div>
               ))}
             </div>
