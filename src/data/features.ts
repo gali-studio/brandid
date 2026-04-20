@@ -20,8 +20,7 @@
  *    → Modifier l'objet dans PLANS[]
  *
  * 3. Une feature est en cours de dev ?
- *    → Ajouter comingSoon: true
- *    → Badge "Bientôt" affiché automatiquement
+ *    → Ajouter comingSoon: true (badge "Bientôt" auto)
  *
  * 4. Une feature doit être cachée temporairement ?
  *    → Commenter la ligne dans FEATURES[]
