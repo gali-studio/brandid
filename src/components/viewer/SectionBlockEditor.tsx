@@ -327,7 +327,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
   // Block type config — Titan Pro chip (P3)
   const BLOCK_TYPE_CONFIG: Record<
     string,
-    { label: string; icon: React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties; strokeWidth?: number }>; color: string }
+    { label: string; icon: any; color: string }
   > = {
     text:           { label: "Texte",         icon: FileText,    color: "#6B6967" },
     heading:        { label: "Titre",         icon: TypeIcon,    color: "#1A1A18" },
