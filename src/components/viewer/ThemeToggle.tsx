@@ -15,38 +15,38 @@ const ThemeToggle = ({ theme, onChange, disabled, className }: ThemeToggleProps)
       role="group"
       aria-label="Aperçu thème"
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-surface-container-high/60 p-1",
+        "inline-flex items-center gap-0.5 rounded-full bg-black/[0.06] p-1",
         disabled && "opacity-50 pointer-events-none",
         className,
       )}
     >
       <button
         type="button"
-        onClick={() => onChange("dark")}
-        aria-pressed={theme === "dark"}
-        title="Aperçu thème sombre"
+        onClick={() => onChange("light")}
+        aria-pressed={theme === "light"}
+        title="Mode clair"
         className={cn(
-          "flex items-center justify-center rounded-full p-1.5 transition-all",
-          theme === "dark"
-            ? "bg-primary text-primary-foreground"
-            : "text-muted-foreground hover:text-foreground",
+          "flex h-7 w-7 items-center justify-center rounded-full transition-all",
+          theme === "light"
+            ? "bg-white text-[#FF6600] shadow-[0_1px_4px_rgba(0,0,0,0.12)]"
+            : "text-[#9E9A97] hover:text-[#6B6967]",
         )}
       >
-        <Moon className="h-3.5 w-3.5" />
+        <Sun size={13} strokeWidth={2} />
       </button>
       <button
         type="button"
-        onClick={() => onChange("light")}
-        aria-pressed={theme === "light"}
-        title="Aperçu thème clair"
+        onClick={() => onChange("dark")}
+        aria-pressed={theme === "dark"}
+        title="Mode sombre"
         className={cn(
-          "flex items-center justify-center rounded-full p-1.5 transition-all",
-          theme === "light"
-            ? "bg-primary text-primary-foreground"
-            : "text-muted-foreground hover:text-foreground",
+          "flex h-7 w-7 items-center justify-center rounded-full transition-all",
+          theme === "dark"
+            ? "bg-[#1A1A18] text-[#FF6600] shadow-[0_1px_4px_rgba(0,0,0,0.2)]"
+            : "text-[#9E9A97] hover:text-[#6B6967]",
         )}
       >
-        <Sun className="h-3.5 w-3.5" />
+        <Moon size={13} strokeWidth={2} />
       </button>
     </div>
   );
