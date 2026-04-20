@@ -12,7 +12,7 @@ const FeaturesPage = () => {
     { icon: "🔗", label: "link", title: "CDN Links", desc: "URL permanente par asset sur edge network." },
     { icon: "✓", label: "verified", title: "Validation client", desc: "Approbation intégrée, commentaires threadés." },
     { icon: "📊", label: "monitoring", title: "Brand Score", desc: "Score de cohérence de marque automatique." },
-    { icon: "📈", label: "bar_chart", title: "Analytics", desc: "Heatmap sections + visiteurs + pays." },
+    { icon: "📈", label: "bar_chart", title: "Analytics", desc: "Visiteurs, pays et taux mobile en temps réel." },
     { icon: "🎬", label: "present_to_all", title: "Mode présentation", desc: "Slides plein écran pour les réunions client." },
     { icon: "🔔", label: "notifications_active", title: "Notifications", desc: "Alertes temps réel : upload, validation, commentaires." },
     { icon: "🌍", label: "public", title: "Page publique", desc: "URL /p/[token] sans compte requis." },
