@@ -1,14 +1,35 @@
-// ─────────────────────────────────────────────
-// SOURCE DE VÉRITÉ — Plans & Fonctionnalités
-// Modifier ce fichier pour mettre à jour
-// automatiquement la page /pricing et la
-// comparaison des plans.
-//
-// CONVENTION :
-//   true  = disponible sur ce plan
-//   false = non disponible
-//   string = valeur affichée (ex: "2", "Illimités")
-// ─────────────────────────────────────────────
+/**
+ * ═══════════════════════════════════════════════
+ * SOURCE DE VÉRITÉ — Plans & Fonctionnalités
+ * ═══════════════════════════════════════════════
+ *
+ * CONVENTION :
+ *   true   = disponible sur ce plan
+ *   false  = non disponible
+ *   string = valeur affichée (ex: "2", "Illimités")
+ *
+ * ═══════════════════════════════════════════════
+ * WORKFLOW DE MISE À JOUR DES PLANS
+ * ═══════════════════════════════════════════════
+ *
+ * 1. Une feature vient d'être implémentée ?
+ *    → Changer sa valeur dans FEATURES[]
+ *    → Le site se met à jour automatiquement
+ *
+ * 2. Un nouveau plan ou prix change ?
+ *    → Modifier l'objet dans PLANS[]
+ *
+ * 3. Une feature est en cours de dev ?
+ *    → Ajouter comingSoon: true (badge "Bientôt" auto)
+ *
+ * 4. Une feature doit être cachée temporairement ?
+ *    → Commenter la ligne dans FEATURES[]
+ *
+ * NE PAS modifier manuellement PricingTable.tsx,
+ * PricingPage.tsx, ni les cards de plan.
+ * Ce fichier est la SEULE source de vérité.
+ * ═══════════════════════════════════════════════
+ */
 
 export type PlanId = "free" | "pro" | "studio";
 export type FeatureValue = boolean | string;
