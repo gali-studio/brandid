@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import type { ChapterWithSections, SectionData } from "./SectionContent";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 interface PresentationModeProps {
   chapters: ChapterWithSections[];
@@ -117,7 +118,7 @@ const PresentationMode = ({ chapters, primaryColor, projectName, onClose }: Pres
           return (
             <div
               className="max-w-[640px] text-center text-[20px] text-foreground leading-[1.6] prose prose-lg"
-              dangerouslySetInnerHTML={{ __html: json.html }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(json.html) }}
             />
           );
         }
