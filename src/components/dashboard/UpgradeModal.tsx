@@ -35,10 +35,10 @@ const UpgradeModal = ({ open, onClose }: UpgradeModalProps) => {
         <ul className="space-y-2.5 mb-6">
           {[
             "Brand books illimités",
-            "Liens de partage permanents",
+            "Live CDN Links",
             "Analytics visiteurs",
             "Mode Présentation",
-            "Historique des modifications",
+            "Figma + Canva",
           ].map((feat) => (
             <li key={feat} className="flex items-center gap-2 text-[13px] text-foreground">
               <div className="h-1.5 w-1.5 rounded-full bg-primary" />

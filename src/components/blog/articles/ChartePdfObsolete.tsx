@@ -79,7 +79,7 @@ const ChartePdfObsolete = () => (
     <p>Pour une agence gérant 10 clients actifs, chaque aller-retour lié à une erreur d'asset représente en moyenne 45 minutes de travail non facturé. Sur un an, c'est plusieurs semaines entières absorbées dans des corrections qui n'auraient jamais dû exister.</p>
 
     <h2>Comment faire la transition</h2>
-    <ol className="list-decimal pl-5 space-y-2 text-base text-secondary-foreground/70">
+    <ol className="list-decimal pl-5 space-y-2 text-base text-foreground/80">
       <li><strong>Concevez comme avant</strong> — Figma, Illustrator, InDesign. Votre process créatif ne change pas.</li>
       <li><strong>Structurez en chapitres</strong> — Identité, Logo, Couleurs, Typographie, Ton de voix.</li>
       <li><strong>Centralisez vos assets</strong> — Tous les fichiers sources dans un hub avec URL permanente.</li>

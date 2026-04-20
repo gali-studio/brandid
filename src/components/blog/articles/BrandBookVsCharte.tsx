@@ -8,10 +8,10 @@ const BrandBookVsCharte = () => (
     <h2>La charte graphique : le code visuel de la marque</h2>
     <p>La charte graphique est un document normatif. Son rôle est de définir les règles d'usage des éléments visuels d'une marque : logo, couleurs, typographies, iconographie.</p>
     <ul className="space-y-2 my-5">
-      <li className="flex gap-2.5 text-base text-secondary-foreground/70"><span className="text-primary-container font-bold shrink-0">→</span> Quelle est la zone de protection du logo ?</li>
-      <li className="flex gap-2.5 text-base text-secondary-foreground/70"><span className="text-primary-container font-bold shrink-0">→</span> Quels sont les codes HEX, RVB et CMJN de chaque couleur ?</li>
-      <li className="flex gap-2.5 text-base text-secondary-foreground/70"><span className="text-primary-container font-bold shrink-0">→</span> Quelle police pour les titres, les corps de texte ?</li>
-      <li className="flex gap-2.5 text-base text-secondary-foreground/70"><span className="text-primary-container font-bold shrink-0">→</span> Quels sont les usages interdits ?</li>
+      <li className="flex gap-2.5 text-base text-foreground/80"><span className="text-primary-container font-bold shrink-0">→</span> Quelle est la zone de protection du logo ?</li>
+      <li className="flex gap-2.5 text-base text-foreground/80"><span className="text-primary-container font-bold shrink-0">→</span> Quels sont les codes HEX, RVB et CMJN de chaque couleur ?</li>
+      <li className="flex gap-2.5 text-base text-foreground/80"><span className="text-primary-container font-bold shrink-0">→</span> Quelle police pour les titres, les corps de texte ?</li>
+      <li className="flex gap-2.5 text-base text-foreground/80"><span className="text-primary-container font-bold shrink-0">→</span> Quels sont les usages interdits ?</li>
     </ul>
     <p>La charte est centrée sur le <strong>comment</strong> : comment utiliser les éléments visuels correctement.</p>
 
@@ -20,9 +20,9 @@ const BrandBookVsCharte = () => (
     <h2>Le brand book : l'histoire et le système de la marque</h2>
     <p>Le brand book est un document stratégique et opérationnel. Il contient la charte graphique — mais va bien au-delà. Il contextualise l'identité visuelle dans une vision plus large.</p>
     <ul className="space-y-2 my-5">
-      <li className="flex gap-2.5 text-base text-secondary-foreground/70"><span className="text-primary-container font-bold shrink-0">→</span> Quelle est la mission de la marque ? Sa vision à 5 ans ?</li>
-      <li className="flex gap-2.5 text-base text-secondary-foreground/70"><span className="text-primary-container font-bold shrink-0">→</span> Quelles valeurs guident ses décisions ?</li>
-      <li className="flex gap-2.5 text-base text-secondary-foreground/70"><span className="text-primary-container font-bold shrink-0">→</span> Comment parle-t-elle ? Quel ton de voix ?</li>
+      <li className="flex gap-2.5 text-base text-foreground/80"><span className="text-primary-container font-bold shrink-0">→</span> Quelle est la mission de la marque ? Sa vision à 5 ans ?</li>
+      <li className="flex gap-2.5 text-base text-foreground/80"><span className="text-primary-container font-bold shrink-0">→</span> Quelles valeurs guident ses décisions ?</li>
+      <li className="flex gap-2.5 text-base text-foreground/80"><span className="text-primary-container font-bold shrink-0">→</span> Comment parle-t-elle ? Quel ton de voix ?</li>
     </ul>
 
     <blockquote className="border-l-[3px] border-primary pl-5 my-7">

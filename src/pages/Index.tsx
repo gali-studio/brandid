@@ -5,7 +5,7 @@ import Footer from "@/components/shared/Footer";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 /**
- * Titan Pro landing — refonte 11 sections (atlassian.design inspired).
+ * Titan Pro landing — refonte 11 sections.
  * bg #EDEDEC, white floating cards rounded-[28px], pill buttons,
  * orange #FF6600 CTA only.
  */
