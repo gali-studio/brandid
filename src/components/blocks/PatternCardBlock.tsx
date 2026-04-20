@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Plus, X, ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 type PatternCategory =
   | "Navigation" | "Forms" | "Feedback" | "Content" | "E-commerce" | "Data" | "Onboarding";
@@ -64,7 +65,7 @@ const PatternCardBlock = ({ content, canEdit, onChange }: Props) => {
         ) : c.previewHtml ? (
           <div
             className="w-full h-full flex items-center justify-center p-6"
-            dangerouslySetInnerHTML={{ __html: c.previewHtml }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.previewHtml) }}
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground text-[12px] gap-1">
