@@ -999,6 +999,28 @@ export type Database = {
           workspace_name: string
         }[]
       }
+      get_public_brand_book: {
+        Args: { p_share_token: string }
+        Returns: {
+          assets_count: number
+          chapters_count: number
+          country: string
+          created_at: string
+          custom_slug: string
+          description: string
+          id: string
+          members_count: number
+          name: string
+          primary_color: string
+          score: number
+          sector: string
+          slug: string
+          status: string
+          tags: string[]
+          updated_at: string
+          workspace_id: string
+        }[]
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
