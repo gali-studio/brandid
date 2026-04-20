@@ -14,3 +14,6 @@ verify_jwt = true
 
 [functions.verify-publication-password]
 verify_jwt = false
+
+[functions.hash-publication-password]
+verify_jwt = false

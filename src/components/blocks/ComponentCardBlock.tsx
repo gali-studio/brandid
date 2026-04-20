@@ -3,6 +3,7 @@ import { Copy, Check, ExternalLink, Plus, X, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import DoDontBlock from "@/components/blocks/DoDontBlock";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 type ComponentStatus = "stable" | "beta" | "new";
 
@@ -192,7 +193,7 @@ const ComponentCardBlock = ({ content, canEdit, onChange }: Props) => {
             ) : c.previewHtml ? (
               <div
                 className="w-full"
-                dangerouslySetInnerHTML={{ __html: c.previewHtml }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.previewHtml) }}
               />
             ) : (
               <div className="text-center text-[12px] text-muted-foreground space-y-2">

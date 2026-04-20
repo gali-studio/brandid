@@ -225,12 +225,25 @@ const ProjectSettingsDrawer = ({
   const handlePublish = async () => {
     setPublishing(true);
 
+    let passwordHash: string | null = null;
+    if (usePassword && password) {
+      const { data: hashRes, error: hashErr } = await supabase.functions.invoke("hash-publication-password", {
+        body: { password },
+      });
+      if (hashErr || !hashRes?.hash) {
+        toast.error("Erreur lors du chiffrement du mot de passe");
+        setPublishing(false);
+        return;
+      }
+      passwordHash = hashRes.hash;
+    }
+
     const configPayload: any = {
       brand_book_id: brandBookId,
       scope: "full",
       selected_ids: [],
       link_name: customSlug || null,
-      password_hash: usePassword && password ? password : null,
+      password_hash: passwordHash,
       expires_at: scheduledAt ? new Date(scheduledAt).toISOString() : null,
     };
 

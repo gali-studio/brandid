@@ -11,6 +11,7 @@ import ComponentCardBlock from "@/components/blocks/ComponentCardBlock";
 import PatternCardBlock from "@/components/blocks/PatternCardBlock";
 import ThemeToggle from "@/components/viewer/ThemeToggle";
 import { useViewerTheme } from "@/hooks/useViewerTheme";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 // ─── Types ────────────────────────────────────────────────────
 interface PublicationConfig {
@@ -108,7 +109,7 @@ function ReadOnlyBlock({ block }: { block: Block }) {
         <div
           className="text-[14px] text-foreground leading-[1.7] prose prose-sm max-w-none"
           style={{ fontFamily: c.fontFamily }}
-          dangerouslySetInnerHTML={{ __html: c.html || "" }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.html) }}
         />
       );
 

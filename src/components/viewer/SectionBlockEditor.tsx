@@ -20,6 +20,7 @@ import AccessibilityBlock from "@/components/blocks/AccessibilityBlock";
 import IllustrationsBlock from "@/components/blocks/IllustrationsBlock";
 import BlockPicker from "@/components/blocks/BlockPicker";
 import TextFormatToolbar from "@/components/blocks/TextFormatToolbar";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 // ─── Types ────────────────────────────────────────────────────
 type BlockWidth = "full" | "half" | "third";
@@ -639,7 +640,7 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
       <div
         className="prose prose-sm max-w-none text-[14px] leading-[1.7] text-foreground"
         style={{ fontFamily: block.content?.fontFamily }}
-        dangerouslySetInnerHTML={{ __html: block.content?.html || "" }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.content?.html) }}
       />
     );
   }
@@ -702,7 +703,7 @@ function HeadingBlock({ block, canEdit, onSave }: { block: Block; canEdit: boole
     : { fontWeight: 600, fontSize: "16px", color: "hsl(var(--foreground))" };
 
   if (!canEdit) {
-    return <div style={styles} dangerouslySetInnerHTML={{ __html: block.content?.html || "" }} />;
+    return <div style={styles} dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.content?.html) }} />;
   }
 
   return (
