@@ -108,7 +108,7 @@ export const SectionBlock = ({
   const dotColor = colorFor(chapterLabel);
   return (
     <>
-      {!isFirstInChapter && <SectionDivider />}
+      {!isFirstInChapter && <SectionDivider chapter={{ name: chapterLabel, color: dotColor }} />}
       <section data-sid={section.id} className="px-12 py-10">
         {/* Header with category chip (P4) */}
         <div className="mb-6">

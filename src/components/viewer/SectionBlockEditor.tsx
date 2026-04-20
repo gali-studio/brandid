@@ -3,10 +3,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Type, Heading, ImageIcon, Video, Music, Paperclip,
-  Code, Palette, Minus, GripVertical, X, Copy, Check,
+  Code, Palette, Minus, GripVertical, Trash2, Copy, Check,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
   Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks,
-  Component, LayoutGrid, Shapes, Box, Eye, ImagePlus
+  Component, LayoutGrid, Shapes, Box, Eye, ImagePlus,
+  FileText, Type as TypeIcon, Grid3X3, Layers as Layers2, Maximize2,
 } from "lucide-react";
 import TokenBlock from "@/components/blocks/TokenBlock";
 import ColorBlockPro from "@/components/blocks/ColorBlockPro";
@@ -323,26 +324,30 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
     );
   }
 
-  // Block type label + icon mapping (P4)
-  const BLOCK_LABELS: Record<string, { label: string; icon: string }> = {
-    text: { label: "Texte", icon: "notes" },
-    heading: { label: "Titre", icon: "title" },
-    image: { label: "Image", icon: "image" },
-    video: { label: "Vidéo", icon: "play_circle" },
-    audio: { label: "Audio", icon: "music_note" },
-    file: { label: "Fichier", icon: "attach_file" },
-    code: { label: "Code", icon: "code" },
-    color_swatch: { label: "Couleurs", icon: "palette" },
-    colors_pro: { label: "Palette Pro", icon: "palette" },
-    tokens: { label: "Design Tokens", icon: "token" },
-    dodont: { label: "Do / Don't", icon: "rule" },
-    component_card: { label: "Composant", icon: "widgets" },
-    pattern_card: { label: "Pattern", icon: "grid_view" },
-    icon_library: { label: "Icônes", icon: "interests" },
-    elevation: { label: "Élévation", icon: "layers" },
-    accessibility: { label: "Accessibilité", icon: "accessibility_new" },
-    illustrations: { label: "Illustrations", icon: "brush" },
-    divider: { label: "Séparateur", icon: "horizontal_rule" },
+  // Block type config — Titan Pro chip (P3)
+  const BLOCK_TYPE_CONFIG: Record<
+    string,
+    { label: string; icon: any; color: string }
+  > = {
+    text:           { label: "Texte",         icon: FileText,    color: "#6B6967" },
+    heading:        { label: "Titre",         icon: TypeIcon,    color: "#1A1A18" },
+    image:          { label: "Image",         icon: ImageIcon,   color: "#0891B2" },
+    video:          { label: "Vidéo",         icon: Video,       color: "#0891B2" },
+    audio:          { label: "Audio",         icon: Music,       color: "#7C3AED" },
+    file:           { label: "Fichier",       icon: Paperclip,   color: "#9E9A97" },
+    code:           { label: "Code",          icon: Code,        color: "#1A1A18" },
+    color_swatch:   { label: "Couleurs",      icon: Palette,     color: "#FF6600" },
+    colors_pro:     { label: "Palette Pro",   icon: Droplets,    color: "#FF6600" },
+    tokens:         { label: "Design Tokens", icon: Layers,      color: "#16A34A" },
+    dodont:         { label: "Do / Don't",    icon: ListChecks,  color: "#16A34A" },
+    component_card: { label: "Composant",     icon: Component,   color: "#7C3AED" },
+    pattern_card:   { label: "Pattern",       icon: LayoutGrid,  color: "#7C3AED" },
+    icon_library:   { label: "Icônes",        icon: Grid3X3,     color: "#F59E0B" },
+    elevation:      { label: "Élévation",     icon: Layers2,     color: "#6366F1" },
+    accessibility:  { label: "Accessibilité", icon: Eye,         color: "#10B981" },
+    illustrations:  { label: "Illustrations", icon: ImagePlus,   color: "#EC4899" },
+    spacing:        { label: "Espacement",    icon: Maximize2,   color: "#9E9A97" },
+    divider:        { label: "Séparateur",    icon: Minus,       color: "#9E9A97" },
   };
   const widthClass = (w?: BlockWidth) =>
     w === "half" ? "col-span-12 md:col-span-6"
@@ -380,7 +385,11 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
       {/* Blocks — 12 cols grid (P5) */}
       <div className="grid grid-cols-12 gap-3">
         {blocks.map(block => {
-          const meta = BLOCK_LABELS[block.block_type] ?? { label: block.block_type, icon: "widgets" };
+          const config = BLOCK_TYPE_CONFIG[block.block_type] ?? { label: block.block_type, icon: FileText, color: "#9E9A97" };
+          const ChipIcon = config.icon;
+          // Append text subtype (H1/H2/H3) if present
+          const subtype = block.block_type === "text" ? (block.content?.subtype as string | undefined) : undefined;
+          const chipLabel = subtype ? `${config.label} · ${subtype.toUpperCase()}` : config.label;
           const isHighlighted = highlightedId === block.id;
           return (
             <div
@@ -393,62 +402,61 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
                 dragId === block.id ? "opacity-50" : ""
               } ${isHighlighted ? "ring-2 ring-[rgba(255,102,0,0.3)]" : ""}`}
             >
-              {/* Block header (P4 chip + actions P3+P5) */}
+              {/* Block type chip — Titan Pro (P3) */}
               {canEdit && (
-                <div className="flex items-center justify-between mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  {/* Left — chip title */}
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F5F4F2] px-2.5 py-1">
-                    <span
-                      className="material-symbols-rounded text-[#9E9A97]"
-                      style={{ fontSize: 14, lineHeight: 1 }}
-                    >
-                      {meta.icon}
-                    </span>
-                    <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B6967]">
-                      {meta.label}
-                    </span>
-                  </div>
+                <div className="inline-flex items-center gap-1.5 bg-white border border-[rgba(0,0,0,0.06)] rounded-full px-3 py-1.5 mb-3 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
+                  <ChipIcon size={12} style={{ color: config.color }} strokeWidth={2.5} />
+                  <span className="text-[11px] font-medium text-[#6B6967]">
+                    {chipLabel}
+                  </span>
+                </div>
+              )}
 
-                  {/* Right — actions */}
-                  <div className="flex items-center gap-1">
-                    {/* Width pills */}
-                    <div className="flex bg-[#F5F4F2] rounded-full p-0.5 gap-0.5 mr-1">
-                      {(["full", "half", "third"] as const).map(w => (
-                        <button
-                          key={w}
-                          onClick={() => resizeBlock(block.id, w, block.height ?? 1)}
-                          title={w === "full" ? "Pleine largeur" : w === "half" ? "Demi largeur" : "Tiers"}
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-all ${
-                            (block.width ?? "full") === w
-                              ? "bg-white text-[#1A1A18] shadow-[0_1px_3px_rgba(0,0,0,0.1)]"
-                              : "text-[#9E9A97] hover:text-[#6B6967]"
-                          }`}
-                        >
-                          {w === "full" ? "⬛" : w === "half" ? "▬" : "▪"}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      title="Déplacer"
-                      className="cursor-grab text-[#9E9A97] hover:text-[#1A1A18] p-1"
-                    >
-                      <GripVertical className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => duplicateBlock(block)}
-                      title="Dupliquer"
-                      className="text-[#9E9A97] hover:text-[#1A1A18] transition-colors p-1"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => deleteBlock(block.id)}
-                      title="Supprimer"
-                      className="text-[#9E9A97] hover:text-destructive transition-colors p-1"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
+              {/* Width pills — bottom-left, hover-only (P5) */}
+              {canEdit && (
+                <div className="absolute bottom-2.5 left-2.5 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                  <div className="flex bg-white border border-[rgba(0,0,0,0.08)] rounded-full p-0.5 gap-0.5 shadow-[0_1px_4px_rgba(0,0,0,0.08)]">
+                    {(["full", "half", "third"] as const).map(w => (
+                      <button
+                        key={w}
+                        onClick={() => resizeBlock(block.id, w, block.height ?? 1)}
+                        title={w === "full" ? "Pleine largeur" : w === "half" ? "Demi largeur" : "Tiers"}
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-all ${
+                          (block.width ?? "full") === w
+                            ? "bg-[#1A1A18] text-white"
+                            : "text-[#9E9A97] hover:text-[#1A1A18]"
+                        }`}
+                      >
+                        {w === "full" ? "⬛" : w === "half" ? "▬" : "▪"}
+                      </button>
+                    ))}
                   </div>
+                </div>
+              )}
+
+              {/* Action group — top-right, hover-only (P3) */}
+              {canEdit && (
+                <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                  <button
+                    title="Déplacer"
+                    className="w-7 h-7 rounded-lg bg-white border border-[rgba(0,0,0,0.08)] flex items-center justify-center cursor-grab active:cursor-grabbing text-[#9E9A97] hover:text-[#1A1A18] shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-colors"
+                  >
+                    <GripVertical size={14} />
+                  </button>
+                  <button
+                    onClick={() => duplicateBlock(block)}
+                    title="Dupliquer"
+                    className="w-7 h-7 rounded-lg bg-white border border-[rgba(0,0,0,0.08)] flex items-center justify-center text-[#9E9A97] hover:text-[#1A1A18] shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-colors"
+                  >
+                    <Copy size={14} />
+                  </button>
+                  <button
+                    onClick={() => deleteBlock(block.id)}
+                    title="Supprimer"
+                    className="w-7 h-7 rounded-lg bg-white border border-[rgba(0,0,0,0.08)] flex items-center justify-center text-[#9E9A97] hover:text-red-500 shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-colors"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               )}
 
