@@ -637,15 +637,16 @@ const BrandWizardPage = () => {
               </p>
 
               {/* Form */}
-              <label className={labelClass}>Adresse email</label>
-              <div className="flex gap-3 items-start">
-                <div className="flex-1">
+              <div className="flex flex-col gap-3">
+                {/* ROW 1 — email full width */}
+                <div>
+                  <label className={labelClass}>Adresse email</label>
                   <input
                     type="email"
                     value={inviteEmail}
                     onChange={(e) => { setInviteEmail(e.target.value); setInviteError(""); }}
                     onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addMember())}
-                    placeholder="email@agence.com"
+                    placeholder="collaborateur@agence.com"
                     className={inputClass}
                   />
                   {inviteError && (
@@ -655,30 +656,32 @@ const BrandWizardPage = () => {
                   )}
                 </div>
 
-                {/* Role pills */}
-                <div className="flex bg-[#F5F4F2] rounded-full p-1 gap-1 shrink-0">
-                  {(["editor", "viewer"] as const).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setInviteRole(r)}
-                      className={`rounded-full px-4 py-2 text-sm transition-all ${
-                        inviteRole === r
-                          ? "bg-white text-[#1A1A18] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
-                          : "text-[#9E9A97]"
-                      }`}
-                    >
-                      {r === "editor" ? "Éditeur" : "Viewer"}
-                    </button>
-                  ))}
-                </div>
+                {/* ROW 2 — role pills + bouton */}
+                <div className="flex items-center gap-3">
+                  <div className="flex bg-[#F5F4F2] rounded-full p-1 gap-1 flex-1">
+                    {(["editor", "viewer"] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setInviteRole(r)}
+                        className={`flex-1 py-2 text-sm rounded-full transition-all ${
+                          inviteRole === r
+                            ? "bg-white text-[#1A1A18] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
+                            : "text-[#9E9A97]"
+                        }`}
+                      >
+                        {r === "editor" ? "Éditeur" : "Viewer"}
+                      </button>
+                    ))}
+                  </div>
 
-                <button
-                  onClick={addMember}
-                  className="bg-[#1A1A18] text-white rounded-full px-5 py-3 text-sm font-semibold hover:opacity-85 transition-opacity shrink-0"
-                >
-                  + Ajouter
-                </button>
+                  <button
+                    onClick={addMember}
+                    className="bg-[#1A1A18] text-white rounded-full px-5 py-2.5 text-sm font-semibold hover:opacity-85 transition-opacity shrink-0"
+                  >
+                    + Ajouter
+                  </button>
+                </div>
               </div>
 
               {/* List */}
@@ -829,11 +832,11 @@ const BrandWizardPage = () => {
               Continuer →
             </button>
           ) : (
-            <button
-              onClick={handleCreate}
-              disabled={creating || !template}
-              className="bg-[#1A1A18] text-white rounded-full px-8 py-3 text-sm font-bold hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center gap-2"
-            >
+              <button
+                onClick={handleCreate}
+                disabled={creating || !template}
+                className="rounded-full px-8 py-3 text-sm font-bold text-white bg-gradient-to-br from-[#FF6600] to-[#FF8C00] shadow-[0_4px_20px_rgba(255,102,0,0.35)] hover:shadow-[0_6px_28px_rgba(255,102,0,0.45)] hover:from-[#FF7A1A] hover:to-[#FF9A1A] active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:shadow-[0_4px_20px_rgba(255,102,0,0.35)] transition-all duration-150 flex items-center gap-2"
+              >
               {creating ? (
                 <>
                   <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">

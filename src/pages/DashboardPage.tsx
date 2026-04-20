@@ -58,6 +58,7 @@ const DashboardPage = () => {
         score: d.score,
         sector: d.sector,
         country: d.country,
+        description: d.description,
         chapters_count: d.chapters_count,
         assets_count: d.assets_count,
         members_count: d.members_count,
@@ -65,6 +66,7 @@ const DashboardPage = () => {
         share_token: d.share_token,
         updated_at: d.updated_at,
         tags: Array.isArray(d.tags) ? d.tags : [],
+        workspace_id: d.workspace_id,
       })));
     }
     setLoading(false);
@@ -179,6 +181,8 @@ const DashboardPage = () => {
                       project={p}
                       onShare={setShareProject}
                       onDelete={setDeleteProject}
+                      onDuplicated={fetchProjects}
+                      onRenamed={fetchProjects}
                     />
                   </div>
                 ))}
