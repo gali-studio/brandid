@@ -9,7 +9,7 @@ const TemplatesPage = () => {
 
   const templates = [
     { name: "Complet", badge: "Recommandé", badgeBg: "bg-[#FF6600] text-white", chapters: 12, desc: "Pour les chartes complètes.", items: ["Identité & positionnement", "Logo & déclinaisons", "Système couleurs complet"], more: "+9 chapitres", color: "#ff6600" },
-    { name: "Design System", badge: "Design System", badgeBg: "bg-[rgba(124,58,237,0.1)] text-[#7c3aed]", chapters: 17, desc: "Design system complet façon Atlassian.", items: ["Design Tokens (3 layers)", "Composants & Patterns", "Motion & Accessibilité"], more: "+14 chapitres", color: "#8B5CF6" },
+    { name: "Design System", badge: "Design System", badgeBg: "bg-[rgba(124,58,237,0.1)] text-[#7c3aed]", chapters: 17, desc: "Design system complet pour produits digitaux.", items: ["Design Tokens (3 layers)", "Composants & Patterns", "Motion & Accessibilité"], more: "+14 chapitres", color: "#8B5CF6" },
     { name: "Essentiel", badge: "Populaire", badgeBg: "bg-[#1A1A18] text-white", chapters: 8, desc: "Périmètre bien défini.", items: ["Identité de marque", "Logo principal", "Palette & typographie"], more: "+5 chapitres", color: "#16A34A", selected: true },
     { name: "Minimal", chapters: 4, desc: "Logo + charte de base.", items: ["Logo", "Couleurs", "Typographie"], more: "+1 chapitre", color: "#7C3AED" },
     { name: "Startup", badge: "Agile", badgeBg: "bg-[rgba(255,102,0,0.1)] text-[#FF6600]", chapters: 5, desc: "Pour les jeunes marques.", items: ["Identité rapide", "Logo", "Couleurs & digital"], more: "+2 chapitres", color: "#EA580C" },
