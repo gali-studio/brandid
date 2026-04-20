@@ -61,7 +61,13 @@ const TagInput = ({
 
   const removeTag = (t: string) => setTags(tags.filter((x) => x !== t));
 
+  const SUGGESTED_TAGS = [
+    "agence", "startup", "restaurant", "mode", "tech",
+    "luxe", "ONG", "retail", "Abidjan", "Paris",
+  ];
+
   return (
+    <div>
     <div
       ref={wrapperRef}
       onClick={() => inputRef.current?.focus()}
@@ -113,6 +119,22 @@ const TagInput = ({
         placeholder={tags.length === 0 ? placeholder : ""}
         className="min-w-[80px] flex-1 border-none bg-transparent text-xs text-[#1A1A18] outline-none placeholder:text-[#9E9A97]"
       />
+    </div>
+
+    {tags.length === 0 && (
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {SUGGESTED_TAGS.slice(0, 6).map((tag) => (
+          <button
+            key={tag}
+            type="button"
+            onClick={() => addTag(tag)}
+            className="rounded-full bg-black/[0.04] px-2.5 py-1 text-[10px] text-[#9E9A97] ring-1 ring-black/[0.06] transition-colors hover:bg-[rgba(255,102,0,0.08)] hover:text-[#FF6600]"
+          >
+            + {tag}
+          </button>
+        ))}
+      </div>
+    )}
     </div>
   );
 };

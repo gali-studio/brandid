@@ -135,7 +135,7 @@ const ViewerTopBar = ({
         </div>
 
         {/* Right */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={() => window.dispatchEvent(new CustomEvent("brandid:open-cmdk"))}
             className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs text-[#6B6967] hover:text-[#1A1A18] transition-colors"
@@ -145,6 +145,9 @@ const ViewerTopBar = ({
             <span>Rechercher</span>
             <kbd className="ml-1 rounded bg-[#F5F4F2] px-1 py-px text-[9px] font-medium text-[#9E9A97]">⌘K</kbd>
           </button>
+
+          <div className="mx-1 h-5 w-px bg-black/10" />
+
           <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
             <BarChart3 className="h-3.5 w-3.5" /> Analytics
           </Button>
@@ -207,12 +210,19 @@ const ViewerTopBar = ({
               </span>
             )}
           </button>
-          {viewerTheme && onViewerThemeChange && (
-            <ThemeToggle theme={viewerTheme} onChange={onViewerThemeChange} />
-          )}
+
+          <div className="mx-1 h-5 w-px bg-black/10" />
+
           <Button variant="ghost" size="sm" onClick={onPresent} className="gap-1 text-sm text-[#6B6967]">
             <Play className="h-3.5 w-3.5" /> Présenter
           </Button>
+
+          {viewerTheme && onViewerThemeChange && (
+            <ThemeToggle theme={viewerTheme} onChange={onViewerThemeChange} />
+          )}
+
+          <div className="mx-1 h-5 w-px bg-black/10" />
+
           <Button variant="ghost" size="icon" onClick={onTogglePublish} className="h-9 w-9 text-[#6B6967]" title="Paramètres du projet">
             <Settings className="h-4 w-4" />
           </Button>

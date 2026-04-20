@@ -64,9 +64,21 @@ const ActivityFeed = () => {
         {t("last_activity")}
       </h3>
       {activities.length === 0 ? (
-        <p className="text-[12px] text-muted-foreground py-4 text-center">
-          {tNotif("no_notifs_sub")}
-        </p>
+        <div className="space-y-0">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="flex items-center gap-3 py-3"
+              style={{ borderBottom: i < 3 ? "1px solid rgba(0,0,0,0.06)" : "none" }}
+            >
+              <div className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-black/[0.06]" />
+              <div className="flex-1">
+                <div className="mb-1.5 h-3 w-48 max-w-full animate-pulse rounded-full bg-black/[0.06]" />
+                <div className="h-2.5 w-24 animate-pulse rounded-full bg-black/[0.04]" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : (
         activities.map((a) => (
           <button
