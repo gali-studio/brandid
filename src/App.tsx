@@ -40,6 +40,11 @@ import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import BrandSettingsPage from "./pages/BrandSettingsPage";
 import AccountSettingsPage from "./pages/AccountSettingsPage";
+import AppShell from "@/components/layout/AppShell";
+
+const Protected = ({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute><AppShell>{children}</AppShell></ProtectedRoute>
+);
 
 const queryClient = new QueryClient();
 
