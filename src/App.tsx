@@ -101,16 +101,16 @@ const App = () => (
                 <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
                 <Route path="/p/:token" element={<PublicViewerPage />} />
                 {/* Protected pages */}
-                <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-                <Route path="/brand/new" element={<ProtectedRoute><BrandWizardPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug" element={<ProtectedRoute><BrandViewerPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug/assets" element={<ProtectedRoute><BrandAssetsPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug/analytics" element={<ProtectedRoute><BrandAnalyticsPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug/cdn-links" element={<ProtectedRoute><BrandCdnLinksPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug/settings" element={<ProtectedRoute><BrandSettingsPage /></ProtectedRoute>} />
-                <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
-                <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-                <Route path="/account/settings" element={<ProtectedRoute><AccountSettingsPage /></ProtectedRoute>} />
+                <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
+                <Route path="/brand/new" element={<Protected><BrandWizardPage /></Protected>} />
+                <Route path="/brand/:slug" element={<Protected><BrandViewerPage /></Protected>} />
+                <Route path="/brand/:slug/assets" element={<Protected><BrandAssetsPage /></Protected>} />
+                <Route path="/brand/:slug/analytics" element={<Protected><BrandAnalyticsPage /></Protected>} />
+                <Route path="/brand/:slug/cdn-links" element={<Protected><BrandCdnLinksPage /></Protected>} />
+                <Route path="/brand/:slug/settings" element={<Protected><BrandSettingsPage /></Protected>} />
+                <Route path="/notifications" element={<Protected><NotificationsPage /></Protected>} />
+                <Route path="/settings" element={<Protected><SettingsPage /></Protected>} />
+                <Route path="/account/settings" element={<Protected><AccountSettingsPage /></Protected>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>
