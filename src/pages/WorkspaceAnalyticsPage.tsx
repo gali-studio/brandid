@@ -384,6 +384,8 @@ const WorkspaceAnalyticsPage = () => {
           </div>
         )}
       </div>
+      </>
+      )}
     </div>
   );
 };
