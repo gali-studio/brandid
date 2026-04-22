@@ -8,7 +8,7 @@ import { TrackingScripts } from "@/components/shared/TrackingScripts";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
-import CmdKPalette from "@/components/shared/CmdKPalette";
+import CommandPalette from "@/components/CommandPalette";
 import ScrollToTop from "@/components/shared/ScrollToTop";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
@@ -60,7 +60,7 @@ const GlobalCmdK = () => {
       window.removeEventListener("brandid:open-cmdk", onCustom);
     };
   }, []);
-  return <CmdKPalette open={open} onClose={() => setOpen(false)} />;
+  return <CommandPalette open={open} onClose={() => setOpen(false)} />;
 };
 
 const App = () => (
