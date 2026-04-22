@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { Eye, Users, Smartphone, Globe2, Download } from "lucide-react";
+import { Eye, Users, Smartphone, Globe2, Download, BarChart2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import KpiCard from "@/components/dashboard/KpiCard";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type Period = 7 | 30 | 90;
 const PERIODS: { label: string; value: Period }[] = [
@@ -216,7 +217,17 @@ const WorkspaceAnalyticsPage = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      {totalViews === 0 ? (
+        <div className="bg-white rounded-[20px]">
+          <EmptyState
+            icon={BarChart2}
+            title="Aucune donnée disponible"
+            description="Partagez le lien de votre brand book pour commencer à collecter des statistiques."
+          />
+        </div>
+      ) : (
+      <>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 stagger-grid">
         <KpiCard label="Vues totales" value={totalViews} icon={Eye} trend={null} />
         <KpiCard label="Visiteurs uniq." value={uniqueVisitors} icon={Users} trend={null} />
         <KpiCard label="Taux mobile" value={`${mobileRate}%`} icon={Smartphone} trend={null} />
