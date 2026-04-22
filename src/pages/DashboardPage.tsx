@@ -9,6 +9,7 @@ import ActivityChart from "@/components/charts/ActivityChart";
 import RecentProjectsTable from "@/components/dashboard/RecentProjectsTable";
 import RecentActivity from "@/components/dashboard/RecentActivity";
 import OnboardingModal from "@/components/OnboardingModal";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface BB {
   id: string;
@@ -145,7 +146,18 @@ const DashboardPage = () => {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      {projects.length === 0 ? (
+        <div className="bg-white rounded-[20px]">
+          <EmptyState
+            icon={BookOpen}
+            title="Aucun brand book"
+            description="Créez votre premier brand book en 5 minutes."
+            action={{ label: "+ Nouvelle marque", onClick: () => navigate("/brand/new") }}
+          />
+        </div>
+      ) : (
+      <>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 stagger-grid">
         <KpiCard label="Projets actifs" value={activeProjects.length} icon={BookOpen} trend={projectsTrend} />
         <KpiCard
           label="Score moyen"
@@ -176,6 +188,8 @@ const DashboardPage = () => {
         </div>
         <RecentActivity workspaceId={workspace?.id} />
       </div>
+      </>
+      )}
 
       <OnboardingModal open={showOnboarding} onClose={() => setShowOnboarding(false)} />
     </div>

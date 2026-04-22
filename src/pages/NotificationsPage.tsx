@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle, Pencil, UserPlus, Bell, X } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -142,12 +143,12 @@ const NotificationsPage = () => {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-[20px] p-12 text-center">
-          <Bell size={32} className="text-[#9E9A97] mx-auto mb-3" />
-          <p className="text-sm font-medium text-[#1A1A18]">Aucune notification</p>
-          <p className="text-xs text-[#9E9A97] mt-1">
-            Vous serez prévenu·e des validations, commentaires et mises à jour.
-          </p>
+        <div className="bg-white rounded-[20px]">
+          <EmptyState
+            icon={Bell}
+            title="Aucune notification"
+            description="Vous serez notifié·e ici des validations, modifications et nouvelles de votre équipe."
+          />
         </div>
       ) : (
         <div className="flex flex-col gap-3">
