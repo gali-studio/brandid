@@ -8,7 +8,7 @@ import { TrackingScripts } from "@/components/shared/TrackingScripts";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
-import CmdKPalette from "@/components/shared/CmdKPalette";
+import CommandPalette from "@/components/CommandPalette";
 import ScrollToTop from "@/components/shared/ScrollToTop";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
@@ -40,6 +40,11 @@ import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import BrandSettingsPage from "./pages/BrandSettingsPage";
 import AccountSettingsPage from "./pages/AccountSettingsPage";
+import AppShell from "@/components/layout/AppShell";
+
+const Protected = ({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute><AppShell>{children}</AppShell></ProtectedRoute>
+);
 
 const queryClient = new QueryClient();
 
@@ -60,7 +65,7 @@ const GlobalCmdK = () => {
       window.removeEventListener("brandid:open-cmdk", onCustom);
     };
   }, []);
-  return <CmdKPalette open={open} onClose={() => setOpen(false)} />;
+  return <CommandPalette open={open} onClose={() => setOpen(false)} />;
 };
 
 const App = () => (
@@ -96,16 +101,16 @@ const App = () => (
                 <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
                 <Route path="/p/:token" element={<PublicViewerPage />} />
                 {/* Protected pages */}
-                <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-                <Route path="/brand/new" element={<ProtectedRoute><BrandWizardPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug" element={<ProtectedRoute><BrandViewerPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug/assets" element={<ProtectedRoute><BrandAssetsPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug/analytics" element={<ProtectedRoute><BrandAnalyticsPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug/cdn-links" element={<ProtectedRoute><BrandCdnLinksPage /></ProtectedRoute>} />
-                <Route path="/brand/:slug/settings" element={<ProtectedRoute><BrandSettingsPage /></ProtectedRoute>} />
-                <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
-                <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-                <Route path="/account/settings" element={<ProtectedRoute><AccountSettingsPage /></ProtectedRoute>} />
+                <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
+                <Route path="/brand/new" element={<Protected><BrandWizardPage /></Protected>} />
+                <Route path="/brand/:slug" element={<Protected><BrandViewerPage /></Protected>} />
+                <Route path="/brand/:slug/assets" element={<Protected><BrandAssetsPage /></Protected>} />
+                <Route path="/brand/:slug/analytics" element={<Protected><BrandAnalyticsPage /></Protected>} />
+                <Route path="/brand/:slug/cdn-links" element={<Protected><BrandCdnLinksPage /></Protected>} />
+                <Route path="/brand/:slug/settings" element={<Protected><BrandSettingsPage /></Protected>} />
+                <Route path="/notifications" element={<Protected><NotificationsPage /></Protected>} />
+                <Route path="/settings" element={<Protected><SettingsPage /></Protected>} />
+                <Route path="/account/settings" element={<Protected><AccountSettingsPage /></Protected>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>

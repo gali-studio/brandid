@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { X, Reply, CheckCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
 import { fr } from "date-fns/locale";
 
 interface Comment {
