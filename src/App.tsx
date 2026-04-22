@@ -19,6 +19,7 @@ import BrandWizardPage from "./pages/BrandWizardPage";
 import BrandAssetsPage from "./pages/BrandAssetsPage";
 import BrandAnalyticsPage from "./pages/BrandAnalyticsPage";
 import WorkspaceAnalyticsPage from "./pages/WorkspaceAnalyticsPage";
+import PerformancePage from "./pages/PerformancePage";
 import BrandCdnLinksPage from "./pages/BrandCdnLinksPage";
 import PublicViewerPage from "./pages/PublicViewerPage";
 import SettingsPage from "./pages/SettingsPage";
@@ -104,6 +105,7 @@ const App = () => (
                 {/* Protected pages */}
                 <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
                 <Route path="/dashboard/analytics" element={<Protected><WorkspaceAnalyticsPage /></Protected>} />
+                <Route path="/dashboard/performance" element={<Protected><PerformancePage /></Protected>} />
                 <Route path="/brand/new" element={<Protected><BrandWizardPage /></Protected>} />
                 <Route path="/brand/:slug" element={<Protected><BrandViewerPage /></Protected>} />
                 <Route path="/brand/:slug/assets" element={<Protected><BrandAssetsPage /></Protected>} />

@@ -1,44 +1,18 @@
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import TopBar from "@/components/shared/TopBar";
+import { User, Building, Users, CreditCard, Bell, Shield, LogOut, Sparkles, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, Users, CreditCard, Puzzle, Code, LogOut, Download, Sparkles, Trash2, Eye, EyeOff, Copy, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
-import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/LanguageContext";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { cn } from "@/lib/utils";
 
-interface Integration {
-  id: string;
-  name: string;
-  emoji: string;
-  description: string;
-  color: string;
-  tier: "starter" | "pro";
-  connected: boolean;
-  fields?: { key: string; label: string; placeholder: string }[];
-}
-
-const INTEGRATIONS: Integration[] = [
-  { id: "figma", name: "Figma", emoji: "🎨", description: "Synchronisez vos composants design", color: "#F24E1E", tier: "pro", connected: false, fields: [{ key: "file_key", label: "Clé du fichier Figma", placeholder: "Ex: abc123..." }, { key: "team_id", label: "ID équipe", placeholder: "Ex: 12345" }] },
-  { id: "canva", name: "Canva", emoji: "🖌", description: "Importez votre Brand Kit Canva", color: "#00C4CC", tier: "pro", connected: false },
-  { id: "drive", name: "Google Drive", emoji: "📁", description: "Synchronisez un dossier Drive", color: "#4285F4", tier: "starter", connected: false, fields: [{ key: "folder_id", label: "ID du dossier Drive", placeholder: "Ex: 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs" }] },
-  { id: "slack", name: "Slack", emoji: "💬", description: "Notifications de validation", color: "#4A154B", tier: "starter", connected: false, fields: [{ key: "webhook", label: "URL Webhook", placeholder: "https://hooks.slack.com/..." }, { key: "channel", label: "Channel", placeholder: "#brand-updates" }] },
-  { id: "notion", name: "Notion", emoji: "📝", description: "Exportez vos guidelines vers Notion", color: "#000000", tier: "pro", connected: false, fields: [{ key: "page_id", label: "ID de la page Notion", placeholder: "Ex: abc123..." }] },
-  { id: "zapier", name: "Zapier", emoji: "⚡", description: "Automatisez vos workflows", color: "#FF4A00", tier: "starter", connected: false, fields: [{ key: "webhook", label: "URL Webhook Zapier", placeholder: "https://hooks.zapier.com/..." }] },
-  { id: "adobe", name: "Adobe CC", emoji: "🔴", description: "Utilisez vos assets dans Creative Cloud", color: "#FF0000", tier: "pro", connected: false },
-  { id: "webhook", name: "Custom Webhook", emoji: "🔗", description: "Envoyez des événements à votre API", color: "#6B7280", tier: "starter", connected: false, fields: [{ key: "url", label: "URL", placeholder: "https://api.example.com/hook" }, { key: "secret", label: "Secret HMAC", placeholder: "whsec_..." }] },
-];
-
-const EXPORTS = [
-  { label: "⬇ Assets ZIP", format: "ZIP" },
-  { label: "● Palette .ASE", format: "ASE" },
-  { label: "T Variables CSS", format: "CSS" },
-  { label: "◈ Brand Book PDF", format: "PDF" },
-];
+type TabId = "account" | "workspace" | "members" | "billing" | "notifications" | "security";
 
 interface Member {
   id: string;
@@ -50,47 +24,91 @@ interface Member {
   status?: string;
 }
 
-const plans = [
-  { name: "Starter", price: "Gratuit", current: true, features: ["5 brand books", "3 collaborateurs", "Templates de base", "Lien public"] },
-  { name: "Pro", price: "10€/mois", current: false, features: ["Brand books illimités", "5 collaborateurs", "Live CDN Links", "Analytics", "Figma + Canva", "Expirations"] },
-  { name: "Studio", price: "22€/mois", current: false, features: ["Tout Pro +", "Collaborateurs illimités", "API & Webhooks", "Marque blanche", "Support prioritaire"] },
-  { name: "Bespoke", price: "Sur devis", current: false, features: ["Tout Studio +", "SLA", "Onboarding dédié", "Développement sur mesure"] },
+const PLANS = [
+  { name: "Starter", price: "Gratuit", id: "starter", features: ["5 brand books", "3 collaborateurs", "Templates de base"] },
+  { name: "Pro", price: "10€/mois", id: "pro", features: ["Brand books illimités", "5 collaborateurs", "Live CDN Links", "Analytics"] },
+  { name: "Studio", price: "22€/mois", id: "studio", features: ["Tout Pro +", "Collaborateurs illimités", "API & Webhooks", "Marque blanche"] },
+  { name: "Bespoke", price: "Sur devis", id: "bespoke", features: ["Tout Studio +", "SLA", "Onboarding dédié"] },
 ];
 
-const SettingsPage = () => {
-  const t = useT("settings");
+const NOTIF_PREFS_KEY = "brandid:notif_prefs";
 
-  const settingsTabs = [
-    { id: "workspace", label: t("workspace_tab"), icon: Building2 },
-    { id: "members", label: t("members_tab"), icon: Users },
-    { id: "billing", label: t("billing_tab"), icon: CreditCard },
-    { id: "integrations", label: t("integrations_tab"), icon: Puzzle },
-    { id: "api", label: t("api_tab"), icon: Code },
-  ];
+const SettingsPage = () => {
+  usePageMeta({ title: "Paramètres", robots: "noindex, nofollow" });
+  const t = useT("settings");
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, workspace, subscription } = useUser();
-  const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "workspace");
-  const [integrations, setIntegrations] = useState(INTEGRATIONS);
-  const [fieldValues, setFieldValues] = useState<Record<string, Record<string, string>>>({});
+
+  const TABS: { id: TabId; label: string; icon: typeof User }[] = [
+    { id: "account", label: "Mon compte", icon: User },
+    { id: "workspace", label: "Workspace", icon: Building },
+    { id: "members", label: "Membres", icon: Users },
+    { id: "billing", label: "Facturation", icon: CreditCard },
+    { id: "notifications", label: "Notifications", icon: Bell },
+    { id: "security", label: "Sécurité", icon: Shield },
+  ];
+
+  const initialTab = (searchParams.get("tab") as TabId) || "account";
+  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
+
+  // Account
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [savingAccount, setSavingAccount] = useState(false);
+
+  // Workspace
   const [workspaceName, setWorkspaceName] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
   const [savingWs, setSavingWs] = useState(false);
-  const [showApiKey, setShowApiKey] = useState(false);
+
+  // Members
   const [members, setMembers] = useState<Member[]>([]);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"viewer" | "editor" | "admin">("viewer");
   const [inviting, setInviting] = useState(false);
   const [loadingMembers, setLoadingMembers] = useState(true);
 
+  // Notifications prefs
+  const [notifPrefs, setNotifPrefs] = useState({
+    validations: true,
+    members: true,
+    product: true,
+    marketing: false,
+  });
+
+  // Security
+  const [newPassword, setNewPassword] = useState("");
+  const [savingPwd, setSavingPwd] = useState(false);
+
+  useEffect(() => {
+    if (workspace) setWorkspaceName(workspace.name);
+  }, [workspace]);
+
+  useEffect(() => {
+    if (user) {
+      const fullName = (user.user_metadata?.full_name as string) || "";
+      const parts = fullName.split(" ");
+      setFirstName(parts[0] || "");
+      setLastName(parts.slice(1).join(" ") || "");
+      setPhone((user.user_metadata?.phone as string) || "");
+    }
+  }, [user]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(NOTIF_PREFS_KEY);
+      if (raw) setNotifPrefs(JSON.parse(raw));
+    } catch {}
+  }, []);
+
   const fetchMembers = useCallback(async () => {
     if (!workspace || !user) return;
     setLoadingMembers(true);
 
-    // Fetch owner profile
     const { data: ownerProfile } = await supabase
       .from("profiles")
-      .select("id, full_name, avatar_url")
+      .select("id, full_name")
       .eq("id", workspace.owner_id)
       .maybeSingle();
 
@@ -106,37 +124,31 @@ const SettingsPage = () => {
       isOwner: true,
     };
 
-    // Fetch workspace members
     const { data: membersData } = await supabase
       .from("workspace_members")
       .select("*")
       .eq("workspace_id", workspace.id);
 
-    const otherMembers: Member[] = [];
-    if (membersData) {
-      for (const m of membersData) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("full_name")
-          .eq("id", m.user_id)
-          .maybeSingle();
-        const name = profile?.full_name || m.invited_email || "Membre";
-        const initials = name.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
-        const roleLabel = m.role === "viewer" ? t("role_viewer") : m.role === "editor" ? t("role_editor") : t("role_admin");
-        const memberStatus = (m as any).status || "pending";
-        otherMembers.push({
-          id: m.id,
-          name,
-          email: m.invited_email || "",
-          role: roleLabel,
-          initials,
-          isOwner: false,
-          status: memberStatus,
-        });
-      }
+    const others: Member[] = [];
+    for (const m of membersData ?? []) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("id", m.user_id)
+        .maybeSingle();
+      const name = profile?.full_name || m.invited_email || "Membre";
+      const initials = name.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
+      others.push({
+        id: m.id,
+        name,
+        email: m.invited_email || "",
+        role: m.role.charAt(0).toUpperCase() + m.role.slice(1),
+        initials,
+        isOwner: false,
+        status: (m as any).status,
+      });
     }
-
-    setMembers([ownerMember, ...otherMembers]);
+    setMembers([ownerMember, ...others]);
     setLoadingMembers(false);
   }, [workspace, user]);
 
@@ -144,122 +156,83 @@ const SettingsPage = () => {
     fetchMembers();
   }, [fetchMembers]);
 
+  // ── Handlers ──
+  const handleSaveAccount = async () => {
+    if (!user) return;
+    setSavingAccount(true);
+    const fullName = `${firstName} ${lastName}`.trim();
+    const { error: authErr } = await supabase.auth.updateUser({
+      data: { full_name: fullName, phone },
+    });
+    if (!authErr) {
+      await supabase.from("profiles").update({ full_name: fullName }).eq("id", user.id);
+    }
+    setSavingAccount(false);
+    if (authErr) toast.error(authErr.message);
+    else toast.success("Profil mis à jour");
+  };
+
+  const handleSaveWorkspace = async () => {
+    if (!workspace) return;
+    setSavingWs(true);
+    const { error } = await supabase.from("workspaces").update({ name: workspaceName }).eq("id", workspace.id);
+    setSavingWs(false);
+    if (error) toast.error(error.message);
+    else toast.success("Workspace mis à jour");
+  };
+
   const handleInvite = async () => {
     if (!inviteEmail || !workspace || !user) return;
     setInviting(true);
-
-    // Insert workspace member (pending, with invited_email and auto-generated token)
-    const { data: insertedMember, error } = await supabase
+    const { data: inserted, error } = await supabase
       .from("workspace_members")
       .insert({
         workspace_id: workspace.id,
-        user_id: user.id, // placeholder — updated when user accepts
+        user_id: user.id,
         role: inviteRole,
         invited_by: user.id,
         invited_email: inviteEmail,
         status: "pending",
-      } as any)
+      })
       .select()
       .single();
 
     if (error) {
       setInviting(false);
-      if (error.code === "23505") toast.error(t("already_invited"));
-      else toast.error(error.message);
+      toast.error(error.code === "23505" ? "Déjà invité" : error.message);
       return;
     }
 
-    // Call edge function to send invite email
     try {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", user.id)
-        .maybeSingle();
-
       await supabase.functions.invoke("send-invite-email", {
         body: {
-          invitation_token: (insertedMember as any)?.invitation_token,
+          invitation_token: (inserted as any)?.invitation_token,
           invited_email: inviteEmail,
           workspace_name: workspace.name,
-          inviter_name: profile?.full_name || user.email,
-          role: inviteRole === "viewer" ? t("role_viewer") : inviteRole === "editor" ? t("role_editor") : t("role_admin"),
+          inviter_name: user.email,
+          role: inviteRole,
         },
       });
-    } catch (e) {
-      // Email sending is best-effort, don't fail the invitation
-      console.warn("Could not send invite email:", e);
-    }
+    } catch {}
 
     setInviting(false);
-    toast.success(`${t("invitation_sent")} ${inviteEmail}`);
+    toast.success(`Invitation envoyée à ${inviteEmail}`);
     setInviteEmail("");
     setInviteRole("viewer");
     fetchMembers();
   };
 
-  const handleRemoveMember = async (memberId: string, memberName: string) => {
-    const { error } = await supabase
-      .from("workspace_members")
-      .delete()
-      .eq("id", memberId);
+  const handleRemoveMember = async (id: string, name: string) => {
+    const { error } = await supabase.from("workspace_members").delete().eq("id", id);
     if (error) toast.error(error.message);
     else {
-      toast.success(`${memberName} ${t("removed")}`);
+      toast.success(`${name} retiré·e`);
       fetchMembers();
     }
   };
 
-  useEffect(() => {
-    if (workspace) setWorkspaceName(workspace.name);
-    if (user?.email) setContactEmail(user.email);
-  }, [workspace, user]);
-
-  const handleSaveWorkspace = async () => {
-    if (!workspace) return;
-    setSavingWs(true);
-    const { error } = await supabase
-      .from("workspaces")
-      .update({ name: workspaceName })
-      .eq("id", workspace.id);
-    setSavingWs(false);
-    if (error) toast.error(error.message);
-    else toast.success(t("workspace_updated"));
-  };
-
-  const handleConnect = (id: string) => {
-    const integ = integrations.find((i) => i.id === id);
-    if (!integ) return;
-    if (id === "adobe") { window.open("https://exchange.adobe.com/", "_blank"); return; }
-    if (["figma", "canva", "drive"].includes(id)) {
-      toast(`Redirection OAuth ${integ.name}…`);
-    }
-    setIntegrations((prev) => prev.map((i) => i.id === id ? { ...i, connected: true } : i));
-    toast.success(`${integ.name} connecté`);
-  };
-
-  const handleDisconnect = (id: string) => {
-    setIntegrations((prev) => prev.map((i) => i.id === id ? { ...i, connected: false } : i));
-    toast(`Déconnecté de ${integrations.find((i) => i.id === id)?.name}`);
-  };
-
-  const handleTest = (id: string) => {
-    if (id === "slack") toast.success("Message de test envoyé ✓");
-    else if (id === "notion") toast("Export Notion en cours…");
-    else toast.success("Webhook testé ✓");
-  };
-
-  const setField = (integId: string, key: string, value: string) => {
-    setFieldValues((prev) => ({ ...prev, [integId]: { ...prev[integId], [key]: value } }));
-  };
-
   const handleUpgradePlan = async (plan: "pro" | "studio" | "bespoke") => {
-    if (!workspace || !user) return;
-    const features: Record<string, Record<string, boolean>> = {
-      pro: { cdn_links: true, analytics: true, presentation: true, version_compare: true, integrations_figma: true, integrations_canva: true, api_access: false, white_label: false },
-      studio: { cdn_links: true, analytics: true, presentation: true, version_compare: true, integrations_figma: true, integrations_canva: true, api_access: true, white_label: true },
-      bespoke: { cdn_links: true, analytics: true, presentation: true, version_compare: true, integrations_figma: true, integrations_canva: true, api_access: true, white_label: true },
-    };
+    if (!workspace) return;
     const limits: Record<string, { projects: number; collabs: number }> = {
       pro: { projects: 999, collabs: 5 },
       studio: { projects: 999, collabs: 999 },
@@ -270,390 +243,345 @@ const SettingsPage = () => {
       .update({
         plan,
         status: plan === "pro" ? "trial" : "active",
-        trial_ends_at: plan === "pro" ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString() : null,
         max_projects: limits[plan].projects,
         max_collaborators: limits[plan].collabs,
-        features: features[plan],
-        updated_at: new Date().toISOString(),
-      } as any)
+      })
       .eq("workspace_id", workspace.id);
     if (error) toast.error(error.message);
     else {
-      toast.success(`Plan mis à jour vers ${plan.charAt(0).toUpperCase() + plan.slice(1)} ✓`);
+      toast.success(`Plan mis à jour vers ${plan}`);
       window.location.reload();
     }
   };
 
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
+  const updateNotifPref = (key: keyof typeof notifPrefs, val: boolean) => {
+    const next = { ...notifPrefs, [key]: val };
+    setNotifPrefs(next);
+    try {
+      localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(next));
+    } catch {}
+    toast.success("Préférences enregistrées");
+  };
+
+  const handleChangePassword = async () => {
+    if (newPassword.length < 8) {
+      toast.error("Le mot de passe doit faire au moins 8 caractères");
+      return;
+    }
+    setSavingPwd(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setSavingPwd(false);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Mot de passe mis à jour");
+      setNewPassword("");
+    }
+  };
+
+  const handleSignOutEverywhere = async () => {
+    await supabase.auth.signOut({ scope: "global" } as any);
     navigate("/login");
   };
 
-  const mockApiKey = "brid_sk_live_••••••••••••••••••••••••";
+  const orangeBtn =
+    "bg-gradient-to-br from-[#FF6600] to-[#FF8C00] text-white rounded-full px-5 h-9 text-sm font-semibold hover:opacity-95 transition-opacity";
 
   return (
-    <div className="min-h-screen bg-background">
-      <TopBar />
-
-      {/* Mobile tab bar */}
-      <div className="md:hidden bg-surface-container overflow-x-auto">
-        <div className="flex px-2 py-1.5 gap-1 min-w-max">
-          {settingsTabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium whitespace-nowrap transition-colors",
-                activeTab === tab.id
-                  ? "bg-secondary text-foreground font-semibold"
-                  : "text-muted-foreground"
-              )}
-            >
-              <tab.icon className="h-3.5 w-3.5" />
-              {tab.label}
-            </button>
-          ))}
-        </div>
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-[#1A1A18]">Paramètres</h1>
+        <p className="text-sm text-[#9E9A97] mt-1">Gérez votre compte, workspace et préférences</p>
       </div>
 
-      <div className="flex" style={{ height: "calc(100vh - 52px)" }}>
-        {/* Desktop sidebar */}
-        <nav className="hidden md:flex w-[220px] shrink-0 flex-col bg-surface-container-low/70 backdrop-blur-[24px] p-3 space-y-1 overflow-y-auto">
-          {settingsTabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "relative flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-[13px] transition-colors",
-                activeTab === tab.id
-                  ? "bg-surface-container-highest font-bold text-foreground before:absolute before:left-0 before:w-1 before:h-6 before:bg-primary-container before:rounded-r-full"
-                  : "text-muted-foreground hover:bg-surface-container-high hover:text-foreground"
-              )}
-            >
-              <tab.icon className="h-4 w-4" />
-              {tab.label}
-            </button>
-          ))}
-          <div className="pt-4">
-            <button
-              onClick={handleSignOut}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-destructive hover:bg-destructive/5 transition-colors"
-            >
-              <LogOut className="h-4 w-4" />
-              {t("sign_out")}
-            </button>
-          </div>
-        </nav>
+      <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6">
+        {/* Sidebar tabs */}
+        <aside className="bg-white rounded-[20px] p-3 h-fit md:sticky md:top-20">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm cursor-pointer transition-all",
+                  active
+                    ? "bg-[rgba(255,102,0,0.08)] text-[#FF6600] font-medium"
+                    : "text-[#6B6967] hover:bg-[rgba(0,0,0,0.04)]",
+                )}
+              >
+                <Icon size={16} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </aside>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 md:max-w-3xl">
+        <div className="flex flex-col gap-5 min-w-0">
+          {/* ACCOUNT */}
+          {activeTab === "account" && (
+            <>
+              <div className="bg-white rounded-[20px] p-6">
+                <h2 className="font-semibold text-[#1A1A18] mb-6">Informations personnelles</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-xs text-[#6B6967]">Prénom</Label>
+                    <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} className="mt-1.5" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-[#6B6967]">Nom</Label>
+                    <Input value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-1.5" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-[#6B6967]">Email</Label>
+                    <Input value={user?.email ?? ""} disabled className="mt-1.5 opacity-60" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-[#6B6967]">Téléphone</Label>
+                    <Input value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1.5" />
+                  </div>
+                </div>
+                <button onClick={handleSaveAccount} disabled={savingAccount} className={`${orangeBtn} mt-6 disabled:opacity-50`}>
+                  {savingAccount ? "Enregistrement…" : "Enregistrer"}
+                </button>
+              </div>
+
+              <div className="bg-white rounded-[20px] p-6">
+                <h2 className="font-semibold text-[#1A1A18] mb-4">Avatar</h2>
+                <div className="flex items-center gap-4">
+                  <div className="w-20 h-20 rounded-full bg-[#FF6600] text-white text-2xl font-bold flex items-center justify-center">
+                    {(firstName.charAt(0) || user?.email?.charAt(0) || "?").toUpperCase()}
+                  </div>
+                  <button
+                    onClick={() => toast("Upload d'avatar bientôt disponible")}
+                    className="rounded-full border border-[rgba(0,0,0,0.08)] px-4 py-2 text-sm text-[#6B6967] hover:bg-[rgba(0,0,0,0.02)]"
+                  >
+                    Changer
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+
           {/* WORKSPACE */}
           {activeTab === "workspace" && (
-            <div className="animate-slideUp space-y-6">
-              <div>
-              <h2 className="text-[18px] font-bold text-foreground mb-1">{t("workspace_tab")}</h2>
-                <p className="text-[13px] text-muted-foreground">{t("workspace_settings_sub")}</p>
-              </div>
-              <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-6 space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-[12px]">{t("workspace_name")}</Label>
-                  <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="h-9 text-[13px]" />
+            <div className="bg-white rounded-[20px] p-6">
+              <h2 className="font-semibold text-[#1A1A18] mb-6">Workspace</h2>
+              <div className="space-y-4 max-w-md">
+                <div>
+                  <Label className="text-xs text-[#6B6967]">Nom du workspace</Label>
+                  <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="mt-1.5" />
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[12px]">{t("contact_email")}</Label>
-                  <Input value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} type="email" className="h-9 text-[13px]" />
-                </div>
-                <Button onClick={handleSaveWorkspace} disabled={savingWs} className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90">
-                  {savingWs ? t("saving") : t("save")}
-                </Button>
               </div>
+              <button onClick={handleSaveWorkspace} disabled={savingWs} className={`${orangeBtn} mt-6 disabled:opacity-50`}>
+                {savingWs ? "Enregistrement…" : "Enregistrer"}
+              </button>
             </div>
           )}
 
           {/* MEMBERS */}
           {activeTab === "members" && (
-            <div className="animate-slideUp space-y-6">
-              <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("members_tab")}</h2>
-                <p className="text-[13px] text-muted-foreground">{t("invite_sub")}</p>
-              </div>
-
-              {/* Invite form */}
-              <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-5 space-y-3">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
-                <div className="flex items-center gap-2">
-                  <input
+            <>
+              <div className="bg-white rounded-[20px] p-6">
+                <h2 className="font-semibold text-[#1A1A18] mb-4">Inviter un membre</h2>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Input
                     type="email"
+                    placeholder="email@exemple.com"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
-                    placeholder={t("invite_placeholder")}
-                    className="flex-1 rounded-[14px] bg-surface-container-low px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:ring-1 focus:ring-primary-container focus:outline-none"
+                    className="flex-1"
                   />
                   <select
                     value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value as "viewer" | "editor" | "admin")}
-                    className="rounded-[14px] bg-surface-container-low px-3 py-2 text-[13px] text-foreground focus:ring-1 focus:ring-primary-container focus:outline-none"
+                    onChange={(e) => setInviteRole(e.target.value as any)}
+                    className="rounded-full bg-[#F5F4F2] px-4 py-2 text-sm focus:outline-none"
                   >
-                    <option value="viewer">{t("role_viewer")}</option>
-                    <option value="editor">{t("role_editor")}</option>
-                    <option value="admin">{t("role_admin")}</option>
+                    <option value="viewer">Lecteur</option>
+                    <option value="editor">Éditeur</option>
+                    <option value="admin">Admin</option>
                   </select>
-                  <Button
-                    onClick={handleInvite}
-                    disabled={inviting || !inviteEmail}
-                    className="h-9 px-5 bg-primary text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 rounded-lg"
-                  >
-                    {inviting ? t("inviting") : t("invite_btn")}
-                  </Button>
+                  <button onClick={handleInvite} disabled={inviting || !inviteEmail} className={`${orangeBtn} disabled:opacity-50`}>
+                    {inviting ? "Envoi…" : "Inviter"}
+                  </button>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
-                  {subscription?.plan ? `${t("plan_free")} — ${t("plan_label")} ${subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)}` : `${t("plan_free")} — ${t("plan_label")} Starter`}
-                </p>
               </div>
 
-              {/* Members list */}
-              {loadingMembers ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {members.map((m) => (
-                    <div key={m.id} className="flex items-center gap-3 rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3">
-                      <div className={cn(
-                        "flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold shrink-0",
-                        m.status === "pending" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"
-                      )}>
-                        {m.initials}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-medium text-foreground truncate">{m.name}</p>
-                        <p className="text-[11px] text-muted-foreground truncate">{m.email}</p>
-                      </div>
-                      {m.status === "pending" && !m.isOwner && (
-                        <span className="text-[9px] font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 dark:text-amber-400 dark:bg-amber-950 rounded-full px-2 py-0.5 shrink-0">
-                          {t("pending")}
+              <div className="bg-white rounded-[20px] p-6">
+                <h2 className="font-semibold text-[#1A1A18] mb-4">Membres ({members.length})</h2>
+                {loadingMembers ? (
+                  <div className="text-sm text-[#9E9A97]">Chargement…</div>
+                ) : (
+                  <div className="space-y-2">
+                    {members.map((m) => (
+                      <div key={m.id} className="flex items-center gap-3 py-2 border-b border-[rgba(0,0,0,0.04)] last:border-0">
+                        <div className="w-9 h-9 rounded-full bg-[#FF6600] text-white text-xs font-bold flex items-center justify-center">
+                          {m.initials}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium text-[#1A1A18] truncate">{m.name}</div>
+                          <div className="text-xs text-[#9E9A97] truncate">{m.email}</div>
+                        </div>
+                        {m.status === "pending" && !m.isOwner && (
+                          <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-[rgba(217,119,6,0.1)] text-[#d97706]">
+                            En attente
+                          </span>
+                        )}
+                        <span className="text-[10px] font-medium text-[#6B6967] bg-[#F5F4F2] rounded-full px-2 py-0.5">
+                          {m.role}
                         </span>
-                      )}
-                      <span className="text-[10px] font-medium text-muted-foreground rounded-full bg-secondary px-2 py-0.5 shrink-0">
-                        {m.role}
-                      </span>
-                      {!m.isOwner && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/5 shrink-0"
-                          onClick={() => handleRemoveMember(m.id, m.name)}>
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                        {!m.isOwner && (
+                          <button
+                            onClick={() => handleRemoveMember(m.id, m.name)}
+                            className="text-[#9E9A97] hover:text-[#dc2626] p-1.5"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
           )}
 
           {/* BILLING */}
           {activeTab === "billing" && (
-            <div className="animate-slideUp space-y-6">
-              <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("billing_tab")}</h2>
-                <p className="text-[13px] text-muted-foreground">{t("change_plan")}</p>
-              </div>
-              <div className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <>
+              <div className="bg-white rounded-[20px] p-6">
+                <div className="flex items-start justify-between mb-4">
                   <div>
-                    <p className="text-[14px] font-semibold text-foreground">
-                      {t("plan_label")} {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : "Starter"}
-                    </p>
-                    <p className="text-[12px] text-muted-foreground">
-                      {subscription?.plan === "pro" ? "10€/mois" : subscription?.plan === "studio" ? "22€/mois" : subscription?.plan === "bespoke" ? t("plan_quote") : t("plan_free")} — {subscription?.max_projects ?? 5} {t("plan_projects_max")}
-                    </p>
-                    {subscription?.status === "trial" && subscription?.trial_ends_at && (
-                      <p className="text-[11px] text-primary font-medium mt-0.5">
-                        {t("free_trial")} {new Date(subscription.trial_ends_at).toLocaleDateString("fr-FR")}
-                      </p>
-                    )}
+                    <div className="text-xs uppercase tracking-wide text-[#9E9A97] mb-1">Plan actuel</div>
+                    <div className="text-2xl font-bold text-[#1A1A18]">
+                      {(subscription?.plan ?? "starter").charAt(0).toUpperCase() + (subscription?.plan ?? "starter").slice(1)}
+                    </div>
                   </div>
-                  <span className={cn(
-                    "rounded-full px-2.5 py-0.5 text-[10px] font-semibold self-start",
-                    subscription?.status === "active" || subscription?.status === "trial"
-                      ? "bg-[hsl(142_72%_36%/0.1)] text-[hsl(142,72%,36%)]"
-                      : "bg-secondary text-muted-foreground"
-                  )}>
-                    {subscription?.status === "active" ? t("active_label") : subscription?.status === "trial" ? t("trial_label") : t("current_label")}
+                  <span className="inline-flex items-center text-xs font-semibold rounded-full px-2.5 py-1 bg-[rgba(22,163,74,0.1)] text-[#16a34a]">
+                    {subscription?.status ?? "active"}
                   </span>
                 </div>
-                <div className="mb-3">
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
-                    <span>{t("plan_usage")}</span>
-                    <span>{subscription?.max_projects ?? 5} {t("plan_max")}</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-border overflow-hidden">
-                    <div className="h-full rounded-full bg-primary" style={{ width: "20%" }} />
-                  </div>
+                <div className="text-sm text-[#6B6967]">
+                  {subscription?.max_projects ?? 5} projets · {subscription?.max_collaborators ?? 3} collaborateurs
                 </div>
-                {(!subscription || subscription.plan === "starter") && (
-                  <Button className="h-8 gap-1.5 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
-                    onClick={() => handleUpgradePlan("pro")}>
-                    <Sparkles className="h-3 w-3" />
-                    {t("upgrade_pro")} — 10€/mois
-                  </Button>
-                )}
-                {subscription?.plan === "pro" && (
-                  <Button className="h-8 gap-1.5 text-[12px] bg-foreground text-background hover:bg-foreground/90 w-full sm:w-auto"
-                    onClick={() => handleUpgradePlan("studio")}>
-                    <Sparkles className="h-3 w-3" />
-                    {t("upgrade_studio")} — 22€/mois
-                  </Button>
-                )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:grid-cols-4">
-                {plans.map((plan) => {
-                  const isCurrent = subscription?.plan === plan.name.toLowerCase();
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {PLANS.map((p) => {
+                  const isCurrent = (subscription?.plan ?? "starter") === p.id;
                   return (
-                    <div key={plan.name}
+                    <div
+                      key={p.id}
                       className={cn(
-                        "rounded-[14px] p-4 transition-all",
-                        isCurrent
-                          ? "bg-accent/30 shadow-[0_4px_16px_hsl(24_100%_50%/0.12)]"
-                          : plan.name === "Pro"
-                            ? "bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] ring-1 ring-primary-container/30"
-                            : "bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)]"
-                      )}>
-                      <div className="flex items-center justify-between mb-0.5">
-                        <p className="text-[13px] font-bold text-foreground">{plan.name}</p>
-                        {isCurrent && <span className="text-[9px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">{t("current_label")}</span>}
+                        "bg-white rounded-[20px] p-5",
+                        isCurrent && "ring-1 ring-[#FF6600]",
+                      )}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="font-bold text-[#1A1A18]">{p.name}</div>
+                        {isCurrent && (
+                          <span className="text-[10px] font-bold text-[#FF6600] bg-[rgba(255,102,0,0.08)] rounded-full px-2 py-0.5">
+                            Actuel
+                          </span>
+                        )}
                       </div>
-                      <p className="text-[11px] text-muted-foreground mb-3">{plan.price}</p>
-                      <ul className="space-y-1.5">
-                        {plan.features.map((f) => (
-                          <li key={f} className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
-                            <div className="h-1 w-1 rounded-full bg-primary mt-1.5 shrink-0" />
+                      <div className="text-xs text-[#9E9A97] mb-3">{p.price}</div>
+                      <ul className="space-y-1.5 mb-4">
+                        {p.features.map((f) => (
+                          <li key={f} className="text-xs text-[#6B6967] flex items-start gap-1.5">
+                            <span className="w-1 h-1 rounded-full bg-[#FF6600] mt-1.5 flex-shrink-0" />
                             {f}
                           </li>
                         ))}
                       </ul>
+                      {!isCurrent && p.id !== "starter" && (
+                        <button
+                          onClick={() => handleUpgradePlan(p.id as any)}
+                          className="w-full text-xs font-semibold text-[#FF6600] hover:underline inline-flex items-center justify-center gap-1"
+                        >
+                          <Sparkles size={12} /> Passer au {p.name}
+                        </button>
+                      )}
                     </div>
                   );
                 })}
               </div>
-            </div>
+
+              <div className="bg-white rounded-[20px] p-6">
+                <h2 className="font-semibold text-[#1A1A18] mb-2">Historique de facturation</h2>
+                <p className="text-sm text-[#9E9A97]">Aucun paiement enregistré pour le moment.</p>
+              </div>
+            </>
           )}
 
-          {/* INTEGRATIONS */}
-          {activeTab === "integrations" && (
-            <div className="animate-slideUp space-y-6">
-              <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("integrations_tab")}</h2>
-                <p className="text-[13px] text-muted-foreground">{t("integrations_sub")}</p>
-              </div>
-              <div className="space-y-3">
-                {integrations.map((integ) => (
-                  <div key={integ.id} className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3 md:p-4">
-                    <div className="flex items-start sm:items-center gap-3 flex-col sm:flex-row">
-                      <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="h-10 w-10 rounded-xl flex items-center justify-center text-[20px] shrink-0" style={{ backgroundColor: integ.color + "15" }}>
-                          {integ.emoji}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <p className="text-[13px] font-semibold text-foreground">{integ.name}</p>
-                            {integ.tier === "pro" && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-bold text-accent-foreground">Pro</span>}
-                          </div>
-                          <p className="text-[11px] text-muted-foreground">{integ.description}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 w-full sm:w-auto">
-                        {integ.connected && <span className="text-[10px] font-medium text-success">● {t("connected")}</span>}
-                        {integ.connected ? (
-                          <button onClick={() => handleDisconnect(integ.id)} className="rounded-lg bg-secondary px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary/80 transition-colors flex-1 sm:flex-none">
-                            {t("disconnect")}
-                          </button>
-                        ) : (
-                          <button onClick={() => handleConnect(integ.id)} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:opacity-90 flex-1 sm:flex-none" style={{ backgroundColor: integ.color }}>
-                            {t("connect")}
-                          </button>
-                        )}
-                      </div>
+          {/* NOTIFICATIONS */}
+          {activeTab === "notifications" && (
+            <div className="bg-white rounded-[20px] p-6">
+              <h2 className="font-semibold text-[#1A1A18] mb-6">Préférences de notifications</h2>
+              <div className="space-y-4">
+                {[
+                  { key: "validations" as const, label: "Validations client", desc: "Quand un client approuve ou demande une révision" },
+                  { key: "members" as const, label: "Nouveaux membres", desc: "Invitations acceptées et nouveaux collaborateurs" },
+                  { key: "product" as const, label: "Mise à jour produit", desc: "Nouveautés et améliorations de BrandId" },
+                  { key: "marketing" as const, label: "Emails marketing", desc: "Conseils, articles de blog et offres" },
+                ].map((row) => (
+                  <div key={row.key} className="flex items-center justify-between py-3 border-b border-[rgba(0,0,0,0.04)] last:border-0">
+                    <div>
+                      <div className="text-sm font-medium text-[#1A1A18]">{row.label}</div>
+                      <div className="text-xs text-[#9E9A97] mt-0.5">{row.desc}</div>
                     </div>
-                    {integ.connected && integ.fields && (
-                      <div className="mt-3 pt-3 space-y-2">
-                        {integ.fields.map((field) => (
-                          <div key={field.key}>
-                            <label className="text-[10px] font-medium text-muted-foreground mb-1 block">{field.label}</label>
-                            <input
-                              value={fieldValues[integ.id]?.[field.key] || ""}
-                              onChange={(e) => setField(integ.id, field.key, e.target.value)}
-                              placeholder={field.placeholder}
-                              className="w-full rounded-[14px] bg-surface-container-low px-3 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary-container"
-                            />
-                          </div>
-                        ))}
-                        <button onClick={() => handleTest(integ.id)} className="rounded-[14px] bg-surface-container-highest px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-surface-container-high transition-colors mt-1">
-                          {t("test")}
-                        </button>
-                      </div>
-                    )}
+                    <Switch
+                      checked={notifPrefs[row.key]}
+                      onCheckedChange={(v) => updateNotifPref(row.key, v)}
+                    />
                   </div>
                 ))}
               </div>
-
-              <div>
-                <h3 className="text-[15px] font-semibold text-foreground mb-3">{t("exports")}</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {EXPORTS.map((exp) => (
-                    <button key={exp.format}
-                      onClick={() => toast(`${exp.format} en cours de génération…`)}
-                      className="rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-3 flex items-center gap-2 text-[12px] font-medium text-foreground hover:bg-surface-container-high transition-colors">
-                      <Download className="h-4 w-4 text-muted-foreground" />
-                      {exp.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
           )}
 
-          {/* API */}
-          {activeTab === "api" && (
-            <div className="animate-slideUp space-y-6">
-              <div>
-                <h2 className="text-[18px] font-bold text-foreground mb-1">{t("api_title")}</h2>
-                <p className="text-[13px] text-muted-foreground">{t("api_sub")}</p>
-              </div>
-              <div className="relative rounded-[14px] bg-surface-container-lowest shadow-[0_12px_40px_rgba(28,27,27,0.04)] p-4 md:p-6 overflow-hidden">
-                <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-4 text-center">
-                  <span className="text-[32px] mb-2">🔒</span>
-                  <p className="text-[14px] font-semibold text-foreground mb-1">{t("api_locked")}</p>
-                  <p className="text-[12px] text-muted-foreground mb-3">{t("api_locked_sub")}</p>
-                  <Button className="h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90">
-                    <Sparkles className="h-3 w-3 mr-1.5" />
-                    {t("upgrade_studio")}
-                  </Button>
-                </div>
-                <div className="space-y-4 opacity-40">
-                  <div className="space-y-2">
-                    <Label className="text-[12px]">{t("api_key")}</Label>
-                    <div className="flex gap-2">
-                      <Input value={showApiKey ? "brid_sk_live_abc123def456ghi789jkl012" : mockApiKey} readOnly className="h-9 text-[12px] font-mono" />
-                      <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" onClick={() => setShowApiKey(!showApiKey)}>
-                        {showApiKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                      </Button>
-                    </div>
-                  </div>
-                  <Button variant="outline" className="h-8 gap-1.5 text-[12px]">
-                    <RefreshCw className="h-3 w-3" />
-                    {t("api_regenerate")}
-                  </Button>
-                  <div className="space-y-2">
-                    <Label className="text-[12px]">{t("api_webhooks")}</Label>
-                    <p className="text-[12px] text-muted-foreground">{t("api_no_webhooks")}</p>
+          {/* SECURITY */}
+          {activeTab === "security" && (
+            <>
+              <div className="bg-white rounded-[20px] p-6">
+                <h2 className="font-semibold text-[#1A1A18] mb-6">Changer mon mot de passe</h2>
+                <div className="space-y-4 max-w-md">
+                  <div>
+                    <Label className="text-xs text-[#6B6967]">Nouveau mot de passe</Label>
+                    <Input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="mt-1.5"
+                      placeholder="Minimum 8 caractères"
+                    />
                   </div>
                 </div>
+                <button
+                  onClick={handleChangePassword}
+                  disabled={savingPwd || !newPassword}
+                  className={`${orangeBtn} mt-6 disabled:opacity-50`}
+                >
+                  {savingPwd ? "Enregistrement…" : "Mettre à jour"}
+                </button>
               </div>
-            </div>
+
+              <div className="bg-white rounded-[20px] p-6">
+                <h2 className="font-semibold text-[#1A1A18] mb-2">Sessions actives</h2>
+                <p className="text-xs text-[#9E9A97] mb-4">
+                  Vous êtes actuellement connecté·e sur cet appareil.
+                </p>
+                <button
+                  onClick={handleSignOutEverywhere}
+                  className="rounded-full border border-[rgba(220,38,38,0.2)] text-[#dc2626] px-4 py-2 text-sm hover:bg-[rgba(220,38,38,0.05)] inline-flex items-center gap-2"
+                >
+                  <LogOut size={14} /> Se déconnecter partout
+                </button>
+              </div>
+            </>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );
