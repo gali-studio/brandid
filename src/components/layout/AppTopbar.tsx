@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Search, Bell, Plus } from "lucide-react";
+import { Search, Bell, Plus, AlignLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 
@@ -26,7 +26,11 @@ const getTitle = (pathname: string) => {
   return "Dashboard";
 };
 
-const AppTopbar = () => {
+interface AppTopbarProps {
+  onOpenSidebar?: () => void;
+}
+
+const AppTopbar = ({ onOpenSidebar }: AppTopbarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useUser();
@@ -51,17 +55,36 @@ const AppTopbar = () => {
   const openCmdK = () => window.dispatchEvent(new CustomEvent("brandid:open-cmdk"));
 
   return (
-    <header className="h-14 px-6 flex items-center gap-4 bg-[#EDEDEC]">
-      <h1 className="text-lg font-bold text-[#1A1A18] truncate">{getTitle(location.pathname)}</h1>
+    <header className="h-14 px-4 md:px-6 flex items-center gap-3 md:gap-4 bg-[#EDEDEC]">
+      <button
+        onClick={onOpenSidebar}
+        className="md:hidden w-9 h-9 rounded-full hover:bg-white flex items-center justify-center transition-colors flex-shrink-0"
+        aria-label="Ouvrir le menu"
+      >
+        <AlignLeft size={20} className="text-[#1A1A18]" />
+      </button>
+
+      <h1 className="text-base md:text-lg font-bold text-[#1A1A18] truncate">{getTitle(location.pathname)}</h1>
       <div className="flex-1" />
+
       <div className="flex items-center gap-2">
+        {/* Desktop: pill with text */}
         <button
           onClick={openCmdK}
-          className="bg-white border border-[rgba(0,0,0,0.08)] rounded-full px-4 h-9 flex items-center gap-2 text-xs text-[#9E9A97] hover:border-[rgba(0,0,0,0.16)] transition-colors"
+          className="hidden md:flex bg-white border border-[rgba(0,0,0,0.08)] rounded-full px-4 h-9 items-center gap-2 text-xs text-[#9E9A97] hover:border-[rgba(0,0,0,0.16)] transition-colors"
         >
           <Search size={14} />
           <span>Rechercher…</span>
           <kbd className="text-[9px] bg-[#F5F4F2] rounded px-1.5 py-0.5 text-[#6B6967]">⌘K</kbd>
+        </button>
+
+        {/* Mobile: icon only */}
+        <button
+          onClick={openCmdK}
+          className="md:hidden w-9 h-9 rounded-full hover:bg-white flex items-center justify-center transition-colors"
+          aria-label="Rechercher"
+        >
+          <Search size={18} className="text-[#6B6967]" />
         </button>
 
         <button
@@ -77,10 +100,11 @@ const AppTopbar = () => {
 
         <button
           onClick={() => navigate("/brand/new")}
-          className="bg-gradient-to-br from-[#FF6600] to-[#FF8C00] text-white rounded-full px-4 h-9 text-sm font-semibold flex items-center gap-2 hover:opacity-95 transition-opacity"
+          className="bg-gradient-to-br from-[#FF6600] to-[#FF8C00] text-white rounded-full h-9 w-9 md:w-auto md:px-4 text-sm font-semibold flex items-center justify-center md:gap-2 hover:opacity-95 transition-opacity"
+          aria-label="Nouvelle marque"
         >
           <Plus size={14} />
-          Nouvelle marque
+          <span className="hidden md:inline">Nouvelle marque</span>
         </button>
       </div>
     </header>
