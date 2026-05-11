@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import AppSidebar from "./AppSidebar";
 import AppTopbar from "./AppTopbar";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -12,17 +12,11 @@ const AppShell = ({ children }: AppShellProps) => {
   const isMobile = useIsMobile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
 
   // Close sidebar on route change when mobile
   useEffect(() => {
     if (isMobile) setSidebarOpen(false);
   }, [location.pathname, isMobile]);
-
-  const handleNavigate = (path: string) => {
-    navigate(path);
-    if (isMobile) setSidebarOpen(false);
-  };
 
   return (
     <div className="flex h-screen bg-[#EDEDEC] overflow-hidden">
