@@ -8,14 +8,11 @@ const FeaturesPage = () => {
 
   const features = [
     { icon: "👁", label: "visibility", title: "Viewer", desc: "Brand book interactif, navigation fluide." },
-    { icon: "📦", label: "inventory_2", title: "Assets Hub", desc: "Tous vos fichiers centralisés et versionnés." },
-    { icon: "🔗", label: "link", title: "CDN Links", desc: "URL permanente par asset sur edge network." },
-    { icon: "✓", label: "verified", title: "Validation client", desc: "Approbation intégrée, commentaires threadés." },
-    { icon: "📊", label: "monitoring", title: "Brand Score", desc: "Score de cohérence de marque automatique." },
-    { icon: "📈", label: "bar_chart", title: "Analytics", desc: "Heatmap sections + visiteurs + pays." },
-    { icon: "🎬", label: "present_to_all", title: "Mode présentation", desc: "Slides plein écran pour les réunions client." },
-    { icon: "🔔", label: "notifications_active", title: "Notifications", desc: "Alertes temps réel : upload, validation, commentaires." },
-    { icon: "🌍", label: "public", title: "Page publique", desc: "URL /p/[token] sans compte requis." },
+    { icon: "📦", label: "inventory_2", title: "Assets Hub", desc: "Logos, couleurs et polices centralisés, prêts à télécharger." },
+    { icon: "✓", label: "verified", title: "Validation client", desc: "Votre client commente et valide chaque section." },
+    { icon: "📊", label: "monitoring", title: "Brand Score", desc: "Liste de contrôle de complétude du brand book." },
+    { icon: "🔔", label: "notifications_active", title: "Notifications", desc: "Alertes : validation, commentaires." },
+    { icon: "🌍", label: "public", title: "Page publique", desc: "Un lien par brand book, sans compte requis, mot de passe optionnel." },
   ];
 
   const blocks = [

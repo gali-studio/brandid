@@ -8,14 +8,12 @@ import { getArticleBySlug, getRelatedArticles } from "@/data/blogArticles";
 
 import ChartePdfObsolete from "@/components/blog/articles/ChartePdfObsolete";
 import ValidationClient from "@/components/blog/articles/ValidationClient";
-import LiveCdnLinks from "@/components/blog/articles/LiveCdnLinks";
 import BrandBookVsCharte from "@/components/blog/articles/BrandBookVsCharte";
 import BrandBookUneJournee from "@/components/blog/articles/BrandBookUneJournee";
 
 const articleComponents: Record<string, React.FC> = {
   "charte-pdf-obsolete": ChartePdfObsolete,
   "validation-client": ValidationClient,
-  "live-cdn-links": LiveCdnLinks,
   "brand-book-vs-charte-graphique": BrandBookVsCharte,
   "brand-book-une-journee": BrandBookUneJournee,
 };
@@ -85,7 +83,6 @@ const BlogArticlePage = () => {
               <Link to="/register" className="titan-cta-orange inline-flex items-center gap-2">
                 ✦ Commencer gratuitement →
               </Link>
-              <p className="text-white/40 text-xs mt-4">120+ agences · 4,9/5</p>
             </div>
 
             {/* Author */}

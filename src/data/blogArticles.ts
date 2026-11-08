@@ -3,7 +3,6 @@ import brandBookVsCharteImg from "@/assets/blog/brand-book-vs-charte.jpg";
 
 import brandBookJourneeImg from "@/assets/blog/brand-book-une-journee.jpg";
 import validationClientImg from "@/assets/blog/validation-client.jpg";
-import liveCdnImg from "@/assets/blog/live-cdn-links.jpg";
 
 export interface BlogArticle {
   slug: string;
@@ -31,7 +30,7 @@ export const blogArticles: BlogArticle[] = [
     readTime: "8 min",
     image: chartePdfImg,
     publishedDate: "2026-03-19",
-    relatedSlugs: ["validation-client", "live-cdn-links"],
+    relatedSlugs: ["validation-client", "brand-book-vs-charte-graphique"],
   },
   {
     slug: "validation-client",
@@ -44,20 +43,7 @@ export const blogArticles: BlogArticle[] = [
     readTime: "6 min",
     image: validationClientImg,
     publishedDate: "2026-02-10",
-    relatedSlugs: ["charte-pdf-obsolete", "live-cdn-links"],
-  },
-  {
-    slug: "live-cdn-links",
-    title: "Live CDN Links : fini les « quelle version du logo ? »",
-    description: "Un lien WeTransfer expiré, un Drive dont personne n'a les droits, un logo reconstruit depuis un vieux PDF. Ce problème de gestion d'assets, les agences le vivent chaque semaine.",
-    tag: "ASSETS",
-    tagColor: "bg-[#16A34A]",
-    author: "BrandId",
-    date: "Jan 2026",
-    readTime: "5 min",
-    image: liveCdnImg,
-    publishedDate: "2026-01-15",
-    relatedSlugs: ["charte-pdf-obsolete", "validation-client"],
+    relatedSlugs: ["charte-pdf-obsolete", "brand-book-une-journee"],
   },
   {
     slug: "brand-book-vs-charte-graphique",
