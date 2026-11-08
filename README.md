@@ -1,73 +1,34 @@
-# Welcome to your Lovable project
+# BrandId
 
-## Project info
+Plateforme de brand books en ligne pour agences, studios et freelances : créer la charte, la faire valider par le client, la publier par lien, la renouveler chaque année.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+- Site : https://brandid.online
+- Éditeur : Gali Studio
+- Contact produit : product@brandid.online · Contact commercial : contact@brandid.online
 
-## How can I edit this code?
+## Documentation
 
-There are several ways of editing your application.
+Tout commence par [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md). Agents IA : lire [`AGENTS.md`](AGENTS.md). À lire en premier : le [résumé exécutif](docs/02-executive/executive-summary.md) et le [périmètre du MVP](docs/03-product/mvp-scope.md).
 
-**Use Lovable**
+## Pile
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+React 18, Vite, TypeScript, Tailwind CSS, shadcn/ui. Serveur : Lovable Cloud (Supabase managé : Postgres, Auth, Storage, Edge Functions).
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Développer
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+bun install --frozen-lockfile
+bun run dev
+bun run build
+bun run test
 ```
 
-**Edit a file directly in GitHub**
+`package-lock.json` n'est pas à jour : utiliser `bun`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Règles de contribution
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+1. **GitHub d'abord.** Les changements de code passent par une branche et une pull request sur `main`. La branche `main` se synchronise avec Lovable.
+2. **Lovable pour le reste.** Migrations, Edge Functions, secrets, Knowledge et publication se font dans Lovable, par des prompts courts.
+3. **Aucun secret dans le code.** Les clés (CinetPay notamment) vont dans les secrets Lovable.
+4. **Sécurité serveur.** Aucun accès anonyme direct aux tables ; tout contenu partagé passe par des fonctions serveur. Chaque correctif de sécurité arrive avec un test d'accès.
+5. **Communication.** Ne jamais annoncer CDN Links, analytics, API, intégrations, nombre d'utilisateurs ou note client.

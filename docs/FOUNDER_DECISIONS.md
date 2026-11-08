@@ -1,0 +1,116 @@
+---
+title: Décisions du fondateur
+description: Registre des décisions prises et des dix décisions clés attendues de Gauthier pour lancer le MVP.
+owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
+status: IN_REVIEW
+version: 0.2
+created: 2026-11-08
+updated: 2026-11-08
+related: [DOCUMENTATION_GOVERNANCE.md, 03-product/mvp-scope.md, 01-strategy/competitive-analysis.md]
+---
+
+# Décisions du fondateur
+
+Seul Gauthier valide. Une décision prise ici est reportée dans tous les documents concernés, dans la même pull request.
+
+## A. Décisions déjà prises (`DECIDED`)
+
+| # | Décision | Date |
+| --- | --- | --- |
+| D1 | Audience : agences, régies, studios, créatifs, freelances | Avant le 8 nov. 2026 |
+| D2 | Création gratuite, licence de publication annuelle par marque, FCFA et mobile money | Avant le 8 nov. 2026 |
+| D4 | Trois rôles : créateur (compte), réviseur et lecteur (sans compte, par lien) | 8 nov. 2026 |
+| D6-7 | Bêta fermée puis lancement après deux gates : sécurité et préventes | 8 nov. 2026 |
+| ~~D8~~ | ~~Prix affichés HT, TVA 18 % sur facture~~ — archivée, remplacée par D17 | 8 nov. 2026 |
+| D10 | Ne jamais annoncer CDN Links, analytics, API, intégrations, nombre d'utilisateurs, note client | Avant le 8 nov. 2026 |
+| D11 | Contenus signés « BrandId » | Avant le 8 nov. 2026 |
+| D12 | Capacité option B : GitHub d'abord, Lovable pour le reste, Gauthier PO | 8 nov. 2026 |
+| D13 | Contacts : product@brandid.online, contact@brandid.online | 8 nov. 2026 |
+| T1 | Pile Vite + React + TypeScript + Lovable Cloud, pas de réécriture | Avant le 8 nov. 2026 |
+| T2-T4 | Accès sans compte par fonctions serveur ; licence modifiée par le serveur seul ; réviseur par jeton | 8 nov. 2026 |
+| T10 | Police d'interface Geist | 8 nov. 2026 |
+| D3 | Grille : 35 000 FCFA (1 marque), 150 000 FCFA (5 marques), 360 000 FCFA (15 marques), par an, TTC | 8 nov. 2026 (décision 1, précisée par D17) |
+| D14 | Gali Studio SARL, société mère de BrandId, édite le produit et encaisse les licences | 8 nov. 2026 (décision 2) |
+| D15 | Le montant encaissé est le montant de la grille (35 000 FCFA pour une licence), sans TVA en sus | 8 nov. 2026 (décision 3) |
+| D17 | Gali Studio SARL absorbe la TVA : prix affiché = prix payé, présenté TTC ; la mention « HT » disparaît du site | 8 nov. 2026 |
+| D18 | Mentions légales de BrandId = celles de Gali Studio SARL, siège social de la marque | 8 nov. 2026 |
+| D16 | Fonctionnalités codées hors MVP (CDN Links, analytics, Performance, invitations d'éditeurs) masquées, code et tables conservés | 8 nov. 2026 (décision 5) |
+
+## B. Les dix décisions clés
+
+Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas validation. Les décisions 1, 2, 3 et 5 sont prises (section A) ; leur texte d'origine reste ci-dessous pour mémoire.
+
+### Conséquences à traiter
+
+| Décision | Conséquence | Statut |
+| --- | --- | --- |
+| 2 | Aucun compte CinetPay professionnel au nom de Gali Studio SARL : à ouvrir avant la phase 4 (12 janv. 2027). D'ici là, une prévente se facture par Zoho Books et se paie hors plateforme | `TO_VALIDATE` (bloquant pour le paiement en ligne) |
+| 2 | Mentions légales : reprendre l'identité de Gali Studio SARL (D18) ; brouillon complet dans [`07-legal/mentions-legales.md`](07-legal/mentions-legales.md) (adresse, téléphone, hébergement fournis le 8 nov.) ; relecture par un juriste à faire | `PROPOSED` |
+| 3 | TVA absorbée (D17) : si Gali Studio SARL est assujettie, une licence à 35 000 FCFA TTC rapporte ≈ 29 661 FCFA HT (TVA ≈ 5 339 FCFA). Le comptable confirme l'assujettissement et la ventilation sur facture | `TO_VALIDATE` |
+| 3 | Retirer « HT » des pages Accueil, Tarifs et Aide (pull request GitHub) | `PROPOSED` |
+| 5 | Retirer les routes et entrées de menu concernées par une pull request GitHub (lot GH-0.2) | `PROPOSED` |
+
+### 1. Grille de prix — **décidé (D3)**
+
+- **Question** : valider 35 000 / 150 000 / 360 000 FCFA HT par an ?
+- **Éléments** : ≈ 4 fois moins cher par marque que Brandpad, proche de Brandy (voir [`competitive-analysis.md`](01-strategy/competitive-analysis.md) § 5). Le vrai concurrent est le PDF gratuit.
+- **Recommandation** : valider la grille pour la bêta et les préventes, la réviser après les 3 premières ventes.
+
+### 2. Entité qui encaisse et qui édite — **décidé (D14)**
+
+- **Question** : BrandId est-il édité et encaissé par Gali Studio SARL ? Le compte CinetPay est-il à son nom ?
+- **Éléments** : le compte CinetPay vu le 8 nov. porte le nom « Ekoue-Bla » ; les mentions légales ne nomment pas l'éditeur.
+- **Recommandation** : tout au nom de Gali Studio SARL ; mentions légales validées par un juriste.
+
+### 3. Montant encaissé : HT ou TTC — **décidé : 35 000 FCFA, TVA absorbée (D15, D17)**
+
+- **Question** : le paiement mobile money prélève-t-il 35 000 FCFA ou 41 300 FCFA (TVA incluse) ?
+- **Recommandation** : décider avec le comptable avant la phase 4 ; afficher HT, encaisser TTC si la TVA s'applique.
+
+### 4. Géographie de lancement
+
+- **Question** : Abidjan seul, Côte d'Ivoire, UEMOA ou Afrique francophone ?
+- **Éléments** : le FCFA et CinetPay couvrent plusieurs pays ; la capacité commerciale est celle de Gauthier.
+- **Recommandation** : vendre à Abidjan, accepter l'UEMOA sans la prospecter.
+
+### 5. Fonctionnalités déjà codées hors MVP — **décidé : masquer (D16)**
+
+- **Question** : CDN Links, analytics, Performance, invitations d'éditeurs : masquer ou supprimer ?
+- **Recommandation** : masquer (routes et menus retirés par GitHub), garder le code et les tables jusqu'à la v2.
+
+### 6. Licence bêta
+
+- **Question** : combien de temps dure la licence offerte aux pilotes, et à quel prix se convertit-elle ?
+- **Recommandation** : gratuite jusqu'au 2 mars 2027, puis remise de lancement aux pilotes qui paient avant le 26 février (montant à fixer).
+
+### 7. Règle d'expiration
+
+- **Question** : à l'échéance, le lien est-il coupé tout de suite, après un délai de grâce, ou passe-t-il en lecture limitée ?
+- **Recommandation** : 15 jours de grâce, puis page d'expiration avec le contact de l'agence ; contenu conservé, jamais supprimé.
+
+### 8. Qui paie le renouvellement
+
+- **Question** : l'agence ou la marque paie-t-elle l'année 2 ?
+- **Éléments** : le transfert vers un compte marque est reporté en v2.
+- **Recommandation** : au MVP, l'agence paie et refacture ; le paiement par la marque arrive avec la v2.
+
+### 9. Suivi des visites des lecteurs
+
+- **Question** : garder l'enregistrement des sessions de lecture (`access_sessions`) ?
+- **Éléments** : données personnelles au sens de la loi ivoirienne n° 2013-450 ; analytics interdits de communication.
+- **Recommandation** : le désactiver au MVP ; le réintroduire avec consentement en v2.
+
+### 10. Capacité réelle
+
+- **Question** : Gauthier peut-il tenir environ 2 jours par semaine sur BrandId de décembre à février ?
+- **Éléments** : l'option B le suppose ; la restructuration du studio reste prioritaire.
+- **Recommandation** : bloquer deux jours fixes par semaine ; si ce n'est pas tenable, décaler la bêta plutôt que réduire le gate de sécurité.
+
+## C. Journal
+
+| Date | Décision | Statut |
+| --- | --- | --- |
+| 2026-11-08 | Création du registre dans `docs/` | — |
+| 2026-11-08 | Décisions 1 (grille), 2 (Gali Studio SARL), 3 (encaissement), 5 (masquer) | `DECIDED` |
+| 2026-11-08 | TVA absorbée (D17) ; D8 archivée ; mentions légales = Gali Studio SARL (D18) ; pas encore de compte CinetPay professionnel | `DECIDED` |
+| — | Décisions 4, 6, 7, 8, 9, 10 | En attente |
