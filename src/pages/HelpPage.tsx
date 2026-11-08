@@ -8,12 +8,12 @@ import { toast } from "sonner";
 const faqs = [
   { q: "Comment créer un brand book ?", a: "Cliquez sur '+ Nouveau projet' depuis votre dashboard, remplissez les 4 étapes du wizard et cliquez 'Créer le projet BrandId'." },
   { q: "Comment partager avec un client ?", a: "Dans le viewer, cliquez 'Publier', choisissez les chapitres à inclure, activez le lien public. Copiez l'URL /p/[token] et partagez-la." },
-  { q: "Mon client peut-il modifier ?", a: "Non, sauf si vous lui attribuez le rôle 'Éditeur'. Le rôle 'Viewer' permet uniquement la consultation et les commentaires." },
+  { q: "Mon client peut-il modifier ?", a: "Non. Votre client consulte, commente et valide les sections ; seul le créateur modifie le brand book." },
   { q: "Comment fonctionne le Brand Score ?", a: "Le Brand Score (0-100) mesure la complétude : 70% basés sur les statuts de validation, 30% sur le nombre d'assets. Il se recalcule automatiquement." },
-  { q: "Je ne reçois pas l'email de confirmation.", a: "Vérifiez votre dossier spam. Si le problème persiste, contactez studio@brandid.online avec votre adresse email." },
-  { q: "Comment annuler mon abonnement ?", a: "Paramètres → Billing → Annuler l'abonnement. L'accès reste actif jusqu'à la fin de la période payée." },
-  { q: "Puis-je utiliser pour plusieurs clients ?", a: "Oui. Chaque brand book est indépendant. Le plan Gratuit inclut 2 brand books, les plans Pro et Studio n'ont pas de limite." },
-  { q: "Quels moyens de paiement ?", a: "Carte bancaire via un prestataire de paiement sécurisé. Paiement en euros." },
+  { q: "Je ne reçois pas l'email de confirmation.", a: "Vérifiez votre dossier spam. Si le problème persiste, contactez product@brandid.online avec votre adresse email." },
+  { q: "Combien coûte BrandId ?", a: "La création est gratuite. Une licence annuelle par marque est demandée au moment de la publication ; les tarifs HT en FCFA seront communiqués au lancement. Pendant la bêta privée, l'accès se fait sur invitation : écrivez à contact@brandid.online." },
+  { q: "Puis-je utiliser pour plusieurs clients ?", a: "Oui. Chaque brand book est indépendant ; la licence s'applique par marque publiée." },
+  { q: "Quels moyens de paiement ?", a: "Le paiement des licences ouvrira au lancement, en FCFA, par mobile money et carte bancaire." },
 ];
 
 const HelpPage = () => {
@@ -57,7 +57,7 @@ const HelpPage = () => {
             <h3 className="text-base font-bold text-[#1A1A18] mb-2">Documentation</h3>
             <p className="text-xs text-[#6B6967] leading-relaxed">Guides pas à pas pour créer et gérer vos brand books.</p>
           </div>
-          <a href="mailto:studio@brandid.online" className="titan-card hover:bg-[#F5F4F2] transition-all no-underline">
+          <a href="mailto:product@brandid.online" className="titan-card hover:bg-[#F5F4F2] transition-all no-underline">
             <div className="text-[#FF6600] text-3xl mb-3">✉️</div>
             <h3 className="text-base font-bold text-[#1A1A18] mb-2">Support par email</h3>
             <p className="text-xs text-[#6B6967] leading-relaxed">Notre équipe répond en moins de 24h (jours ouvrés).</p>

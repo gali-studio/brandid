@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --font-sans: 'Geist', 'Inter', 'Instrument Sans', system-ui, sans-serif;
+    --font-sans: 'Geist', 'Inter', system-ui, sans-serif;
 
     /* ============================================
        TITAN PRO — designsystems.surf inspired

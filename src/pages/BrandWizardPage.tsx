@@ -268,7 +268,7 @@ const BrandWizardPage = () => {
             <button onClick={() => window.location.reload()} className="bg-white border border-[rgba(0,0,0,0.1)] rounded-full text-sm text-[#1A1A18] px-4 py-2 hover:bg-[rgba(0,0,0,0.02)]">
               Réessayer
             </button>
-            <a href="mailto:studio@brandid.online" className="bg-[#FF6600] text-white rounded-full text-sm px-4 py-2 hover:opacity-90">
+            <a href="mailto:product@brandid.online" className="bg-[#FF6600] text-white rounded-full text-sm px-4 py-2 hover:opacity-90">
               Contacter le support
             </a>
           </div>

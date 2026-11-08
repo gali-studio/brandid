@@ -6,7 +6,7 @@ import { changelog } from "@/data/changelog";
 const ChangelogPage = () => {
   usePageMeta({
     title: "Changelog — BrandId",
-    description: "Historique des versions et nouveautés de BrandId.",
+    description: "Nouveautés de BrandId, en bêta privée.",
     robots: "index, follow",
   });
 
@@ -30,10 +30,10 @@ const ChangelogPage = () => {
             {changelog.map((v) => (
               <div key={v.ver} className="titan-card-inner">
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="text-sm font-bold text-[#1A1A18]">v{v.ver}</span>
+                  <span className="text-sm font-bold text-[#1A1A18]">{v.ver}</span>
                   {v.current && (
                     <span className="bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-[0.05em]">
-                      Current
+                      En cours
                     </span>
                   )}
                   <span className="text-xs text-[#9E9A97] ml-auto">{v.date}</span>

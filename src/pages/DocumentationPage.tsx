@@ -6,7 +6,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 const sidebar = [
   { cat: "Getting Started", items: [{ id: "intro", label: "Introduction" }, { id: "quickstart", label: "Quick Start" }, { id: "setup", label: "Setup Workflow" }] },
   { cat: "Core Concepts", items: [{ id: "brandbooks", label: "Brand Books" }, { id: "sections", label: "Sections & Blocs" }, { id: "assets", label: "Assets Hub" }] },
-  { cat: "Developers", items: [{ id: "cdn", label: "CDN Links" }, { id: "score", label: "Brand Score" }, { id: "api", label: "API (Studio)" }] },
+  { cat: "Référence", items: [{ id: "score", label: "Brand Score" }] },
 ];
 
 const DocumentationPage = () => {
@@ -71,7 +71,6 @@ const DocumentationPage = () => {
                   <div className="flex flex-col gap-2 text-sm text-[#6B6967]">
                     <span>Ce que vous pouvez faire</span>
                     <span>Guide de démarrage</span>
-                    <span>Exemple de code</span>
                   </div>
                 </div>
               </div>
@@ -94,22 +93,6 @@ const DocumentationPage = () => {
                     </div>
                   </div>
                 ))}
-              </div>
-
-              {/* Code block */}
-              <div className="bg-[#1A1A18] rounded-2xl overflow-hidden mb-16">
-                <div className="bg-[#0F0F0E] flex items-center justify-between px-6 py-3">
-                  <span className="font-mono text-white/40 uppercase tracking-[0.05em] text-xs">JavaScript</span>
-                  <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-[#FF6159]" />
-                    <div className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
-                    <div className="w-3 h-3 rounded-full bg-[#28C941]" />
-                  </div>
-                </div>
-                <pre className="p-8 font-mono text-sm leading-[1.6] text-[#D4D4D4]">
-                  <span className="text-[#FF6600]">const</span> <span className="text-[#88c0d0]">brandBook</span> = <span className="text-[#FF6600]">await</span> fetch(<span className="text-[#CE9178]">'/api/v1/brand-books'</span>){"\n"}
-                  <span className="text-[#FF6600]">const</span> <span className="text-[#88c0d0]">data</span> = <span className="text-[#FF6600]">await</span> brandBook.json()
-                </pre>
               </div>
 
               {/* Nav */}

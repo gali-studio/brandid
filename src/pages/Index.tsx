@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Edit3, Share2, CheckCircle2, Check, X } from "lucide-react";
+import { ArrowRight, Edit3, Share2, CheckCircle2, Check } from "lucide-react";
 import PublicNavbar from "@/components/shared/PublicNavbar";
 import Footer from "@/components/shared/Footer";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -23,9 +23,6 @@ const Index = () => {
     "inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] rounded-full px-7 py-3 text-sm font-semibold hover:from-[#F04B14] hover:to-[#FF9933] active:scale-[0.97] transition-all";
   const ctaGhost =
     "inline-flex items-center justify-center gap-1.5 bg-white text-[#1A1A18] border border-[rgba(0,0,0,0.12)] rounded-full px-7 py-3 text-sm font-semibold hover:border-[rgba(0,0,0,0.24)] hover:bg-[#F5F4F2] transition-colors";
-
-  const avatarColors = ["#E8F4FF", "#FFF4E8", "#F0FFE8", "#FFE8F4", "#F4E8FF"];
-  const avatarInitials = ["AK", "JM", "ST", "ND", "RP"];
 
   return (
     <div className="min-h-screen bg-[#EDEDEC]">
@@ -59,21 +56,6 @@ const Index = () => {
               <button onClick={() => navigate("/fonctionnalites")} className={ctaGhost}>
                 Voir les fonctionnalités
               </button>
-            </div>
-
-            <div className="flex items-center gap-3 mt-10">
-              <div className="flex -space-x-2">
-                {avatarInitials.map((init, i) => (
-                  <div
-                    key={init}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-semibold text-[#1A1A18] ring-2 ring-[#EDEDEC]"
-                    style={{ background: avatarColors[i] }}
-                  >
-                    {init}
-                  </div>
-                ))}
-              </div>
-              <span className="text-sm text-[#6B6967]">Adopté par 120+ agences</span>
             </div>
           </div>
 
@@ -191,25 +173,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* ─── 3. STATS ROW ──────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[rgba(0,0,0,0.06)] rounded-[28px] overflow-hidden">
-          {[
-            { value: "120+", label: "Agences" },
-            { value: "2 400", label: "Brand books" },
-            { value: "18 500", label: "Liens partagés" },
-            { value: "4,9/5", label: "Note moyenne" },
-          ].map((s) => (
-            <div key={s.label} className="bg-white px-6 md:px-10 py-8">
-              <div className="text-3xl md:text-4xl font-bold text-[#1A1A18] tracking-tight">
-                {s.value}
-              </div>
-              <div className="text-sm text-[#9E9A97] mt-1">{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* ─── 4. FONDATIONS VISUELLES ───────────────────── */}
       <section className="max-w-7xl mx-auto px-6 md:px-10 py-20">
         <div className="flex flex-wrap justify-between items-end gap-4 mb-12">
@@ -290,41 +253,41 @@ const Index = () => {
         <div className="bg-white rounded-[28px] px-6 md:px-10 py-16">
           <div className="flex flex-wrap justify-between items-center gap-4 mb-10">
             <h2 className="text-2xl md:text-3xl font-bold text-[#1A1A18] tracking-tight">
-              Dernières fonctionnalités
+              Ce que nous construisons
             </h2>
             <button
-              onClick={() => navigate("/changelog")}
+              onClick={() => navigate("/roadmap")}
               className="text-sm text-[#FF6600] font-medium hover:underline"
             >
-              Voir le changelog →
+              Voir la roadmap →
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                pill: "NOUVEAU",
-                pillBg: "rgba(139,92,246,0.1)",
-                pillColor: "#7c3aed",
-                title: "Design Tokens 3 couches",
-                desc: "Reference, Semantic, Component. Export CSS et JSON Style Dictionary.",
-                version: "v5.1 · Avril 2026",
-              },
-              {
-                pill: "AMÉLIORÉ",
+                pill: "BÊTA PRIVÉE",
                 pillBg: "rgba(255,102,0,0.1)",
                 pillColor: "#FF6600",
-                title: "Partage client en 1 clic",
-                desc: "Page publique sans compte. Validation de sections inline.",
-                version: "v5.0 · Mars 2026",
+                title: "Revue client",
+                desc: "Votre client commente et valide chaque section depuis un simple lien, sans créer de compte.",
+                version: "En cours",
               },
               {
-                pill: "LIVRÉ",
-                pillBg: "rgba(22,163,74,0.1)",
-                pillColor: "#16a34a",
-                title: "Blocs Do/Don't",
-                desc: "Documentez l'usage correct de vos éléments visuels.",
-                version: "v4.8 · Février 2026",
+                pill: "BÊTA PRIVÉE",
+                pillBg: "rgba(255,102,0,0.1)",
+                pillColor: "#FF6600",
+                title: "Publication sécurisée",
+                desc: "Un lien par brand book, protégé par mot de passe si besoin, révocable à tout moment.",
+                version: "En cours",
+              },
+              {
+                pill: "BÊTA PRIVÉE",
+                pillBg: "rgba(255,102,0,0.1)",
+                pillColor: "#FF6600",
+                title: "Licence par marque en FCFA",
+                desc: "Création gratuite. Vous payez seulement quand la marque est publiée.",
+                version: "En cours",
               },
             ].map((c) => (
               <div key={c.title} className="bg-[#F5F4F2] rounded-[20px] p-6">
@@ -393,43 +356,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* ─── 7. TÉMOIGNAGE ─────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10">
-        <div className="bg-white rounded-[28px] px-6 md:px-12 lg:px-16 py-12 md:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <div>
-              <img
-                src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80"
-                className="rounded-[20px] h-[400px] w-full object-cover"
-                alt="Équipe créative en réunion"
-                loading="lazy"
-              />
-            </div>
-            <div>
-              <div className="text-6xl text-[rgba(0,0,0,0.06)] font-serif leading-none mb-4">
-                «
-              </div>
-              <p className="text-lg md:text-xl font-medium text-[#1A1A18] leading-relaxed mb-8">
-                BrandId nous a permis de livrer des chartes graphiques
-                professionnelles à nos clients en 2 fois moins de temps.
-                La validation en ligne a transformé notre workflow.
-              </p>
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#E8F4FF] text-[#1A1A18] font-bold flex items-center justify-center">
-                  AK
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-[#1A1A18]">Amina Koné</div>
-                  <div className="text-xs text-[#9E9A97]">
-                    Directrice créative · Studio AK
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ─── 8. POUR QUI ───────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-6 md:px-10 py-20">
         <h2 className="text-3xl md:text-4xl font-bold text-center text-[#1A1A18] tracking-tight mb-4">
@@ -485,36 +411,27 @@ const Index = () => {
       {/* ─── 9. PRICING ────────────────────────────────── */}
       <section className="max-w-5xl mx-auto px-6 md:px-10 py-20">
         <h2 className="text-3xl md:text-4xl font-bold text-center text-[#1A1A18] tracking-tight mb-4">
-          Un prix simple. Sans surprise.
+          Créez gratuitement. Payez à la publication.
         </h2>
         <p className="text-center text-base text-[#9E9A97] max-w-xl mx-auto mb-12">
-          Commencez gratuitement. Passez au Pro quand vous êtes prêt à scaler.
+          Une licence annuelle par marque publiée, en FCFA. Tarifs communiqués au lancement.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Plan Gratuit */}
+          {/* Création */}
           <div className="bg-white rounded-[28px] p-10">
-            <div className="text-sm uppercase tracking-wide text-[#9E9A97] mb-4">Gratuit</div>
-            <div className="flex items-baseline gap-1">
-              <span className="text-5xl font-bold text-[#1A1A18]">0€</span>
-              <span className="text-sm text-[#9E9A97]">/mois</span>
-            </div>
+            <div className="text-sm uppercase tracking-wide text-[#9E9A97] mb-4">Création</div>
+            <div className="text-5xl font-bold text-[#1A1A18]">Gratuit</div>
             <div className="h-px bg-[rgba(0,0,0,0.06)] my-8" />
             <ul className="flex flex-col gap-3 text-sm text-[#6B6967]">
               {[
-                "2 brand books",
-                "2 membres par workspace",
-                "Page publique partageable",
-                "Brand Score automatique",
+                "Brouillons illimités",
+                "Templates de brand book",
+                "Bibliothèque d'assets",
+                "Revue et validation par votre client",
               ].map((f) => (
                 <li key={f} className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#16a34a] shrink-0" />
-                  {f}
-                </li>
-              ))}
-              {["CDN Links", "Analytics"].map((f) => (
-                <li key={f} className="flex items-center gap-2 opacity-50">
-                  <X className="w-4 h-4 text-[#9E9A97] shrink-0" />
                   {f}
                 </li>
               ))}
@@ -527,25 +444,23 @@ const Index = () => {
             </button>
           </div>
 
-          {/* Plan Pro */}
+          {/* Licence de publication */}
           <div className="bg-[#1A1A18] rounded-[28px] p-10 relative overflow-hidden">
             <span className="absolute top-6 right-6 bg-[rgba(255,102,0,0.15)] text-[#FF6600] rounded-full text-xs px-3 py-1 font-medium">
-              Recommandé
+              Bêta privée
             </span>
-            <div className="text-sm uppercase tracking-wide text-white/50 mb-4">Pro</div>
-            <div className="flex items-baseline gap-1">
-              <span className="text-5xl font-bold text-white">10€</span>
-              <span className="text-sm text-white/50">/mois · ou 6€ annuel</span>
+            <div className="text-sm uppercase tracking-wide text-white/50 mb-4">Publication</div>
+            <div className="text-3xl md:text-4xl font-bold text-white leading-tight">
+              Licence par marque
             </div>
+            <div className="text-sm text-white/50 mt-2">Annuelle · prix HT en FCFA communiqués au lancement</div>
             <div className="h-px bg-white/10 my-8" />
             <ul className="flex flex-col gap-3 text-sm text-white/80">
               {[
-                "Brand books illimités",
-                "Membres illimités",
-                "CDN Links permanents",
-                "Analytics & heatmaps",
-                "Export CSS / JSON tokens",
-                "Blocs composants & patterns",
+                "Brand book publié en un lien",
+                "Mot de passe optionnel",
+                "Mises à jour illimitées pendant un an",
+                "Vous payez seulement quand la marque est publiée",
               ].map((f) => (
                 <li key={f} className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#4ade80] shrink-0" />
@@ -553,12 +468,12 @@ const Index = () => {
                 </li>
               ))}
             </ul>
-            <button
-              onClick={() => navigate("/pricing")}
+            <a
+              href="mailto:contact@brandid.online?subject=Acc%C3%A8s%20b%C3%AAta%20BrandId"
               className={`${ctaPrimary} mt-8 w-full`}
             >
-              Passer au Pro →
-            </button>
+              Demander l'accès bêta →
+            </a>
           </div>
         </div>
       </section>
