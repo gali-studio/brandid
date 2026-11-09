@@ -45,7 +45,7 @@ serve(async (req) => {
       });
     }
 
-    const hash = await bcrypt.hash(password);
+    const hash = bcrypt.hashSync(password); // Sync : les variantes async utilisent des Workers, indisponibles dans les Edge Functions
 
     return new Response(JSON.stringify({ hash }), {
       status: 200,
