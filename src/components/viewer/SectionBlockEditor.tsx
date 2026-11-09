@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { userAssetPath } from "@/lib/storagePath";
 import { toast } from "sonner";
 import {
   Type, Heading, ImageIcon, Video, Music, Paperclip,
@@ -66,7 +67,8 @@ type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 // ─── Helper: upload to storage ────────────────────────────────
 async function uploadFile(file: File, path: string) {
-  const { data, error } = await supabase.storage.from("assets").upload(path, file, { upsert: true });
+  const fullPath = await userAssetPath(path);
+  const { data, error } = await supabase.storage.from("assets").upload(fullPath, file, { upsert: true });
   if (error) throw error;
   const { data: urlData } = supabase.storage.from("assets").getPublicUrl(data.path);
   return urlData.publicUrl;

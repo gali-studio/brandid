@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Check, X, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { userAssetPath } from "@/lib/storagePath";
 import { toast } from "sonner";
 
 interface Side {
@@ -21,7 +22,7 @@ interface Props {
 }
 
 async function uploadImage(file: File, blockId: string, side: "do" | "dont") {
-  const path = `dodont/${blockId}/${side}-${Date.now()}-${file.name}`;
+  const path = await userAssetPath(`dodont/${blockId}/${side}-${Date.now()}-${file.name}`);
   const { data, error } = await supabase.storage
     .from("assets")
     .upload(path, file, { upsert: true });

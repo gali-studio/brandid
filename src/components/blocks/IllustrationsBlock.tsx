@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { userAssetPath } from "@/lib/storagePath";
 import { toast } from "sonner";
 import { Upload, Download, Copy, Trash2, Pencil, X, Plus } from "lucide-react";
 
@@ -45,7 +46,7 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
         continue;
       }
       try {
-        const path = `illustrations/${brandBookId}/${blockId}/${Date.now()}-${file.name}`;
+        const path = await userAssetPath(`illustrations/${brandBookId}/${blockId}/${Date.now()}-${file.name}`);
         const { error } = await supabase.storage.from("assets").upload(path, file, { upsert: true });
         if (error) throw error;
         const { data: urlData } = supabase.storage.from("assets").getPublicUrl(path);

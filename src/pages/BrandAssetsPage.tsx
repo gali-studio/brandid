@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDropzone } from "react-dropzone";
 import { supabase } from "@/integrations/supabase/client";
+import { userAssetPath } from "@/lib/storagePath";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -92,7 +93,7 @@ const BrandAssetsPage = () => {
       const type = ext === "svg" || ext === "png" || ext === "jpg" || ext === "jpeg" ? "logo" : "guide";
 
       // 1. Upload binary to Storage
-      const path = `${workspace.id}/${bb.id}/${Date.now()}-${file.name}`;
+      const path = await userAssetPath(`${workspace.id}/${bb.id}/${Date.now()}-${file.name}`);
       const { error: uploadError } = await supabase.storage
         .from("assets")
         .upload(path, file, { cacheControl: "3600", upsert: false });
