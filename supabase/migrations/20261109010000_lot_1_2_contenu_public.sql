@@ -26,6 +26,13 @@ create index if not exists publication_unlock_attempts_lookup
 alter table public.publication_unlock_attempts enable row level security;
 -- Aucune politique : accès réservé au service role.
 
+-- Droits explicites : service role (Edge Function verify-publication-password) uniquement.
+revoke all on table public.publication_unlocks from anon, authenticated;
+revoke all on table public.publication_unlock_attempts from anon, authenticated;
+grant select, insert, delete on table public.publication_unlocks to service_role;
+grant select, insert, delete on table public.publication_unlock_attempts to service_role;
+grant usage, select on sequence public.publication_unlock_attempts_id_seq to service_role;
+
 -- 3. Fonction unique d'accès au contenu publié.
 create or replace function public.get_public_content(p_token text, p_unlock text default null)
 returns jsonb

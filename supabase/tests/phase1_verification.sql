@@ -42,3 +42,9 @@ select public.get_public_content('jeton-inexistant');
 -- I. Anciennes fonctions retirées aux rôles client : false, false.
 select has_function_privilege('anon', 'public.get_brand_book_by_publication_token(text)', 'execute'),
        has_function_privilege('anon', 'public.get_public_brand_book(text)', 'execute');
+
+-- J. Droits des tables de déverrouillage : service_role uniquement (anon et authenticated : false).
+select has_table_privilege('service_role', 'public.publication_unlocks', 'insert') as sr_unlocks,
+       has_table_privilege('service_role', 'public.publication_unlock_attempts', 'insert') as sr_attempts,
+       has_table_privilege('anon', 'public.publication_unlocks', 'select') as anon_unlocks,
+       has_table_privilege('authenticated', 'public.publication_unlock_attempts', 'select') as auth_attempts;
