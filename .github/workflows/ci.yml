@@ -38,3 +38,7 @@ jobs:
         run: bun run test:security
         env:
           BRANDID_TEST_TOKEN: ${{ vars.BRANDID_TEST_TOKEN }}
+          TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
+          TEST_USER_A_PASSWORD: ${{ secrets.TEST_USER_A_PASSWORD }}
+          TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}
+          TEST_USER_B_PASSWORD: ${{ secrets.TEST_USER_B_PASSWORD }}
