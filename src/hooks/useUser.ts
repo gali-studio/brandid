@@ -88,23 +88,8 @@ export const useUser = () => {
       .eq("workspace_id", ws.id)
       .maybeSingle();
 
-    if (!sub) {
-      const { data: newSub } = await supabase
-        .from("subscriptions")
-        .insert({
-          user_id: userId,
-          workspace_id: ws.id,
-          plan: "starter" as const,
-          status: "active" as const,
-          max_projects: 5,
-          max_collaborators: 3,
-          features: {},
-        })
-        .select()
-        .maybeSingle();
-      setSubscription(newSub as any);
-      return;
-    }
+    // La ligne d'abonnement est créée par le serveur (trigger on_workspace_created_subscription) ;
+    // le navigateur ne peut plus l'écrire (lot 1.3).
 
     setSubscription(sub as any);
   }, []);

@@ -48,3 +48,25 @@ select has_table_privilege('service_role', 'public.publication_unlocks', 'insert
        has_table_privilege('service_role', 'public.publication_unlock_attempts', 'insert') as sr_attempts,
        has_table_privilege('anon', 'public.publication_unlocks', 'select') as anon_unlocks,
        has_table_privilege('authenticated', 'public.publication_unlock_attempts', 'select') as auth_attempts;
+
+-- ─── Lot 1.3 (après application de 20261109020000_lot_1_3_licences.sql) ───
+
+-- K. Le brand book déjà publié a une licence bêta : 1 ligne, status = beta.
+select bb.name, l.status, l.period_end
+from public.brand_books bb join public.licences l on l.brand_book_id = bb.id
+where bb.status = 'published';
+
+-- L. Droits : authenticated en lecture seule, anon aucun droit.
+select has_table_privilege('authenticated', 'public.licences', 'select') as auth_select,      -- true
+       has_table_privilege('authenticated', 'public.licences', 'insert') as auth_insert,      -- false
+       has_table_privilege('authenticated', 'public.subscriptions', 'update') as sub_update,  -- false
+       has_table_privilege('anon', 'public.licences', 'select') as anon_select,               -- false
+       has_function_privilege('authenticated', 'public.grant_beta_licence(uuid,integer)', 'execute') as auth_grant; -- false
+
+-- M. Triggers présents : 2 lignes.
+select tgname from pg_trigger
+where tgname in ('brand_books_enforce_publish_licence', 'on_workspace_created_subscription');
+
+-- N. Le lien publié s'ouvre toujours (licence bêta) : clés brand_book, config, chapters.
+select jsonb_object_keys(public.get_public_content(
+  (select share_token from public.brand_books where status = 'published' limit 1)));

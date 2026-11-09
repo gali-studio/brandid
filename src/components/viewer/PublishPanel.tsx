@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { X, Eye, Lock, Unlock, Calendar, ExternalLink, Sun } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { ensurePublishLicence, isLicenceError, toastLicenceRequired } from "@/lib/licence";
 import { useNavigate } from "react-router-dom";
 
 type Scope = "full" | "chapters" | "sections";
@@ -87,6 +88,11 @@ const PublishPanel = ({
   const handlePublish = async () => {
     setPublishing(true);
 
+    if (!(await ensurePublishLicence(brandBookId))) {
+      setPublishing(false);
+      return;
+    }
+
     let passwordHash: string | null = null;
     if (usePassword && password) {
       const { data: hashRes, error: hashErr } = await supabase.functions.invoke("hash-publication-password", {
@@ -124,10 +130,16 @@ const PublishPanel = ({
     const token = (inserted as any).token;
     setGeneratedToken(token);
 
-    await supabase
+    const { error: publishErr } = await supabase
       .from("brand_books")
       .update({ status: "published", share_token: token } as any)
       .eq("id", brandBookId);
+    if (publishErr) {
+      if (isLicenceError(publishErr)) toastLicenceRequired();
+      else toast.error(publishErr.message);
+      setPublishing(false);
+      return;
+    }
 
     // Audit log (best-effort)
     const { logChange } = await import("@/lib/changelog");
