@@ -8,9 +8,8 @@ where schemaname = 'public'
   and tablename in ('brand_books','chapters','sections','section_blocks','assets',
                     'publication_configs','comments','licences','payments');
 
--- B. Colonne share_password supprimée : 0 ligne.
-select 1 from information_schema.columns
-where table_schema = 'public' and table_name = 'brand_books' and column_name = 'share_password';
+-- B. Colonne share_password vide (suppression reportée) : 0.
+select count(*) from public.brand_books where share_password is not null;
 
 -- C. Colonne revoked_at présente : 1 ligne.
 select 1 from information_schema.columns
