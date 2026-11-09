@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
+import { FEATURES } from "@/config/features";
 
 type NavItem = {
   icon: LucideIcon;
@@ -35,8 +36,8 @@ const GROUPS: NavGroup[] = [
     label: "Vue d'ensemble",
     items: [
       { icon: LayoutDashboard, label: "Dashboard", to: "/dashboard" },
-      { icon: BarChart2, label: "Analytics", to: "/dashboard/analytics" },
-      { icon: TrendingUp, label: "Performances", to: "/dashboard/performance" },
+      ...(FEATURES.analytics ? [{ icon: BarChart2, label: "Analytics", to: "/dashboard/analytics" }] : []),
+      ...(FEATURES.performance ? [{ icon: TrendingUp, label: "Performances", to: "/dashboard/performance" }] : []),
     ],
   },
   {

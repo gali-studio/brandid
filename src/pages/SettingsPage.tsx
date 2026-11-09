@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
+import { FEATURES } from "@/config/features";
 import { useT } from "@/lib/i18n/LanguageContext";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/lib/utils";
@@ -43,13 +44,14 @@ const SettingsPage = () => {
   const TABS: { id: TabId; label: string; icon: typeof User }[] = [
     { id: "account", label: "Mon compte", icon: User },
     { id: "workspace", label: "Workspace", icon: Building },
-    { id: "members", label: "Membres", icon: Users },
-    { id: "billing", label: "Facturation", icon: CreditCard },
+    ...(FEATURES.editorInvites ? [{ id: "members" as TabId, label: "Membres", icon: Users }] : []),
+    ...(FEATURES.legacyBilling ? [{ id: "billing" as TabId, label: "Facturation", icon: CreditCard }] : []),
     { id: "notifications", label: "Notifications", icon: Bell },
     { id: "security", label: "Sécurité", icon: Shield },
   ];
 
-  const initialTab = (searchParams.get("tab") as TabId) || "account";
+  const requestedTab = searchParams.get("tab") as TabId | null;
+  const initialTab: TabId = requestedTab && TABS.some((tab) => tab.id === requestedTab) ? requestedTab : "account";
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
 
   // Account
@@ -381,7 +383,7 @@ const SettingsPage = () => {
           )}
 
           {/* MEMBERS */}
-          {activeTab === "members" && (
+          {FEATURES.editorInvites && activeTab === "members" && (
             <>
               <div className="bg-white rounded-[20px] p-6">
                 <h2 className="font-semibold text-[#1A1A18] mb-4">Inviter un membre</h2>
@@ -448,7 +450,7 @@ const SettingsPage = () => {
           )}
 
           {/* BILLING */}
-          {activeTab === "billing" && (
+          {FEATURES.legacyBilling && activeTab === "billing" && (
             <>
               <div className="bg-white rounded-[20px] p-6">
                 <div className="flex items-start justify-between mb-4">

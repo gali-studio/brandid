@@ -453,7 +453,7 @@ const Index = () => {
             <div className="text-3xl md:text-4xl font-bold text-white leading-tight">
               Licence par marque
             </div>
-            <div className="text-sm text-white/50 mt-2">Annuelle · prix HT en FCFA communiqués au lancement</div>
+            <div className="text-sm text-white/50 mt-2">Annuelle · en FCFA, tout compris · tarifs au lancement</div>
             <div className="h-px bg-white/10 my-8" />
             <ul className="flex flex-col gap-3 text-sm text-white/80">
               {[

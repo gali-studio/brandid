@@ -18,26 +18,32 @@ const LegalPage = () => {
 
           <div className="text-[15px] text-[#1A1A18]/85 leading-[1.7] space-y-10">
             <LegalSection title="Éditeur du site">
-              <p><strong>BrandId</strong><br />Plateforme SaaS de brand books<br />
-                Site web : <a href="https://brandid.online" target="_blank" rel="noreferrer" className="text-[#FF6600] hover:underline">brandid.online</a><br />
+              <p>Le site <strong>brandid.online</strong> est édité par <strong>GALI STUDIO SARL</strong>, société à responsabilité limitée de droit OHADA au capital de 1 000 000 FCFA.</p>
+              <p>
+                Siège social : Riviera Palmeraie, rue Ministre, lot 385, îlot 45, Cocody, Abidjan, Côte d'Ivoire<br />
+                RCCM : CI-ABJ-03-2022-B12-06857<br />
+                IDU : CI-2022-0039069 T<br />
+                Téléphone : +225 07 87 85 73 40<br />
                 Email : <a href="mailto:product@brandid.online" className="text-[#FF6600] hover:underline">product@brandid.online</a>
               </p>
+              <p>BrandId est une marque de GALI STUDIO SARL.</p>
             </LegalSection>
-            <LegalSection title="Responsable de la publication">
-              <p>Équipe BrandId<br /><a href="mailto:product@brandid.online" className="text-[#FF6600] hover:underline">product@brandid.online</a></p>
+            <LegalSection title="Directeur de la publication">
+              <p>Gauthier Ekoue-Bla, gérant de GALI STUDIO SARL.</p>
             </LegalSection>
             <LegalSection title="Hébergement">
-              <p><strong>Application web</strong> : Vercel Inc. · San Francisco, CA · vercel.com</p>
-              <p><strong>Base de données & Stockage</strong> : Cloud hosting</p>
+              <p><strong>Application web</strong> : Lovable Hosting</p>
+              <p><strong>Base de données et fichiers</strong> : Supabase, région Europe</p>
             </LegalSection>
             <LegalSection title="Propriété intellectuelle">
-              <p>Tous les éléments de brandid.online sont la propriété exclusive de BrandId. Toute reproduction sans autorisation écrite est interdite.</p>
+              <p>La marque BrandId, le site et ses éléments (textes, interfaces, logos, code) sont la propriété de GALI STUDIO SARL. Toute reproduction sans autorisation écrite est interdite.</p>
+              <p>Les contenus publiés par les utilisateurs dans leurs brand books (logos, chartes, fichiers) restent la propriété de leurs auteurs ou de leurs clients.</p>
             </LegalSection>
             <LegalSection title="Données personnelles">
-              <p>Voir notre <button onClick={() => navigate("/confidentialite")} className="text-[#FF6600] hover:underline cursor-pointer bg-transparent border-none p-0 font-inherit text-inherit">Politique de Confidentialité</button>.</p>
+              <p>Le traitement des données personnelles est décrit dans la <button onClick={() => navigate("/confidentialite")} className="text-[#FF6600] hover:underline cursor-pointer bg-transparent border-none p-0 font-inherit text-inherit">Politique de confidentialité</button>, conformément à la loi ivoirienne n° 2013-450 relative à la protection des données à caractère personnel.</p>
             </LegalSection>
             <LegalSection title="Droit applicable">
-              <p>Les présentes mentions sont régies par le droit applicable au siège de l'éditeur.</p>
+              <p>Les présentes mentions sont régies par le droit ivoirien.</p>
             </LegalSection>
           </div>
 

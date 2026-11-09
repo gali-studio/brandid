@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ChevronRight, X, Mail, Trash2, AlertTriangle, Archive, Copy, Clock, Rocket, Pencil, Plus } from "lucide-react";
 import { logChange } from "@/lib/changelog";
+import { FEATURES } from "@/config/features";
 
 type Tab = "members" | "publication" | "changelog" | "danger";
 
@@ -47,7 +48,7 @@ const BrandSettingsPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { subscription } = useUser();
-  const [tab, setTab] = useState<Tab>("members");
+  const [tab, setTab] = useState<Tab>(FEATURES.editorInvites ? "members" : "publication");
 
   const [brandBook, setBrandBook] = useState<any>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -254,7 +255,7 @@ const BrandSettingsPage = () => {
   }
 
   const TABS: { key: Tab; label: string }[] = [
-    { key: "members", label: "Membres" },
+    ...(FEATURES.editorInvites ? [{ key: "members" as Tab, label: "Membres" }] : []),
     { key: "publication", label: "Publication" },
     { key: "changelog", label: "Historique" },
     { key: "danger", label: "Danger" },
@@ -297,7 +298,7 @@ const BrandSettingsPage = () => {
             </div>
 
             {/* MEMBERS */}
-            {tab === "members" && (
+            {FEATURES.editorInvites && tab === "members" && (
               <div className="space-y-6">
                 {/* Invite form */}
                 <div className="bg-surface-container-lowest rounded-xl p-1 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">

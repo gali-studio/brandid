@@ -3,7 +3,7 @@ title: Inventaire des fonctionnalités
 description: État réel de chaque fonctionnalité dans le code au 8 novembre 2026 et décision de périmètre MVP proposée.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
-version: 0.2
+version: 0.3
 created: 2026-11-08
 updated: 2026-11-08
 related: [mvp-scope.md, ../02-executive/product-overview.md, ../FOUNDER_DECISIONS.md]
@@ -23,7 +23,8 @@ related: [mvp-scope.md, ../02-executive/product-overview.md, ../FOUNDER_DECISION
 | Connexion Google | Via le module d'authentification Lovable | `LoginPage.tsx`, `integrations/lovable` | Garder |
 | Mot de passe oublié | Présent | `ResetPasswordPage.tsx` | Garder |
 | Paramètres du compte | Présent | `AccountSettingsPage.tsx`, `SettingsPage.tsx` | Garder |
-| Table `subscriptions` | Lue et créée par le client ; héritée de l'ancienne grille Gratuit / Pro / Studio | `useUser.ts`, `SettingsPage.tsx` | Remplacer par les licences (phase 1) |
+| Table `subscriptions` et onglet Facturation | Ancienne grille Starter / Pro 10 € / Studio 22 € affichée dans Paramètres | `useUser.ts`, `SettingsPage.tsx` | Onglet masqué ; remplacer par les licences (phase 1) |
+| Fenêtre « Passer au Pro » (10 €/mois, CDN, analytics) | Inaccessible : aucun modèle n'est marqué Pro | `UpgradeModal.tsx`, `BrandWizardPage.tsx` | Supprimer avec la phase 1 |
 | Membres de workspace, invitations d'éditeurs | Invitation par email (fonction `send-invite-email`) et page d'acceptation | `SettingsPage.tsx`, `BrandSettingsPage.tsx`, `AcceptInvitePage.tsx` | Masquer (`DECIDED`, multi-éditeurs en v2) |
 
 ## 2. Créer
@@ -33,7 +34,9 @@ related: [mvp-scope.md, ../02-executive/product-overview.md, ../FOUNDER_DECISION
 | Assistant de création (secteur, modèle) | Crée brand book, chapitres et sections côté client | `BrandWizardPage.tsx`, `data/industries.ts` | Garder |
 | Page Modèles | Présente les modèles | `TemplatesPage.tsx` | Garder |
 | Éditeur de sections par blocs | Ajout et édition de blocs, dépôt d'images | `SectionBlockEditor.tsx`, `components/blocks/` | Garder |
-| Bibliothèque d'assets + versions | Dépôt, liste, historique de versions | `BrandAssetsPage.tsx`, `VersionSlider.tsx` | Garder |
+| Bibliothèque d'assets | Dépôt et liste | `BrandAssetsPage.tsx` | Garder |
+| Comparaison de versions d'assets | Curseur avant / après | `VersionSlider.tsx` | Masquer (`DECIDED`, D20) |
+| Boutons « Télécharger » et « Export ZIP » de la page Assets | N'affichent qu'une notification : aucun fichier n'est téléchargé | `BrandAssetsPage.tsx` | Corriger (`OBSERVED`) |
 | Duplication de brand book | Copie chapitres, sections et blocs | `ProjectCard.tsx` | Garder |
 | Brand Score (complétude) | Score et historique | `ScoreBar.tsx`, table `brand_score_history` | Garder, sans le mettre en avant |
 | Journal des modifications | Écrit dans `brand_book_changelog` | `lib/changelog.ts` | Garder |
@@ -58,7 +61,7 @@ related: [mvp-scope.md, ../02-executive/product-overview.md, ../FOUNDER_DECISION
 | Lecteur public `/p/:token` | Charge le brand book par fonction `get_brand_book_by_publication_token` | `PublicViewerPage.tsx` | Corriger : tout le contenu par fonction serveur (spec phase 1) |
 | Export PDF | Impression du navigateur | `ViewerTopBar.tsx` | Garder |
 | Export CSS / JSON des tokens | Présent | `ViewerTopBar.tsx` | Garder, discret |
-| Mode présentation | Présent | `PresentationMode.tsx` | Garder |
+| Mode présentation | Présent | `PresentationMode.tsx` | Garder (`DECIDED`, D19) |
 | Image de partage (Open Graph) | Fonction serveur | `og-image` | Garder |
 | Licence de publication | Absente | — | **Construire** (lot 1.3) |
 | Paiement CinetPay | Absent | — | **Construire** (phase 2) |
