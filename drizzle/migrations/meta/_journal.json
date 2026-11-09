@@ -29,6 +29,13 @@
       "when": 1794188050385,
       "tag": "0003_lot_1_3_licences",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794188848629,
+      "tag": "0004_lot_1_4_revocations",
+      "breakpoints": true
     }
   ]
 }
