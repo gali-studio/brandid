@@ -636,6 +636,7 @@ export type Database = {
           id: string
           link_name: string | null
           password_hash: string | null
+          revoked_at: string | null
           scope: string
           selected_ids: string[]
           token: string
@@ -648,6 +649,7 @@ export type Database = {
           id?: string
           link_name?: string | null
           password_hash?: string | null
+          revoked_at?: string | null
           scope?: string
           selected_ids?: string[]
           token?: string
@@ -660,6 +662,7 @@ export type Database = {
           id?: string
           link_name?: string | null
           password_hash?: string | null
+          revoked_at?: string | null
           scope?: string
           selected_ids?: string[]
           token?: string
