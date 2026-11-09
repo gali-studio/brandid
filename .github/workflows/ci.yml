@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Installer les dépendances
+        run: bun install --frozen-lockfile
+
+      # Non bloquant tant que les erreurs ESLint préexistantes ne sont pas corrigées.
+      - name: Lint
+        run: bun run lint
+        continue-on-error: true
+
+      - name: Typage
+        run: bun run typecheck
+
+      - name: Build
+        run: bun run build
+
+      - name: Tests unitaires
+        run: bun run test
+
+      # Lecture seule, sans effet de bord, sur la base de production (clé publique du fichier .env).
+      - name: Tests de sécurité (accès anonymes)
+        run: bun run test:security
+        env:
+          BRANDID_TEST_TOKEN: ${{ vars.BRANDID_TEST_TOKEN }}
