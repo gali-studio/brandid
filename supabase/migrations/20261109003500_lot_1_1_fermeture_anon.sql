@@ -9,8 +9,11 @@
 drop policy if exists "Public can view sections of published brand_books" on public.sections;
 drop policy if exists "Public can view section_blocks of published brand_books" on public.section_blocks;
 
--- 2. Colonne de mot de passe en clair, inutilisée (0 valeur au 8 nov. 2026).
-alter table public.brand_books drop column if exists share_password;
+-- 2. brand_books.share_password (mot de passe en clair, 0 valeur, inutilisée) :
+--    vidée par sécurité. Sa suppression est reportée à une migration dédiée,
+--    car Lovable bloque les migrations non rétrocompatibles (DROP COLUMN).
+update public.brand_books set share_password = null where share_password is not null;
+comment on column public.brand_books.share_password is 'OBSOLÈTE — ne pas utiliser. Suppression prévue (lot 1.1, reportée).';
 
 -- 3. Révocation explicite d'un lien de publication (appliquée côté serveur au lot 1.2).
 alter table public.publication_configs add column if not exists revoked_at timestamptz;

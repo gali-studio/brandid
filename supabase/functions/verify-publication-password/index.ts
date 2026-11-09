@@ -41,20 +41,55 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    const json = (body: Record<string, unknown>, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+
+    // Lien actif uniquement : non révoqué, non expiré.
     const { data } = await supabase
       .from("publication_configs")
-      .select("id, password_hash")
+      .select("id, password_hash, expires_at, revoked_at")
       .eq("token", token)
       .maybeSingle();
 
-    const stored = (data as any)?.password_hash as string | null | undefined;
-    if (!data || !stored) {
-      return new Response(JSON.stringify({ ok: false }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const pub = data as
+      | { id: string; password_hash: string | null; expires_at: string | null; revoked_at: string | null }
+      | null;
+    if (
+      !pub ||
+      !pub.password_hash ||
+      pub.revoked_at ||
+      (pub.expires_at && new Date(pub.expires_at) <= new Date())
+    ) {
+      return json({ ok: false });
     }
 
+    // Limite : 10 tentatives par lien et par IP hachée sur 15 minutes.
+    const ip =
+      (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
+      req.headers.get("cf-connecting-ip") ||
+      "unknown";
+    const ipHash = await legacySha256(`${ip}|${pub.id}`);
+    const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+
+    const { count } = await supabase
+      .from("publication_unlock_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("publication_id", pub.id)
+      .eq("ip_hash", ipHash)
+      .gte("created_at", since);
+
+    if ((count ?? 0) >= 10) {
+      return json({ ok: false, error: "too_many_attempts" }); // 200 : lisible par supabase.functions.invoke
+    }
+
+    await supabase
+      .from("publication_unlock_attempts")
+      .insert({ publication_id: pub.id, ip_hash: ipHash });
+
+    const stored = pub.password_hash;
     let ok = false;
     let needsUpgrade = false;
 
@@ -76,23 +111,35 @@ serve(async (req) => {
       if (ok) needsUpgrade = true;
     }
 
+    if (!ok) return json({ ok: false });
+
     // Opportunistic upgrade to bcrypt on successful legacy verification
-    if (ok && needsUpgrade) {
+    if (needsUpgrade) {
       try {
         const newHash = await bcrypt.hash(password);
-        await supabase
-          .from("publication_configs")
-          .update({ password_hash: newHash })
-          .eq("id", (data as any).id);
+        await supabase.from("publication_configs").update({ password_hash: newHash }).eq("id", pub.id);
       } catch (_) {
         // Non-fatal: verification still succeeds
       }
     }
 
-    return new Response(JSON.stringify({ ok }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    // Jeton de déverrouillage vérifié par get_public_content (12 h).
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    const unlockToken = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const { error: unlockErr } = await supabase
+      .from("publication_unlocks")
+      .insert({ publication_id: pub.id, unlock_token: unlockToken });
+    if (unlockErr) return json({ ok: false, error: "unlock_failed" }, 500);
+
+    // Purge opportuniste des tentatives de plus de 30 jours (données personnelles, ARTCI).
+    await supabase
+      .from("publication_unlock_attempts")
+      .delete()
+      .lt("created_at", new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString());
+    await supabase.from("publication_unlocks").delete().lt("expires_at", new Date().toISOString());
+
+    return json({ ok: true, unlock_token: unlockToken });
   } catch (e) {
     return new Response(JSON.stringify({ ok: false, error: (e as Error).message }), {
       status: 500,

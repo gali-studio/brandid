@@ -1,0 +1,44 @@
+-- Vérification après application du lot 1.1 (lecture seule). Résultats attendus en commentaire.
+
+-- A. Aucune politique ouverte au rôle anon sur une table de contenu : 0 ligne.
+select tablename, policyname
+from pg_policies
+where schemaname = 'public'
+  and roles::text like '%anon%'
+  and tablename in ('brand_books','chapters','sections','section_blocks','assets',
+                    'publication_configs','comments','licences','payments');
+
+-- B. Colonne share_password vide (suppression reportée) : 0.
+select count(*) from public.brand_books where share_password is not null;
+
+-- C. Colonne revoked_at présente : 1 ligne.
+select 1 from information_schema.columns
+where table_schema = 'public' and table_name = 'publication_configs' and column_name = 'revoked_at';
+
+-- D. Jetons régénérés en 48 caractères : toutes les lignes à 48.
+select length(token) as longueur, count(*) from public.publication_configs group by 1;
+
+-- E. share_token aligné sur le dernier lien : matches = true.
+select bb.id,
+       bb.share_token = (select pc.token from public.publication_configs pc
+                         where pc.brand_book_id = bb.id order by pc.created_at desc limit 1) as matches
+from public.brand_books bb
+where bb.share_token is not null;
+
+-- ─── Lot 1.2 (après application de 20261109010000_lot_1_2_contenu_public.sql) ───
+
+-- F. Tables de déverrouillage protégées (RLS actif, aucune politique) : rowsecurity = true, 0 politique.
+select c.relname, c.relrowsecurity,
+       (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname) as policies
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relname in ('publication_unlocks', 'publication_unlock_attempts');
+
+-- G. Jeton inconnu : {"error": "not_found"}.
+select public.get_public_content('jeton-inexistant');
+
+-- H. Lien publié non protégé : clés brand_book, config, chapters (remplacer <TOKEN>).
+-- select jsonb_object_keys(public.get_public_content('<TOKEN>'));
+
+-- I. Anciennes fonctions retirées aux rôles client : false, false.
+select has_function_privilege('anon', 'public.get_brand_book_by_publication_token(text)', 'execute'),
+       has_function_privilege('anon', 'public.get_public_brand_book(text)', 'execute');
