@@ -9,9 +9,9 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run --exclude src/test/security.test.ts",
+    "test": "vitest run --exclude 'src/test/security*.test.ts'",
     "test:watch": "vitest",
-    "test:security": "SECURITY_TESTS=1 vitest run src/test/security.test.ts",
+    "test:security": "SECURITY_TESTS=1 vitest run src/test/security.test.ts src/test/security-accounts.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
