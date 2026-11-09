@@ -678,6 +678,67 @@ export type Database = {
           },
         ]
       }
+      publication_unlock_attempts: {
+        Row: {
+          created_at: string
+          id: number
+          ip_hash: string
+          publication_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          ip_hash: string
+          publication_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          ip_hash?: string
+          publication_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publication_unlock_attempts_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: false
+            referencedRelation: "publication_configs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      publication_unlocks: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          publication_id: string
+          unlock_token: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          publication_id: string
+          unlock_token: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          publication_id?: string
+          unlock_token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publication_unlocks_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: false
+            referencedRelation: "publication_configs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       section_blocks: {
         Row: {
           block_type: string
@@ -1046,6 +1107,10 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }[]
+      }
+      get_public_content: {
+        Args: { p_token: string; p_unlock?: string }
+        Returns: Json
       }
       move_to_dlq: {
         Args: {
