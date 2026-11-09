@@ -96,7 +96,7 @@ serve(async (req) => {
     if (stored.startsWith("$2a$") || stored.startsWith("$2b$") || stored.startsWith("$2y$")) {
       // Modern bcrypt hash
       try {
-        ok = await bcrypt.compare(password, stored);
+        ok = bcrypt.compareSync(password, stored); // Sync : les variantes async utilisent des Workers, indisponibles dans les Edge Functions
       } catch {
         ok = false;
       }
@@ -116,7 +116,7 @@ serve(async (req) => {
     // Opportunistic upgrade to bcrypt on successful legacy verification
     if (needsUpgrade) {
       try {
-        const newHash = await bcrypt.hash(password);
+        const newHash = bcrypt.hashSync(password);
         await supabase.from("publication_configs").update({ password_hash: newHash }).eq("id", pub.id);
       } catch (_) {
         // Non-fatal: verification still succeeds
