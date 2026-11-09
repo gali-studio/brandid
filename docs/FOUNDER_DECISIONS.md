@@ -37,6 +37,7 @@ Seul Gauthier valide. Une décision prise ici est reportée dans tous les docume
 | D16 | Fonctionnalités codées hors MVP (CDN Links, analytics, Performance, invitations d'éditeurs) masquées, code et tables conservés | 8 nov. 2026 (décision 5) |
 | D19 | Mode présentation gardé au MVP | 8 nov. 2026 (P1) |
 | D20 | Comparaison de versions d'assets masquée au MVP, code conservé | 8 nov. 2026 (P2) |
+| D22 | Suivi des visites des lecteurs coupé au MVP (drapeau `readerTracking`) ; données existantes conservées | 9 nov. 2026 (décision 9) |
 | D21 | Unité de licence : 1 marque = 1 brand book au MVP (vente « par marque », contrôle par brand book) | 8 nov. 2026 (P3) |
 
 ## B. Les dix décisions clés
@@ -97,7 +98,7 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 - **Éléments** : le transfert vers un compte marque est reporté en v2.
 - **Recommandation** : au MVP, l'agence paie et refacture ; le paiement par la marque arrive avec la v2.
 
-### 9. Suivi des visites des lecteurs
+### 9. Suivi des visites des lecteurs — **décidé : coupé au MVP (D22)**
 
 - **Question** : garder l'enregistrement des sessions de lecture (`access_sessions`) ?
 - **Éléments** : données personnelles au sens de la loi ivoirienne n° 2013-450 ; analytics interdits de communication.
@@ -117,4 +118,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2026-11-08 | Décisions 1 (grille), 2 (Gali Studio SARL), 3 (encaissement), 5 (masquer) | `DECIDED` |
 | 2026-11-08 | TVA absorbée (D17) ; D8 archivée ; mentions légales = Gali Studio SARL (D18) ; pas encore de compte CinetPay professionnel | `DECIDED` |
 | 2026-11-08 | P1 (garder la présentation), P2 (masquer la comparaison de versions), P3 (1 marque = 1 brand book) | `DECIDED` |
-| — | Décisions 4, 6, 7, 8, 9, 10 et P4 (étiquettes) | En attente |
+| 2026-11-09 | Décision 9 : suivi des lecteurs coupé au MVP (D22) | `DECIDED` |
+| — | Décisions 4, 6, 7, 8, 10 et P4 (étiquettes) | En attente |

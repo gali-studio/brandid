@@ -107,4 +107,4 @@ Dates `PROPOSED` (plan 90 jours). Pause prévue du 21 décembre au 4 janvier. La
 
 ## Questions ouvertes
 
-Les arbitrages qui changent ce périmètre sont dans [`FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md) : règle d'expiration (décision 7), suivi des lecteurs (décision 9).
+Les arbitrages qui changent ce périmètre sont dans [`FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md) : règle d'expiration (décision 7).

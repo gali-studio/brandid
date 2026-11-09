@@ -82,7 +82,7 @@ related: [mvp-scope.md, ../02-executive/product-overview.md, ../FOUNDER_DECISION
 | Live CDN Links | Page et table `live_cdn_links` | `BrandCdnLinksPage.tsx`, route `/brand/:slug/cdn-links` | Masquer | Interdit de communication |
 | Analytics par brand book | Lit `access_sessions` et `session_section_views` | `BrandAnalyticsPage.tsx` | Masquer | Interdit de communication |
 | Analytics du workspace, page Performance | Présentes | `WorkspaceAnalyticsPage.tsx`, `PerformancePage.tsx` | Masquer | Interdit de communication |
-| Suivi des visites des lecteurs | Le lecteur public écrit des sessions et des vues de sections | `PublicViewerPage.tsx` | À décider | Données personnelles (ARTCI) ; voir décision 9 |
+| Suivi des visites des lecteurs | Le lecteur public écrivait des sessions et des vues de sections | `PublicViewerPage.tsx` | Coupé (`DECIDED`, D22, drapeau `readerTracking`) | Données personnelles (ARTCI) |
 | Notifications in-app | Lecture et marquage comme lu | `NotificationsPage.tsx`, `TopBar.tsx` | Garder si alimentées, sinon masquer | À vérifier : qui crée les notifications |
 
 ## 7. Pages publiques du site
