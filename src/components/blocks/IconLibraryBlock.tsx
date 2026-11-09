@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useMemo } from "react";
 import { Upload, Search, Download, Copy, Trash2, Check, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { userAssetPath } from "@/lib/storagePath";
 import { cn } from "@/lib/utils";
 
 // ─── Types ────────────────────────────────────────────────────
@@ -106,7 +107,7 @@ export default function IconLibraryBlock({
           const safe = sanitizeSvg(raw);
           const id = genId();
           const baseName = file.name.replace(/\.svg$/i, "");
-          const path = `${folder}/${id}-${baseName}.svg`;
+          const path = await userAssetPath(`${folder}/${id}-${baseName}.svg`);
           const blob = new Blob([safe], { type: "image/svg+xml" });
           const { error } = await supabase.storage
             .from("assets")
