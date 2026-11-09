@@ -3,6 +3,7 @@ import { X, Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { ensurePublishLicence, isLicenceError, toastLicenceRequired } from "@/lib/licence";
 import type { Project } from "./ProjectCard";
 
 interface ShareModalProps {
@@ -24,13 +25,15 @@ const ShareModal = ({ project, onClose, onPublished }: ShareModalProps) => {
   };
 
   const handlePublish = async () => {
+    if (!(await ensurePublishLicence(project.id))) return;
     const { error } = await supabase
       .from("brand_books")
       .update({ status: "published" } as any)
       .eq("id", project.id);
 
     if (error) {
-      toast.error(error.message);
+      if (isLicenceError(error)) toastLicenceRequired();
+      else toast.error(error.message);
     } else {
       const { logChange } = await import("@/lib/changelog");
       await logChange({

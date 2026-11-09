@@ -273,7 +273,7 @@ const PublicViewerPage = () => {
   const [brandBook, setBrandBook] = useState<any>(null);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [loading, setLoading] = useState(true);
-  const [errorState, setErrorState] = useState<"not_found" | "expired" | null>(null);
+  const [errorState, setErrorState] = useState<"not_found" | "expired" | "licence_expired" | null>(null);
   const [needsPassword, setNeedsPassword] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
@@ -299,6 +299,12 @@ const PublicViewerPage = () => {
 
     if (error || !res || res.error === "not_found") {
       setErrorState("not_found");
+      setLoading(false);
+      return;
+    }
+    if (res.error === "licence_expired") {
+      setBrandBook(res.brand);
+      setErrorState("licence_expired");
       setLoading(false);
       return;
     }
@@ -474,6 +480,23 @@ const PublicViewerPage = () => {
           <p className="mt-2 text-[13px] text-muted-foreground leading-relaxed">
             Ce lien de partage n'existe pas ou a été supprimé.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── Error: licence échue (lot 1.3) ────────────────────────
+  if (errorState === "licence_expired") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-muted p-4">
+        <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-8 text-center">
+          <h1 className="text-[18px] font-bold text-foreground">
+            {brandBook?.name ? `Brand book ${brandBook.name} indisponible` : "Brand book indisponible"}
+          </h1>
+          <p className="mt-2 text-[13px] text-muted-foreground leading-relaxed">
+            La licence de publication de ce brand book a expiré.
+          </p>
+          <p className="mt-4 text-[12px] text-muted-foreground">Contactez l'agence qui l'a réalisé pour le consulter à nouveau.</p>
         </div>
       </div>
     );
