@@ -512,6 +512,57 @@ export type Database = {
         }
         Relationships: []
       }
+      licences: {
+        Row: {
+          brand_book_id: string
+          created_at: string
+          id: string
+          payer: string
+          period_end: string
+          period_start: string
+          status: Database["public"]["Enums"]["licence_status"]
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          brand_book_id: string
+          created_at?: string
+          id?: string
+          payer?: string
+          period_end: string
+          period_start?: string
+          status: Database["public"]["Enums"]["licence_status"]
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          brand_book_id?: string
+          created_at?: string
+          id?: string
+          payer?: string
+          period_end?: string
+          period_start?: string
+          status?: Database["public"]["Enums"]["licence_status"]
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "licences_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: true
+            referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "licences_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       live_cdn_links: {
         Row: {
           asset_id: string | null
@@ -600,6 +651,57 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount_xof: number
+          created_at: string
+          id: string
+          licence_id: string | null
+          provider: string
+          provider_transaction_id: string
+          raw: Json | null
+          status: string
+          workspace_id: string
+        }
+        Insert: {
+          amount_xof: number
+          created_at?: string
+          id?: string
+          licence_id?: string | null
+          provider?: string
+          provider_transaction_id: string
+          raw?: Json | null
+          status: string
+          workspace_id: string
+        }
+        Update: {
+          amount_xof?: number
+          created_at?: string
+          id?: string
+          licence_id?: string | null
+          provider?: string
+          provider_transaction_id?: string
+          raw?: Json | null
+          status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_licence_id_fkey"
+            columns: ["licence_id"]
+            isOneToOne: false
+            referencedRelation: "licences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
@@ -1112,6 +1214,30 @@ export type Database = {
         Args: { p_token: string; p_unlock?: string }
         Returns: Json
       }
+      grant_beta_licence: {
+        Args: { p_brand_book_id: string; p_months: number }
+        Returns: {
+          brand_book_id: string
+          created_at: string
+          id: string
+          payer: string
+          period_end: string
+          period_start: string
+          status: Database["public"]["Enums"]["licence_status"]
+          updated_at: string
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "licences"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      has_publish_licence: {
+        Args: { p_brand_book_id: string }
+        Returns: boolean
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -1131,6 +1257,7 @@ export type Database = {
       }
     }
     Enums: {
+      licence_status: "beta" | "active" | "grace" | "expired"
       subscription_plan: "starter" | "pro" | "studio" | "bespoke"
       subscription_status: "active" | "trial" | "expired" | "cancelled"
       workspace_role: "viewer" | "editor" | "admin"
@@ -1261,6 +1388,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      licence_status: ["beta", "active", "grace", "expired"],
       subscription_plan: ["starter", "pro", "studio", "bespoke"],
       subscription_status: ["active", "trial", "expired", "cancelled"],
       workspace_role: ["viewer", "editor", "admin"],
