@@ -12,6 +12,7 @@ import PatternCardBlock from "@/components/blocks/PatternCardBlock";
 import ThemeToggle from "@/components/viewer/ThemeToggle";
 import { useViewerTheme } from "@/hooks/useViewerTheme";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { FEATURES } from "@/config/features";
 
 // ─── Types ────────────────────────────────────────────────────
 interface PublicationConfig {
@@ -400,7 +401,7 @@ const PublicViewerPage = () => {
 
   // ─── Tracking ───────────────────────────────────────────────
   useEffect(() => {
-    if (!authenticated || !config || isPreview) return;
+    if (!FEATURES.readerTracking || !authenticated || !config || isPreview) return;
 
     let visitorToken = localStorage.getItem("brid_v");
     if (!visitorToken) { visitorToken = crypto.randomUUID(); localStorage.setItem("brid_v", visitorToken); }
@@ -424,7 +425,7 @@ const PublicViewerPage = () => {
 
   // ─── Section tracking via IntersectionObserver ─────────────
   useEffect(() => {
-    if (!authenticated || isPreview || chapters.length === 0) return;
+    if (!FEATURES.readerTracking || !authenticated || isPreview || chapters.length === 0) return;
     const sectionTimers: Record<string, number> = {};
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
