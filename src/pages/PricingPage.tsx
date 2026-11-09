@@ -30,7 +30,7 @@ const PricingPage = () => {
     {
       title: "Licence de publication",
       price: "Par marque",
-      desc: "Annuelle, prix HT en FCFA communiqués au lancement.",
+      desc: "Annuelle, en FCFA, tout compris. Tarifs communiqués au lancement.",
       items: [
         "Brand book publié en un lien",
         "Mot de passe optionnel",

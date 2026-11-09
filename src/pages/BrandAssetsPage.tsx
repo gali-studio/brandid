@@ -16,6 +16,7 @@ import { format } from "date-fns/format";
 import { fr } from "date-fns/locale";
 import RenewalModal from "@/components/dashboard/RenewalModal";
 import VersionSlider from "@/components/viewer/VersionSlider";
+import { FEATURES } from "@/config/features";
 
 interface Asset {
   id: string;
@@ -188,12 +189,16 @@ const BrandAssetsPage = () => {
           <Button variant="ghost" size="sm" onClick={() => toast.info("Export ZIP en cours…")} className="gap-1 text-sm text-[#6B6967]">
             <Download className="h-3.5 w-3.5" /> Export ZIP
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/cdn-links`)} className="gap-1 text-sm text-[#6B6967]">
-            <Link2 className="h-3.5 w-3.5" /> Live Links
-          </Button>
+          {FEATURES.cdnLinks && (
+            <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/cdn-links`)} className="gap-1 text-sm text-[#6B6967]">
+              <Link2 className="h-3.5 w-3.5" /> Live Links
+            </Button>
+          )}
+          {FEATURES.analytics && (
           <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
             <BarChart3 className="h-3.5 w-3.5" /> Analytics
           </Button>
+          )}
         </div>
       </header>
 
@@ -218,9 +223,11 @@ const BrandAssetsPage = () => {
                 <p className="text-2xl font-bold text-[#FF6600]" style={{ letterSpacing: "-0.02em" }}>{bb.score}%</p>
                 <p className="text-xs text-[#9E9A97]">Brand Score</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
-                <TrendingUp className="h-3.5 w-3.5" /> Analytics
-              </Button>
+              {FEATURES.analytics && (
+                <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
+                  <TrendingUp className="h-3.5 w-3.5" /> Analytics
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -324,6 +331,7 @@ const BrandAssetsPage = () => {
                       >
                         <Download className="h-3 w-3" /> Télécharger
                       </button>
+                      {FEATURES.cdnLinks && (
                       <button
                         onClick={() => handleCopy(asset)}
                         className="flex h-8 items-center gap-1 rounded-lg bg-card px-3 text-[11px] font-medium text-foreground hover:bg-card/90 transition-colors"
@@ -331,12 +339,15 @@ const BrandAssetsPage = () => {
                         {copiedId === asset.id ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
                         Copier lien
                       </button>
+                      )}
+                      {FEATURES.assetVersionCompare && (
                       <button
                         onClick={() => setCompareAsset(asset)}
                         className="flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
                       >
                         <GitCompare className="h-3 w-3" /> Comparer
                       </button>
+                      )}
                     </div>
                   </div>
 
@@ -408,7 +419,7 @@ const BrandAssetsPage = () => {
         onUpdated={fetchData}
       />
 
-      {compareAsset && (
+      {FEATURES.assetVersionCompare && compareAsset && (
         <VersionSlider
           assetName={compareAsset.name}
           oldVersion={{

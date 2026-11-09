@@ -3,7 +3,7 @@ title: Décisions du fondateur
 description: Registre des décisions prises et des dix décisions clés attendues de Gauthier pour lancer le MVP.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
-version: 0.2
+version: 0.3
 created: 2026-11-08
 updated: 2026-11-08
 related: [DOCUMENTATION_GOVERNANCE.md, 03-product/mvp-scope.md, 01-strategy/competitive-analysis.md]
@@ -35,6 +35,9 @@ Seul Gauthier valide. Une décision prise ici est reportée dans tous les docume
 | D17 | Gali Studio SARL absorbe la TVA : prix affiché = prix payé, présenté TTC ; la mention « HT » disparaît du site | 8 nov. 2026 |
 | D18 | Mentions légales de BrandId = celles de Gali Studio SARL, siège social de la marque | 8 nov. 2026 |
 | D16 | Fonctionnalités codées hors MVP (CDN Links, analytics, Performance, invitations d'éditeurs) masquées, code et tables conservés | 8 nov. 2026 (décision 5) |
+| D19 | Mode présentation gardé au MVP | 8 nov. 2026 (P1) |
+| D20 | Comparaison de versions d'assets masquée au MVP, code conservé | 8 nov. 2026 (P2) |
+| D21 | Unité de licence : 1 marque = 1 brand book au MVP (vente « par marque », contrôle par brand book) | 8 nov. 2026 (P3) |
 
 ## B. Les dix décisions clés
 
@@ -113,4 +116,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2026-11-08 | Création du registre dans `docs/` | — |
 | 2026-11-08 | Décisions 1 (grille), 2 (Gali Studio SARL), 3 (encaissement), 5 (masquer) | `DECIDED` |
 | 2026-11-08 | TVA absorbée (D17) ; D8 archivée ; mentions légales = Gali Studio SARL (D18) ; pas encore de compte CinetPay professionnel | `DECIDED` |
-| — | Décisions 4, 6, 7, 8, 9, 10 | En attente |
+| 2026-11-08 | P1 (garder la présentation), P2 (masquer la comparaison de versions), P3 (1 marque = 1 brand book) | `DECIDED` |
+| — | Décisions 4, 6, 7, 8, 9, 10 et P4 (étiquettes) | En attente |

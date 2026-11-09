@@ -18,6 +18,7 @@ import {
 } from "@/lib/exportTokens";
 import ThemeToggle from "@/components/viewer/ThemeToggle";
 import type { ViewerTheme } from "@/hooks/useViewerTheme";
+import { FEATURES } from "@/config/features";
 
 interface ViewerTopBarProps {
   slug: string;
@@ -148,9 +149,11 @@ const ViewerTopBar = ({
 
           <div className="mx-1 h-5 w-px bg-black/10" />
 
-          <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
-            <BarChart3 className="h-3.5 w-3.5" /> Analytics
-          </Button>
+          {FEATURES.analytics && (
+            <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
+              <BarChart3 className="h-3.5 w-3.5" /> Analytics
+            </Button>
+          )}
           <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/assets`)} className="gap-1 text-sm text-[#6B6967]">
             <Diamond className="h-3.5 w-3.5" /> Assets
           </Button>

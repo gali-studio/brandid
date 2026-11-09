@@ -3,7 +3,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { FEATURES } from "@/config/features";
 import { TrackingScripts } from "@/components/shared/TrackingScripts";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
@@ -104,13 +105,13 @@ const App = () => (
                 <Route path="/p/:token" element={<PublicViewerPage />} />
                 {/* Protected pages */}
                 <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
-                <Route path="/dashboard/analytics" element={<Protected><WorkspaceAnalyticsPage /></Protected>} />
-                <Route path="/dashboard/performance" element={<Protected><PerformancePage /></Protected>} />
+                <Route path="/dashboard/analytics" element={FEATURES.analytics ? <Protected><WorkspaceAnalyticsPage /></Protected> : <Navigate to="/dashboard" replace />} />
+                <Route path="/dashboard/performance" element={FEATURES.performance ? <Protected><PerformancePage /></Protected> : <Navigate to="/dashboard" replace />} />
                 <Route path="/brand/new" element={<Protected><BrandWizardPage /></Protected>} />
                 <Route path="/brand/:slug" element={<Protected><BrandViewerPage /></Protected>} />
                 <Route path="/brand/:slug/assets" element={<Protected><BrandAssetsPage /></Protected>} />
-                <Route path="/brand/:slug/analytics" element={<Protected><BrandAnalyticsPage /></Protected>} />
-                <Route path="/brand/:slug/cdn-links" element={<Protected><BrandCdnLinksPage /></Protected>} />
+                <Route path="/brand/:slug/analytics" element={FEATURES.analytics ? <Protected><BrandAnalyticsPage /></Protected> : <Navigate to="/dashboard" replace />} />
+                <Route path="/brand/:slug/cdn-links" element={FEATURES.cdnLinks ? <Protected><BrandCdnLinksPage /></Protected> : <Navigate to="/dashboard" replace />} />
                 <Route path="/brand/:slug/settings" element={<Protected><BrandSettingsPage /></Protected>} />
                 <Route path="/notifications" element={<Protected><NotificationsPage /></Protected>} />
                 <Route path="/settings" element={<Protected><SettingsPage /></Protected>} />

@@ -11,7 +11,7 @@ const faqs = [
   { q: "Mon client peut-il modifier ?", a: "Non. Votre client consulte, commente et valide les sections ; seul le créateur modifie le brand book." },
   { q: "Comment fonctionne le Brand Score ?", a: "Le Brand Score (0-100) mesure la complétude : 70% basés sur les statuts de validation, 30% sur le nombre d'assets. Il se recalcule automatiquement." },
   { q: "Je ne reçois pas l'email de confirmation.", a: "Vérifiez votre dossier spam. Si le problème persiste, contactez product@brandid.online avec votre adresse email." },
-  { q: "Combien coûte BrandId ?", a: "La création est gratuite. Une licence annuelle par marque est demandée au moment de la publication ; les tarifs HT en FCFA seront communiqués au lancement. Pendant la bêta privée, l'accès se fait sur invitation : écrivez à contact@brandid.online." },
+  { q: "Combien coûte BrandId ?", a: "La création est gratuite. Une licence annuelle par marque est demandée au moment de la publication ; les tarifs en FCFA, tout compris, seront communiqués au lancement. Pendant la bêta privée, l'accès se fait sur invitation : écrivez à contact@brandid.online." },
   { q: "Puis-je utiliser pour plusieurs clients ?", a: "Oui. Chaque brand book est indépendant ; la licence s'applique par marque publiée." },
   { q: "Quels moyens de paiement ?", a: "Le paiement des licences ouvrira au lancement, en FCFA, par mobile money et carte bancaire." },
 ];
