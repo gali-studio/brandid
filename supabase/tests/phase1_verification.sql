@@ -25,3 +25,21 @@ select bb.id,
                          where pc.brand_book_id = bb.id order by pc.created_at desc limit 1) as matches
 from public.brand_books bb
 where bb.share_token is not null;
+
+-- ─── Lot 1.2 (après application de 20261109010000_lot_1_2_contenu_public.sql) ───
+
+-- F. Tables de déverrouillage protégées (RLS actif, aucune politique) : rowsecurity = true, 0 politique.
+select c.relname, c.relrowsecurity,
+       (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname) as policies
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relname in ('publication_unlocks', 'publication_unlock_attempts');
+
+-- G. Jeton inconnu : {"error": "not_found"}.
+select public.get_public_content('jeton-inexistant');
+
+-- H. Lien publié non protégé : clés brand_book, config, chapters (remplacer <TOKEN>).
+-- select jsonb_object_keys(public.get_public_content('<TOKEN>'));
+
+-- I. Anciennes fonctions retirées aux rôles client : false, false.
+select has_function_privilege('anon', 'public.get_brand_book_by_publication_token(text)', 'execute'),
+       has_function_privilege('anon', 'public.get_public_brand_book(text)', 'execute');

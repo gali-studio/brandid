@@ -285,119 +285,63 @@ const PublicViewerPage = () => {
   const isPreview = new URLSearchParams(window.location.search).get("preview") === "true";
   const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("dark");
 
-  // ─── Fetch publication config ────────────────────────────────
-  useEffect(() => {
-    const load = async () => {
-      // Do NOT select password_hash — fetch only non-sensitive fields
-      const { data } = await supabase
-        .from("publication_configs")
-        .select("id, brand_book_id, scope, selected_ids, link_name, expires_at, token, created_at, updated_at")
-        .eq("token", token!)
-        .maybeSingle();
+  // ─── Load published content (verified server-side) ─────────
+  // Une seule fonction serveur : get_public_content vérifie le jeton, la révocation,
+  // l'expiration, le statut publié et le déverrouillage. Aucune table lue en direct.
+  const unlockKey = `brid_unlock_${token}`;
 
-      if (!data) { setErrorState("not_found"); setLoading(false); return; }
+  const loadPublic = useCallback(async (unlock: string | null) => {
+    const { data, error } = await (supabase as any).rpc("get_public_content", {
+      p_token: token!,
+      p_unlock: unlock,
+    });
+    const res = (data ?? null) as any;
 
-      // Probe password protection WITHOUT exposing the hash:
-      // count rows matching this token AND password_hash IS NOT NULL.
-      const { count: protectedCount } = await supabase
-        .from("publication_configs")
-        .select("id", { count: "exact", head: true })
-        .eq("token", token!)
-        .not("password_hash", "is", null);
-      const hasPassword = (protectedCount ?? 0) > 0;
-
-      const cfg = { ...(data as any), password_hash: hasPassword ? "__protected__" : null } as PublicationConfig;
-      setConfig(cfg);
-
-      if (cfg.expires_at && new Date(cfg.expires_at) < new Date()) {
-        setErrorState("expired"); setLoading(false); return;
-      }
-
-      // Check password
-      if (hasPassword) {
-        const unlocked = sessionStorage.getItem(`brid_unlocked_${token}`);
-        if (unlocked === "1") {
-          setAuthenticated(true);
-        } else {
-          setNeedsPassword(true);
-          setLoading(false);
-          return;
-        }
-      } else {
-        setAuthenticated(true);
-      }
-    };
-    load();
-  }, [token]);
-
-  // ─── Load content ───────────────────────────────────────────
-  useEffect(() => {
-    if (!authenticated || !config) return;
-
-    const loadContent = async () => {
-      const { data: bbRows } = await supabase
-        .rpc("get_brand_book_by_publication_token", { p_token: token! });
-      const bb = Array.isArray(bbRows) ? bbRows[0] : null;
-
-      if (bb) setBrandBook(bb as any);
-
-      const { data: chaps } = await supabase
-        .from("chapters")
-        .select("*")
-        .eq("brand_book_id", config.brand_book_id)
-        .order("sort_order");
-
-      if (chaps && chaps.length > 0) {
-        // Filter by selected_ids if scope is not 'full'
-        const filteredChaps = config.scope !== "full" && config.selected_ids.length > 0
-          ? (chaps as any[]).filter(ch => config.selected_ids.includes(ch.id))
-          : (chaps as any[]);
-
-        const chapterIds = filteredChaps.map((c: any) => c.id);
-
-        const { data: secs } = await supabase
-          .from("sections")
-          .select("*")
-          .in("chapter_id", chapterIds)
-          .order("sort_order");
-
-        // Fetch all blocks for all sections
-        const sectionIds = (secs || []).map((s: any) => s.id);
-        let allBlocks: Block[] = [];
-        if (sectionIds.length > 0) {
-          const { data: blocks } = await (supabase as any)
-            .from("section_blocks")
-            .select("*")
-            .in("section_id", sectionIds)
-            .order("position");
-          allBlocks = (blocks || []) as Block[];
-        }
-
-        const blocksBySectionId: Record<string, Block[]> = {};
-        allBlocks.forEach(b => {
-          if (!blocksBySectionId[b.section_id]) blocksBySectionId[b.section_id] = [];
-          blocksBySectionId[b.section_id].push(b);
-        });
-
-        const sectionsMap: Record<string, Section[]> = {};
-        (secs || []).forEach((s: any) => {
-          if (!sectionsMap[s.chapter_id]) sectionsMap[s.chapter_id] = [];
-          sectionsMap[s.chapter_id].push({ ...s, blocks: blocksBySectionId[s.id] || [] });
-        });
-
-        const result: Chapter[] = filteredChaps.map((ch: any) => ({
-          ...ch,
-          sections: sectionsMap[ch.id] || [],
-        }));
-
-        setChapters(result);
-        setExpanded(Object.fromEntries(result.map(c => [c.id, true])));
-        if (result[0]?.sections[0]) setActiveSection(result[0].sections[0].id);
-      }
+    if (error || !res || res.error === "not_found") {
+      setErrorState("not_found");
       setLoading(false);
-    };
-    loadContent();
-  }, [authenticated, config]);
+      return;
+    }
+    if (res.error === "expired") {
+      setConfig({ expires_at: res.expires_at } as PublicationConfig);
+      setErrorState("expired");
+      setLoading(false);
+      return;
+    }
+    if (res.locked) {
+      if (unlock) sessionStorage.removeItem(unlockKey);
+      setBrandBook(res.brand);
+      setNeedsPassword(true);
+      setLoading(false);
+      return;
+    }
+
+    const cfg = res.config;
+    setConfig({
+      id: cfg.id,
+      brand_book_id: res.brand_book.id,
+      token: token!,
+      scope: cfg.scope,
+      selected_ids: cfg.selected_ids ?? [],
+      password_hash: cfg.protected ? "__protected__" : null,
+      expires_at: cfg.expires_at,
+      link_name: cfg.link_name,
+    });
+    setBrandBook(res.brand_book);
+
+    const result = (res.chapters ?? []) as Chapter[];
+    setChapters(result);
+    setExpanded(Object.fromEntries(result.map((c) => [c.id, true])));
+    if (result[0]?.sections[0]) setActiveSection(result[0].sections[0].id);
+
+    setNeedsPassword(false);
+    setAuthenticated(true);
+    setLoading(false);
+  }, [token, unlockKey]);
+
+  useEffect(() => {
+    loadPublic(sessionStorage.getItem(unlockKey));
+  }, [loadPublic, unlockKey]);
 
   // ─── Tracking ───────────────────────────────────────────────
   useEffect(() => {
@@ -478,14 +422,17 @@ const PublicViewerPage = () => {
       const { data, error } = await supabase.functions.invoke("verify-publication-password", {
         body: { token, password: passwordInput },
       });
-      if (error || !data?.ok) {
+      if (data?.error === "too_many_attempts") {
+        toast.error("Trop de tentatives. Réessayez dans 15 minutes.");
+        return;
+      }
+      if (error || !data?.ok || !data?.unlock_token) {
         toast.error("Mot de passe incorrect");
         return;
       }
-      sessionStorage.setItem(`brid_unlocked_${token}`, "1");
-      setAuthenticated(true);
-      setNeedsPassword(false);
+      sessionStorage.setItem(unlockKey, data.unlock_token);
       setLoading(true);
+      await loadPublic(data.unlock_token);
     } catch {
       toast.error("Erreur de vérification");
     }
