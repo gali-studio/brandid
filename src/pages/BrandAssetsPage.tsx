@@ -18,6 +18,7 @@ import { fr } from "date-fns/locale";
 import RenewalModal from "@/components/dashboard/RenewalModal";
 import VersionSlider from "@/components/viewer/VersionSlider";
 import { FEATURES } from "@/config/features";
+import { downloadBrandPack } from "@/lib/brandPack";
 
 interface Asset {
   id: string;
@@ -59,6 +60,7 @@ const BrandAssetsPage = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [renewAsset, setRenewAsset] = useState<Asset | null>(null);
   const [compareAsset, setCompareAsset] = useState<Asset | null>(null);
+  const [packLoading, setPackLoading] = useState(false);
 
   const fetchData = useCallback(async () => {
     if (!workspace) return;
@@ -187,8 +189,26 @@ const BrandAssetsPage = () => {
           <span className="text-sm text-[#9E9A97]">· Assets</span>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => toast.info("Export ZIP en cours…")} className="gap-1 text-sm text-[#6B6967]">
-            <Download className="h-3.5 w-3.5" /> Export ZIP
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={packLoading || !brandBook}
+            onClick={async () => {
+              if (!brandBook) return;
+              setPackLoading(true);
+              try {
+                const { added, failed } = await downloadBrandPack(brandBook.id, brandBook.name);
+                if (added === 0) toast.info("Aucun asset à exporter");
+                else if (failed > 0) toast.warning(`${added} fichier(s) exporté(s), ${failed} en échec`);
+              } catch {
+                toast.error("Export impossible");
+              } finally {
+                setPackLoading(false);
+              }
+            }}
+            className="gap-1 text-sm text-[#6B6967]"
+          >
+            <Download className="h-3.5 w-3.5" /> {packLoading ? "Préparation…" : "Export ZIP"}
           </Button>
           {FEATURES.cdnLinks && (
             <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/cdn-links`)} className="gap-1 text-sm text-[#6B6967]">

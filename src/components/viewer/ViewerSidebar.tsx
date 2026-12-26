@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, Diamond, Download, Pencil } from "lucide-rea
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { downloadBrandPack } from "@/lib/brandPack";
 
 interface Section {
   id: string;
@@ -40,6 +41,7 @@ const ViewerSidebar = ({
   canEdit = false, onProjectUpdate,
 }: ViewerSidebarProps) => {
   const navigate = useNavigate();
+  const [packLoading, setPackLoading] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>(
     () => Object.fromEntries(chapters.map((c) => [c.id, true]))
   );
@@ -230,12 +232,26 @@ const ViewerSidebar = ({
         >
           <Diamond className="h-3.5 w-3.5" /> Voir les assets
         </button>
-        <button
-          onClick={() => toast.info("Téléchargement en cours…")}
-          className="flex w-full items-center gap-2 px-3 py-2 text-xs text-[#9E9A97] hover:text-[#1A1A18] transition-colors"
-        >
-          <Download className="h-3.5 w-3.5" /> Télécharger le pack
-        </button>
+        {brandBookId && (
+          <button
+            onClick={async () => {
+              setPackLoading(true);
+              try {
+                const { added, failed } = await downloadBrandPack(brandBookId, projectName);
+                if (added === 0) toast.info("Aucun asset à télécharger");
+                else if (failed > 0) toast.warning(`${added} fichier(s) téléchargé(s), ${failed} en échec`);
+              } catch {
+                toast.error("Téléchargement impossible");
+              } finally {
+                setPackLoading(false);
+              }
+            }}
+            disabled={packLoading}
+            className="flex w-full items-center gap-2 px-3 py-2 text-xs text-[#9E9A97] hover:text-[#1A1A18] transition-colors disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" /> {packLoading ? "Préparation…" : "Télécharger le pack"}
+          </button>
+        )}
       </div>
     </aside>
   );

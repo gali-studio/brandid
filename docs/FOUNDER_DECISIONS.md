@@ -3,9 +3,9 @@ title: Décisions du fondateur
 description: Registre des décisions prises et des dix décisions clés attendues de Gauthier pour lancer le MVP.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
-version: 0.3
+version: 0.4
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-12-26
 related: [DOCUMENTATION_GOVERNANCE.md, 03-product/mvp-scope.md, 01-strategy/competitive-analysis.md]
 ---
 
@@ -39,6 +39,13 @@ Seul Gauthier valide. Une décision prise ici est reportée dans tous les docume
 | D20 | Comparaison de versions d'assets masquée au MVP, code conservé | 8 nov. 2026 (P2) |
 | D22 | Suivi des visites des lecteurs coupé au MVP (drapeau `readerTracking`) ; données existantes conservées | 9 nov. 2026 (décision 9) |
 | D21 | Unité de licence : 1 marque = 1 brand book au MVP (vente « par marque », contrôle par brand book) | 8 nov. 2026 (P3) |
+| D23 | Bêta fermée du 26 janv. au 6 févr. 2027 ; lancement payant le 2 mars 2027 si les deux gates sont passés et le compte CinetPay ouvert, sinon le 16 mars | 26 déc. 2026 |
+| D24 | Pas d'environnement de staging séparé avant le premier client payant ou 10 agences actives | 26 déc. 2026 |
+| D25 | Mesure : PostHog seul (événements produit et erreurs) + Search Console ; GA4, GTM et Meta Pixel inactifs ; lecteurs non suivis (D22) | 26 déc. 2026 |
+| D26 | Packs Studio et Agence = licences à attribuer dans l'année | 26 déc. 2026 |
+| D27 | Les décisions du fondateur priment sur le programme de structuration | 26 déc. 2026 |
+
+**Fiscalité (T16, `TO_VALIDATE`)** : Gali Studio SARL est inscrite au régime TEE (fiche Zoho Books, 26 déc. 2026) et ne facture donc pas la TVA ; prix affiché = prix payé, sans TVA. Confirmation du comptable attendue. La mention « TTC » de D3 et D17 se lit « tout compris ».
 
 ## B. Les dix décisions clés
 

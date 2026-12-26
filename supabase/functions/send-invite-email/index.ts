@@ -109,7 +109,8 @@ serve(async (req) => {
       });
     }
 
-    const appUrl = req.headers.get("origin") || "https://brandid.lovable.app";
+    // URL fixe : ne jamais construire le lien d'invitation à partir d'un en-tête de la requête.
+    const appUrl = (Deno.env.get("APP_URL") || "https://brandid.online").replace(/\/+$/, "");
     const inviteLink = `${appUrl}/accept-invite/${invitation_token}`;
 
     const contextLabel =
