@@ -5,7 +5,7 @@
  * Lancement : bun run test:security (SECURITY_TESTS=1).
  * Optionnel : BRANDID_TEST_TOKEN = jeton d'un lien publié non protégé.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 
 const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -62,6 +62,35 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
       expect([401, 403]).toContain(status);
     },
   );
+
+  // PR-02 : anon n'a plus aucun droit direct sur ces tables (401, pas seulement 0 ligne).
+  // Tant que la migration n'est pas appliquée en production, toutes répondent 200 et les
+  // tests sont ignorés. Dès qu'une seule refuse, toutes doivent refuser.
+  // À faire après application : retirer cette tolérance.
+  describe("droits retirés à anon (PR-02)", () => {
+    const REVOKED_TABLES = [
+      "brand_books",
+      "chapters",
+      "sections",
+      "section_blocks",
+      "assets",
+      "publication_configs",
+      "subscriptions",
+    ];
+    let results: Record<string, Awaited<ReturnType<typeof selectAnon>>> = {};
+
+    beforeAll(async () => {
+      results = Object.fromEntries(
+        await Promise.all(REVOKED_TABLES.map(async (t) => [t, await selectAnon(t)] as const)),
+      );
+    });
+
+    it.for(REVOKED_TABLES)("refuse la lecture de %s", (table, ctx) => {
+      if (Object.values(results).every((r) => r.status === 200)) return ctx.skip();
+      expect(results[table].status).toBe(401);
+      expect(results[table].body?.code).toBe("42501");
+    });
+  });
 
   it.each([
     ["enqueue_email", { queue_name: "security_test", payload: {} }],
