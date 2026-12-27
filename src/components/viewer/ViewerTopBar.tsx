@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink,
-  Settings, Search, Download, FileCode, FileJson, Printer,
+  Settings, Search, Download, FileCode, FileJson, Printer, Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +33,7 @@ interface ViewerTopBarProps {
   showPublish: boolean;
   onTogglePublish: () => void;
   onPresent: () => void;
+  onSendReview?: () => void;
   viewerTheme?: ViewerTheme;
   onViewerThemeChange?: (theme: ViewerTheme) => void;
 }
@@ -42,7 +43,7 @@ const safeName = (n: string) =>
 
 const ViewerTopBar = ({
   slug, brandBookId, projectName, primaryColor, approvedCount, totalSections,
-  commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent,
+  commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent, onSendReview,
   viewerTheme, onViewerThemeChange,
 }: ViewerTopBarProps) => {
   const navigate = useNavigate();
@@ -229,6 +230,11 @@ const ViewerTopBar = ({
           <Button variant="ghost" size="icon" onClick={onTogglePublish} className="h-9 w-9 text-[#6B6967]" title="Paramètres du projet">
             <Settings className="h-4 w-4" />
           </Button>
+          {onSendReview && (
+            <Button variant="ghost" size="sm" onClick={onSendReview} className="gap-1 text-sm text-[#6B6967]">
+              <Send className="h-3.5 w-3.5" /> Envoyer en revue
+            </Button>
+          )}
           <Button
             variant={showPublish ? "black" : "default"}
             size="sm"

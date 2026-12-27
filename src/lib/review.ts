@@ -94,3 +94,72 @@ export function reviewProgress(chapters: Chapter[]) {
     changes: sections.filter((s) => s.validation_status === "rejected").length,
   };
 }
+
+// ─── Côté créateur ───────────────────────────────────────────
+
+export interface ReviewLink {
+  id: string;
+  reviewer_name: string;
+  reviewer_email: string;
+  expires_at: string;
+  revoked_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+}
+
+export type ReviewLinkState = "active" | "completed" | "expired" | "revoked";
+
+export function reviewLinkState(link: ReviewLink, now: Date = new Date()): ReviewLinkState {
+  if (link.revoked_at) return "revoked";
+  if (new Date(link.expires_at) <= now) return "expired";
+  if (link.completed_at) return "completed";
+  return "active";
+}
+
+export const CREATE_ERROR_MESSAGES: Record<string, string> = {
+  unauthenticated: "Reconnectez-vous pour envoyer ce brand book en revue.",
+  forbidden: "Vous ne pouvez pas envoyer ce brand book en revue.",
+  invalid_name: "Indiquez le nom du client (80 caractères au plus).",
+  invalid_email: "Indiquez une adresse email valide.",
+  network: "Connexion impossible. Réessayez.",
+};
+
+export async function createReviewLink(brandBookId: string, name: string, email: string) {
+  const data = await rpc("create_review_link", {
+    p_brand_book_id: brandBookId,
+    p_reviewer_name: name,
+    p_reviewer_email: email,
+  });
+  if (data.error) return { error: String(data.error) };
+  return { id: data.id as string, token: data.token as string, expiresAt: data.expires_at as string };
+}
+
+export async function revokeReviewLink(id: string) {
+  const data = await rpc("revoke_review_link", { p_id: id });
+  return { error: data.error ? String(data.error) : undefined };
+}
+
+export async function listReviewLinks(brandBookId: string): Promise<ReviewLink[]> {
+  // Table absente des types générés tant que Lovable ne les a pas régénérés.
+  const from = supabase.from as unknown as (t: string) => {
+    select: (c: string) => {
+      eq: (k: string, v: string) => {
+        order: (k: string, o: { ascending: boolean }) => Promise<{ data: ReviewLink[] | null; error: unknown }>;
+      };
+    };
+  };
+  const { data, error } = await from("review_links")
+    .select("id, reviewer_name, reviewer_email, expires_at, revoked_at, completed_at, created_at")
+    .eq("brand_book_id", brandBookId)
+    .order("created_at", { ascending: false });
+  if (error || !data) return [];
+  return data;
+}
+
+export const reviewUrl = (token: string, origin: string = window.location.origin) =>
+  `${origin.replace(/\/+$/, "")}/r/${token}`;
+
+export const whatsappShareUrl = (reviewerName: string, brandName: string, url: string) =>
+  `https://wa.me/?text=${encodeURIComponent(
+    `Bonjour ${reviewerName}, voici le brand book « ${brandName} » à relire et valider : ${url}`,
+  )}`;

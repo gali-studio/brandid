@@ -9,7 +9,9 @@ interface Comment {
   id: string;
   section_id: string;
   brand_book_id: string;
-  user_id: string;
+  user_id: string | null;
+  review_link_id?: string | null;
+  author_name?: string | null;
   parent_id: string | null;
   body: string;
   resolved_at: string | null;
@@ -113,7 +115,10 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
   const topLevel = comments.filter((c) => !c.parent_id);
   const repliesOf = (parentId: string) => comments.filter((c) => c.parent_id === parentId);
 
-  const initials = (uid: string) => uid.substring(0, 2).toUpperCase();
+  const isClient = (c: Comment) => !!c.review_link_id;
+  const initials = (c: Comment) =>
+    (isClient(c) ? (c.author_name || "Client") : (c.user_id ?? "")).substring(0, 2).toUpperCase();
+  const displayName = (c: Comment) => (isClient(c) ? c.author_name || "Client" : c.user_name || initials(c));
   const timeAgo = (d: string) => {
     try { return formatDistanceToNow(new Date(d), { addSuffix: true, locale: fr }); }
     catch { return d; }
@@ -143,9 +148,12 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <div className="h-[26px] w-[26px] rounded-full bg-primary/15 flex items-center justify-center text-[10px] font-bold text-primary">
-                    {initials(c.user_id)}
+                    {initials(c)}
                   </div>
-                  <span className="text-[11px] font-semibold text-foreground">{c.user_name || initials(c.user_id)}</span>
+                  <span className="text-[11px] font-semibold text-foreground">{displayName(c)}</span>
+                  {isClient(c) && (
+                    <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[9px] font-semibold text-primary">Client</span>
+                  )}
                   <span className="text-[10px] text-muted-foreground ml-auto">{timeAgo(c.created_at)}</span>
                 </div>
                 <div className="bg-surface-container-lowest rounded-[14px] px-3 py-2 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
@@ -159,12 +167,15 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
                     >
                       <Reply className="h-3 w-3" /> Répondre
                     </button>
-                    <button
-                      onClick={() => handleResolve(c.id)}
-                      className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-success transition-colors"
-                    >
-                      <CheckCircle className="h-3 w-3" /> Résoudre
-                    </button>
+                    {/* Un commentaire du client ne peut pas être résolu par le créateur (RLS : propres commentaires seulement). */}
+                    {!isClient(c) && (
+                      <button
+                        onClick={() => handleResolve(c.id)}
+                        className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-success transition-colors"
+                      >
+                        <CheckCircle className="h-3 w-3" /> Résoudre
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -173,9 +184,9 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
                 <div key={r.id} className={`ml-4 space-y-1.5 ${r.resolved_at ? "opacity-[0.45]" : ""}`}>
                   <div className="flex items-center gap-2">
                     <div className="h-[22px] w-[22px] rounded-full bg-surface-container-high flex items-center justify-center text-[9px] font-bold text-muted-foreground">
-                      {initials(r.user_id)}
+                      {initials(r)}
                     </div>
-                    <span className="text-[10px] font-semibold text-foreground">{initials(r.user_id)}</span>
+                    <span className="text-[10px] font-semibold text-foreground">{displayName(r)}</span>
                     <span className="text-[9px] text-muted-foreground ml-auto">{timeAgo(r.created_at)}</span>
                   </div>
                   <div className="bg-surface-container-lowest rounded-[14px] px-3 py-2">
