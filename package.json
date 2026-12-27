@@ -12,7 +12,8 @@
     "test": "vitest run --exclude 'src/test/security*.test.ts'",
     "test:watch": "vitest",
     "test:security": "NODE_USE_ENV_PROXY=1 SECURITY_TESTS=1 vitest run src/test/security.test.ts src/test/security-accounts.test.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "audit:anon": "bun run scripts/audit-anon-access.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
