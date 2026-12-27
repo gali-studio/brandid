@@ -105,6 +105,37 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
     expect(body?.unlock_token).toBeUndefined();
   });
 
+  // Lot 4.3a (revue client). Ces tests attendent que la migration soit appliquée en
+  // production : tant que la fonction n'existe pas (PGRST202), ils sont ignorés.
+  const notDeployed = (body: unknown) => (body as { code?: string } | null)?.code === "PGRST202";
+
+  it.for(["review_links", "review_actions"])("n'a aucun droit sur %s", async (table, ctx) => {
+    const { status, body } = await selectAnon(table);
+    if (status === 404) return ctx.skip();
+    if (status === 200) expect(body).toEqual([]);
+    else expect([401, 403]).toContain(status);
+  });
+
+  it.for([
+    ["get_review_content", { p_token: "0".repeat(48) }],
+    ["add_review_comment", { p_token: "0".repeat(48), p_section_id: "00000000-0000-0000-0000-000000000000", p_body: "test" }],
+    ["set_review_decision", { p_token: "0".repeat(48), p_section_id: "00000000-0000-0000-0000-000000000000", p_decision: "approved" }],
+  ] as const)("%s refuse un jeton de revue inconnu", async ([fn, args], ctx) => {
+    const { status, body } = await rpcAnon(fn, args);
+    if (notDeployed(body)) return ctx.skip();
+    expect(status).toBe(200);
+    expect(body).toEqual({ error: "not_found" });
+  });
+
+  it.for([
+    ["create_review_link", { p_brand_book_id: "00000000-0000-0000-0000-000000000000", p_reviewer_name: "x", p_reviewer_email: "x@x.co" }],
+    ["revoke_review_link", { p_id: "00000000-0000-0000-0000-000000000000" }],
+  ] as const)("ne peut pas exécuter %s", async ([fn, args], ctx) => {
+    const { status, body } = await rpcAnon(fn, args);
+    if (notDeployed(body)) return ctx.skip();
+    expect([401, 403, 404]).toContain(status);
+  });
+
   it.skipIf(!TEST_TOKEN)("un lien publié renvoie le contenu sans aucun hachage", async () => {
     const { status, body } = await rpcAnon("get_public_content", { p_token: TEST_TOKEN });
     expect(status).toBe(200);
