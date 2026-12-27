@@ -78,21 +78,21 @@ const ActivityChart = ({ workspaceId }: Props) => {
   }, [rows, period]);
 
   return (
-    <div className="bg-white rounded-[20px] p-6">
+    <div className="bg-white rounded-xl p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h3 className="text-sm font-semibold text-[#1A1A18]">Activité</h3>
-          <p className="text-xs text-[#9E9A97]">Contenus ajoutés et sections validées</p>
+          <h3 className="text-sm font-semibold text-ink">Activité</h3>
+          <p className="text-xs text-ink-faint">Contenus ajoutés et sections validées</p>
         </div>
-        <div className="flex bg-[#F5F4F2] rounded-full p-1 gap-0.5">
+        <div className="flex bg-inset rounded-full p-1 gap-0.5">
           {PERIODS.map((p) => (
             <button
               key={p.value}
               onClick={() => setPeriod(p.value)}
               className={`text-xs px-3 py-1 rounded-full transition-all ${
                 period === p.value
-                  ? "bg-white text-[#1A1A18] font-medium"
-                  : "text-[#6B6967] hover:text-[#1A1A18]"
+                  ? "bg-white text-ink font-medium"
+                  : "text-ink-soft hover:text-ink"
               }`}
             >
               {p.label}
@@ -114,8 +114,8 @@ const ActivityChart = ({ workspaceId }: Props) => {
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-            <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#9E9A97" }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: "#9E9A97" }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#6B6967" }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 12, fill: "#6B6967" }} axisLine={false} tickLine={false} />
             <Tooltip
               contentStyle={{
                 background: "white",

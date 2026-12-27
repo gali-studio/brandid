@@ -1,3 +1,4 @@
+import Logo from "@/components/brand/Logo";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -99,8 +100,8 @@ const AppSidebar = () => {
     const active = !item.external && isActive(item.to);
     const className = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm cursor-pointer transition-all ${
       active
-        ? "bg-[rgba(255,102,0,0.08)] text-[#FF6600] font-medium"
-        : "text-[#6B6967] hover:bg-[rgba(0,0,0,0.04)] hover:text-[#1A1A18]"
+        ? "bg-brand-soft text-brand-ink font-medium"
+        : "text-ink-soft hover:bg-line-soft hover:text-ink"
     }`;
     return (
       <Link
@@ -112,19 +113,19 @@ const AppSidebar = () => {
       >
         <Icon size={16} />
         <span className="truncate">{item.label}</span>
-        {item.external && <ExternalLink size={12} className="ml-auto text-[#9E9A97]" aria-label="Nouvel onglet" />}
+        {item.external && <ExternalLink size={12} className="ml-auto text-ink-faint" aria-label="Nouvel onglet" />}
       </Link>
     );
   };
 
-  const groupLabel = "text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9E9A97] px-3 mt-5 mb-1.5";
+  const groupLabel = "text-label font-semibold uppercase tracking-[0.1em] text-ink-faint px-3 mt-5 mb-1.5";
 
   return (
-    <aside className="w-60 flex-shrink-0 h-full sticky top-0 bg-white border-r border-[rgba(0,0,0,0.06)] flex flex-col">
+    <aside className="w-60 flex-shrink-0 h-full sticky top-0 bg-white border-r border-line flex flex-col">
       {/* Header */}
       <div className="px-5 pt-5 pb-4">
-        <div className="text-base font-bold text-[#1A1A18] tracking-tight">BrandId</div>
-        <div className="text-xs text-[#9E9A97] truncate mt-0.5">{workspace?.name ?? "Workspace"}</div>
+        <Logo to="/dashboard" />
+        <div className="text-xs text-ink-faint truncate mt-0.5">{workspace?.name ?? "Workspace"}</div>
       </div>
 
       {/* Nav */}
@@ -143,9 +144,9 @@ const AppSidebar = () => {
               <Link
                 key={b.slug}
                 to={`/brand/${b.slug}`}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-[#6B6967] hover:bg-[rgba(0,0,0,0.04)] hover:text-[#1A1A18] transition-all"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-ink-soft hover:bg-line-soft hover:text-ink transition-all"
               >
-                <span className="h-4 w-4 rounded-[5px] flex-shrink-0" style={{ background: b.primary_color }} aria-hidden />
+                <span className="h-4 w-4 rounded-sm flex-shrink-0" style={{ background: b.primary_color }} aria-hidden />
                 <span className="truncate">{b.name}</span>
               </Link>
             ))}
@@ -161,26 +162,26 @@ const AppSidebar = () => {
       {/* Footer */}
       <div className="mt-auto px-4 pb-4">
         {FEATURES.legacyBilling && (
-        <div className="bg-[#F5F4F2] rounded-2xl p-3 mb-4">
+        <div className="bg-inset rounded-2xl p-3 mb-4">
           <div className="flex justify-between items-start">
             <div>
-              <div className="text-[10px] uppercase tracking-wide text-[#9E9A97]">Plan</div>
-              <div className="text-sm font-semibold text-[#1A1A18]">{planLabel}</div>
+              <div className="text-label uppercase tracking-wide text-ink-faint">Plan</div>
+              <div className="text-sm font-semibold text-ink">{planLabel}</div>
             </div>
-            <span className="text-[10px] text-[#6B6967]">
+            <span className="text-xs text-ink-soft">
               {brandBooksCount}/{limit}
             </span>
           </div>
-          <div className="h-1.5 bg-[rgba(0,0,0,0.06)] rounded-full mt-2 overflow-hidden">
+          <div className="h-1.5 bg-line rounded-full mt-2 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#FF6600] to-[#FF8C00] rounded-full transition-all"
+              className="h-full bg-brand rounded-full transition-all"
               style={{ width: `${fillPct}%` }}
             />
           </div>
           {isFree && (
             <button
               onClick={() => navigate("/pricing")}
-              className="text-[10px] text-[#FF6600] font-medium mt-2 cursor-pointer hover:underline"
+              className="text-xs text-brand-ink font-medium mt-2 cursor-pointer hover:underline"
             >
               Passer au Pro →
             </button>
@@ -189,16 +190,16 @@ const AppSidebar = () => {
         )}
 
         <div className="flex items-center gap-3 pt-3">
-          <div className="w-8 h-8 rounded-full bg-[#FF6600] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-full bg-brand text-on-brand text-xs font-bold flex items-center justify-center flex-shrink-0">
             {initial}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium text-[#1A1A18] truncate">{fullName}</div>
-            <div className="text-xs text-[#9E9A97] truncate max-w-[120px]">{user?.email}</div>
+            <div className="text-sm font-medium text-ink truncate">{fullName}</div>
+            <div className="text-xs text-ink-faint truncate max-w-[120px]">{user?.email}</div>
           </div>
           <button
             onClick={handleLogout}
-            className="text-[#9E9A97] hover:text-[#1A1A18] cursor-pointer ml-auto"
+            className="text-ink-faint hover:text-ink cursor-pointer ml-auto"
             aria-label="Se déconnecter"
           >
             <LogOut size={15} />

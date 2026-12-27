@@ -1,3 +1,4 @@
+import { readableOn } from "@/lib/color-utils";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
@@ -22,9 +23,9 @@ interface Props {
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
-  published: { label: "Publié", className: "bg-[rgba(22,163,74,0.1)] text-[#15803d]" },
-  archived: { label: "Archivé", className: "bg-[rgba(0,0,0,0.06)] text-[#6B6967]" },
-  draft: { label: "Brouillon", className: "bg-[rgba(0,0,0,0.06)] text-[#6B6967]" },
+  published: { label: "Publié", className: "bg-success-soft text-[#15803d]" },
+  archived: { label: "Archivé", className: "bg-line text-ink-soft" },
+  draft: { label: "Brouillon", className: "bg-line text-ink-soft" },
 };
 
 const relTime = (iso: string) => {
@@ -49,20 +50,20 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
   const items = showArchived ? archived : projects.filter((p) => p.status !== "archived");
 
   if (loading) {
-    return <div className="h-40 animate-pulse rounded-[20px] bg-white" aria-label="Chargement des marques" />;
+    return <div className="h-40 animate-pulse rounded-xl bg-white" aria-label="Chargement des marques" />;
   }
 
   if (projects.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-[20px] bg-white px-6 py-14 text-center">
-        <BookOpen className="mb-4 h-8 w-8 text-[#FF6600]" strokeWidth={1.5} aria-hidden />
-        <h2 className="text-lg font-bold text-[#1A1A18]">Créez votre première marque</h2>
-        <p className="mb-6 mt-1 max-w-sm text-sm text-[#6B6967]">
+      <div className="flex flex-col items-center rounded-xl bg-white px-6 py-14 text-center">
+        <BookOpen className="mb-4 h-8 w-8 text-brand-ink" strokeWidth={1.5} aria-hidden />
+        <h2 className="text-lg font-bold text-ink">Créez votre première marque</h2>
+        <p className="mb-6 mt-1 max-w-sm text-sm text-ink-soft">
           Un nom et un modèle suffisent pour commencer. Vous la ferez valider par votre client avant de la publier.
         </p>
         <button
           onClick={() => navigate("/brand/new")}
-          className="rounded-full bg-[#FF6600] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E55A00]"
+          className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-[#E55A00]"
         >
           Nouvelle marque
         </button>
@@ -71,19 +72,19 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
   }
 
   return (
-    <div className="rounded-[20px] bg-white p-6">
+    <div className="rounded-xl bg-white p-6">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-[#1A1A18]">
+        <h2 className="text-sm font-semibold text-ink">
           {showArchived ? "Archives" : "Toutes les marques"} ({items.length})
         </h2>
         {(archived.length > 0 || showArchived) && (
-          <button onClick={() => setShowArchived((v) => !v)} className="text-xs font-medium text-[#FF6600] hover:underline">
+          <button onClick={() => setShowArchived((v) => !v)} className="text-xs font-medium text-brand-ink hover:underline">
             {showArchived ? "Revenir aux marques" : `Voir les archives (${archived.length})`}
           </button>
         )}
       </div>
 
-      <div className={`${COLS} px-2 pb-2 text-[11px] font-medium text-[#6B6967]`}>
+      <div className={`${COLS} px-2 pb-2 text-xs font-medium text-ink-soft`}>
         <div>Marque</div>
         <div className="hidden sm:block">Sections validées</div>
         <div className="hidden sm:block">Statut</div>
@@ -92,7 +93,7 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
       </div>
 
       {items.length === 0 && (
-        <p className="py-8 text-center text-sm text-[#6B6967]">
+        <p className="py-8 text-center text-sm text-ink-soft">
           {showArchived ? "Aucune marque archivée." : "Toutes vos marques sont archivées."}
         </p>
       )}
@@ -105,31 +106,31 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
           <Link
             key={p.id}
             to={`/brand/${p.slug}${p.status === "archived" ? "/settings" : ""}`}
-            className={`${COLS} rounded-xl px-2 py-3 transition-colors hover:bg-[#F5F4F2]`}
+            className={`${COLS} rounded-xl px-2 py-3 transition-colors hover:bg-inset`}
           >
             <div className="flex min-w-0 items-center gap-3">
               <div
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
-                style={{ background: p.primary_color || "#FF6600" }}
+                style={{ background: p.primary_color || "#FF6600", color: readableOn(p.primary_color || "#FF6600") }}
               >
                 {p.name.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <div className="truncate text-sm font-medium text-[#1A1A18]">{p.name}</div>
-                {sector && <div className="truncate text-xs text-[#6B6967]">{sector}</div>}
+                <div className="truncate text-sm font-medium text-ink">{p.name}</div>
+                {sector && <div className="truncate text-xs text-ink-soft">{sector}</div>}
               </div>
             </div>
             <div className="hidden items-center gap-2 sm:flex">
               <div className="h-1.5 w-16 overflow-hidden rounded-full bg-black/[0.08]">
-                <div className="h-full rounded-full bg-[#FF6600]" style={{ width: `${sec.total ? (sec.done / sec.total) * 100 : 0}%` }} />
+                <div className="h-full rounded-full bg-brand" style={{ width: `${sec.total ? (sec.done / sec.total) * 100 : 0}%` }} />
               </div>
-              <span className="text-xs text-[#6B6967]">{sec.done}/{sec.total}</span>
+              <span className="text-xs text-ink-soft">{sec.done}/{sec.total}</span>
             </div>
             <div className="hidden sm:block">
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${status.className}`}>{status.label}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${status.className}`}>{status.label}</span>
             </div>
-            <div className="hidden text-right text-xs text-[#6B6967] sm:block">{relTime(p.updated_at)}</div>
-            <ArrowRight size={14} className="text-[#9E9A97]" aria-hidden />
+            <div className="hidden text-right text-xs text-ink-soft sm:block">{relTime(p.updated_at)}</div>
+            <ArrowRight size={14} className="text-ink-faint" aria-hidden />
           </Link>
         );
       })}

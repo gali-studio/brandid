@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
-import { User, Building, Users, CreditCard, Bell, Shield, LogOut, Sparkles, Trash2 } from "lucide-react";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import { User, Building, Users, CreditCard, Shield, LogOut, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { FEATURES } from "@/config/features";
@@ -13,7 +12,7 @@ import { useT } from "@/lib/i18n/LanguageContext";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/lib/utils";
 
-type TabId = "account" | "workspace" | "members" | "billing" | "notifications" | "security";
+type TabId = "account" | "workspace" | "members" | "billing" | "security";
 
 interface Member {
   id: string;
@@ -32,8 +31,6 @@ const PLANS = [
   { name: "Bespoke", price: "Sur devis", id: "bespoke", features: ["Tout Studio +", "SLA", "Onboarding dédié"] },
 ];
 
-const NOTIF_PREFS_KEY = "brandid:notif_prefs";
-
 const SettingsPage = () => {
   usePageMeta({ title: "Paramètres", robots: "noindex, nofollow" });
   const t = useT("settings");
@@ -43,10 +40,9 @@ const SettingsPage = () => {
 
   const TABS: { id: TabId; label: string; icon: typeof User }[] = [
     { id: "account", label: "Mon compte", icon: User },
-    { id: "workspace", label: "Workspace", icon: Building },
+    { id: "workspace", label: "Espace de travail", icon: Building },
     ...(FEATURES.editorInvites ? [{ id: "members" as TabId, label: "Membres", icon: Users }] : []),
     ...(FEATURES.legacyBilling ? [{ id: "billing" as TabId, label: "Facturation", icon: CreditCard }] : []),
-    { id: "notifications", label: "Notifications", icon: Bell },
     { id: "security", label: "Sécurité", icon: Shield },
   ];
 
@@ -58,6 +54,7 @@ const SettingsPage = () => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
+  const [newEmail, setNewEmail] = useState("");
   const [savingAccount, setSavingAccount] = useState(false);
 
   // Workspace
@@ -71,13 +68,6 @@ const SettingsPage = () => {
   const [inviting, setInviting] = useState(false);
   const [loadingMembers, setLoadingMembers] = useState(true);
 
-  // Notifications prefs
-  const [notifPrefs, setNotifPrefs] = useState({
-    validations: true,
-    members: true,
-    product: true,
-    marketing: false,
-  });
 
   // Security
   const [newPassword, setNewPassword] = useState("");
@@ -97,12 +87,6 @@ const SettingsPage = () => {
     }
   }, [user]);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(NOTIF_PREFS_KEY);
-      if (raw) setNotifPrefs(JSON.parse(raw));
-    } catch {}
-  }, []);
 
   const fetchMembers = useCallback(async () => {
     if (!workspace || !user) return;
@@ -174,13 +158,21 @@ const SettingsPage = () => {
     else toast.success("Profil mis à jour");
   };
 
+  const handleChangeEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { error } = await supabase.auth.updateUser({ email: newEmail.trim() });
+    if (error) return void toast.error(error.message);
+    toast.success("Confirmez le changement avec le lien reçu par email");
+    setNewEmail("");
+  };
+
   const handleSaveWorkspace = async () => {
     if (!workspace) return;
     setSavingWs(true);
     const { error } = await supabase.from("workspaces").update({ name: workspaceName }).eq("id", workspace.id);
     setSavingWs(false);
     if (error) toast.error(error.message);
-    else toast.success("Workspace mis à jour");
+    else toast.success("Espace de travail mis à jour");
   };
 
   const handleInvite = async () => {
@@ -256,14 +248,6 @@ const SettingsPage = () => {
     }
   };
 
-  const updateNotifPref = (key: keyof typeof notifPrefs, val: boolean) => {
-    const next = { ...notifPrefs, [key]: val };
-    setNotifPrefs(next);
-    try {
-      localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(next));
-    } catch {}
-    toast.success("Préférences enregistrées");
-  };
 
   const handleChangePassword = async () => {
     if (newPassword.length < 8) {
@@ -286,18 +270,18 @@ const SettingsPage = () => {
   };
 
   const orangeBtn =
-    "bg-gradient-to-br from-[#FF6600] to-[#FF8C00] text-white rounded-full px-5 h-9 text-sm font-semibold hover:opacity-95 transition-opacity";
+    "bg-brand text-on-brand rounded-full px-5 h-11 md:h-10 text-sm font-semibold hover:bg-brand-hover transition-opacity";
 
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-[#1A1A18]">Paramètres</h1>
-        <p className="text-sm text-[#9E9A97] mt-1">Gérez votre compte, workspace et préférences</p>
+        <h1 className="text-2xl font-bold text-ink">Paramètres</h1>
+        <p className="text-sm text-ink-faint mt-1">Votre compte, votre espace de travail et la sécurité</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6">
         {/* Sidebar tabs */}
-        <aside className="bg-white rounded-[20px] p-3 h-fit md:sticky md:top-20">
+        <aside className="flex h-fit gap-1 overflow-x-auto rounded-xl bg-white p-2 md:sticky md:top-20 md:block md:p-3">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -306,10 +290,10 @@ const SettingsPage = () => {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm cursor-pointer transition-all",
+                  "flex min-h-11 shrink-0 items-center gap-3 px-3 rounded-xl md:w-full text-sm cursor-pointer transition-all",
                   active
-                    ? "bg-[rgba(255,102,0,0.08)] text-[#FF6600] font-medium"
-                    : "text-[#6B6967] hover:bg-[rgba(0,0,0,0.04)]",
+                    ? "bg-brand-soft text-brand-ink font-medium"
+                    : "text-ink-soft hover:bg-line-soft",
                 )}
               >
                 <Icon size={16} />
@@ -324,25 +308,20 @@ const SettingsPage = () => {
           {/* ACCOUNT */}
           {activeTab === "account" && (
             <>
-              <div className="bg-white rounded-[20px] p-6">
-                <h2 className="font-semibold text-[#1A1A18] mb-6">Informations personnelles</h2>
+              <div className="bg-white rounded-xl p-6">
+                <h2 className="font-semibold text-ink mb-6">Informations personnelles</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-xs text-[#6B6967]">Prénom</Label>
-                    <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} className="mt-1.5" />
+                    <Label htmlFor="first-name" className="text-small text-ink">Prénom</Label>
+                    <Input id="first-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="mt-1.5" />
                   </div>
                   <div>
-                    <Label className="text-xs text-[#6B6967]">Nom</Label>
-                    <Input value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-1.5" />
+                    <Label htmlFor="last-name" className="text-small text-ink">Nom</Label>
+                    <Input id="last-name" value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-1.5" />
                   </div>
                   <div>
-                    <Label className="text-xs text-[#6B6967]">Email</Label>
-                    <Input value={user?.email ?? ""} disabled className="mt-1.5 opacity-60" />
-                    <Link to="/account/settings" className="mt-1.5 inline-block text-xs text-[#FF6600] hover:underline">Changer d'email</Link>
-                  </div>
-                  <div>
-                    <Label className="text-xs text-[#6B6967]">Téléphone</Label>
-                    <Input value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1.5" />
+                    <Label htmlFor="phone" className="text-small text-ink">Téléphone</Label>
+                    <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1.5" />
                   </div>
                 </div>
                 <button onClick={handleSaveAccount} disabled={savingAccount} className={`${orangeBtn} mt-6 disabled:opacity-50`}>
@@ -350,26 +329,26 @@ const SettingsPage = () => {
                 </button>
               </div>
 
-              <div className="bg-white rounded-[20px] p-6">
-                <h2 className="font-semibold text-[#1A1A18] mb-4">Avatar</h2>
-                <div className="flex items-center gap-4">
-                  <div className="w-20 h-20 rounded-full bg-[#FF6600] text-white text-2xl font-bold flex items-center justify-center">
-                    {(firstName.charAt(0) || user?.email?.charAt(0) || "?").toUpperCase()}
-                  </div>
-                  <p className="text-sm text-[#9E9A97]">Votre initiale sert d'avatar.</p>
+              <form onSubmit={handleChangeEmail} className="rounded-xl bg-white p-6">
+                <h2 className="font-semibold text-ink">Adresse email</h2>
+                <p className="mt-1 text-small text-ink-soft">Adresse actuelle : {user?.email}</p>
+                <div className="mt-4 max-w-md">
+                  <Label htmlFor="new-email" className="text-small text-ink">Nouvelle adresse</Label>
+                  <Input id="new-email" type="email" autoComplete="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="mt-1.5" />
                 </div>
-              </div>
+                <Button type="submit" variant="outline" disabled={!newEmail.trim()} className="mt-4">Changer l'adresse</Button>
+              </form>
             </>
           )}
 
           {/* WORKSPACE */}
           {activeTab === "workspace" && (
-            <div className="bg-white rounded-[20px] p-6">
-              <h2 className="font-semibold text-[#1A1A18] mb-6">Workspace</h2>
+            <div className="bg-white rounded-xl p-6">
+              <h2 className="font-semibold text-ink mb-6">Espace de travail</h2>
               <div className="space-y-4 max-w-md">
                 <div>
-                  <Label className="text-xs text-[#6B6967]">Nom du workspace</Label>
-                  <Input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="mt-1.5" />
+                  <Label htmlFor="workspace-name" className="text-small text-ink">Nom de l'agence ou du studio</Label>
+                  <Input id="workspace-name" value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="mt-1.5" />
                 </div>
               </div>
               <button onClick={handleSaveWorkspace} disabled={savingWs} className={`${orangeBtn} mt-6 disabled:opacity-50`}>
@@ -381,8 +360,8 @@ const SettingsPage = () => {
           {/* MEMBERS */}
           {FEATURES.editorInvites && activeTab === "members" && (
             <>
-              <div className="bg-white rounded-[20px] p-6">
-                <h2 className="font-semibold text-[#1A1A18] mb-4">Inviter un membre</h2>
+              <div className="bg-white rounded-xl p-6">
+                <h2 className="font-semibold text-ink mb-4">Inviter un membre</h2>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <Input
                     type="email"
@@ -394,7 +373,7 @@ const SettingsPage = () => {
                   <select
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value as any)}
-                    className="rounded-full bg-[#F5F4F2] px-4 py-2 text-sm focus:outline-none"
+                    className="rounded-full bg-inset px-4 py-2 text-sm focus:outline-none"
                   >
                     <option value="viewer">Lecteur</option>
                     <option value="editor">Éditeur</option>
@@ -406,33 +385,33 @@ const SettingsPage = () => {
                 </div>
               </div>
 
-              <div className="bg-white rounded-[20px] p-6">
-                <h2 className="font-semibold text-[#1A1A18] mb-4">Membres ({members.length})</h2>
+              <div className="bg-white rounded-xl p-6">
+                <h2 className="font-semibold text-ink mb-4">Membres ({members.length})</h2>
                 {loadingMembers ? (
-                  <div className="text-sm text-[#9E9A97]">Chargement…</div>
+                  <div className="text-sm text-ink-faint">Chargement…</div>
                 ) : (
                   <div className="space-y-2">
                     {members.map((m) => (
-                      <div key={m.id} className="flex items-center gap-3 py-2 border-b border-[rgba(0,0,0,0.04)] last:border-0">
-                        <div className="w-9 h-9 rounded-full bg-[#FF6600] text-white text-xs font-bold flex items-center justify-center">
+                      <div key={m.id} className="flex items-center gap-3 py-2 border-b border-line last:border-0">
+                        <div className="w-9 h-9 rounded-full bg-brand text-on-brand text-xs font-bold flex items-center justify-center">
                           {m.initials}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium text-[#1A1A18] truncate">{m.name}</div>
-                          <div className="text-xs text-[#9E9A97] truncate">{m.email}</div>
+                          <div className="text-sm font-medium text-ink truncate">{m.name}</div>
+                          <div className="text-xs text-ink-faint truncate">{m.email}</div>
                         </div>
                         {m.status === "pending" && !m.isOwner && (
-                          <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-[rgba(217,119,6,0.1)] text-[#d97706]">
+                          <span className="text-xs font-semibold rounded-full px-2 py-0.5 bg-warning-soft text-warning">
                             En attente
                           </span>
                         )}
-                        <span className="text-[10px] font-medium text-[#6B6967] bg-[#F5F4F2] rounded-full px-2 py-0.5">
+                        <span className="text-xs font-medium text-ink-soft bg-inset rounded-full px-2 py-0.5">
                           {m.role}
                         </span>
                         {!m.isOwner && (
                           <button
                             onClick={() => handleRemoveMember(m.id, m.name)}
-                            className="text-[#9E9A97] hover:text-[#dc2626] p-1.5"
+                            className="text-ink-faint hover:text-danger p-1.5"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -448,19 +427,19 @@ const SettingsPage = () => {
           {/* BILLING */}
           {FEATURES.legacyBilling && activeTab === "billing" && (
             <>
-              <div className="bg-white rounded-[20px] p-6">
+              <div className="bg-white rounded-xl p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <div className="text-xs uppercase tracking-wide text-[#9E9A97] mb-1">Plan actuel</div>
-                    <div className="text-2xl font-bold text-[#1A1A18]">
+                    <div className="text-xs uppercase tracking-wide text-ink-faint mb-1">Plan actuel</div>
+                    <div className="text-2xl font-bold text-ink">
                       {(subscription?.plan ?? "starter").charAt(0).toUpperCase() + (subscription?.plan ?? "starter").slice(1)}
                     </div>
                   </div>
-                  <span className="inline-flex items-center text-xs font-semibold rounded-full px-2.5 py-1 bg-[rgba(22,163,74,0.1)] text-[#16a34a]">
+                  <span className="inline-flex items-center text-xs font-semibold rounded-full px-2.5 py-1 bg-success-soft text-success">
                     {subscription?.status ?? "active"}
                   </span>
                 </div>
-                <div className="text-sm text-[#6B6967]">
+                <div className="text-sm text-ink-soft">
                   {subscription?.max_projects ?? 5} projets · {subscription?.max_collaborators ?? 3} collaborateurs
                 </div>
               </div>
@@ -472,23 +451,23 @@ const SettingsPage = () => {
                     <div
                       key={p.id}
                       className={cn(
-                        "bg-white rounded-[20px] p-5",
-                        isCurrent && "ring-1 ring-[#FF6600]",
+                        "bg-white rounded-xl p-5",
+                        isCurrent && "ring-1 ring-brand",
                       )}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <div className="font-bold text-[#1A1A18]">{p.name}</div>
+                        <div className="font-bold text-ink">{p.name}</div>
                         {isCurrent && (
-                          <span className="text-[10px] font-bold text-[#FF6600] bg-[rgba(255,102,0,0.08)] rounded-full px-2 py-0.5">
+                          <span className="text-xs font-bold text-brand-ink bg-brand-soft rounded-full px-2 py-0.5">
                             Actuel
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-[#9E9A97] mb-3">{p.price}</div>
+                      <div className="text-xs text-ink-faint mb-3">{p.price}</div>
                       <ul className="space-y-1.5 mb-4">
                         {p.features.map((f) => (
-                          <li key={f} className="text-xs text-[#6B6967] flex items-start gap-1.5">
-                            <span className="w-1 h-1 rounded-full bg-[#FF6600] mt-1.5 flex-shrink-0" />
+                          <li key={f} className="text-xs text-ink-soft flex items-start gap-1.5">
+                            <span className="w-1 h-1 rounded-full bg-brand mt-1.5 flex-shrink-0" />
                             {f}
                           </li>
                         ))}
@@ -496,7 +475,7 @@ const SettingsPage = () => {
                       {!isCurrent && p.id !== "starter" && (
                         <button
                           onClick={() => handleUpgradePlan(p.id as any)}
-                          className="w-full text-xs font-semibold text-[#FF6600] hover:underline inline-flex items-center justify-center gap-1"
+                          className="w-full text-xs font-semibold text-brand-ink hover:underline inline-flex items-center justify-center gap-1"
                         >
                           <Sparkles size={12} /> Passer au {p.name}
                         </button>
@@ -506,48 +485,22 @@ const SettingsPage = () => {
                 })}
               </div>
 
-              <div className="bg-white rounded-[20px] p-6">
-                <h2 className="font-semibold text-[#1A1A18] mb-2">Historique de facturation</h2>
-                <p className="text-sm text-[#9E9A97]">Aucun paiement enregistré pour le moment.</p>
+              <div className="bg-white rounded-xl p-6">
+                <h2 className="font-semibold text-ink mb-2">Historique de facturation</h2>
+                <p className="text-sm text-ink-faint">Aucun paiement enregistré pour le moment.</p>
               </div>
             </>
-          )}
-
-          {/* NOTIFICATIONS */}
-          {activeTab === "notifications" && (
-            <div className="bg-white rounded-[20px] p-6">
-              <h2 className="font-semibold text-[#1A1A18] mb-6">Préférences de notifications</h2>
-              <div className="space-y-4">
-                {[
-                  { key: "validations" as const, label: "Validations client", desc: "Quand un client approuve ou demande une révision" },
-                  { key: "members" as const, label: "Nouveaux membres", desc: "Invitations acceptées et nouveaux collaborateurs" },
-                  { key: "product" as const, label: "Mise à jour produit", desc: "Nouveautés et améliorations de BrandId" },
-                  { key: "marketing" as const, label: "Emails marketing", desc: "Conseils, articles de blog et offres" },
-                ].map((row) => (
-                  <div key={row.key} className="flex items-center justify-between py-3 border-b border-[rgba(0,0,0,0.04)] last:border-0">
-                    <div>
-                      <div className="text-sm font-medium text-[#1A1A18]">{row.label}</div>
-                      <div className="text-xs text-[#9E9A97] mt-0.5">{row.desc}</div>
-                    </div>
-                    <Switch
-                      checked={notifPrefs[row.key]}
-                      onCheckedChange={(v) => updateNotifPref(row.key, v)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
           )}
 
           {/* SECURITY */}
           {activeTab === "security" && (
             <>
-              <div className="bg-white rounded-[20px] p-6">
-                <h2 className="font-semibold text-[#1A1A18] mb-6">Changer mon mot de passe</h2>
+              <div className="bg-white rounded-xl p-6">
+                <h2 className="font-semibold text-ink mb-6">Changer mon mot de passe</h2>
                 <div className="space-y-4 max-w-md">
                   <div>
-                    <Label className="text-xs text-[#6B6967]">Nouveau mot de passe</Label>
-                    <Input
+                    <Label htmlFor="new-password" className="text-small text-ink">Nouveau mot de passe</Label>
+                    <Input id="new-password"
                       type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
@@ -565,14 +518,14 @@ const SettingsPage = () => {
                 </button>
               </div>
 
-              <div className="bg-white rounded-[20px] p-6">
-                <h2 className="font-semibold text-[#1A1A18] mb-2">Sessions actives</h2>
-                <p className="text-xs text-[#9E9A97] mb-4">
-                  Vous êtes actuellement connecté·e sur cet appareil.
+              <div className="bg-white rounded-xl p-6">
+                <h2 className="font-semibold text-ink mb-2">Session</h2>
+                <p className="text-xs text-ink-faint mb-4">
+                  Déconnecte tous les appareils où votre compte est ouvert.
                 </p>
                 <button
                   onClick={handleSignOutEverywhere}
-                  className="rounded-full border border-[rgba(220,38,38,0.2)] text-[#dc2626] px-4 py-2 text-sm hover:bg-[rgba(220,38,38,0.05)] inline-flex items-center gap-2"
+                  className="rounded-full border border-danger/30 text-danger px-5 min-h-11 text-sm hover:bg-danger-soft inline-flex items-center gap-2"
                 >
                   <LogOut size={14} /> Se déconnecter partout
                 </button>

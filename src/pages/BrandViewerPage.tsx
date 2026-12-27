@@ -1,12 +1,14 @@
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { X, Sparkles, List } from "lucide-react";
+import { X, Sparkles, List, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
 import ReviewLinksDialog from "@/components/viewer/ReviewLinksDialog";
+import StructureDialog from "@/components/viewer/StructureDialog";
 import ProjectSettingsDrawer from "@/components/viewer/ProjectSettingsDrawer";
 import PresentationMode from "@/components/viewer/PresentationMode";
 import { ChapterHeader, SectionBlock, getChapterIcon } from "@/components/viewer/SectionContent";
@@ -29,8 +31,10 @@ const BrandViewerPage = () => {
   const [showReview, setShowReview] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
+  const [showStructure, setShowStructure] = useState(false);
   const [chaptersOpen, setChaptersOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  usePageMeta({ title: brandBook?.name ?? "Brand book", robots: "noindex, nofollow" });
   const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("light");
 
   useEffect(() => {
@@ -164,8 +168,8 @@ const BrandViewerPage = () => {
   if (!brandBook) {
     return (
       <div className="flex h-screen flex-col items-center justify-center bg-background">
-        <p className="text-[14px] font-medium text-foreground mb-2">Projet introuvable</p>
-        <button onClick={() => navigate("/dashboard")} className="text-[12px] text-primary hover:underline">
+        <p className="text-sm font-medium text-foreground mb-2">Projet introuvable</p>
+        <button onClick={() => navigate("/dashboard")} className="text-xs text-brand-ink hover:underline">
           Retour à mes marques
         </button>
       </div>
@@ -175,23 +179,7 @@ const BrandViewerPage = () => {
   const bb = brandBook as any;
 
   return (
-    <div className="flex h-screen flex-col bg-[#EDEDEC] overflow-hidden">
-      {/* Mobile editor gate */}
-      <div className="editor-mobile-gate hidden flex-col items-center justify-center h-screen p-6 bg-background">
-        <div className="w-full max-w-[340px] rounded-xl border border-brand-border bg-accent p-6 text-center">
-          <span className="text-[32px]">🖥</span>
-          <p className="mt-3 text-[14px] font-semibold text-foreground">L'éditeur est conçu pour un ordinateur.</p>
-          <p className="mt-1 text-[12px] text-muted-foreground">Ouvrez BrandId sur un écran plus large pour modifier ce brand book.</p>
-          <button
-            onClick={() => navigate("/dashboard")}
-            className="mt-4 text-[12px] text-primary font-medium hover:underline"
-          >
-            Retour à mes marques
-          </button>
-        </div>
-      </div>
-
-      <div className="editor-desktop-content flex flex-col h-screen overflow-hidden">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-page">
       <ViewerTopBar
         slug={slug!}
         brandBookId={bb.id}
@@ -205,6 +193,7 @@ const BrandViewerPage = () => {
         showPublish={showPublish}
         onTogglePublish={handleTogglePublish}
         onSendReview={() => setShowReview(true)}
+        onEditStructure={() => setShowStructure(true)}
         onPresent={() => setPresenting(true)}
         viewerTheme={viewerTheme}
         onViewerThemeChange={setViewerTheme}
@@ -212,9 +201,9 @@ const BrandViewerPage = () => {
 
       {/* Welcome banner (after wizard creation) */}
       {isNew && (
-        <div className="flex items-center gap-3 bg-primary-container/10 px-6 py-3 animate-slideDown">
-          <Sparkles className="h-4 w-4 text-primary-container shrink-0" />
-          <p className="text-[13px] text-foreground flex-1">
+        <div className="flex items-center gap-3 bg-brand-soft py-1 pl-4 pr-2 md:pl-6 animate-slideDown">
+          <Sparkles className="h-4 w-4 text-brand-ink shrink-0" />
+          <p className="text-small text-foreground flex-1">
             Votre brand book est prêt. Remplissez vos sections, envoyez-les en revue à votre client, puis publiez.
           </p>
           <button
@@ -222,7 +211,7 @@ const BrandViewerPage = () => {
               searchParams.delete("new");
               setSearchParams(searchParams);
             }}
-            className="text-primary-container/60 hover:text-primary-container transition-colors"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft transition-colors hover:text-ink"
             aria-label="Fermer"
           >
             <X className="h-4 w-4" />
@@ -233,12 +222,12 @@ const BrandViewerPage = () => {
       {/* Progress bar */}
       <div className="h-[2px] bg-black/[0.06]">
         <div
-          className="h-full bg-[#FF6600] transition-all duration-500"
+          className="h-full bg-brand transition-all duration-500"
           style={{ width: allSections.length > 0 ? `${(approvedCount / allSections.length) * 100}%` : "0%" }}
         />
       </div>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <ViewerSidebar
           slug={slug!}
           brandBookId={bb.id}
@@ -250,6 +239,7 @@ const BrandViewerPage = () => {
           activeSectionId={activeSectionId}
           onSectionClick={scrollToSection}
           canEdit={true}
+          onEditStructure={() => setShowStructure(true)}
           onProjectUpdate={(next) => setBrandBook((curr: any) => ({ ...curr, ...next }))}
         />
 
@@ -257,8 +247,8 @@ const BrandViewerPage = () => {
         <main ref={contentRef} className="flex-1 overflow-y-auto viewer-themed">
           {chapters.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center">
-              <p className="text-[14px] font-medium text-foreground mb-1">Aucune section</p>
-              <p className="text-[12px] text-muted-foreground">Ce projet n'a pas encore de contenu</p>
+              <p className="text-base font-semibold text-ink">Ce brand book n'a pas encore de chapitre.</p>
+              <button type="button" onClick={() => setShowStructure(true)} className="btn-primary mt-4">Créer le plan</button>
             </div>
           ) : (
             chapters.map((ch) => (
@@ -303,14 +293,33 @@ const BrandViewerPage = () => {
         />
       </div>
 
-      {/* Mobile floating chapters button */}
-      <button
-        onClick={() => setChaptersOpen(true)}
-        className="md:hidden fixed bottom-6 right-6 w-12 h-12 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-[0_12px_40px_rgba(28,27,27,0.18)] z-40"
-        aria-label="Voir les chapitres"
+      {/* Téléphone : les trois gestes du parcours, à portée de pouce */}
+      <nav
+        aria-label="Actions"
+        className="no-print flex shrink-0 items-center gap-2 border-t border-line bg-white px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 md:hidden"
       >
-        <List className="h-5 w-5" />
-      </button>
+        <button
+          type="button"
+          onClick={() => setChaptersOpen(true)}
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong text-small font-semibold text-ink"
+        >
+          <List className="h-4 w-4" aria-hidden /> Chapitres
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowReview(true)}
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong text-small font-semibold text-ink"
+        >
+          <Send className="h-4 w-4" aria-hidden /> Revue
+        </button>
+        <button
+          type="button"
+          onClick={handleTogglePublish}
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand text-small font-semibold text-on-brand"
+        >
+          Publier
+        </button>
+      </nav>
 
       {/* Mobile chapters bottom sheet */}
       {chaptersOpen && (
@@ -319,7 +328,7 @@ const BrandViewerPage = () => {
             className="md:hidden fixed inset-0 bg-foreground/40 z-40 animate-fadeIn"
             onClick={() => setChaptersOpen(false)}
           />
-          <div className="md:hidden fixed bottom-0 left-0 right-0 bg-surface-container-lowest rounded-t-2xl max-h-[70vh] z-50 overflow-hidden flex flex-col animate-slideUp">
+          <div className="md:hidden fixed bottom-0 left-0 right-0 rounded-t-3xl bg-white shadow-sheet h-[75dvh] z-50 overflow-hidden flex flex-col animate-slideUp">
             <div className="w-10 h-1 bg-surface-container-highest rounded-full mx-auto mt-3 mb-1 shrink-0" />
             <div className="flex-1 overflow-y-auto">
               <ViewerSidebar
@@ -331,6 +340,7 @@ const BrandViewerPage = () => {
                 activeSectionId={activeSectionId}
                 onSectionClick={scrollToSection}
                 variant="mobile"
+                onEditStructure={() => { setChaptersOpen(false); setShowStructure(true); }}
               />
             </div>
           </div>
@@ -350,7 +360,13 @@ const BrandViewerPage = () => {
         brandBookId={bb.id}
         brandName={bb.name}
       />
-      </div>
+      <StructureDialog
+        open={showStructure}
+        onOpenChange={setShowStructure}
+        brandBookId={bb.id}
+        chapters={chapters}
+        onChange={setChapters}
+      />
     </div>
   );
 };

@@ -203,13 +203,13 @@ export default function IconLibraryBlock({
       {/* Search + upload bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7A7876] pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-soft pointer-events-none" />
           <input
             type="text"
             placeholder="Rechercher une icône…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-10 pl-9 pr-4 rounded-full bg-[#F5F4F2] text-sm text-[#1A1A18] placeholder:text-[#9E9A97] focus:outline-none focus:bg-white transition-colors"
+            className="w-full h-10 pl-9 pr-4 rounded-full bg-inset text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:bg-white transition-colors"
           />
         </div>
         {canEdit && (
@@ -226,7 +226,7 @@ export default function IconLibraryBlock({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="h-10 px-5 rounded-full bg-[#1A1A18] text-white text-sm font-medium hover:bg-[#2a2826] transition-colors disabled:opacity-50 inline-flex items-center gap-2"
+              className="h-10 px-5 rounded-full bg-ink text-white text-sm font-medium hover:bg-[#2a2826] transition-colors disabled:opacity-50 inline-flex items-center gap-2"
             >
               <Upload className="h-4 w-4" />
               {uploading ? "Upload…" : "Importer SVG"}
@@ -245,10 +245,10 @@ export default function IconLibraryBlock({
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
           className={cn(
-            "rounded-[14px] border border-dashed transition-colors px-4 py-6 text-center text-sm",
+            "rounded-xl border border-dashed transition-colors px-4 py-6 text-center text-sm",
             dragOver
-              ? "border-[#FF6600] bg-[rgba(255,102,0,0.04)] text-[#FF6600]"
-              : "border-[rgba(0,0,0,0.12)] bg-[#F5F4F2] text-[#7A7876]",
+              ? "border-brand bg-brand-soft text-brand-ink"
+              : "border-line-strong bg-inset text-ink-soft",
           )}
         >
           Déposez vos fichiers SVG ici, ou cliquez sur « Importer SVG »
@@ -257,7 +257,7 @@ export default function IconLibraryBlock({
 
       {/* Icons grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-[14px] bg-[#F5F4F2] p-10 text-center text-sm text-[#7A7876]">
+        <div className="rounded-xl bg-inset p-10 text-center text-sm text-ink-soft">
           {icons.length === 0
             ? "Aucune icône pour le moment."
             : "Aucune icône ne correspond à votre recherche."}
@@ -266,7 +266,7 @@ export default function IconLibraryBlock({
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
           {filtered.map((icon) => (
             <div key={icon.id} className="group relative flex flex-col items-center gap-2">
-              <div className="relative w-full aspect-square rounded-[14px] bg-[#111010] flex items-center justify-center overflow-hidden">
+              <div className="relative w-full aspect-square rounded-xl bg-night flex items-center justify-center overflow-hidden">
                 {icon.svg ? (
                   <div
                     className="text-white"
@@ -308,14 +308,14 @@ export default function IconLibraryBlock({
                       type="button"
                       onClick={() => handleDelete(icon)}
                       title="Supprimer"
-                      className="h-7 w-7 rounded-full bg-white/15 hover:bg-[#FF6600] text-white inline-flex items-center justify-center"
+                      className="h-7 w-7 rounded-full bg-white/15 hover:bg-brand text-white inline-flex items-center justify-center"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
               </div>
-              <div className="text-xs text-[#7A7876] truncate w-full text-center" title={icon.name}>
+              <div className="text-xs text-ink-soft truncate w-full text-center" title={icon.name}>
                 {icon.name}
               </div>
             </div>
@@ -325,13 +325,13 @@ export default function IconLibraryBlock({
 
       {/* Sizes documented */}
       <div>
-        <div className="text-[11px] uppercase tracking-wider text-[#9E9A97] mb-3">Tailles</div>
-        <div className="rounded-[14px] bg-[#F5F4F2] p-5">
+        <div className="text-label uppercase tracking-wider text-ink-faint mb-3">Tailles</div>
+        <div className="rounded-xl bg-inset p-5">
           <div className="flex flex-wrap gap-6 items-end">
             {sizes.map((s) => (
               <div key={s.key} className="flex flex-col items-center gap-2">
                 <div
-                  className="bg-[#111010] rounded-md flex items-center justify-center text-white"
+                  className="bg-night rounded-md flex items-center justify-center text-white"
                   style={{ width: Math.max(s.px + 16, 40), height: Math.max(s.px + 16, 40) }}
                 >
                   <div
@@ -346,12 +346,12 @@ export default function IconLibraryBlock({
                     max={128}
                     value={s.px}
                     onChange={(e) => updateSize(s.key, { px: Number(e.target.value) || 0 })}
-                    className="w-14 text-center text-xs rounded-md bg-white px-2 py-1 text-[#1A1A18] focus:outline-none"
+                    className="w-14 text-center text-xs rounded-md bg-white px-2 py-1 text-ink focus:outline-none"
                   />
                 ) : (
-                  <div className="text-xs text-[#1A1A18] font-mono">{s.px}px</div>
+                  <div className="text-xs text-ink font-mono">{s.px}px</div>
                 )}
-                <div className="text-[10px] uppercase tracking-wider text-[#9E9A97]">{s.label}</div>
+                <div className="text-label uppercase tracking-wider text-ink-faint">{s.label}</div>
               </div>
             ))}
           </div>
@@ -361,7 +361,7 @@ export default function IconLibraryBlock({
       {/* Rules */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <div className="text-[11px] uppercase tracking-wider text-[#9E9A97]">Règles d'usage</div>
+          <div className="text-label uppercase tracking-wider text-ink-faint">Règles d'usage</div>
           {canEdit && !editingRules && (
             <button
               type="button"
@@ -369,7 +369,7 @@ export default function IconLibraryBlock({
                 setRulesDraft(rules);
                 setEditingRules(true);
               }}
-              className="text-xs text-[#7A7876] hover:text-[#1A1A18] inline-flex items-center gap-1"
+              className="text-xs text-ink-soft hover:text-ink inline-flex items-center gap-1"
             >
               <Pencil className="h-3 w-3" /> Éditer
             </button>
@@ -381,27 +381,27 @@ export default function IconLibraryBlock({
               value={rulesDraft}
               onChange={(e) => setRulesDraft(e.target.value)}
               rows={4}
-              className="w-full rounded-[14px] bg-white p-4 text-sm text-[#1A1A18] focus:outline-none resize-none"
+              className="w-full rounded-xl bg-white p-4 text-sm text-ink focus:outline-none resize-none"
             />
             <div className="flex gap-2 justify-end">
               <button
                 type="button"
                 onClick={() => setEditingRules(false)}
-                className="h-8 px-4 rounded-full bg-[#F5F4F2] text-[#1A1A18] text-xs hover:bg-[#EDEDEC]"
+                className="h-8 px-4 rounded-full bg-inset text-ink text-xs hover:bg-page"
               >
                 Annuler
               </button>
               <button
                 type="button"
                 onClick={saveRules}
-                className="h-8 px-4 rounded-full bg-[#1A1A18] text-white text-xs hover:bg-[#2a2826]"
+                className="h-8 px-4 rounded-full bg-ink text-white text-xs hover:bg-[#2a2826]"
               >
                 Enregistrer
               </button>
             </div>
           </div>
         ) : (
-          <div className="rounded-[14px] bg-[#F5F4F2] p-4 text-sm text-[#1A1A18] leading-relaxed whitespace-pre-wrap">
+          <div className="rounded-xl bg-inset p-4 text-sm text-ink leading-relaxed whitespace-pre-wrap">
             {rules}
           </div>
         )}

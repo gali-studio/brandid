@@ -47,14 +47,14 @@ const RenewalModal = ({ open, onClose, asset, onUpdated }: RenewalModalProps) =>
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-[380px]">
         <DialogHeader>
-          <DialogTitle className="text-[15px] font-semibold">Renouveler l'expiration</DialogTitle>
+          <DialogTitle className="text-body font-semibold">Renouveler l'expiration</DialogTitle>
         </DialogHeader>
         {asset && (
           <div className="space-y-4 pt-2">
-            <p className="text-[13px] font-medium text-foreground">{asset.name}</p>
+            <p className="text-small font-medium text-foreground">{asset.name}</p>
 
             <div>
-              <label className="text-[11px] font-medium text-muted-foreground mb-1.5 block">
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
                 Nouvelle date d'expiration
               </label>
               <Popover>
@@ -63,7 +63,7 @@ const RenewalModal = ({ open, onClose, asset, onUpdated }: RenewalModalProps) =>
                     variant="outline"
                     disabled={removeExpiry}
                     className={cn(
-                      "w-full justify-start text-left text-[12px]",
+                      "w-full justify-start text-left text-xs",
                       !date && "text-muted-foreground"
                     )}
                   >
@@ -84,18 +84,18 @@ const RenewalModal = ({ open, onClose, asset, onUpdated }: RenewalModalProps) =>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-[12px] text-foreground">Supprimer la date d'expiration</span>
+              <span className="text-xs text-foreground">Supprimer la date d'expiration</span>
               <Switch checked={removeExpiry} onCheckedChange={setRemoveExpiry} />
             </div>
 
             <div className="flex gap-2 pt-2">
-              <Button variant="outline" onClick={onClose} className="flex-1 h-8 text-[12px]">
+              <Button variant="outline" onClick={onClose} className="flex-1 h-8 text-xs">
                 Annuler
               </Button>
               <Button
                 onClick={handleSave}
                 disabled={saving || (!removeExpiry && !date)}
-                className="flex-1 h-8 text-[12px] bg-primary text-primary-foreground hover:bg-primary/90"
+                className="flex-1 h-8 text-xs bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 {saving ? "Enregistrement…" : "Enregistrer"}
               </Button>

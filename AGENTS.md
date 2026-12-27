@@ -36,3 +36,7 @@ React 18, Vite, TypeScript, Tailwind, shadcn/ui. Lovable Cloud (Supabase managé
 - **Signature** : contenus signés « BrandId ». Seules les mentions légales nomment l'éditeur, GALI STUDIO SARL.
 - **Prix** : grille en FCFA, prix affiché = prix payé (TVA absorbée). Ne plus écrire « HT ».
 - **Langue** : français (fr-FR).
+
+## Interface
+
+Lire `docs/06-design/design-system.md` avant de toucher un écran : jetons seulement, une action pleine par écran, 12 px minimum, cibles de 44 px. Un nouveau bloc doit aussi exister dans `ReadOnlyBlock`, sinon le client ne le voit pas.

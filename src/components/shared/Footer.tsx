@@ -1,57 +1,61 @@
 import { Link } from "react-router-dom";
+import Logo from "@/components/brand/Logo";
 
-/**
- * Titan Pro footer — fond identique à la page (#EDEDEC), épuré.
- */
+const GROUPS = [
+  {
+    title: "Produit",
+    links: [
+      { label: "Fonctionnalités", to: "/fonctionnalites" },
+      { label: "Tarifs", to: "/pricing" },
+      { label: "Modèles", to: "/templates" },
+      { label: "Feuille de route", to: "/roadmap" },
+      { label: "Nouveautés", to: "/changelog" },
+    ],
+  },
+  {
+    title: "Ressources",
+    links: [
+      { label: "Prise en main", to: "/documentation" },
+      { label: "Aide", to: "/aide" },
+      { label: "Blog", to: "/blog" },
+    ],
+  },
+  {
+    title: "Légal",
+    links: [
+      { label: "CGU", to: "/cgu" },
+      { label: "Confidentialité", to: "/confidentialite" },
+      { label: "Mentions légales", to: "/mentions-legales" },
+    ],
+  },
+];
+
 const Footer = () => (
-  <footer className="bg-[#EDEDEC] py-10 px-6 md:px-10 mt-8">
-    <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-6 md:gap-4 justify-between items-start md:items-center">
-      {/* Left — Brand */}
-      <div className="flex flex-col gap-1">
-        <span className="text-sm font-bold text-[#1A1A18]">BrandId</span>
-        <span className="text-xs text-[#9E9A97]">
-          Brand books pour agences & créatifs
-        </span>
-      </div>
-
-      {/* Center — Legal links */}
-      <div className="flex flex-wrap items-center gap-6 text-xs text-[#9E9A97]">
-        <Link to="/cgu" className="hover:text-[#1A1A18] transition-colors">CGU</Link>
-        <Link to="/confidentialite" className="hover:text-[#1A1A18] transition-colors">Confidentialité</Link>
-        <Link to="/mentions-legales" className="hover:text-[#1A1A18] transition-colors">Mentions légales</Link>
-        <Link to="/changelog" className="hover:text-[#1A1A18] transition-colors">Changelog</Link>
-      </div>
-
-      {/* Right — Social */}
-      <div className="flex items-center gap-6 text-xs text-[#9E9A97]">
-        <a
-          href="https://www.linkedin.com/company/brandid"
-          target="_blank"
-          rel="noreferrer"
-          className="hover:text-[#1A1A18] transition-colors"
-        >
-          LinkedIn
-        </a>
-        <a
-          href="https://instagram.com/brandid"
-          target="_blank"
-          rel="noreferrer"
-          className="hover:text-[#1A1A18] transition-colors"
-        >
-          Instagram
-        </a>
-        <a
-          href="mailto:contact@brandid.online"
-          className="hover:text-[#1A1A18] transition-colors"
-        >
-          Contact
+  <footer className="titan-container mt-16 pb-10">
+    <div className="grid grid-cols-2 gap-8 border-t border-line pt-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div className="col-span-2 flex flex-col items-start gap-2 md:col-span-1">
+        <Logo />
+        <p className="text-small text-ink-soft">Le brand book en ligne des agences, studios et freelances.</p>
+        <a href="mailto:contact@brandid.online" className="inline-flex min-h-11 items-center text-small font-medium text-brand-ink hover:underline md:min-h-0">
+          contact@brandid.online
         </a>
       </div>
+      {GROUPS.map((g) => (
+        <nav key={g.title} aria-label={g.title}>
+          <p className="text-label font-semibold uppercase tracking-[0.08em] text-ink-faint">{g.title}</p>
+          <ul className="mt-2">
+            {g.links.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className="flex min-h-11 items-center text-small text-ink-soft transition-colors hover:text-ink md:min-h-8">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
     </div>
-
-    <div className="max-w-5xl mx-auto mt-6 pt-4 text-[11px] text-[#9E9A97]">
-      © 2026 BrandId · Tous droits réservés
-    </div>
+    <p className="mt-8 text-xs text-ink-faint">© {new Date().getFullYear()} BrandId · Tous droits réservés</p>
   </footer>
 );
 

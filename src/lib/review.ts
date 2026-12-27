@@ -3,6 +3,7 @@
  * chaque appel passe par une fonction serveur qui vérifie le jeton
  * (migration 20261227010000_lot_4_3a_revue_client.sql).
  */
+import { isBlockEmpty } from "@/lib/blocks";
 import { supabase } from "@/integrations/supabase/client";
 import type { Chapter } from "@/components/viewer/ReadOnlyBlock";
 
@@ -87,7 +88,8 @@ export async function setReviewDecision(token: string, sectionId: string, decisi
 
 /** Compte les sections validées sur l'ensemble du brand book. */
 export function reviewProgress(chapters: Chapter[]) {
-  const sections = chapters.flatMap((c) => c.sections);
+  // Une section vide n'a rien à valider : elle ne compte pas dans l'avancement.
+  const sections = chapters.flatMap((c) => c.sections).filter((s) => (s.blocks ?? []).some((b) => !isBlockEmpty(b)));
   return {
     total: sections.length,
     approved: sections.filter((s) => s.validation_status === "approved").length,

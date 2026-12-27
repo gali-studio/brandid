@@ -163,8 +163,8 @@ const BrandAnalyticsPage = () => {
   if (!brandBook) {
     return (
       <div className="flex h-screen flex-col items-center justify-center bg-background">
-        <p className="text-[14px] font-medium text-foreground mb-2">Projet introuvable</p>
-        <button onClick={() => navigate("/dashboard")} className="text-[12px] text-primary hover:underline">Retour</button>
+        <p className="text-sm font-medium text-foreground mb-2">Projet introuvable</p>
+        <button onClick={() => navigate("/dashboard")} className="text-xs text-brand-ink hover:underline">Retour</button>
       </div>
     );
   }
@@ -172,20 +172,20 @@ const BrandAnalyticsPage = () => {
   const bb = brandBook as any;
 
   const pageContent = (
-    <div className="flex flex-col h-screen bg-[#EDEDEC] overflow-hidden">
+    <div className="flex flex-col h-screen bg-page overflow-hidden">
       {/* Header */}
-      <header className="h-[56px] shrink-0 flex items-center justify-between px-4 bg-[#EDEDEC]">
+      <header className="h-[56px] shrink-0 flex items-center justify-between px-4 bg-page">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors">
+          <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1 text-sm text-ink-soft hover:text-ink transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" /> Viewer
           </button>
-          <span className="text-[rgba(0,0,0,0.15)]">|</span>
+          <span className="text-ink-faint">|</span>
           <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded-md flex items-center justify-center text-[10px] font-bold text-white" style={{ backgroundColor: bb.primary_color }}>
+            <div className="h-6 w-6 rounded-md flex items-center justify-center text-xs font-bold text-white" style={{ backgroundColor: bb.primary_color }}>
               {bb.name.charAt(0)}
             </div>
-            <span className="text-sm font-semibold text-[#1A1A18]">{bb.name}</span>
-            <span className="text-sm text-[#9E9A97]">· Analytics</span>
+            <span className="text-sm font-semibold text-ink">{bb.name}</span>
+            <span className="text-sm text-ink-faint">· Analytics</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -196,7 +196,7 @@ const BrandAnalyticsPage = () => {
                 key={p}
                 onClick={() => setPeriod(p)}
                 className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-                  period === p ? "bg-[#1A1A18] text-white" : "text-[#6B6967] hover:text-[#1A1A18]"
+                  period === p ? "bg-ink text-white" : "text-ink-soft hover:text-ink"
                 }`}
               >
                 {PERIOD_LABELS[p]}
@@ -205,7 +205,7 @@ const BrandAnalyticsPage = () => {
           </div>
           <button
             onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(0,0,0,0.12)] bg-transparent px-4 py-1.5 text-xs font-medium text-[#6B6967] hover:text-[#1A1A18] hover:bg-white transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-transparent px-4 py-1.5 text-xs font-medium text-ink-soft hover:text-ink hover:bg-white transition-colors"
           >
             <Download className="h-3.5 w-3.5" /> CSV
           </button>
@@ -223,10 +223,10 @@ const BrandAnalyticsPage = () => {
           ].map(m => (
             <div key={m.label} className="rounded-2xl bg-white p-5">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-[#9E9A97]">{m.icon}</span>
-                <p className="text-[10px] uppercase tracking-[0.1em] font-semibold text-[#9E9A97]">{m.label}</p>
+                <span className="text-ink-faint">{m.icon}</span>
+                <p className="text-label uppercase tracking-[0.1em] font-semibold text-ink-faint">{m.label}</p>
               </div>
-              <p className="text-3xl font-bold text-[#1A1A18] tracking-tight">{m.value}</p>
+              <p className="text-3xl font-bold text-ink tracking-tight">{m.value}</p>
             </div>
           ))}
         </div>
@@ -235,8 +235,8 @@ const BrandAnalyticsPage = () => {
         {sessions.length === 0 ? (
           <div className="text-center py-20">
             <BarChart3 className="h-[72px] w-[72px] mx-auto text-black/[0.1]" strokeWidth={1.5} />
-            <p className="text-base font-semibold text-[#1A1A18] mt-4 mb-1">Aucune donnée</p>
-            <p className="text-sm text-[#6B6967] mb-5 max-w-xs mx-auto">
+            <p className="text-base font-semibold text-ink mt-4 mb-1">Aucune donnée</p>
+            <p className="text-sm text-ink-soft mb-5 max-w-xs mx-auto">
               Partagez le lien public de votre brand book pour commencer à collecter des données.
             </p>
             <Button onClick={() => navigate(`/brand/${slug}`)} size="sm">
@@ -255,7 +255,7 @@ const BrandAnalyticsPage = () => {
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`rounded-lg px-4 py-2 text-[12px] font-medium transition-colors ${
+                  className={`rounded-lg px-4 py-2 text-xs font-medium transition-colors ${
                     tab === t.key ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -277,7 +277,7 @@ const BrandAnalyticsPage = () => {
                           style={{ height: h }}
                         >
                           {d.count > 0 && (
-                            <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-xs font-semibold text-foreground opacity-0 group-hover:opacity-100 transition-opacity">
                               {d.count}
                             </span>
                           )}
@@ -294,7 +294,7 @@ const BrandAnalyticsPage = () => {
                     return (
                       <div key={i} className="flex-1 text-center">
                         {showLabel && (
-                          <span className="text-[10px] text-muted-foreground" style={period !== "7d" ? { transform: "rotate(-45deg)", display: "inline-block" } : undefined}>
+                          <span className="text-xs text-muted-foreground" style={period !== "7d" ? { transform: "rotate(-45deg)", display: "inline-block" } : undefined}>
                             {new Date(d.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
                           </span>
                         )}
@@ -312,13 +312,13 @@ const BrandAnalyticsPage = () => {
                   const pct = Math.round((count / totalViews) * 100);
                   return (
                     <div key={country} className="flex items-center gap-3">
-                      <span className="text-[16px] w-[24px]">{FLAG_MAP[country] || "🌍"}</span>
-                      <span className="text-[13px] font-medium text-foreground w-[100px]">{country === "Inconnu" ? "Inconnu" : country}</span>
+                      <span className="text-base w-[24px]">{FLAG_MAP[country] || "🌍"}</span>
+                      <span className="text-small font-medium text-foreground w-[100px]">{country === "Inconnu" ? "Inconnu" : country}</span>
                       <div className="flex-1 h-[6px] rounded-full bg-secondary overflow-hidden">
                         <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${pct}%` }} />
                       </div>
-                      <span className="text-[12px] font-semibold text-foreground w-[40px] text-right">{count}</span>
-                      <span className="text-[11px] text-muted-foreground w-[36px] text-right">{pct}%</span>
+                      <span className="text-xs font-semibold text-foreground w-[40px] text-right">{count}</span>
+                      <span className="text-xs text-muted-foreground w-[36px] text-right">{pct}%</span>
                     </div>
                   );
                 })}
@@ -328,25 +328,25 @@ const BrandAnalyticsPage = () => {
             {/* Sections tab */}
             {tab === "sections" && (
               <div className="space-y-3">
-                <p className="text-[11px] text-muted-foreground italic">
+                <p className="text-xs text-muted-foreground italic">
                   Basé sur les sessions de plus de 5 secondes sur chaque section
                 </p>
                 {heatmapData.length === 0 ? (
                   <div className="text-center py-12">
-                    <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-                    <p className="text-[14px] font-medium text-foreground mb-1">Données insuffisantes</p>
-                    <p className="text-[12px] text-muted-foreground">Disponible après 10 visites</p>
+                    <FileText className="h-10 w-10 text-ink-faint mx-auto mb-3" />
+                    <p className="text-sm font-medium text-foreground mb-1">Données insuffisantes</p>
+                    <p className="text-xs text-muted-foreground">Disponible après 10 visites</p>
                   </div>
                 ) : (
                   heatmapData.map(item => (
                     <div key={item.id} className="flex items-center gap-3">
-                      <span className="text-[11px] font-bold text-muted-foreground w-[20px] text-right">#{item.rank}</span>
-                      <span className="text-[12px] font-semibold text-foreground w-[180px] truncate">{item.title}</span>
+                      <span className="text-xs font-bold text-muted-foreground w-[20px] text-right">#{item.rank}</span>
+                      <span className="text-xs font-semibold text-foreground w-[180px] truncate">{item.title}</span>
                       <div className="flex-1 h-[6px] rounded-full bg-secondary overflow-hidden">
                         <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${item.pct}%` }} />
                       </div>
-                      <span className="text-[11px] text-muted-foreground w-[60px] text-right">{item.views} vues</span>
-                      <span className="text-[10px] text-muted-foreground w-[50px] text-right">
+                      <span className="text-xs text-muted-foreground w-[60px] text-right">{item.views} vues</span>
+                      <span className="text-xs text-muted-foreground w-[50px] text-right">
                         {formatDuration(Math.round(item.duration / (item.views || 1)))}
                       </span>
                     </div>

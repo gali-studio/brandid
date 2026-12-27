@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ChevronRight, X, Mail, Trash2, AlertTriangle, Archive, Copy, Clock, Rocket, Pencil, Plus } from "lucide-react";
+import BrandIdentityForm from "@/components/brand/BrandIdentityForm";
 import { logChange } from "@/lib/changelog";
 import { FEATURES } from "@/config/features";
 
 const STATUS_LABEL: Record<string, string> = { draft: "Brouillon", published: "Publié", archived: "Archivé" };
 
-type Tab = "members" | "publication" | "changelog" | "danger";
+type Tab = "identity" | "members" | "publication" | "changelog" | "danger";
 
 interface ChangelogEntry {
   id: string;
@@ -48,7 +49,7 @@ const BrandSettingsPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { subscription } = useUser();
-  const [tab, setTab] = useState<Tab>(FEATURES.editorInvites ? "members" : "publication");
+  const [tab, setTab] = useState<Tab>("identity");
 
   const [brandBook, setBrandBook] = useState<any>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -257,36 +258,39 @@ const BrandSettingsPage = () => {
   }
 
   const TABS: { key: Tab; label: string }[] = [
+    { key: "identity", label: "Identité" },
     ...(FEATURES.editorInvites ? [{ key: "members" as Tab, label: "Membres" }] : []),
     { key: "publication", label: "Publication" },
     { key: "changelog", label: "Historique" },
-    { key: "danger", label: "Archiver ou supprimer" },
+    { key: "danger", label: "Archiver" },
   ];
 
   return (
     <div>
           <div className="max-w-3xl pb-10">
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-1.5 text-sm text-[#9E9A97] mb-6">
-              <Link to="/dashboard" className="hover:text-[#1A1A18]">Mes marques</Link>
-              <ChevronRight className="h-3 w-3 text-[rgba(0,0,0,0.2)]" />
-              <Link to={`/brand/${slug}`} className="hover:text-[#1A1A18]">{brandBook.name}</Link>
-              <ChevronRight className="h-3 w-3 text-[rgba(0,0,0,0.2)]" />
-              <span className="text-[#1A1A18]">Paramètres</span>
+            <nav className="flex items-center gap-1.5 text-sm text-ink-faint mb-6">
+              <Link to="/dashboard" className="hover:text-ink">Mes marques</Link>
+              <ChevronRight className="h-3 w-3 text-ink-faint" />
+              <Link to={`/brand/${slug}`} className="hover:text-ink">{brandBook.name}</Link>
+              <ChevronRight className="h-3 w-3 text-ink-faint" />
+              <span className="text-ink">Paramètres</span>
             </nav>
 
-            <h1 className="text-2xl font-bold tracking-tight text-[#1A1A18] mb-6">Paramètres de {brandBook.name}</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-ink mb-6">Paramètres de {brandBook.name}</h1>
 
             {/* Tabs */}
-            <div className="inline-flex bg-white rounded-full p-1 mb-8">
+            <div role="tablist" aria-label="Paramètres" className="mb-6 flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1 sm:w-fit">
               {TABS.map((t) => (
                 <button
                   key={t.key}
+                  role="tab"
+                  aria-selected={tab === t.key}
                   onClick={() => setTab(t.key)}
-                  className={`px-5 py-2 text-sm font-medium rounded-full transition-colors ${
+                  className={`min-h-11 shrink-0 whitespace-nowrap px-4 text-sm font-medium rounded-full md:min-h-9 md:px-5 transition-colors ${
                     tab === t.key
-                      ? "bg-[#1A1A18] text-white"
-                      : "text-[#6B6967] hover:text-[#1A1A18]"
+                      ? "bg-ink text-white"
+                      : "text-ink-soft hover:text-ink"
                   }`}
                 >
                   {t.label}
@@ -294,11 +298,25 @@ const BrandSettingsPage = () => {
               ))}
             </div>
 
+            {tab === "identity" && (
+              <BrandIdentityForm
+                brandBookId={brandBook.id}
+                initial={{
+                  name: brandBook.name ?? "",
+                  description: brandBook.description ?? "",
+                  sector: brandBook.sector ?? "",
+                  country: brandBook.country ?? "",
+                  primary_color: brandBook.primary_color ?? "#FF6600",
+                }}
+                onSaved={(next) => setBrandBook((curr: any) => ({ ...curr, ...next }))}
+              />
+            )}
+
             {/* MEMBERS */}
             {FEATURES.editorInvites && tab === "members" && (
               <div className="space-y-6">
                 {/* Invite form */}
-                <div className="bg-surface-container-lowest rounded-xl p-1 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
+                <div className="bg-surface-container-lowest rounded-xl p-1 shadow-card">
                   <div className="flex items-center gap-3 p-3">
                     <Input
                       type="email"
@@ -318,7 +336,7 @@ const BrandSettingsPage = () => {
                     <Button
                       onClick={handleInvite}
                       disabled={inviting}
-                      className="bg-gradient-to-br from-primary to-primary-container text-on-primary px-5 h-11 rounded-[14px] gap-2"
+                      className="bg-brand text-on-brand px-5 h-11 rounded-full gap-2"
                     >
                       <Mail className="h-4 w-4" /> Inviter
                     </Button>
@@ -332,14 +350,14 @@ const BrandSettingsPage = () => {
                   </h3>
                   <div className="space-y-2">
                     {members.length === 0 ? (
-                      <p className="text-sm text-muted-foreground/70 px-2">Aucun membre pour l'instant.</p>
+                      <p className="text-sm text-ink-faint px-2">Aucun membre pour l'instant.</p>
                     ) : (
                       members.map((m) => (
                         <div
                           key={m.id}
-                          className="flex items-center gap-3 bg-surface-container-lowest rounded-xl p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)]"
+                          className="flex items-center gap-3 bg-surface-container-lowest rounded-xl p-3 shadow-card"
                         >
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-bold">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-brand-ink text-sm font-bold">
                             {(m.full_name || m.email || "?").charAt(0).toUpperCase()}
                           </div>
                           <div className="flex-1 min-w-0">
@@ -354,7 +372,7 @@ const BrandSettingsPage = () => {
                           {m.user_id !== brandBook.workspace_id && (
                             <button
                               onClick={() => handleRemoveMember(m.id)}
-                              className="text-xs text-destructive hover:underline"
+                              className="text-xs text-danger hover:underline"
                             >
                               Retirer
                             </button>
@@ -379,7 +397,7 @@ const BrandSettingsPage = () => {
                         return (
                           <div
                             key={inv.id}
-                            className="flex items-center gap-3 bg-surface-container-lowest rounded-xl p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)]"
+                            className="flex items-center gap-3 bg-surface-container-lowest rounded-xl p-3 shadow-card"
                           >
                             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-warning/10 text-warning">
                               <Mail className="h-4 w-4" />
@@ -402,7 +420,7 @@ const BrandSettingsPage = () => {
                             </button>
                             <button
                               onClick={() => handleRevoke(inv.id)}
-                              className="text-xs text-destructive hover:underline"
+                              className="text-xs text-danger hover:underline"
                             >
                               Révoquer
                             </button>
@@ -418,30 +436,29 @@ const BrandSettingsPage = () => {
             {/* PUBLICATION */}
             {tab === "publication" && (
               <div className="space-y-4">
-                <div className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
+                <div className="bg-surface-container-lowest rounded-xl p-6 shadow-card">
                   <h3 className="text-sm font-semibold text-foreground mb-2">Statut</h3>
                   <p className="text-xs text-muted-foreground mb-4">
                     Statut actuel :{" "}
                     <span className="font-bold text-foreground">{STATUS_LABEL[brandBook.status] ?? brandBook.status}</span>
                   </p>
                   {brandBook.share_token && (
-                    <div className="bg-surface-container-low rounded-[14px] p-3 mb-3">
+                    <div className="bg-surface-container-low rounded-xl p-3 mb-3">
                       <p className="text-xs text-muted-foreground mb-1">Lien public</p>
-                      <p className="text-xs font-mono text-primary break-all">
+                      <p className="text-xs font-mono text-brand-ink break-all">
                         {window.location.origin}/p/{brandBook.share_token}
                       </p>
                     </div>
                   )}
                   <Button
                     onClick={() => navigate(`/brand/${slug}?publier=1`)}
-                    className="bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-[14px]"
                   >
-                    Publier et partager →
+                    Publier et partager
                   </Button>
                 </div>
 
                 {FEATURES.readerTracking && (
-                <div className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
+                <div className="bg-surface-container-lowest rounded-xl p-6 shadow-card">
                   <h3 className="text-sm font-semibold text-foreground mb-3">Statistiques</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -475,12 +492,12 @@ const BrandSettingsPage = () => {
                 </div>
 
                 {loadingChangelog ? (
-                  <p className="text-sm text-muted-foreground/70 px-2 py-8 text-center">Chargement…</p>
+                  <p className="text-sm text-ink-faint px-2 py-8 text-center">Chargement…</p>
                 ) : changelog.length === 0 ? (
-                  <div className="bg-surface-container-lowest rounded-xl p-8 text-center shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-                    <Clock className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
+                  <div className="bg-surface-container-lowest rounded-xl p-8 text-center shadow-card">
+                    <Clock className="h-8 w-8 mx-auto text-ink-faint mb-2" />
                     <p className="text-sm text-muted-foreground">Aucune action enregistrée pour l'instant.</p>
-                    <p className="text-xs text-muted-foreground/60 mt-1">
+                    <p className="text-xs text-ink-faint mt-1">
                       Les publications, archivages et suppressions s'afficheront ici.
                     </p>
                   </div>
@@ -498,8 +515,8 @@ const BrandSettingsPage = () => {
                       const COLORS: Record<string, string> = {
                         publish: "bg-success/10 text-success",
                         unpublish: "bg-warning/10 text-warning",
-                        delete: "bg-destructive/10 text-destructive",
-                        create: "bg-primary/10 text-primary",
+                        delete: "bg-destructive/10 text-danger",
+                        create: "bg-primary/10 text-brand-ink",
                         update: "bg-muted-foreground/10 text-muted-foreground",
                         status_changed: "bg-warning/10 text-warning",
                       };
@@ -515,7 +532,7 @@ const BrandSettingsPage = () => {
                       return (
                         <li
                           key={entry.id}
-                          className="flex items-start gap-3 bg-surface-container-lowest rounded-xl p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)]"
+                          className="flex items-start gap-3 bg-surface-container-lowest rounded-xl p-3 shadow-card"
                         >
                           <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${COLORS[entry.action] ?? "bg-muted-foreground/10 text-muted-foreground"}`}>
                             {ICONS[entry.action] ?? <Clock className="h-4 w-4" />}
@@ -565,7 +582,7 @@ const BrandSettingsPage = () => {
                       <Button
                         onClick={handleArchive}
                         variant="outline"
-                        className="rounded-[14px] text-warning border-warning/30 hover:bg-warning/10"
+                        className="rounded-xl text-warning border-warning/30 hover:bg-warning/10"
                       >
                         {isArchived ? "Restaurer" : "Archiver"}
                       </Button>
@@ -575,7 +592,7 @@ const BrandSettingsPage = () => {
 
                 <div className="bg-surface-container-low rounded-xl p-6 border-l-4 border-l-destructive">
                   <div className="flex items-start gap-3 mb-3">
-                    <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+                    <AlertTriangle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
                     <div className="flex-1">
                       <h3 className="text-sm font-semibold text-foreground mb-1">
                         Supprimer définitivement
@@ -592,7 +609,7 @@ const BrandSettingsPage = () => {
                       <Button
                         onClick={handleDelete}
                         disabled={confirmName !== brandBook.name || deleting}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-[14px] gap-2"
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl gap-2"
                       >
                         <Trash2 className="h-4 w-4" />
                         {deleting ? "Suppression…" : "Supprimer définitivement"}

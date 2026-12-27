@@ -91,26 +91,26 @@ const DashboardPage = () => {
   const firstName = (user?.user_metadata?.full_name as string)?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "";
 
   return (
-    <div>
+    <div className="flex flex-col">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-[#1A1A18]">Mes marques</h1>
-        <p className="mt-1 text-sm text-[#6B6967]">
+        <h1 className="text-2xl font-bold text-ink">Mes marques</h1>
+        <p className="mt-1 text-sm text-ink-soft">
           {firstName ? `Bonjour ${firstName}. ` : ""}Ouvrez une marque pour la compléter, l'envoyer en revue ou la publier.
         </p>
       </div>
 
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="order-2 mb-4 grid grid-cols-1 gap-4 sm:order-none sm:grid-cols-3">
         <KpiCard label={activeProjects.length > 1 ? "marques actives" : "marque active"} value={activeProjects.length} icon={BookOpen} />
         <KpiCard label="sections validées" value={`${totals.done}/${totals.total}`} icon={CheckCircle2} />
         <KpiCard label={activeReviews > 1 ? "revues client en cours" : "revue client en cours"} value={activeReviews} icon={Send} />
       </div>
 
-      <div className="mb-4">
+      <div className="order-1 mb-4 sm:order-none">
         <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} />
       </div>
 
       {projects.length > 0 && (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+        <div className="order-3 grid grid-cols-1 items-start gap-4 sm:order-none lg:grid-cols-3">
           <div className="lg:col-span-2">
             <ActivityChart workspaceId={workspace?.id} />
           </div>

@@ -1,31 +1,16 @@
 import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import Logo from "@/components/brand/Logo";
 
-/**
- * Titan Pro auth layout — page #EDEDEC, single white floating card centered.
- */
-const AuthLayout = ({ children }: { children: ReactNode }) => {
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#EDEDEC] px-4 py-10">
-      {/* Logo top */}
-      <Link to="/" className="mb-6 text-base font-bold text-[#1A1A18]">
-        BrandId
-      </Link>
-
-      {/* Card */}
-      <div className="bg-white rounded-[28px] w-full max-w-[400px] p-10">
-        {children}
-      </div>
-
-      {/* Footer link */}
-      <Link
-        to="/"
-        className="mt-6 text-[11px] text-[#9E9A97] hover:text-[#1A1A18] transition-colors"
-      >
-        ← Retour à l'accueil
-      </Link>
-    </div>
-  );
-};
+/** Cadre des pages de connexion : une carte, une action. */
+const AuthLayout = ({ children }: { children: ReactNode }) => (
+  <main className="flex min-h-screen flex-col items-center justify-center bg-page px-4 py-8">
+    <Logo className="mb-6" />
+    <div className="w-full max-w-[420px] rounded-card bg-white p-6 sm:p-10">{children}</div>
+    <Link to="/" className="mt-4 inline-flex min-h-11 items-center text-small text-ink-faint transition-colors hover:text-ink">
+      ← Retour à l'accueil
+    </Link>
+  </main>
+);
 
 export default AuthLayout;

@@ -1,37 +1,34 @@
-// ─────────────────────────────────────────────────────────────
-// Changelog — source unique pour la page /changelog
-//
-// Pour ajouter une entrée : copier le bloc le plus récent en
-// haut du tableau, incrémenter la version, mettre à jour la
-// date, et lister les nouveautés / améliorations / corrections.
-//
-// `current: true` ne doit être présent que sur UNE entrée
-// (la version en cours). Les autres l'omettent.
-// ─────────────────────────────────────────────────────────────
-
+/**
+ * Source unique de la page /changelog. L'entrée la plus récente en premier.
+ * N'y mettre que ce qui est en ligne.
+ */
 export interface ChangelogEntry {
-  ver: string;
-  title: string;
   date: string;
-  current?: boolean;
-  nouveau?: string[];
-  ameliorations?: string[];
-  corrections?: string[];
+  title: string;
+  items: string[];
 }
 
 export const changelog: ChangelogEntry[] = [
   {
-    ver: "Bêta privée",
-    title: "Bêta privée — 2026",
-    date: "2026",
-    current: true,
-    nouveau: [
-      "Création de brand books à partir de templates",
-      "Bibliothèque d'assets : logos, couleurs, polices",
-      "Publication par lien",
+    date: "Décembre 2026",
+    title: "Un parcours complet, du plan à la publication",
+    items: [
+      "Revue client par lien personnel : valider, demander une modification, commenter.",
+      "Nom, secteur, pays et couleur modifiables après la création.",
+      "Plan du brand book : renommer, déplacer, ajouter ou supprimer chapitres et sections.",
+      "Éditeur utilisable sur téléphone.",
+      "Nouveaux blocs : typographie, lien, espacement.",
+      "Page publique repensée : seules les sections remplies apparaissent.",
+      "Correction : les blocs couleurs, tokens, icônes, illustrations et « à faire, à éviter » s'affichent chez le client.",
+      "Correction : le mode présentation montre le contenu réel des sections.",
     ],
-    ameliorations: [
-      "En cours : revue et validation client par lien, publication sécurisée côté serveur, licence par marque en FCFA",
+  },
+  {
+    date: "Novembre 2026",
+    title: "Un accès mieux protégé",
+    items: [
+      "Accès aux brand books publiés vérifié côté serveur.",
+      "Mot de passe et date de fin sur le lien public.",
     ],
   },
 ];

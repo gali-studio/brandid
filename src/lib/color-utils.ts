@@ -58,3 +58,10 @@ export const DATAVIZ_PALETTE = [
   "#FF6600", "#3B82F6", "#10B981", "#F59E0B",
   "#8B5CF6", "#EC4899", "#06B6D4", "#EF4444",
 ];
+
+/** Texte lisible sur une couleur de marque : blanc si le contraste le permet, encre sinon. */
+export function readableOn(hex: string | null | undefined): string {
+  if (!/^#[0-9A-Fa-f]{6}$/.test(hex ?? "")) return "#1A1A18";
+  const white = getContrastRatio(hex!, "#FFFFFF");
+  return white >= 4.5 || white >= getContrastRatio(hex!, "#1A1A18") ? "#FFFFFF" : "#1A1A18";
+}

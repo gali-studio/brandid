@@ -105,7 +105,7 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
         <div className="flex justify-end">
           <button
             onClick={() => setEditing(!editing)}
-            className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-foreground hover:bg-secondary/80"
+            className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-foreground hover:bg-secondary/80"
           >
             <Pencil className="h-3 w-3" />
             {editing ? "Terminer" : "Éditer"}
@@ -120,7 +120,7 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
           onClick={() => fileInput.current?.click()}
-          className={`rounded-[14px] p-6 text-center cursor-pointer transition-colors ${
+          className={`rounded-xl p-6 text-center cursor-pointer transition-colors ${
             dragOver ? "bg-primary/5 ring-2 ring-primary/40" : "bg-secondary/50 ring-2 ring-dashed ring-muted-foreground/15 hover:ring-primary/30"
           }`}
         >
@@ -133,10 +133,10 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
             onChange={(e) => e.target.files && uploadFiles(e.target.files)}
           />
           <Upload className="mx-auto h-5 w-5 text-muted-foreground mb-2" />
-          <div className="text-[12px] font-medium text-foreground">
+          <div className="text-xs font-medium text-foreground">
             {uploading ? "Upload en cours…" : "Glisser-déposer ou cliquer pour ajouter"}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">SVG · PNG · JPG · WEBP · GIF</div>
+          <div className="text-xs text-muted-foreground mt-0.5">SVG · PNG · JPG · WEBP · GIF</div>
         </div>
       )}
 
@@ -145,7 +145,7 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {items.map((item) => (
             <div key={item.id} className="group space-y-2">
-              <div className="relative aspect-square rounded-[14px] bg-[#111010] overflow-hidden flex items-center justify-center p-4">
+              <div className="relative aspect-square rounded-xl bg-night overflow-hidden flex items-center justify-center p-4">
                 <img src={item.url} alt={item.name} className="max-h-full max-w-full object-contain" />
                 {/* Hover actions */}
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -178,20 +178,20 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
                 <input
                   value={item.name}
                   onChange={(e) => updateItem(item.id, { name: e.target.value })}
-                  className="w-full bg-transparent text-[12px] font-medium text-foreground outline-none border-b border-transparent focus:border-primary"
+                  className="w-full bg-transparent text-xs font-medium text-foreground outline-none border-b border-transparent focus:border-primary"
                 />
               ) : (
-                <div className="text-[12px] font-medium text-foreground truncate">{item.name}</div>
+                <div className="text-xs font-medium text-foreground truncate">{item.name}</div>
               )}
               {/* Tags */}
               <div className="flex flex-wrap gap-1">
-                {item.tags.map((tag, i) => (
-                  <span key={i} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
+                {(item.tags ?? []).map((tag, i) => (
+                  <span key={i} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
                     {tag}
                     {canEdit && editing && (
                       <button
                         onClick={() => updateItem(item.id, { tags: item.tags.filter((_, idx) => idx !== i) })}
-                        className="hover:text-destructive"
+                        className="hover:text-danger"
                       >
                         <X className="h-2.5 w-2.5" />
                       </button>
@@ -204,7 +204,7 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
                       const tag = prompt("Nouveau tag");
                       if (tag) updateItem(item.id, { tags: [...item.tags, tag] });
                     }}
-                    className="inline-flex items-center gap-0.5 rounded-full bg-secondary/50 px-2 py-0.5 text-[10px] text-muted-foreground hover:bg-secondary"
+                    className="inline-flex items-center gap-0.5 rounded-full bg-secondary/50 px-2 py-0.5 text-xs text-muted-foreground hover:bg-secondary"
                   >
                     <Plus className="h-2.5 w-2.5" /> tag
                   </button>
@@ -214,32 +214,32 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
           ))}
         </div>
       ) : (
-        <div className="text-center py-8 text-[12px] text-muted-foreground">Aucune illustration</div>
+        <div className="text-center py-8 text-xs text-muted-foreground">Aucune illustration</div>
       )}
 
       {/* Guidelines */}
-      <section className="rounded-[14px] bg-secondary/40 p-4 space-y-4">
-        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Guidelines d'usage</h4>
+      <section className="rounded-xl bg-secondary/40 p-4 space-y-4">
+        <h4 className="text-label font-semibold uppercase tracking-wider text-muted-foreground">Guidelines d'usage</h4>
 
         {/* Style */}
         <div>
-          <div className="text-[11px] font-medium text-muted-foreground mb-1.5">Style</div>
+          <div className="text-xs font-medium text-muted-foreground mb-1.5">Style</div>
           {canEdit && editing ? (
             <select
               value={style}
               onChange={(e) => update({ style: e.target.value })}
-              className="rounded-md bg-background px-3 py-1.5 text-[12px] text-foreground"
+              className="rounded-md bg-background px-3 py-1.5 text-xs text-foreground"
             >
               {STYLE_OPTIONS.map((s) => <option key={s}>{s}</option>)}
             </select>
           ) : (
-            <span className="inline-block rounded-full bg-background px-3 py-1 text-[12px] font-medium text-foreground">{style}</span>
+            <span className="inline-block rounded-full bg-background px-3 py-1 text-xs font-medium text-foreground">{style}</span>
           )}
         </div>
 
         {/* Palette */}
         <div>
-          <div className="text-[11px] font-medium text-muted-foreground mb-1.5">Palette utilisée</div>
+          <div className="text-xs font-medium text-muted-foreground mb-1.5">Palette utilisée</div>
           <div className="flex flex-wrap gap-2">
             {palette.map((color, i) => (
               <div key={i} className="group/sw flex items-center gap-2 rounded-full bg-background pr-3 pl-1 py-1">
@@ -258,20 +258,20 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
                     />
                     <button
                       onClick={() => update({ palette: palette.filter((_, idx) => idx !== i) })}
-                      className="text-destructive"
+                      className="text-danger"
                     >
                       <X className="h-3 w-3" />
                     </button>
                   </>
                 ) : (
-                  <span className="text-[11px] font-mono text-foreground">{color}</span>
+                  <span className="text-xs font-mono text-foreground">{color}</span>
                 )}
               </div>
             ))}
             {canEdit && editing && (
               <button
                 onClick={() => update({ palette: [...palette, "#000000"] })}
-                className="rounded-full bg-background px-3 py-1 text-[11px] text-muted-foreground hover:text-foreground"
+                className="rounded-full bg-background px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
               >
                 + couleur
               </button>
@@ -281,16 +281,16 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
 
         {/* Rules */}
         <div>
-          <div className="text-[11px] font-medium text-muted-foreground mb-1.5">Règles éditoriales</div>
+          <div className="text-xs font-medium text-muted-foreground mb-1.5">Règles éditoriales</div>
           {canEdit && editing ? (
             <textarea
               value={rules}
               onChange={(e) => update({ rules: e.target.value })}
               rows={3}
-              className="w-full rounded-md bg-background px-3 py-2 text-[12px] text-foreground resize-none"
+              className="w-full rounded-md bg-background px-3 py-2 text-xs text-foreground resize-none"
             />
           ) : (
-            <p className="text-[12px] text-foreground leading-relaxed whitespace-pre-wrap">{rules}</p>
+            <p className="text-xs text-foreground leading-relaxed whitespace-pre-wrap">{rules}</p>
           )}
         </div>
       </section>

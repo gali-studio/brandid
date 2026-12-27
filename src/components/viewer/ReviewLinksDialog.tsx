@@ -126,7 +126,7 @@ const ReviewLinksDialog = ({ open, onOpenChange, brandBookId, brandName }: Revie
             <div className="space-y-1">
               <label htmlFor="reviewer-email" className="text-xs font-medium text-muted-foreground">Email du client</label>
               <input id="reviewer-email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} className="input-pill w-full" />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Un nouveau lien pour le même email désactive le précédent.
               </p>
             </div>
@@ -152,9 +152,9 @@ const ReviewLinksDialog = ({ open, onOpenChange, brandBookId, brandName }: Revie
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className={cn("badge-pill text-[11px]", meta.className)}>{meta.label}</span>
+                      <span className={cn("badge-pill text-xs", meta.className)}>{meta.label}</span>
                       {(state === "active" || state === "completed") && (
-                        <button type="button" className="text-xs text-muted-foreground hover:text-destructive" onClick={() => revoke(link.id)}>
+                        <button type="button" className="text-xs text-muted-foreground hover:text-danger" onClick={() => revoke(link.id)}>
                           Désactiver
                         </button>
                       )}

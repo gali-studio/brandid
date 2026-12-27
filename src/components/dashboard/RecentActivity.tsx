@@ -63,17 +63,17 @@ const RecentActivity = ({ workspaceId }: Props) => {
   }, [workspaceId]);
 
   return (
-    <div className="bg-white rounded-[20px] p-6">
-      <h3 className="text-sm font-semibold text-[#1A1A18] mb-5">Activité récente</h3>
+    <div className="bg-white rounded-xl p-6">
+      <h3 className="text-sm font-semibold text-ink mb-5">Activité récente</h3>
 
       {entries === null && (
         <div className="flex flex-col gap-4">
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#F5F4F2] animate-pulse flex-shrink-0" />
+              <div className="w-8 h-8 rounded-full bg-inset animate-pulse flex-shrink-0" />
               <div className="flex-1 space-y-2 pt-1">
-                <div className="h-3 bg-[#F5F4F2] animate-pulse rounded w-3/4" />
-                <div className="h-2 bg-[#F5F4F2] animate-pulse rounded w-1/3" />
+                <div className="h-3 bg-inset animate-pulse rounded w-3/4" />
+                <div className="h-2 bg-inset animate-pulse rounded w-1/3" />
               </div>
             </div>
           ))}
@@ -81,7 +81,7 @@ const RecentActivity = ({ workspaceId }: Props) => {
       )}
 
       {entries && entries.length === 0 && (
-        <div className="text-xs text-[#9E9A97] py-8 text-center">Aucune activité pour l'instant</div>
+        <div className="text-xs text-ink-faint py-8 text-center">Aucune activité pour l'instant</div>
       )}
 
       {entries && entries.length > 0 && (
@@ -93,7 +93,7 @@ const RecentActivity = ({ workspaceId }: Props) => {
             return (
               <div key={e.id} className="flex gap-3 pb-4 relative">
                 {!isLast && (
-                  <div className="absolute left-[15px] top-7 bottom-0 w-px bg-[rgba(0,0,0,0.06)]" />
+                  <div className="absolute left-[15px] top-7 bottom-0 w-px bg-line" />
                 )}
                 <div
                   className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center border-2 border-white relative z-10"
@@ -102,12 +102,12 @@ const RecentActivity = ({ workspaceId }: Props) => {
                   <Icon size={12} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-[#6B6967] leading-relaxed">
-                    <span className="font-medium text-[#1A1A18]">{e.user_name?.split(" ")[0] ?? "Quelqu'un"}</span>{" "}
+                  <p className="text-xs text-ink-soft leading-relaxed">
+                    <span className="font-medium text-ink">{e.user_name?.split(" ")[0] ?? "Quelqu'un"}</span>{" "}
                     {style.verb}{" "}
-                    <span className="text-[#1A1A18]">{e.entity_label ? `« ${e.entity_label} »` : "le brand book"}</span>
+                    <span className="text-ink">{e.entity_label ? `« ${e.entity_label} »` : "le brand book"}</span>
                   </p>
-                  <p className="text-[10px] text-[#9E9A97] mt-0.5">{relTime(e.created_at)}</p>
+                  <p className="text-xs text-ink-faint mt-0.5">{relTime(e.created_at)}</p>
                 </div>
               </div>
             );

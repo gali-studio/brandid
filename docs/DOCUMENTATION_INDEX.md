@@ -5,7 +5,7 @@ owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 0.1
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-12-27
 related: [DOCUMENTATION_GOVERNANCE.md, FOUNDER_DECISIONS.md]
 ---
 
@@ -37,6 +37,10 @@ Règles de rédaction et étiquettes de fiabilité : [`DOCUMENTATION_GOVERNANCE.
 | [Périmètre du MVP](03-product/mvp-scope.md) | Exigences, critères, exclusions, gates | IN_REVIEW |
 | [Inventaire des fonctionnalités](03-product/feature-inventory.md) | État réel du code et décision par fonctionnalité | IN_REVIEW |
 | [Audit de sécurité](03-product/security-audit.md) | Accès anonyme mesuré par `bun run audit:anon` | DRAFT |
+| [Audit UX et UI](03-product/audit-ux.md) | Toutes les pages, corrections, points ouverts | IN_REVIEW |
+| **06 — Design** | | |
+| [Design system](06-design/design-system.md) | Référence unique de l'interface | IN_REVIEW |
+| [Parcours](06-design/parcours.md) | Créer, faire valider, publier | IN_REVIEW |
 | **07 — Juridique** | | |
 | [Mentions légales](07-legal/mentions-legales.md) | Brouillon de la page du site | DRAFT |
 
@@ -46,7 +50,6 @@ Règles de rédaction et étiquettes de fiabilité : [`DOCUMENTATION_GOVERNANCE.
 | --- | --- | --- |
 | 2 | `04-technical/` : architecture, modèle de données, sécurité (spec phase 1), workflow GitHub ↔ Lovable | PROPOSED |
 | 3 | `05-business/` : tarification, paiement CinetPay, plan de préventes | PROPOSED |
-| 4 | `06-design/` : design system Titan Pro, ton de voix | PROPOSED |
 | 5 | `07-legal/` : brouillons CGU et confidentialité (ARTCI) — à faire valider par un juriste | PROPOSED |
 
 Les sources de ces lots existent déjà dans le Project claude.ai « BRANDID » (`WORKSTREAMS/BRANDID/`).

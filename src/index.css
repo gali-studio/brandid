@@ -11,6 +11,22 @@
        Page grise chaude, cartes blanches flottantes
        ============================================ */
 
+    /* ── Jetons BrandId (source : docs/06-design/design-system.md) ──
+       Contrastes vérifiés : tout texte ≥ 4,5:1 sur la page, les cartes et les champs. */
+    --page: 60 3% 93%;           /* #EDEDEC */
+    --inset: 40 13% 95%;         /* #F5F4F2 */
+    --night: 60 3% 11%;          /* #1E1E1C */
+    --ink: 60 4% 10%;            /* #1A1A18 texte principal, texte sur orange */
+    --ink-soft: 30 2% 33%;       /* #575553 texte secondaire */
+    --ink-faint: 30 2% 41%;      /* #6B6967 légendes, aide */
+    --brand: 24 100% 50%;        /* #FF6600 fond d'action, repères */
+    --brand-hover: 24 100% 45%;  /* #E55A00 survol */
+    --brand-ink: 22 100% 34%;    /* #AE4000 orange lisible en texte */
+    --brand-soft: rgba(255,102,0,0.10);
+    --line-soft: rgba(0,0,0,0.04);
+    --line: rgba(0,0,0,0.08);
+    --line-strong: rgba(0,0,0,0.18);
+
     /* ── Raw palette (hex reference) ── */
     --page-bg:        #EDEDEC;
     --card-bg:        #FFFFFF;
@@ -18,8 +34,8 @@
     --card-inner:     #F5F4F2;
 
     --text-primary:   #1A1A18;
-    --text-secondary: #6B6967;
-    --text-tertiary:  #9E9A97;
+    --text-secondary: #575553;
+    --text-tertiary:  #6B6967;
     --text-on-dark:   #FFFFFF;
     --text-on-dark-muted: rgba(255,255,255,0.55);
 
@@ -34,7 +50,7 @@
     --r-card:    28px;
     --r-card-sm: 16px;
     --r-tag:     10px;
-    --section-pad: 48px 40px;
+    --section-pad: clamp(20px, 4vw, 40px);
 
     /* ── Tailwind semantic tokens (HSL) — remapped to Titan Pro ── */
     --background: 60 5% 92%;            /* #EDEDEC page bg */
@@ -49,18 +65,18 @@
     --primary: 24 100% 50%;             /* #FF6600 */
     --primary-container: 24 100% 50%;
     --primary-deep: 21 100% 45%;        /* #E55A00 hover */
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 60 4% 10%;      /* encre sur orange : 6:1 (le blanc ferait 2,9:1) */
 
-    --secondary: 30 2% 41%;             /* #6B6967 */
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 40 7% 90%;             /* fond neutre */
+    --secondary-foreground: 60 4% 10%;
 
     --muted: 30 5% 96%;                 /* #F5F4F2 card-inner */
-    --muted-foreground: 30 2% 41%;
+    --muted-foreground: 30 2% 36%;
 
     --accent: 30 5% 96%;
     --accent-foreground: 40 6% 10%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 100%;
 
     /* Bordures très fines (rgba via custom utility) */
@@ -68,7 +84,7 @@
     --input: 30 5% 96%;
     --ring: 24 100% 50%;
 
-    --radius: 1.75rem;                  /* 28px = card */
+    --radius: 1rem;
 
     /* Surfaces étendues — alias compatibility */
     --surface: 60 5% 92%;
@@ -78,20 +94,20 @@
     --surface-container-highest: 30 4% 88%;
     --surface-container-lowest: 0 0% 100%;
     --inverse-surface: 40 4% 12%;       /* #1E1E1C card-dark */
-    --on-surface-variant: 30 2% 41%;
+    --on-surface-variant: 30 2% 36%;
     --outline-variant: 30 4% 88%;
 
     /* Semantic */
-    --success: 142 72% 36%;
-    --warning: 38 90% 44%;
-    --error: 0 72% 51%;
-    --info: 189 93% 37%;
+    --success: 144 68% 26%;
+    --warning: 36 100% 27%;
+    --error: 0 72% 42%;
+    --info: 192 90% 27%;
 
     /* Sidebar — blanche flottante */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 40 6% 10%;
     --sidebar-primary: 24 100% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary-foreground: 60 4% 10%;
     --sidebar-accent: 30 5% 96%;        /* #F5F4F2 active */
     --sidebar-accent-foreground: 40 6% 10%;
     --sidebar-border: 0 0% 0%;
@@ -154,24 +170,24 @@
 
   /* ── Buttons ── */
   .btn-primary {
-    background: linear-gradient(135deg, #FF6600 0%, #FF8C00 100%);
-    color: #fff;
+    background: var(--orange);
+    color: var(--text-primary);
     border: none;
     border-radius: var(--r-pill);
     padding: 10px 24px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 16px rgba(255, 102, 0, 0.35);
     transition: all 150ms ease;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
+  .btn-primary, .btn-black, .btn-ghost { min-height: 44px; }
+  .btn-primary:disabled, .btn-black:disabled, .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary:hover {
-    background: linear-gradient(135deg, #FF7A1A 0%, #FF9A1A 100%);
-    box-shadow: 0 6px 24px rgba(255, 102, 0, 0.45);
+    background: var(--orange-hover);
   }
   .btn-primary:active {
     transform: scale(0.97);
@@ -180,14 +196,12 @@
 
   /* CTA gradient utility (for inline buttons that don't use .btn-primary) */
   .btn-cta-gradient {
-    background: linear-gradient(135deg, #FF6600 0%, #FF8C00 100%);
-    color: #fff;
-    box-shadow: 0 4px 16px rgba(255, 102, 0, 0.35);
+    background: var(--orange);
+    color: var(--text-primary);
     transition: all 150ms ease;
   }
   .btn-cta-gradient:hover {
-    background: linear-gradient(135deg, #FF7A1A 0%, #FF9A1A 100%);
-    box-shadow: 0 6px 24px rgba(255, 102, 0, 0.45);
+    background: var(--orange-hover);
   }
   .btn-cta-gradient:active {
     transform: scale(0.97);
@@ -252,7 +266,7 @@
     background: rgba(0,0,0,0.06);
     color: var(--text-secondary);
     border-radius: var(--r-pill);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     padding: 3px 10px;
   }
@@ -260,14 +274,14 @@
     display: inline-flex;
     align-items: center;
     background: rgba(255,102,0,0.1);
-    color: var(--orange);
+    color: hsl(var(--brand-ink));
     border-radius: var(--r-pill);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 3px 10px;
   }
   .section-num {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-tertiary);
     font-weight: 400;
     letter-spacing: 0.02em;
@@ -277,8 +291,9 @@
 
   /* ── Inputs ── */
   .input-pill {
+    min-height: 44px;
     background: var(--card-inner);
-    border: 0.5px solid var(--border);
+    border: 1px solid var(--line);
     border-radius: var(--r-pill);
     color: var(--text-primary);
     font-size: 14px;
@@ -289,7 +304,7 @@
   }
   .input-pill::placeholder { color: var(--text-tertiary); }
   .input-pill:focus {
-    border-color: var(--border-strong);
+    border-color: var(--text-primary);
     background: var(--card-bg);
   }
   .input-search {
@@ -350,7 +365,7 @@
 
 /* Light preview override (explicit) */
 [data-viewer-theme="light"] {
-  --viewer-surface: 45 14% 97%;           /* #FAFAF8 */
+  --viewer-surface: 60 3% 93%;            /* #EDEDEC */
   --viewer-text: 36 13% 9%;               /* #1A1814 */
   --viewer-card: 0 0% 100%;               /* #FFFFFF */
   --viewer-border: 36 13% 9%;             /* used with /8 opacity */
@@ -365,6 +380,36 @@
   background: hsl(var(--viewer-card));
   color: hsl(var(--viewer-text));
   transition: background-color 200ms ease, color 200ms ease;
+}
+/* En sombre, les jetons eux-mêmes changent : les blocs suivent sans le savoir. */
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) {
+  --page: 40 6% 8%;
+  --inset: 40 5% 17%;
+  --ink: 40 10% 95%;
+  --ink-soft: 40 5% 78%;
+  --ink-faint: 40 4% 66%;
+  --brand-ink: 26 100% 62%;
+  --line: rgba(255,255,255,0.12);
+  --line-soft: rgba(255,255,255,0.06);
+  --line-strong: rgba(255,255,255,0.28);
+  --card: 40 6% 12%;
+  --card-foreground: 40 10% 95%;
+  --background: 40 6% 8%;
+  --foreground: 40 10% 95%;
+  --muted: 40 5% 17%;
+  --muted-foreground: 40 5% 72%;
+  --secondary: 40 5% 20%;
+  --success: 142 55% 62%;
+  --warning: 40 90% 62%;
+  --destructive: 0 80% 72%;
+  --info: 190 70% 62%;
+}
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-white { background-color: hsl(40 5% 17%); }
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-ink { background-color: hsl(60 3% 6%); }
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-brand { color: #1A1A18; }
+.viewer-card {
+  background: hsl(var(--viewer-card));
+  color: hsl(var(--viewer-text));
 }
 .viewer-themed .viewer-border {
   border-color: hsl(var(--viewer-border) / 0.08);
@@ -423,6 +468,12 @@
 
 /* Micro-interactions */
 @layer utilities {
+  /* Actions discrètes : au survol à la souris, toujours visibles au doigt et au clavier. */
+  .reveal { opacity: 0; transition: opacity 150ms ease; }
+  .group:hover > .reveal, .group:focus-within > .reveal, .group\/img:hover .reveal, .group\/img:focus-within .reveal,
+  .group:hover .group-reveal .reveal, *:hover > .reveal, *:focus-within > .reveal { opacity: 1; }
+  @media (hover: none) { .reveal { opacity: 1; } }
+
   .btn-press:active {
     transform: scale(0.97);
     transition: transform 0.1s ease;
@@ -484,19 +535,6 @@
   }
 }
 
-@media (max-width: 768px) {
-  .editor-mobile-gate {
-    display: flex !important;
-  }
-  .editor-desktop-content {
-    display: none !important;
-  }
-}
-@media (min-width: 769px) {
-  .editor-mobile-gate {
-    display: none !important;
-  }
-}
 
 /* Blog article prose */
 .prose-article p {
@@ -543,45 +581,45 @@
    ============================================ */
 @layer components {
   .titan-page {
-    @apply min-h-screen bg-[#EDEDEC];
+    @apply min-h-screen bg-page;
   }
   .titan-container {
     @apply max-w-7xl mx-auto px-6 md:px-10;
   }
   .titan-card {
-    @apply bg-white rounded-[28px] p-8 md:p-10;
+    @apply bg-white rounded-card p-8 md:p-10;
   }
   .titan-card-muted {
-    @apply bg-[#F5F4F2] rounded-[28px] p-8 md:p-10;
+    @apply bg-inset rounded-card p-8 md:p-10;
   }
   .titan-card-dark {
-    @apply bg-[#1A1A18] rounded-[28px] p-8 md:p-10 text-white;
+    @apply bg-ink rounded-card p-8 md:p-10 text-white;
   }
   .titan-card-inner {
     @apply bg-white rounded-2xl p-6;
     border: 0.5px solid rgba(0,0,0,0.06);
   }
   .titan-cta-orange {
-    @apply inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white rounded-full px-7 py-3 text-sm font-semibold shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] hover:from-[#F04B14] hover:to-[#FF9933] active:scale-[0.97] transition-all;
+    @apply inline-flex items-center justify-center gap-1.5 bg-brand text-on-brand rounded-full px-7 py-3 text-sm font-semibold hover:bg-brand-hover active:scale-[0.97] transition-all;
   }
   .titan-cta-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 bg-white text-[#1A1A18] rounded-full px-7 py-3 text-sm font-semibold hover:bg-[#F5F4F2] hover:border-[rgba(0,0,0,0.24)] transition-colors;
+    @apply inline-flex items-center justify-center gap-1.5 bg-white text-ink rounded-full px-7 py-3 text-sm font-semibold hover:bg-inset hover:border-line-strong transition-colors;
     border: 1px solid rgba(0,0,0,0.12);
   }
   .titan-cta-dark {
-    @apply inline-flex items-center justify-center gap-1.5 bg-[#1A1A18] text-white rounded-full px-7 py-3 text-sm font-semibold hover:opacity-85 active:scale-[0.97] transition-all;
+    @apply inline-flex items-center justify-center gap-1.5 bg-ink text-white rounded-full px-7 py-3 text-sm font-semibold hover:opacity-85 active:scale-[0.97] transition-all;
   }
   .titan-h1 {
-    @apply text-[40px] md:text-[56px] lg:text-[64px] font-bold leading-[0.95] tracking-[-0.03em] text-[#1A1A18];
+    @apply text-[36px] md:text-[56px] lg:text-[64px] font-bold leading-[0.95] tracking-[-0.03em] text-ink;
   }
   .titan-h2 {
-    @apply text-3xl md:text-4xl font-bold tracking-tight text-[#1A1A18];
+    @apply text-3xl md:text-4xl font-bold tracking-tight text-ink;
   }
   .titan-eyebrow {
-    @apply inline-block bg-[rgba(255,102,0,0.08)] text-[#FF6600] rounded-full px-3 py-1 text-xs font-medium;
+    @apply inline-block bg-brand-soft text-brand-ink rounded-full px-3 py-1 text-xs font-medium;
   }
   .titan-lead {
-    @apply text-[#6B6967] text-base md:text-lg leading-relaxed;
+    @apply text-ink-soft text-base md:text-lg leading-relaxed;
   }
 }
 
@@ -626,4 +664,19 @@
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+/* ── Focus visible partout, au clavier ── */
+@layer base {
+  :where(a, button, input, select, textarea, [tabindex], [role="button"]):focus-visible {
+    outline: 2px solid hsl(var(--brand-ink));
+    outline-offset: 2px;
+  }
+}
+/* Sous 16px, iOS agrandit la page au toucher d'un champ. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea { font-size: 16px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

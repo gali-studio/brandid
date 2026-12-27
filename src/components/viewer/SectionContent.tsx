@@ -58,10 +58,10 @@ export const ChapterHeader = ({ chapter, canEdit = true, onChapterStatusChange }
   const chapterStatus: ChapterStatus = (chapter.status as ChapterStatus) || "stable";
 
   return (
-    <div className="px-12 pt-10 pb-7">
-      <div className="flex items-center gap-2.5 mb-3">
-        <span className="text-[18px]">{chapter.icon}</span>
-        <h2 className="text-[26px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
+    <div className="px-4 pb-4 pt-6 md:px-12 md:pb-7 md:pt-10">
+      <div className="mb-3 flex flex-wrap items-center gap-2.5">
+        <span className="text-lg">{chapter.icon}</span>
+        <h2 className="text-object font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
           {chapter.title}
         </h2>
         <ChapterStatusBadge
@@ -83,7 +83,7 @@ export const ChapterHeader = ({ chapter, canEdit = true, onChapterStatusChange }
             );
           })}
         </div>
-        <span className="text-[11px] text-muted-foreground">{approved}/{total} validées</span>
+        <span className="text-xs text-muted-foreground">{approved}/{total} validées</span>
       </div>
     </div>
   );
@@ -109,20 +109,20 @@ export const SectionBlock = ({
   return (
     <>
       {!isFirstInChapter && <SectionDivider chapter={{ name: chapterLabel, color: dotColor }} />}
-      <section data-sid={section.id} className="px-12 py-10">
+      <section data-sid={section.id} className="scroll-mt-4 px-4 py-6 md:px-12 md:py-10">
         {/* Header with category chip (P4) */}
         <div className="mb-6">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[rgba(0,0,0,0.04)] px-2.5 py-1 mb-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-line-soft px-2.5 py-1 mb-2">
             <span
               className="h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: dotColor }}
             />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B6967]">
+            <span className="text-label font-semibold uppercase tracking-wider text-ink-soft">
               {chapterLabel}
             </span>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
-            <h3 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
+            <h3 className="text-heading font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
               {section.title}
             </h3>
             <SectionStatusBadge
@@ -133,7 +133,7 @@ export const SectionBlock = ({
             {section.comments_count > 0 && (
               <button
                 onClick={() => onOpenComments?.(section.id)}
-                className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/15 transition-colors"
+                className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-brand-ink hover:bg-primary/15 transition-colors"
               >
                 <MessageCircle className="h-3 w-3" /> {section.comments_count}
               </button>

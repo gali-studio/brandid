@@ -130,30 +130,30 @@ const CommandPalette = ({ open, onClose }: CommandPaletteProps) => {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1A1A18]/40 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-white rounded-[24px] max-w-lg w-[94vw] mx-auto mt-[18vh] shadow-[0_24px_64px_rgba(0,0,0,0.15)] overflow-hidden"
+        className="bg-white rounded-card max-w-lg w-[94vw] mx-auto mt-[18vh] shadow-float overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="border-b border-[rgba(0,0,0,0.06)] px-5 py-4 flex items-center gap-3">
-          <Search size={18} className="text-[#9E9A97]" />
+        <div className="border-b border-line px-5 py-4 flex items-center gap-3">
+          <Search size={18} className="text-ink-faint" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="bg-transparent border-none outline-none text-base text-[#1A1A18] placeholder:text-[#9E9A97] flex-1"
+            className="bg-transparent border-none outline-none text-base text-ink placeholder:text-ink-faint flex-1"
             placeholder="Rechercher des pages, projets, actions..."
           />
-          <kbd className="text-[10px] text-[#9E9A97] bg-[#F5F4F2] rounded px-1.5 py-0.5">Esc</kbd>
+          <kbd className="text-xs text-ink-faint bg-inset rounded px-1.5 py-0.5">Esc</kbd>
         </div>
 
         <div className="max-h-[320px] overflow-y-auto py-2">
           {filtered.length === 0 && (
-            <div className="px-5 py-8 text-center text-sm text-[#9E9A97]">Aucun résultat</div>
+            <div className="px-5 py-8 text-center text-sm text-ink-faint">Aucun résultat</div>
           )}
           {filtered.map((group) => (
             <div key={group.label} className="py-1">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9E9A97] px-5 py-1.5">
+              <div className="text-label font-semibold uppercase tracking-[0.1em] text-ink-faint px-5 py-1.5">
                 {group.label}
               </div>
               {group.items.map((item, idx) => {
@@ -162,12 +162,12 @@ const CommandPalette = ({ open, onClose }: CommandPaletteProps) => {
                   <button
                     key={group.label + idx}
                     onClick={item.onSelect}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-[#F5F4F2] rounded-lg mx-2 transition-colors"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-inset rounded-lg mx-2 transition-colors"
                   >
-                    <Icon size={16} className="text-[#9E9A97] flex-shrink-0" />
-                    <span className="text-sm text-[#1A1A18] truncate text-left flex-1">{item.label}</span>
+                    <Icon size={16} className="text-ink-faint flex-shrink-0" />
+                    <span className="text-sm text-ink truncate text-left flex-1">{item.label}</span>
                     {item.shortcut && (
-                      <kbd className="text-[10px] text-[#9E9A97] bg-[#F5F4F2] rounded px-1.5 py-0.5 ml-auto">
+                      <kbd className="text-xs text-ink-faint bg-inset rounded px-1.5 py-0.5 ml-auto">
                         {item.shortcut}
                       </kbd>
                     )}

@@ -168,23 +168,23 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-bold text-[#1A1A18]">Design Tokens</p>
-          <p className="text-xs text-[#9E9A97]">{LAYER_DESC[tab]}</p>
+          <p className="text-sm font-bold text-ink">Design Tokens</p>
+          <p className="text-xs text-ink-faint">{LAYER_DESC[tab]}</p>
         </div>
         <div className="relative">
           <button
             onClick={() => setExportOpen((o) => !o)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1A1A18] text-white px-4 py-2 text-xs font-semibold hover:opacity-85 transition-opacity"
+            className="inline-flex items-center gap-2 rounded-full bg-ink text-white px-4 py-2 text-xs font-semibold hover:opacity-85 transition-opacity"
           >
             <Download className="h-3.5 w-3.5" /> Exporter
           </button>
           {exportOpen && (
-            <div className="absolute top-full right-0 mt-1.5 z-50 min-w-[160px] rounded-2xl bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)] py-1">
+            <div className="absolute top-full right-0 mt-1.5 z-50 min-w-[160px] rounded-2xl bg-white shadow-float py-1">
               {(["css", "json", "scss"] as const).map((f) => (
                 <button
                   key={f}
                   onClick={() => handleExport(f)}
-                  className="w-full px-3 py-1.5 text-left text-xs text-[#1A1A18] hover:bg-[#F5F4F2] transition-colors"
+                  className="w-full px-3 py-1.5 text-left text-xs text-ink hover:bg-inset transition-colors"
                 >
                   {f === "css" ? "CSS Variables" : f === "scss" ? "SCSS" : "JSON"}
                 </button>
@@ -201,7 +201,7 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
             key={l}
             onClick={() => setTab(l)}
             className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-              tab === l ? "bg-[#1A1A18] text-white" : "text-[#6B6967] hover:text-[#1A1A18]"
+              tab === l ? "bg-ink text-white" : "text-ink-soft hover:text-ink"
             }`}
           >
             {LAYER_LABELS[l]} <span className="opacity-60">({safe.layers[l].length})</span>
@@ -233,25 +233,25 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
                     onChange={(e) => updateToken(tab, idx, { ...token, name: e.target.value })}
                     onBlur={() => setEditing(null)}
                     onKeyDown={(e) => e.key === "Enter" && setEditing(null)}
-                    className="rounded bg-background px-2 py-1 text-[11px] font-mono text-foreground outline-none ring-1 ring-primary"
+                    className="rounded bg-background px-2 py-1 text-xs font-mono text-foreground outline-none ring-1 ring-primary"
                   />
                   <input
                     value={token.value}
                     onChange={(e) => updateToken(tab, idx, { ...token, value: e.target.value })}
                     onBlur={() => setEditing(null)}
                     onKeyDown={(e) => e.key === "Enter" && setEditing(null)}
-                    className="rounded bg-background px-2 py-1 text-[11px] font-mono text-foreground outline-none ring-1 ring-primary"
+                    className="rounded bg-background px-2 py-1 text-xs font-mono text-foreground outline-none ring-1 ring-primary"
                   />
                 </div>
               ) : (
                 <>
-                  <span className="font-mono text-[11px] text-[hsl(var(--muted-foreground))] flex-1 truncate">
+                  <span className="font-mono text-xs text-[hsl(var(--muted-foreground))] flex-1 truncate">
                     {token.name}
                   </span>
-                  <span className="font-mono text-[11px] text-foreground/80 truncate min-w-[120px] text-right">
+                  <span className="font-mono text-xs text-ink-soft truncate min-w-[120px] text-right">
                     {token.value}
                     {resolved && token.value.startsWith("{") && (
-                      <span className="ml-1 text-muted-foreground/60">→ {resolved}</span>
+                      <span className="ml-1 text-ink-faint">→ {resolved}</span>
                     )}
                   </span>
                 </>
@@ -277,7 +277,7 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
                     <button
                       onClick={() => removeToken(tab, idx)}
                       title="Supprimer"
-                      className="p-1 rounded text-muted-foreground hover:text-destructive hover:bg-background"
+                      className="p-1 rounded text-muted-foreground hover:text-danger hover:bg-background"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -288,7 +288,7 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
           );
         })}
         {list.length === 0 && (
-          <p className="text-[12px] text-muted-foreground italic px-2 py-3 text-center">
+          <p className="text-xs text-muted-foreground italic px-2 py-3 text-center">
             Aucun token dans cette couche.
           </p>
         )}
@@ -298,7 +298,7 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
       {canEdit && (
         <button
           onClick={() => addToken(tab)}
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[rgba(0,0,0,0.12)] py-2 text-xs text-[#9E9A97] hover:text-[#1A1A18] hover:border-[rgba(0,0,0,0.24)] transition-colors"
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong py-2 text-xs text-ink-faint hover:text-ink hover:border-line-strong transition-colors"
         >
           <Plus className="h-3.5 w-3.5" /> Ajouter un token {LAYER_LABELS[tab].toLowerCase()}
         </button>

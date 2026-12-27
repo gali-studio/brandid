@@ -50,7 +50,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`animate-toastSlideUp flex items-center gap-2 rounded-lg px-4 py-3 text-[13px] font-medium shadow-lg ${typeStyles[t.type]}`}
+            className={`animate-toastSlideUp flex items-center gap-2 rounded-lg px-4 py-3 text-small font-medium shadow-float ${typeStyles[t.type]}`}
           >
             <span className="flex-1">{t.message}</span>
             <button

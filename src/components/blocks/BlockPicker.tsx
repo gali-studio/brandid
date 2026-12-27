@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  AlignLeft, Accessibility, Brush, Component, FileUp, Grid3x3, Image, Layers, Link as LinkIcon,
-  ListChecks, Paperclip, Palette, Shapes, StretchHorizontal, Type, X, type LucideIcon,
+  AlignLeft, Accessibility, Brush, Component, Heading, Image, Layers, Link as LinkIcon,
+  ListChecks, Paperclip, Palette, Shapes, StretchHorizontal, Type, Video, X, type LucideIcon,
 } from "lucide-react";
 
 // ─── Types ─────────────────────────────────────────────────────
@@ -23,6 +23,7 @@ interface BlockItem {
 // ─── Catalog ───────────────────────────────────────────────────
 const CONTENT: BlockItem[] = [
   { type: "text", label: "Texte", icon: AlignLeft },
+  { type: "heading", label: "Titre", icon: Heading },
   { type: "image", label: "Image", icon: Image },
   { type: "colors_pro", label: "Couleurs", icon: Palette },
   { type: "typography", label: "Typographie", icon: Type },
@@ -32,7 +33,6 @@ const CONTENT: BlockItem[] = [
 
 const ADVANCED: BlockItem[] = [
   { type: "spacing", label: "Espacement", icon: StretchHorizontal },
-  { type: "grid", label: "Grille", icon: Grid3x3 },
   { type: "elevation", label: "Élévation", icon: Layers },
   { type: "accessibility", label: "Accessibilité", icon: Accessibility },
   { type: "icon_library", label: "Icônes", icon: Shapes },
@@ -42,7 +42,7 @@ const ADVANCED: BlockItem[] = [
 const RESOURCES: BlockItem[] = [
   { type: "link", label: "Lien", icon: LinkIcon },
   { type: "file", label: "Fichier", icon: Paperclip },
-  { type: "asset", label: "Asset", icon: FileUp },
+  { type: "video", label: "Vidéo", icon: Video },
 ];
 
 // ─── Card component ────────────────────────────────────────────
@@ -57,10 +57,10 @@ function BlockTypeCard({
     <button
       type="button"
       onClick={onClick}
-      className={`relative flex flex-col items-center gap-2.5 rounded-[16px] bg-[#F5F4F2] p-4 transition-all duration-100 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:ring-2 hover:ring-[rgba(255,102,0,0.15)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(255,102,0,0.4)]`}
+      className={`relative flex flex-col items-center gap-2.5 rounded-xl bg-inset p-4 transition-all duration-100 hover:-translate-y-0.5 hover:bg-white hover:shadow-card hover:ring-2 hover:ring-brand/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30`}
     >
-      <item.icon className="h-5 w-5 text-[#1A1A18]" strokeWidth={1.75} aria-hidden />
-      <span className="text-center text-xs font-medium text-[#6B6967]">
+      <item.icon className="h-5 w-5 text-ink" strokeWidth={1.75} aria-hidden />
+      <span className="text-center text-xs font-medium text-ink-soft">
         {item.label}
       </span>
     </button>
@@ -70,7 +70,7 @@ function BlockTypeCard({
 // ─── Section header ────────────────────────────────────────────
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-3 mt-2 text-[10px] font-medium uppercase tracking-[0.1em] text-[#9E9A97]">
+    <p className="mb-3 mt-2 text-label font-medium uppercase tracking-[0.1em] text-ink-faint">
       {children}
     </p>
   );
@@ -155,12 +155,12 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
   const body = (
     <div className="flex flex-col">
       <div className="mb-1 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-[#1A1A18]">Ajouter un bloc</h3>
+        <h3 className="text-sm font-semibold text-ink">Ajouter un bloc</h3>
         <button
           type="button"
           onClick={onClose}
           aria-label="Fermer"
-          className="text-[#9E9A97] transition-colors hover:text-[#1A1A18]"
+          className="text-ink-faint transition-colors hover:text-ink"
         >
           <X className="h-4 w-4" />
         </button>
@@ -187,7 +187,7 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
         <div
           ref={popoverRef}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-lg rounded-t-[24px] bg-white p-5 shadow-[0_-8px_32px_rgba(0,0,0,0.15)] animate-in slide-in-from-bottom duration-200"
+          className="w-full max-w-lg rounded-t-[24px] bg-white p-5 shadow-float animate-in slide-in-from-bottom duration-200"
           role="dialog"
           aria-label="Ajouter un bloc"
         >
@@ -208,7 +208,7 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
       role="dialog"
       aria-label="Ajouter un bloc"
       style={{ ...pos, width: 420 }}
-      className="fixed z-[100] overflow-y-auto rounded-[24px] bg-white p-4 shadow-[0_8px_32px_rgba(0,0,0,0.1)] ring-1 ring-[rgba(0,0,0,0.06)] animate-in fade-in zoom-in-95 duration-150"
+      className="fixed z-[100] overflow-y-auto rounded-card bg-white p-4 shadow-float ring-1 ring-line animate-in fade-in zoom-in-95 duration-150"
     >
       {body}
     </div>,

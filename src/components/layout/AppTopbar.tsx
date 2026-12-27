@@ -35,43 +35,45 @@ const AppTopbar = ({ onMenuClick }: AppTopbarProps) => {
   const openCmdK = () => window.dispatchEvent(new CustomEvent("brandid:open-cmdk"));
 
   return (
-    <header className="h-14 px-4 md:px-6 flex items-center gap-3 md:gap-4 bg-[#EDEDEC]">
+    <header className="h-14 px-4 md:px-6 flex items-center gap-3 md:gap-4 bg-page">
       {isMobile && onMenuClick && (
         <button
           onClick={onMenuClick}
-          className="w-9 h-9 rounded-full hover:bg-white flex items-center justify-center transition-colors flex-shrink-0"
+          className="w-11 h-11 md:w-9 md:h-9 rounded-full hover:bg-white flex items-center justify-center transition-colors flex-shrink-0"
           aria-label="Menu"
         >
-          <AlignLeft size={20} className="text-[#6B6967]" />
+          <AlignLeft size={20} className="text-ink-soft" />
         </button>
       )}
       <div className="flex-1" />
       <div className="flex items-center gap-2">
         <button
           onClick={openCmdK}
-          className="bg-white border border-[rgba(0,0,0,0.08)] rounded-full px-3 md:px-4 h-9 flex items-center gap-2 text-xs text-[#9E9A97] hover:border-[rgba(0,0,0,0.16)] transition-colors"
+          aria-label="Rechercher"
+          className="bg-white border border-line rounded-full px-3 md:px-4 h-11 min-w-11 justify-center md:h-9 flex items-center gap-2 text-xs text-ink-faint hover:border-line-strong transition-colors"
         >
           <Search size={14} />
           <span className="hidden md:inline">Rechercher…</span>
-          <kbd className="hidden md:inline text-[9px] bg-[#F5F4F2] rounded px-1.5 py-0.5 text-[#6B6967]">⌘K</kbd>
+          <kbd className="hidden md:inline text-xs bg-inset rounded px-1.5 py-0.5 text-ink-soft">⌘K</kbd>
         </button>
 
         <button
           onClick={() => navigate("/notifications")}
-          className="relative w-9 h-9 rounded-full hover:bg-white flex items-center justify-center transition-colors"
-          aria-label="Notifications"
+          className="relative w-11 h-11 md:w-9 md:h-9 rounded-full hover:bg-white flex items-center justify-center transition-colors"
+          aria-label={unread > 0 ? `Notifications, ${unread} non lues` : "Notifications"}
         >
-          <Bell size={18} className="text-[#6B6967]" />
+          <Bell size={18} className="text-ink-soft" />
           {unread > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-[7px] h-[7px] bg-[#FF6600] rounded-full" />
+            <span className="absolute top-1.5 right-1.5 w-[7px] h-[7px] bg-brand rounded-full" />
           )}
         </button>
 
         <button
+          aria-label="Nouvelle marque"
           onClick={() => navigate("/brand/new")}
-          className="bg-gradient-to-br from-[#FF6600] to-[#FF8C00] text-white rounded-full px-3 md:px-4 h-9 text-sm font-semibold flex items-center gap-2 hover:opacity-95 transition-opacity"
+          className="bg-brand text-on-brand rounded-full px-3 md:px-4 h-11 min-w-11 justify-center md:h-10 text-sm font-semibold flex items-center gap-2 hover:bg-brand-hover transition-opacity"
         >
-          <Plus size={14} />
+          <Plus size={16} aria-hidden />
           <span className="hidden md:inline">Nouvelle marque</span>
         </button>
       </div>

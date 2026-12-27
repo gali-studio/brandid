@@ -1,3 +1,4 @@
+import Logo from "@/components/brand/Logo";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -126,32 +127,27 @@ const AcceptInvitePage = () => {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary">
-              <span className="text-[13px] font-bold text-primary-foreground">B</span>
-            </div>
-            <span className="text-[18px] font-bold tracking-tight text-foreground">BrandId</span>
-          </Link>
+          <Logo />
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-6 md:p-8 text-center space-y-4">
           {status === "loading" && (
             <>
-              <Loader2 className="h-10 w-10 text-primary animate-spin mx-auto" />
-              <p className="text-[14px] text-muted-foreground">Vérification de l'invitation…</p>
+              <Loader2 className="h-10 w-10 text-brand-ink animate-spin mx-auto" />
+              <p className="text-sm text-muted-foreground">Vérification de l'invitation…</p>
             </>
           )}
 
           {status === "needsAuth" && (
             <>
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 mx-auto">
-                <Users className="h-7 w-7 text-primary" />
+                <Users className="h-7 w-7 text-brand-ink" />
               </div>
-              <h2 className="text-[18px] font-bold text-foreground">Invitation au workspace</h2>
+              <h2 className="text-lg font-bold text-foreground">Invitation au workspace</h2>
               {invitation?.workspaces?.name && (
-                <p className="text-[14px] text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Vous êtes invité à rejoindre <strong className="text-foreground">{invitation.workspaces.name}</strong> en tant que{" "}
-                  <span className="font-medium text-primary">
+                  <span className="font-medium text-brand-ink">
                     {invitation.role === "viewer" ? "Lecteur" : invitation.role === "editor" ? "Éditeur" : "Administrateur"}
                   </span>
                 </p>
@@ -169,16 +165,16 @@ const AcceptInvitePage = () => {
 
           {status === "accepting" && (
             <>
-              <Loader2 className="h-10 w-10 text-primary animate-spin mx-auto" />
-              <p className="text-[14px] text-muted-foreground">Acceptation en cours…</p>
+              <Loader2 className="h-10 w-10 text-brand-ink animate-spin mx-auto" />
+              <p className="text-sm text-muted-foreground">Acceptation en cours…</p>
             </>
           )}
 
           {status === "accepted" && (
             <>
               <CheckCircle className="h-12 w-12 text-green-500 mx-auto" />
-              <h2 className="text-[18px] font-bold text-foreground">Invitation acceptée !</h2>
-              <p className="text-[14px] text-muted-foreground">
+              <h2 className="text-lg font-bold text-foreground">Invitation acceptée !</h2>
+              <p className="text-sm text-muted-foreground">
                 Vous êtes maintenant membre du workspace. Redirection vers le dashboard…
               </p>
             </>
@@ -186,9 +182,9 @@ const AcceptInvitePage = () => {
 
           {status === "error" && (
             <>
-              <XCircle className="h-12 w-12 text-destructive mx-auto" />
-              <h2 className="text-[18px] font-bold text-foreground">Invitation invalide</h2>
-              <p className="text-[14px] text-muted-foreground">{errorMsg}</p>
+              <XCircle className="h-12 w-12 text-danger mx-auto" />
+              <h2 className="text-lg font-bold text-foreground">Invitation invalide</h2>
+              <p className="text-sm text-muted-foreground">{errorMsg}</p>
               <Button onClick={() => navigate("/login")} variant="outline" className="mt-2">
                 Retour à la connexion
               </Button>

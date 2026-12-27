@@ -1,3 +1,5 @@
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { readableOn } from "@/lib/color-utils";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDropzone } from "react-dropzone";
@@ -51,6 +53,7 @@ function daysUntil(date: string) {
 }
 
 const BrandAssetsPage = () => {
+  usePageMeta({ title: "Assets", robots: "noindex, nofollow" });
   const { slug } = useParams();
   const navigate = useNavigate();
   const { workspace } = useUser();
@@ -157,7 +160,7 @@ const BrandAssetsPage = () => {
   };
 
   const bb = brandBook as any;
-  const scoreColor = bb?.score >= 80 ? "text-success" : bb?.score >= 50 ? "text-warning" : "text-destructive";
+  const scoreColor = bb?.score >= 80 ? "text-success" : bb?.score >= 50 ? "text-warning" : "text-danger";
 
   if (loading) {
     return (
@@ -170,22 +173,22 @@ const BrandAssetsPage = () => {
   if (!brandBook) {
     return (
       <div className="flex h-screen flex-col items-center justify-center bg-background">
-        <p className="text-[14px] font-medium text-foreground mb-2">Projet introuvable</p>
-        <button onClick={() => navigate("/dashboard")} className="text-[12px] text-primary hover:underline">Retour</button>
+        <p className="text-sm font-medium text-foreground mb-2">Projet introuvable</p>
+        <button onClick={() => navigate("/dashboard")} className="text-xs text-brand-ink hover:underline">Retour</button>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen flex-col bg-[#EDEDEC] overflow-hidden">
+    <div className="flex h-screen flex-col bg-page overflow-hidden">
       {/* Header */}
-      <header className="sticky top-0 z-[100] flex h-[56px] items-center justify-between bg-[#EDEDEC] px-4">
+      <header className="sticky top-0 z-[100] flex h-[56px] items-center justify-between bg-page px-4">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors">
+          <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1 text-sm text-ink-soft hover:text-ink transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" /> {bb.name}
           </button>
           <div className="h-5 w-px bg-black/10" />
-          <h1 className="text-sm font-semibold text-[#1A1A18]">Assets</h1>
+          <h1 className="text-sm font-semibold text-ink">Assets</h1>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -205,17 +208,17 @@ const BrandAssetsPage = () => {
                 setPackLoading(false);
               }
             }}
-            className="gap-1 text-sm text-[#6B6967]"
+            className="gap-1 text-sm text-ink-soft"
           >
             <Download className="h-3.5 w-3.5" /> {packLoading ? "Préparation…" : "Export ZIP"}
           </Button>
           {FEATURES.cdnLinks && (
-            <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/cdn-links`)} className="gap-1 text-sm text-[#6B6967]">
+            <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/cdn-links`)} className="gap-1 text-sm text-ink-soft">
               <Link2 className="h-3.5 w-3.5" /> Live Links
             </Button>
           )}
           {FEATURES.analytics && (
-          <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
+          <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-ink-soft">
             <BarChart3 className="h-3.5 w-3.5" /> Analytics
           </Button>
           )}
@@ -227,24 +230,24 @@ const BrandAssetsPage = () => {
         <div className="rounded-2xl bg-white p-5 mb-4 animate-slideUp">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl text-base font-bold text-white" style={{ backgroundColor: bb.primary_color }}>
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl text-base font-bold" style={{ backgroundColor: bb.primary_color, color: readableOn(bb.primary_color) }}>
                 {bb.name.charAt(0)}
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#1A1A18]">{bb.name}</p>
+                <p className="text-sm font-semibold text-ink">{bb.name}</p>
                 <div className="flex gap-1.5 mt-0.5">
-                  {bb.sector && <span className="text-[10px] rounded-full bg-[#F5F4F2] px-2 py-0.5 text-[#6B6967]">{INDUSTRIES.find((x) => x.value === bb.sector)?.label ?? bb.sector}</span>}
-                  {bb.country && <span className="text-[10px] rounded-full bg-[#F5F4F2] px-2 py-0.5 text-[#6B6967]">{COUNTRIES.find((x) => x.value === bb.country)?.label ?? bb.country}</span>}
+                  {bb.sector && <span className="text-xs rounded-full bg-inset px-2 py-0.5 text-ink-soft">{INDUSTRIES.find((x) => x.value === bb.sector)?.label ?? bb.sector}</span>}
+                  {bb.country && <span className="text-xs rounded-full bg-inset px-2 py-0.5 text-ink-soft">{COUNTRIES.find((x) => x.value === bb.country)?.label ?? bb.country}</span>}
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right">
-                <p className="text-2xl font-bold text-[#FF6600]" style={{ letterSpacing: "-0.02em" }}>{bb.score}%</p>
-                <p className="text-xs text-[#9E9A97]">Brand Score</p>
+                <p className="text-2xl font-bold text-brand-ink" style={{ letterSpacing: "-0.02em" }}>{bb.score}%</p>
+                <p className="text-xs text-ink-faint">Brand Score</p>
               </div>
               {FEATURES.analytics && (
-                <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
+                <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-ink-soft">
                   <TrendingUp className="h-3.5 w-3.5" /> Analytics
                 </Button>
               )}
@@ -258,16 +261,16 @@ const BrandAssetsPage = () => {
           className={cn(
             "rounded-2xl border-2 border-dashed p-12 mb-4 text-center cursor-pointer transition-all",
             isDragActive
-              ? "border-[rgba(255,102,0,0.3)] bg-white"
-              : "border-[rgba(0,0,0,0.12)] bg-transparent hover:bg-white hover:border-[rgba(255,102,0,0.3)]"
+              ? "border-brand/30 bg-white"
+              : "border-line-strong bg-transparent hover:bg-white hover:border-brand/30"
           )}
         >
           <input {...getInputProps()} />
-          <Upload className={cn("h-8 w-8 mx-auto mb-2", isDragActive ? "text-[#FF6600]" : "text-[#9E9A97]")} />
-          <p className="text-sm font-medium text-[#6B6967] mb-1">
+          <Upload className={cn("h-8 w-8 mx-auto mb-2", isDragActive ? "text-brand-ink" : "text-ink-faint")} />
+          <p className="text-sm font-medium text-ink-soft mb-1">
             {isDragActive ? "Déposez les fichiers ici" : "Glissez vos fichiers ici ou cliquez pour les choisir"}
           </p>
-          <p className="text-xs text-[#9E9A97]">PNG, JPG, SVG, WebP ou PDF</p>
+          <p className="text-xs text-ink-faint">PNG, JPG, SVG, WebP ou PDF</p>
         </div>
 
         {/* Tabs */}
@@ -279,8 +282,8 @@ const BrandAssetsPage = () => {
               className={cn(
                 "rounded-full px-4 py-2 text-sm font-medium transition-colors",
                 activeTab === tab
-                  ? "bg-[#1A1A18] text-white"
-                  : "bg-white text-[#6B6967] hover:text-[#1A1A18]"
+                  ? "bg-ink text-white"
+                  : "bg-white text-ink-soft hover:text-ink"
               )}
             >
               {tab} ({counts[tab]})
@@ -291,9 +294,9 @@ const BrandAssetsPage = () => {
         {/* Grid */}
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Upload className="h-10 w-10 text-muted-foreground/30 mb-3" />
-            <p className="text-[14px] font-medium text-foreground mb-1">Aucun asset</p>
-            <p className="text-[12px] text-muted-foreground">Déposez votre premier fichier ci-dessus</p>
+            <Upload className="h-10 w-10 text-ink-faint mb-3" />
+            <p className="text-sm font-medium text-foreground mb-1">Aucun asset</p>
+            <p className="text-xs text-muted-foreground">Déposez votre premier fichier ci-dessus</p>
           </div>
         ) : (
           <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}>
@@ -322,7 +325,7 @@ const BrandAssetsPage = () => {
                       />
                     ) : (
                       <div
-                        className="flex h-[60px] w-[60px] items-center justify-center rounded-xl text-[22px] font-bold text-white"
+                        className="flex h-[60px] w-[60px] items-center justify-center rounded-xl text-heading font-bold text-white"
                         style={{ backgroundColor: bb.primary_color }}
                       >
                         {asset.name.charAt(0).toUpperCase()}
@@ -330,14 +333,14 @@ const BrandAssetsPage = () => {
                     )}
 
                     {expiring && (
-                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-warning/15 px-1.5 py-0.5 text-[9px] font-medium text-warning">
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-warning/15 px-1.5 py-0.5 text-xs font-medium text-warning">
                         <AlertTriangle className="h-2.5 w-2.5" /> Expire bientôt
                       </span>
                     )}
                     {expired && (
                       <>
                         <div className="absolute inset-0 bg-destructive/12" />
-                        <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-destructive/15 px-1.5 py-0.5 text-[9px] font-medium text-destructive">
+                        <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-destructive/15 px-1.5 py-0.5 text-xs font-medium text-danger">
                           Expiré
                         </span>
                       </>
@@ -347,14 +350,14 @@ const BrandAssetsPage = () => {
                     <div className="absolute inset-0 flex items-center justify-center gap-2 bg-foreground/60 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                       <button
                         onClick={() => toast.info(`⬇ ${asset.name}.${asset.format} téléchargé`)}
-                        className="flex h-8 items-center gap-1 rounded-lg bg-card px-3 text-[11px] font-medium text-foreground hover:bg-card/90 transition-colors"
+                        className="flex h-8 items-center gap-1 rounded-lg bg-card px-3 text-xs font-medium text-foreground hover:bg-card/90 transition-colors"
                       >
                         <Download className="h-3 w-3" /> Télécharger
                       </button>
                       {FEATURES.cdnLinks && (
                       <button
                         onClick={() => handleCopy(asset)}
-                        className="flex h-8 items-center gap-1 rounded-lg bg-card px-3 text-[11px] font-medium text-foreground hover:bg-card/90 transition-colors"
+                        className="flex h-8 items-center gap-1 rounded-lg bg-card px-3 text-xs font-medium text-foreground hover:bg-card/90 transition-colors"
                       >
                         {copiedId === asset.id ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
                         Copier lien
@@ -363,7 +366,7 @@ const BrandAssetsPage = () => {
                       {FEATURES.assetVersionCompare && (
                       <button
                         onClick={() => setCompareAsset(asset)}
-                        className="flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                        className="flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
                       >
                         <GitCompare className="h-3 w-3" /> Comparer
                       </button>
@@ -373,20 +376,20 @@ const BrandAssetsPage = () => {
 
                   {/* Footer */}
                   <div className="px-3 py-2.5">
-                    <p className="text-[12px] font-semibold text-foreground truncate">{asset.name}</p>
+                    <p className="text-xs font-semibold text-foreground truncate">{asset.name}</p>
                     <div className="flex items-center gap-1.5 mt-1">
-                      <span className="rounded bg-secondary px-1.5 py-0.5 text-[9px] font-medium text-muted-foreground uppercase">
+                      <span className="rounded bg-secondary px-1.5 py-0.5 text-label font-medium text-muted-foreground uppercase">
                         {asset.format}
                       </span>
-                      <span className="text-[9px] text-muted-foreground">{formatSize(asset.size_bytes)}</span>
+                      <span className="text-xs text-muted-foreground">{formatSize(asset.size_bytes)}</span>
                       {asset.hits > 0 && (
-                        <span className="text-[9px] text-muted-foreground">{asset.hits} vues</span>
+                        <span className="text-xs text-muted-foreground">{asset.hits} vues</span>
                       )}
                     </div>
                     {/* Expiration row */}
                     <div className="flex items-center gap-1 mt-1.5">
                       {asset.expires_at && !expired ? (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-info/15 px-1.5 py-0.5 text-[9px] font-medium text-info">
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-info/15 px-1.5 py-0.5 text-xs font-medium text-info">
                           📅 Expire le {format(new Date(asset.expires_at), "dd MMM yyyy", { locale: fr })}
                         </span>
                       ) : null}
@@ -395,7 +398,7 @@ const BrandAssetsPage = () => {
                           variant="ghost"
                           size="sm"
                           onClick={(e) => { e.preventDefault(); e.stopPropagation(); setRenewAsset(asset); }}
-                          className="h-5 px-1.5 gap-0.5 text-[9px] text-primary hover:text-primary/80"
+                          className="h-5 px-1.5 gap-0.5 text-xs text-brand-ink hover:text-primary/80"
                         >
                           <RefreshCw className="h-2.5 w-2.5" /> Renouveler
                         </Button>

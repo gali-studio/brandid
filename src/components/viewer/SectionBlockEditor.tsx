@@ -4,7 +4,7 @@ import { userAssetPath } from "@/lib/storagePath";
 import { toast } from "sonner";
 import {
   Type, Heading, ImageIcon, Video, Music, Paperclip,
-  Code, Palette, Minus, GripVertical, Trash2, Copy, Check,
+  Code, Palette, Minus, GripVertical, Trash2, Copy, Check, ArrowUp, ArrowDown,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
   Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks,
   Component, LayoutGrid, Shapes, Box, Eye, ImagePlus,
@@ -19,6 +19,10 @@ import IconLibraryBlock from "@/components/blocks/IconLibraryBlock";
 import ElevationBlock from "@/components/blocks/ElevationBlock";
 import AccessibilityBlock from "@/components/blocks/AccessibilityBlock";
 import IllustrationsBlock from "@/components/blocks/IllustrationsBlock";
+import TypographyBlock from "@/components/blocks/TypographyBlock";
+import LinkBlock from "@/components/blocks/LinkBlock";
+import SpacingBlock from "@/components/blocks/SpacingBlock";
+import { isBlockEmpty } from "@/lib/blocks";
 import BlockPicker from "@/components/blocks/BlockPicker";
 import TextFormatToolbar from "@/components/blocks/TextFormatToolbar";
 import { sanitizeHtml } from "@/lib/sanitize";
@@ -62,6 +66,12 @@ const BLOCK_TYPES = [
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
+const BLOCK_ACTION =
+  "h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink-soft shadow-card transition-colors hover:text-ink md:h-8 md:w-8";
+
+// Blocs qui affichent un exemple tant que rien n'est saisi : le client ne voit pas cet exemple.
+const HAS_SAMPLE = ["tokens", "elevation", "accessibility"];
+
 // ─── Save indicator ───────────────────────────────────────────
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -74,15 +84,6 @@ async function uploadFile(file: File, path: string) {
   return urlData.publicUrl;
 }
 
-// ─── Google Fonts list ────────────────────────────────────────
-const GOOGLE_FONTS = [
-  "Inter", "Roboto", "Poppins", "Playfair Display", "Montserrat",
-  "Lato", "Raleway", "Nunito", "DM Sans", "Space Grotesk",
-  "Libre Baskerville", "Merriweather", "EB Garamond",
-  "Bebas Neue", "Oswald", "Work Sans", "Plus Jakarta Sans"
-];
-const SYSTEM_FONTS = ["Instrument Sans", "Georgia", "Courier New", "Arial", "Times New Roman"];
-const FONT_SIZES = [10, 12, 13, 14, 16, 18, 20, 24, 28, 32, 40, 48];
 
 // ─── Code languages ──────────────────────────────────────────
 const CODE_LANGUAGES = [
@@ -137,6 +138,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
   const [loading, setLoading] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [dragHandle, setDragHandle] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [brandBookId, setBrandBookId] = useState<string | null>(null);
   const brandBookIdRef = useRef<string | null>(null);
@@ -173,16 +175,39 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
     fetch();
   }, [sectionId, getBrandBookId]);
 
-  // Save block content
-  const saveBlock = useCallback(async (blockId: string, content: any) => {
-    setSaveStatus("saving");
+  // Enregistrement : l'écran suit tout de suite, l'écriture attend 500 ms de pause.
+  const pending = useRef(new Map<string, { content: any; timer: number }>());
+
+  const writeBlock = useCallback(async (blockId: string) => {
+    const entry = pending.current.get(blockId);
+    if (!entry) return;
+    pending.current.delete(blockId);
+    window.clearTimeout(entry.timer);
     const { error } = await (supabase as any).from("section_blocks")
-      .update({ content })
+      .update({ content: entry.content })
       .eq("id", blockId);
     setSaveStatus(error ? "error" : "saved");
-    if (error) toast.error("Erreur sauvegarde");
-    else setTimeout(() => setSaveStatus("idle"), 2000);
+    if (error) toast.error("Bloc non enregistré. Vérifiez votre connexion.");
+    else setTimeout(() => setSaveStatus((s) => (s === "saved" ? "idle" : s)), 2000);
   }, []);
+
+  const saveBlock = useCallback((blockId: string, content: any) => {
+    setBlocks(prev => prev.map(b => (b.id === blockId ? { ...b, content } : b)));
+    setSaveStatus("saving");
+    const previous = pending.current.get(blockId);
+    if (previous) window.clearTimeout(previous.timer);
+    pending.current.set(blockId, { content, timer: window.setTimeout(() => writeBlock(blockId), 500) });
+  }, [writeBlock]);
+
+  // Rien ne se perd si l'on quitte l'écran pendant l'attente.
+  useEffect(() => {
+    const flush = () => [...pending.current.keys()].forEach((id) => writeBlock(id));
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [writeBlock]);
 
   // Add block
   const addBlock = async (blockType: string) => {
@@ -216,7 +241,17 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
   // Delete block
   const deleteBlock = async (blockId: string) => {
     const block = blocks.find(b => b.id === blockId);
-    await (supabase as any).from("section_blocks").delete().eq("id", blockId);
+    const waiting = pending.current.get(blockId);
+    if (waiting) {
+      window.clearTimeout(waiting.timer);
+      pending.current.delete(blockId);
+    }
+    const { error } = await (supabase as any).from("section_blocks").delete().eq("id", blockId);
+    if (error) {
+      toast.error("Suppression impossible");
+      return;
+    }
+    setConfirmDelete(null);
     setBlocks(prev => prev.filter(b => b.id !== blockId));
     // Audit log (best-effort)
     try {
@@ -298,30 +333,38 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
     }
   };
 
-  // Drag & drop reorder
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+
+  const reorder = async (from: number, to: number) => {
+    if (from < 0 || to < 0 || to >= blocks.length || from === to) return;
+    const next = [...blocks];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    const reordered = next.map((b, i) => ({ ...b, position: i }));
+    const changed = reordered.filter((b) => blocks.find((o) => o.id === b.id)?.position !== b.position);
+    setBlocks(reordered);
+    for (const b of changed) {
+      const { error } = await (supabase as any).from("section_blocks").update({ position: b.position }).eq("id", b.id);
+      if (error) {
+        toast.error("Ordre non enregistré");
+        return;
+      }
+    }
+  };
+
+  // Glisser-déposer à la souris ; les flèches servent au clavier et au tactile.
   const handleDragStart = (id: string) => setDragId(id);
   const handleDragOver = (e: React.DragEvent) => e.preventDefault();
-  const handleDrop = async (targetId: string) => {
-    if (!dragId || dragId === targetId) return;
-    const newBlocks = [...blocks];
-    const fromIdx = newBlocks.findIndex(b => b.id === dragId);
-    const toIdx = newBlocks.findIndex(b => b.id === targetId);
-    const [moved] = newBlocks.splice(fromIdx, 1);
-    newBlocks.splice(toIdx, 0, moved);
-    const reordered = newBlocks.map((b, i) => ({ ...b, position: i }));
-    setBlocks(reordered);
+  const handleDrop = (targetId: string) => {
+    if (dragId) reorder(blocks.findIndex(b => b.id === dragId), blocks.findIndex(b => b.id === targetId));
     setDragId(null);
-    // Batch update positions
-    for (const b of reordered) {
-      await (supabase as any).from("section_blocks").update({ position: b.position }).eq("id", b.id);
-    }
   };
 
   if (loading) {
     return (
       <div className="space-y-3">
         {[1, 2].map(i => (
-          <div key={i} className="h-16 rounded-[10px] bg-muted animate-pulse" />
+          <div key={i} className="h-16 rounded-md bg-muted animate-pulse" />
         ))}
       </div>
     );
@@ -332,25 +375,27 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
     string,
     { label: string; icon: any; color: string }
   > = {
-    text:           { label: "Texte",         icon: FileText,    color: "#6B6967" },
-    heading:        { label: "Titre",         icon: TypeIcon,    color: "#1A1A18" },
-    image:          { label: "Image",         icon: ImageIcon,   color: "#0891B2" },
-    video:          { label: "Vidéo",         icon: Video,       color: "#0891B2" },
-    audio:          { label: "Audio",         icon: Music,       color: "#7C3AED" },
-    file:           { label: "Fichier",       icon: Paperclip,   color: "#9E9A97" },
-    code:           { label: "Code",          icon: Code,        color: "#1A1A18" },
-    color_swatch:   { label: "Couleurs",      icon: Palette,     color: "#FF6600" },
-    colors_pro:     { label: "Palette Pro",   icon: Droplets,    color: "#FF6600" },
-    tokens:         { label: "Design Tokens", icon: Layers,      color: "#16A34A" },
-    dodont:         { label: "Do / Don't",    icon: ListChecks,  color: "#16A34A" },
-    component_card: { label: "Composant",     icon: Component,   color: "#7C3AED" },
-    pattern_card:   { label: "Pattern",       icon: LayoutGrid,  color: "#7C3AED" },
-    icon_library:   { label: "Icônes",        icon: Grid3X3,     color: "#F59E0B" },
-    elevation:      { label: "Élévation",     icon: Layers2,     color: "#6366F1" },
-    accessibility:  { label: "Accessibilité", icon: Eye,         color: "#10B981" },
-    illustrations:  { label: "Illustrations", icon: ImagePlus,   color: "#EC4899" },
-    spacing:        { label: "Espacement",    icon: Maximize2,   color: "#9E9A97" },
-    divider:        { label: "Séparateur",    icon: Minus,       color: "#9E9A97" },
+    text: { label: "Texte", icon: FileText, color: "#6B6967" },
+    heading: { label: "Titre", icon: TypeIcon, color: "#1A1A18" },
+    image: { label: "Image", icon: ImageIcon, color: "#0891B2" },
+    video: { label: "Vidéo", icon: Video, color: "#0891B2" },
+    audio: { label: "Audio", icon: Music, color: "#7C3AED" },
+    file: { label: "Fichier", icon: Paperclip, color: "#6B6967" },
+    code: { label: "Code", icon: Code, color: "#1A1A18" },
+    color_swatch: { label: "Couleurs", icon: Palette, color: "#FF6600" },
+    colors_pro: { label: "Couleurs", icon: Droplets, color: "#FF6600" },
+    tokens: { label: "Tokens", icon: Layers, color: "#16A34A" },
+    dodont: { label: "À faire / à éviter", icon: ListChecks, color: "#16A34A" },
+    component_card: { label: "Composant", icon: Component, color: "#7C3AED" },
+    pattern_card: { label: "Pattern", icon: LayoutGrid, color: "#7C3AED" },
+    icon_library: { label: "Icônes", icon: Grid3X3, color: "#F59E0B" },
+    elevation: { label: "Élévation", icon: Layers2, color: "#6366F1" },
+    accessibility: { label: "Accessibilité", icon: Eye, color: "#10B981" },
+    illustrations: { label: "Illustrations", icon: ImagePlus, color: "#EC4899" },
+    spacing: { label: "Espacement", icon: Maximize2, color: "#6B6967" },
+    typography: { label: "Typographie", icon: TypeIcon, color: "#1A1A18" },
+    link: { label: "Lien", icon: LinkIcon, color: "#0891B2" },
+    divider: { label: "Séparateur", icon: Minus, color: "#6B6967" },
   };
   const widthClass = (w?: BlockWidth) =>
     w === "half" ? "col-span-12 md:col-span-6"
@@ -373,22 +418,22 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
           {saveStatus === "saving" && (
             <>
               <div className="h-3 w-3 border border-muted-foreground border-t-transparent rounded-full animate-spin" />
-              <span className="text-[12px] text-muted-foreground">Sauvegarde…</span>
+              <span className="text-xs text-muted-foreground">Sauvegarde…</span>
             </>
           )}
           {saveStatus === "saved" && (
-            <span className="text-[12px] text-success">✓ Sauvegardé</span>
+            <span className="text-xs text-success">✓ Sauvegardé</span>
           )}
           {saveStatus === "error" && (
-            <span className="text-[12px] text-destructive">⚠ Erreur sauvegarde</span>
+            <span className="text-xs text-danger">⚠ Erreur sauvegarde</span>
           )}
         </div>
       )}
 
       {/* Blocks — 12 cols grid (P5) */}
       <div className="grid grid-cols-12 gap-3">
-        {blocks.map(block => {
-          const config = BLOCK_TYPE_CONFIG[block.block_type] ?? { label: block.block_type, icon: FileText, color: "#9E9A97" };
+        {blocks.map((block, index) => {
+          const config = BLOCK_TYPE_CONFIG[block.block_type] ?? { label: block.block_type, icon: FileText, color: "#6B6967" };
           const ChipIcon = config.icon;
           // Append text subtype (H1/H2/H3) if present
           const subtype = block.block_type === "text" ? (block.content?.subtype as string | undefined) : undefined;
@@ -397,19 +442,20 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
           return (
             <div
               key={block.id}
-              draggable={canEdit}
+              draggable={canEdit && dragHandle === block.id}
               onDragStart={() => handleDragStart(block.id)}
               onDragOver={handleDragOver}
+              onDragEnd={() => { setDragId(null); setDragHandle(null); }}
               onDrop={() => handleDrop(block.id)}
-              className={`group relative rounded-[10px] bg-card p-3 shadow-[0_12px_40px_rgba(28,27,27,0.04)] transition-all ${widthClass(block.width)} ${
+              className={`group relative rounded-xl bg-card p-3 shadow-card md:pb-12 transition-all ${widthClass(block.width)} ${
                 dragId === block.id ? "opacity-50" : ""
-              } ${isHighlighted ? "ring-2 ring-[rgba(255,102,0,0.3)]" : ""}`}
+              } ${isHighlighted ? "ring-2 ring-brand/30" : ""}`}
             >
               {/* Block type chip — Titan Pro (P3) */}
               {canEdit && (
-                <div className="inline-flex items-center gap-1.5 bg-white border border-[rgba(0,0,0,0.06)] rounded-full px-3 py-1.5 mb-3 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
+                <div className="inline-flex items-center gap-1.5 bg-white border border-line rounded-full px-3 py-1.5 mb-3 shadow-card">
                   <ChipIcon size={12} style={{ color: config.color }} strokeWidth={2.5} />
-                  <span className="text-[11px] font-medium text-[#6B6967]">
+                  <span className="text-xs font-medium text-ink-soft">
                     {chipLabel}
                   </span>
                 </div>
@@ -417,53 +463,74 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
 
               {/* Width pills — bottom-left, hover-only (P5) */}
               {canEdit && (
-                <div className="absolute bottom-2.5 left-2.5 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                  <div className="flex bg-white border border-[rgba(0,0,0,0.08)] rounded-full p-0.5 gap-0.5 shadow-[0_1px_4px_rgba(0,0,0,0.08)]">
+                <div className="reveal absolute bottom-2.5 left-2.5 z-10 hidden md:block">
+                  <div className="flex bg-white border border-line rounded-full p-0.5 gap-0.5 shadow-card">
                     {(["full", "half", "third"] as const).map(w => (
                       <button
                         key={w}
                         onClick={() => resizeBlock(block.id, w, block.height ?? 1)}
                         title={w === "full" ? "Pleine largeur" : w === "half" ? "Demi largeur" : "Tiers"}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-all ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-medium transition-all ${
                           (block.width ?? "full") === w
-                            ? "bg-[#1A1A18] text-white"
-                            : "text-[#9E9A97] hover:text-[#1A1A18]"
+                            ? "bg-ink text-white"
+                            : "text-ink-faint hover:text-ink"
                         }`}
                       >
-                        {w === "full" ? "⬛" : w === "half" ? "▬" : "▪"}
+                        {w === "full" ? "1/1" : w === "half" ? "1/2" : "1/3"}
                       </button>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Action group — top-right, hover-only (P3) */}
               {canEdit && (
-                <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                  <button
-                    title="Déplacer"
-                    className="w-7 h-7 rounded-lg bg-white border border-[rgba(0,0,0,0.08)] flex items-center justify-center cursor-grab active:cursor-grabbing text-[#9E9A97] hover:text-[#1A1A18] shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-colors"
-                  >
-                    <GripVertical size={14} />
-                  </button>
-                  <button
-                    onClick={() => duplicateBlock(block)}
-                    title="Dupliquer"
-                    className="w-7 h-7 rounded-lg bg-white border border-[rgba(0,0,0,0.08)] flex items-center justify-center text-[#9E9A97] hover:text-[#1A1A18] shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-colors"
-                  >
-                    <Copy size={14} />
-                  </button>
-                  <button
-                    onClick={() => deleteBlock(block.id)}
-                    title="Supprimer"
-                    className="w-7 h-7 rounded-lg bg-white border border-[rgba(0,0,0,0.08)] flex items-center justify-center text-[#9E9A97] hover:text-red-500 shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-colors"
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                <div className="reveal absolute right-2 top-2 z-10 flex items-center gap-1">
+                  {confirmDelete === block.id ? (
+                    <>
+                      <button onClick={() => setConfirmDelete(null)} className="h-10 rounded-full border border-line bg-white px-4 text-small font-medium text-ink md:h-8">
+                        Garder
+                      </button>
+                      <button onClick={() => deleteBlock(block.id)} className="h-10 rounded-full bg-danger px-4 text-small font-semibold text-white md:h-8">
+                        Supprimer le bloc
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span
+                        onMouseDown={() => setDragHandle(block.id)}
+                        onMouseUp={() => setDragHandle(null)}
+                        title="Glisser pour déplacer"
+                        className={`${BLOCK_ACTION} hidden cursor-grab active:cursor-grabbing md:flex`}
+                      >
+                        <GripVertical size={15} aria-hidden />
+                      </span>
+                      {index > 0 && (
+                        <button onClick={() => reorder(index, index - 1)} title="Monter" aria-label="Monter le bloc" className={`${BLOCK_ACTION} flex`}>
+                          <ArrowUp size={15} aria-hidden />
+                        </button>
+                      )}
+                      {index < blocks.length - 1 && (
+                        <button onClick={() => reorder(index, index + 1)} title="Descendre" aria-label="Descendre le bloc" className={`${BLOCK_ACTION} flex`}>
+                          <ArrowDown size={15} aria-hidden />
+                        </button>
+                      )}
+                      <button onClick={() => duplicateBlock(block)} title="Dupliquer" aria-label="Dupliquer le bloc" className={`${BLOCK_ACTION} flex`}>
+                        <Copy size={15} aria-hidden />
+                      </button>
+                      <button onClick={() => setConfirmDelete(block.id)} title="Supprimer" aria-label="Supprimer le bloc" className={`${BLOCK_ACTION} flex hover:text-danger`}>
+                        <Trash2 size={15} aria-hidden />
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
 
               {/* Block renderer */}
+              {canEdit && HAS_SAMPLE.includes(block.block_type) && isBlockEmpty(block) && (
+                <p className="mb-3 rounded-md bg-warning-soft px-3 py-2 text-small text-warning">
+                  Exemple : votre client ne le voit pas tant que vous ne l'avez pas modifié.
+                </p>
+              )}
               <div className={heightClass(block.height)}>
                 <BlockRenderer block={block} canEdit={canEdit} onSave={saveBlock} brandBookId={brandBookId} />
               </div>
@@ -474,7 +541,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
 
       {/* Empty state */}
       {blocks.length === 0 && !canEdit && (
-        <div className="text-center py-8 text-muted-foreground text-[13px]">
+        <div className="text-center py-8 text-muted-foreground text-small">
           Aucun contenu dans cette section
         </div>
       )}
@@ -485,7 +552,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
           <button
             ref={addBtnRef}
             onClick={() => setShowMenu(v => !v)}
-            className="w-full rounded-lg ring-2 ring-dashed ring-muted-foreground/15 py-2.5 text-[13px] text-muted-foreground hover:ring-primary/30 hover:text-primary transition-colors"
+            className="min-h-12 w-full rounded-xl border border-dashed border-line-strong text-small font-medium text-ink-soft transition-colors hover:border-brand hover:text-brand-ink"
           >
             + Ajouter un bloc
           </button>
@@ -595,11 +662,17 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
           onChange={(next) => onSave(block.id, next)}
         />
       );
+    case "typography":
+      return <TypographyBlock content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
+    case "link":
+      return <LinkBlock content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
+    case "spacing":
+      return <SpacingBlock content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
     case "divider": return <DividerBlock />;
     default:
       return (
-        <div className="rounded-[12px] bg-[#F5F4F2] px-4 py-6 text-center text-[12px] text-[#9E9A97]">
-          Bloc « {block.block_type} » en cours de développement
+        <div className="rounded-xl bg-inset px-4 py-6 text-center text-xs text-ink-faint">
+          Ce type de bloc n'est pas pris en charge. Vous pouvez le supprimer.
         </div>
       );
   }
@@ -610,6 +683,8 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
 // ═══════════════════════════════════════════════════════════════
 function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean; onSave: (id: string, c: any) => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Le HTML n'est posé qu'une fois : le réécrire à chaque enregistrement déplacerait le curseur.
+  const initialHtml = useRef(sanitizeHtml(block.content?.html));
 
   const handleBlur = () => {
     if (!ref.current) return;
@@ -640,7 +715,7 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   if (!canEdit) {
     return (
       <div
-        className="prose prose-sm max-w-none text-[14px] leading-[1.7] text-foreground"
+        className="prose prose-sm max-w-none text-sm leading-[1.7] text-foreground"
         style={{ fontFamily: block.content?.fontFamily }}
         dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.content?.html) }}
       />
@@ -648,26 +723,20 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   }
 
   return (
-    <div className="group relative rounded-xl ring-1 ring-transparent transition-colors hover:ring-[rgba(255,102,0,0.15)]">
-      {/* Hover hint icon */}
-      <span
-        className="material-symbols-rounded pointer-events-none absolute right-2 top-2 text-[#9E9A97] opacity-0 transition-opacity group-hover:opacity-100"
-        style={{ fontSize: 12, lineHeight: 1 }}
-        title="Cliquez pour éditer"
-      >
-        edit_note
-      </span>
-
+    <div className="group relative rounded-xl ring-1 ring-transparent transition-colors hover:ring-brand/30">
       <div
         ref={ref}
         contentEditable
         suppressContentEditableWarning
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
-        data-placeholder="Commencez à écrire..."
-        className="empty:before:text-[#9E9A97] min-h-[60px] rounded-lg p-2 text-sm leading-relaxed text-[#1A1A18] outline-none transition-colors focus:bg-[rgba(0,0,0,0.02)] empty:before:content-[attr(data-placeholder)]"
+        role="textbox"
+        aria-multiline="true"
+        aria-label="Texte du bloc"
+        data-placeholder="Commencez à écrire…"
+        className="empty:before:text-ink-faint min-h-[60px] rounded-lg p-2 text-sm leading-relaxed text-ink outline-none transition-colors focus:bg-line-soft empty:before:content-[attr(data-placeholder)]"
         style={{ fontFamily: block.content?.fontFamily }}
-        dangerouslySetInnerHTML={{ __html: block.content?.html || "" }}
+        dangerouslySetInnerHTML={{ __html: initialHtml.current }}
       />
 
       <TextFormatToolbar editorRef={ref} />
@@ -689,6 +758,7 @@ function ToolBtn({ onClick, title, children }: { onClick: () => void; title: str
 function HeadingBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean; onSave: (id: string, c: any) => void }) {
   const [level, setLevel] = useState<"h2" | "h3">(block.content?.level || "h2");
   const ref = useRef<HTMLDivElement>(null);
+  const initialHtml = useRef(sanitizeHtml(block.content?.html));
 
   const handleBlur = () => {
     if (ref.current) onSave(block.id, { html: ref.current.innerHTML, level });
@@ -713,7 +783,7 @@ function HeadingBlock({ block, canEdit, onSave }: { block: Block; canEdit: boole
       <div className="flex items-center gap-2 mb-1">
         <button
           onClick={toggleLevel}
-          className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+          className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
         >
           {level.toUpperCase()}
         </button>
@@ -724,7 +794,7 @@ function HeadingBlock({ block, canEdit, onSave }: { block: Block; canEdit: boole
         suppressContentEditableWarning
         style={styles}
         className="outline-none"
-        dangerouslySetInnerHTML={{ __html: block.content?.html || "" }}
+        dangerouslySetInnerHTML={{ __html: initialHtml.current }}
         onBlur={handleBlur}
         data-placeholder="Titre…"
       />
@@ -781,7 +851,7 @@ function ImageBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
         ) : (
           <>
             <ImageIcon className="h-8 w-8 text-muted-foreground mb-2" />
-            <p className="text-[13px] text-muted-foreground">Glisser une image ou cliquer pour choisir</p>
+            <p className="text-small text-muted-foreground">Glisser une image ou cliquer pour choisir</p>
           </>
         )}
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => {
@@ -797,7 +867,7 @@ function ImageBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
         <div className="relative group/img">
           <img src={url} alt={caption || "Image"} className="w-full rounded-lg" />
           {canEdit && (
-            <div className="absolute top-2 left-2 right-2 flex items-center justify-between opacity-0 group-hover/img:opacity-100 transition-opacity">
+            <div className="absolute top-2 left-2 right-2 flex items-center justify-between reveal">
               <div className="flex gap-1 rounded-lg bg-foreground p-1">
                 <ToolBtn onClick={() => onSave(block.id, { ...block.content, align: "left" })} title="Gauche"><AlignLeft className="h-3 w-3 text-background" /></ToolBtn>
                 <ToolBtn onClick={() => onSave(block.id, { ...block.content, align: "center" })} title="Centre"><AlignCenter className="h-3 w-3 text-background" /></ToolBtn>
@@ -806,14 +876,14 @@ function ImageBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
                 <select
                   value={size}
                   onChange={e => onSave(block.id, { ...block.content, size: e.target.value })}
-                  className="bg-transparent text-background text-[10px] outline-none cursor-pointer"
+                  className="bg-transparent text-background text-xs outline-none cursor-pointer"
                 >
                   <option value="small">Petit</option>
                   <option value="medium">Moyen</option>
                   <option value="full">Pleine</option>
                 </select>
               </div>
-              <button onClick={() => fileRef.current?.click()} className="rounded-lg bg-foreground px-2 py-1 text-[10px] text-background font-medium">
+              <button onClick={() => fileRef.current?.click()} className="rounded-lg bg-foreground px-2 py-1 text-xs text-background font-medium">
                 Changer
               </button>
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => {
@@ -829,10 +899,10 @@ function ImageBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
           value={caption}
           onChange={e => onSave(block.id, { ...block.content, caption: e.target.value })}
           placeholder="Légende (optionnel)"
-          className="mt-1.5 w-full bg-transparent text-[12px] italic text-muted-foreground outline-none"
+          className="mt-1.5 w-full bg-transparent text-xs italic text-muted-foreground outline-none"
         />
       ) : caption ? (
-        <p className="mt-1.5 text-[12px] italic text-muted-foreground text-center">{caption}</p>
+        <p className="mt-1.5 text-xs italic text-muted-foreground text-center">{caption}</p>
       ) : null}
     </div>
   );
@@ -894,7 +964,7 @@ function VideoBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
           ) : (
             <>
               <Video className="h-8 w-8 text-muted-foreground mb-2" />
-              <p className="text-[13px] text-muted-foreground">Glisser une vidéo ou cliquer pour choisir</p>
+              <p className="text-small text-muted-foreground">Glisser une vidéo ou cliquer pour choisir</p>
             </>
           )}
           <input ref={fileRef} type="file" accept="video/*" className="hidden" onChange={e => {
@@ -907,9 +977,9 @@ function VideoBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
             value={urlInput}
             onChange={e => setUrlInput(e.target.value)}
             placeholder="Ou coller une URL YouTube / Vimeo…"
-            className="flex-1 rounded-lg bg-muted px-3 py-2 text-[12px] outline-none focus:ring-2 focus:ring-primary/30"
+            className="flex-1 rounded-lg bg-muted px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-primary/30"
           />
-          <button onClick={handleUrl} className="rounded-lg bg-primary px-3 py-2 text-[12px] font-medium text-primary-foreground">
+          <button onClick={handleUrl} className="rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground">
             Ajouter
           </button>
         </div>
@@ -965,7 +1035,7 @@ function AudioBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
         ) : (
           <>
             <Music className="h-8 w-8 text-muted-foreground mb-2" />
-            <p className="text-[13px] text-muted-foreground">Glisser un fichier audio ou cliquer</p>
+            <p className="text-small text-muted-foreground">Glisser un fichier audio ou cliquer</p>
           </>
         )}
         <input ref={fileRef} type="file" accept="audio/*" className="hidden" onChange={e => {
@@ -976,12 +1046,12 @@ function AudioBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
   }
 
   return (
-    <div className="rounded-[10px] bg-secondary p-3">
+    <div className="rounded-md bg-secondary p-3">
       <div className="flex items-center gap-3 mb-2">
-        <span className="text-[32px]">🎵</span>
+        <span className="text-figure">🎵</span>
         <div>
-          <p className="text-[13px] font-semibold text-foreground">{fileName}</p>
-          {fileSize > 0 && <p className="text-[11px] text-muted-foreground">{formatBytes(fileSize)}</p>}
+          <p className="text-small font-semibold text-foreground">{fileName}</p>
+          {fileSize > 0 && <p className="text-xs text-muted-foreground">{formatBytes(fileSize)}</p>}
         </div>
       </div>
       <audio controls className="w-full">
@@ -1025,7 +1095,7 @@ function FileBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
         ) : (
           <>
             <Paperclip className="h-8 w-8 text-muted-foreground mb-2" />
-            <p className="text-[13px] text-muted-foreground">Glisser un fichier ou cliquer</p>
+            <p className="text-small text-muted-foreground">Glisser un fichier ou cliquer</p>
           </>
         )}
         <input ref={fileRef} type="file" className="hidden" onChange={e => {
@@ -1036,18 +1106,18 @@ function FileBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-[10px] bg-muted/30 p-3.5 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-      <span className="text-[28px]">{getFileIcon(ext)}</span>
+    <div className="flex items-center gap-3 rounded-md bg-muted/30 p-3.5 shadow-card">
+      <span className="text-object">{getFileIcon(ext)}</span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className="text-[13px] font-semibold text-foreground truncate">{fileName}</p>
-          <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] uppercase font-medium text-muted-foreground">{ext}</span>
+          <p className="text-small font-semibold text-foreground truncate">{fileName}</p>
+          <span className="rounded bg-secondary px-1.5 py-0.5 text-label uppercase font-medium text-muted-foreground">{ext}</span>
         </div>
-        {fileSize > 0 && <p className="text-[12px] text-muted-foreground">{formatBytes(fileSize)}</p>}
+        {fileSize > 0 && <p className="text-xs text-muted-foreground">{formatBytes(fileSize)}</p>}
       </div>
       <button
         onClick={() => window.open(url, "_blank")}
-        className="rounded-md bg-secondary px-3 py-1.5 text-[12px] font-medium text-foreground hover:bg-secondary/80 transition-colors"
+        className="rounded-md bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary/80 transition-colors"
       >
         ⬇ Télécharger
       </button>
@@ -1084,24 +1154,24 @@ function CodeBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   const langColor = LANG_COLORS[lang] || "#9CA3AF";
 
   return (
-    <div className="rounded-[10px] overflow-hidden">
+    <div className="rounded-md overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between bg-[#2D2D2D] px-3.5 py-2 rounded-t-[10px]">
         <div className="flex items-center gap-2">
-          <span className="rounded px-1.5 py-0.5 text-[10px] font-bold text-white" style={{ backgroundColor: langColor }}>
+          <span className="rounded px-1.5 py-0.5 text-xs font-bold text-white" style={{ backgroundColor: langColor }}>
             {lang.toUpperCase()}
           </span>
           {canEdit && (
             <select
               value={lang}
               onChange={e => { setLang(e.target.value); onSave(block.id, { code, language: e.target.value }); }}
-              className="bg-transparent text-white/60 text-[11px] outline-none cursor-pointer"
+              className="bg-transparent text-white/60 text-xs outline-none cursor-pointer"
             >
               {CODE_LANGUAGES.map(l => <option key={l} value={l} className="bg-[#2D2D2D]">{l}</option>)}
             </select>
           )}
         </div>
-        <button onClick={handleCopy} className="flex items-center gap-1 text-[11px] text-white/60 hover:text-white transition-colors">
+        <button onClick={handleCopy} className="flex items-center gap-1 text-xs text-white/60 hover:text-white transition-colors">
           {copied ? <><Check className="h-3 w-3" /> Copié</> : <><Copy className="h-3 w-3" /> Copier</>}
         </button>
       </div>
@@ -1113,13 +1183,13 @@ function CodeBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
           onChange={e => setCode(e.target.value)}
           onBlur={() => onSave(block.id, { code, language: lang })}
           onKeyDown={handleKeyDown}
-          className="w-full min-h-[120px] resize-y bg-[#1E1E1E] text-[#D4D4D4] font-mono text-[13px] p-4 outline-none rounded-b-[10px]"
+          className="w-full min-h-[120px] resize-y bg-[#1E1E1E] text-[#D4D4D4] font-mono text-small p-4 outline-none rounded-b-[10px]"
           spellCheck={false}
         />
       ) : (
         <pre className="bg-[#1E1E1E] p-4 overflow-x-auto rounded-b-[10px]">
           <code
-            className="font-mono text-[13px] leading-relaxed"
+            className="font-mono text-small leading-relaxed"
             dangerouslySetInnerHTML={{ __html: highlightCode(code) }}
           />
         </pre>
@@ -1134,15 +1204,15 @@ function CodeBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
 function ColorSwatchBlock({ block }: { block: Block }) {
   const colors = block.content?.colors || [];
   if (colors.length === 0) {
-    return <p className="text-[12px] text-muted-foreground italic">Aucune couleur définie dans ce bloc.</p>;
+    return <p className="text-xs text-muted-foreground italic">Aucune couleur définie dans ce bloc.</p>;
   }
   return (
     <div className="flex gap-3 flex-wrap">
       {colors.map((c: any, i: number) => (
         <div key={i} className="text-center">
-          <div className="h-16 w-16 rounded-xl shadow-[0_12px_40px_rgba(28,27,27,0.04)]" style={{ backgroundColor: c.hex }} />
-          <p className="text-[11px] font-medium text-foreground mt-1">{c.name}</p>
-          <p className="text-[10px] text-muted-foreground">{c.hex}</p>
+          <div className="h-16 w-16 rounded-xl shadow-card" style={{ backgroundColor: c.hex }} />
+          <p className="text-xs font-medium text-foreground mt-1">{c.name}</p>
+          <p className="text-xs text-muted-foreground">{c.hex}</p>
         </div>
       ))}
     </div>

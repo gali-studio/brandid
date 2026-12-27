@@ -5,8 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Titan Pro buttons — pill-shaped (rounded-full), no shadows, subtle hover.
- * - default  → orange #FF6600 fill (primary CTA)
+ * Boutons BrandId : pilule, à plat. Une seule action pleine (default) par écran.
+ * - default  → orange, texte encre
  * - black    → dark fill (#1A1A18) inverted CTA
  * - ghost    → transparent + 0.5px subtle border
  * - outline  → alias of ghost (compat shadcn)
@@ -21,28 +21,28 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] hover:from-[#F04B14] hover:to-[#FF9933] hover:shadow-[0_10px_28px_-8px_rgba(255,90,31,0.7)]",
+          "bg-brand text-on-brand hover:bg-brand-hover  ",
         black:
-          "bg-[#1A1A18] text-white hover:opacity-85",
+          "bg-ink text-white hover:opacity-85",
         ghost:
-          "bg-white text-[#1A1A18] border border-[rgba(0,0,0,0.12)] hover:border-[rgba(0,0,0,0.24)] hover:bg-[#F5F4F2]",
+          "bg-white text-ink border border-line-strong hover:border-line-strong hover:bg-inset",
         outline:
-          "bg-white text-[#1A1A18] border border-[rgba(0,0,0,0.12)] hover:border-[rgba(0,0,0,0.24)] hover:bg-[#F5F4F2]",
+          "bg-white text-ink border border-line-strong hover:border-line-strong hover:bg-inset",
         secondary:
-          "bg-[#F5F4F2] text-[#1A1A18] hover:bg-[rgba(0,0,0,0.06)]",
+          "bg-inset text-ink hover:bg-line",
         destructive:
-          "bg-[rgba(239,68,68,0.1)] text-[#dc2626] hover:bg-[rgba(239,68,68,0.18)]",
+          "bg-danger-soft text-danger hover:bg-danger-soft",
         link:
-          "text-[#FF6600] underline-offset-4 hover:underline rounded-none",
+          "text-brand-ink underline-offset-4 hover:underline rounded-none",
         premium:
-          "bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] hover:from-[#F04B14] hover:to-[#FF9933]",
+          "bg-brand text-on-brand hover:bg-brand-hover ",
       },
       size: {
-        default: "h-10 px-6 py-2.5",
-        sm: "h-8 px-4 py-1.5 text-xs",
+        default: "h-11 px-6 md:h-10",
+        sm: "h-9 px-4 py-1.5 text-small",
         lg: "h-12 px-8 text-base",
         xl: "h-14 px-10 text-base",
-        icon: "h-10 w-10",
+        icon: "h-11 w-11 md:h-10 md:w-10",
       },
     },
     defaultVariants: {

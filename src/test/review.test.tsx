@@ -11,6 +11,8 @@ import { isReviewToken, reviewProgress } from "@/lib/review";
 
 const TOKEN = "a".repeat(48);
 
+const block = () => ({ id: "b", section_id: "s", block_type: "text", position: 0, content: { html: "<p>Contenu</p>" } });
+
 const content = () => ({
   brand_book: { id: "bb1", name: "Marque Test", description: null, primary_color: "#FF6600", sector: null, updated_at: "2026-12-27" },
   review: { reviewer_name: "Awa Koné", expires_at: "2027-01-26T00:00:00Z", completed: false },
@@ -20,8 +22,8 @@ const content = () => ({
       title: "Identité",
       sort_order: 0,
       sections: [
-        { id: "s1", title: "Logo", content_type: "blocks", content_json: null, sort_order: 0, validation_status: "pending", blocks: [] },
-        { id: "s2", title: "Couleurs", content_type: "blocks", content_json: null, sort_order: 1, validation_status: "pending", blocks: [] },
+        { id: "s1", title: "Logo", content_type: "blocks", content_json: null, sort_order: 0, validation_status: "pending", blocks: [block()] },
+        { id: "s2", title: "Couleurs", content_type: "blocks", content_json: null, sort_order: 1, validation_status: "pending", blocks: [block()] },
       ],
     },
   ],
@@ -112,10 +114,20 @@ describe("revue client — page /r/:token", () => {
     await settle();
     expect(text()).toContain("Marque Test");
     expect(text()).toContain("Revue de Awa Koné");
-    expect(text()).toContain("0/2 validées");
+    expect(text()).toContain("0 sur 2 validées");
     expect(text()).toContain("Logo trop petit");
     expect(host.querySelector('[role="note"]')?.textContent).toContain("2013-450");
     expect(rpc).toHaveBeenCalledWith("get_review_content", { p_token: TOKEN });
+  });
+
+  it("ne montre pas les sections vides au client", async () => {
+    const c = content();
+    c.chapters[0].sections[1].blocks = [];
+    rpc.mockResolvedValue({ data: c, error: null });
+    await renderAt(TOKEN);
+    await settle();
+    expect(text()).toContain("0 sur 1 validées");
+    expect(buttons(/Valider/)).toHaveLength(1);
   });
 
   it("valide une section et met à jour la progression", async () => {
@@ -127,7 +139,7 @@ describe("revue client — page /r/:token", () => {
     await click(buttons(/Valider/)[0]);
     await settle();
     expect(rpc).toHaveBeenCalledWith("set_review_decision", { p_token: TOKEN, p_section_id: "s1", p_decision: "approved" });
-    expect(text()).toContain("1/2 validées");
+    expect(text()).toContain("1 sur 2 validées");
   });
 
   it("envoie un commentaire puis recharge la revue", async () => {

@@ -1,66 +1,56 @@
+import { Link } from "react-router-dom";
 import PublicNavbar from "@/components/shared/PublicNavbar";
 import Footer from "@/components/shared/Footer";
+import PageHero from "@/components/public/PageHero";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
-const RoadmapPage = () => {
-  usePageMeta({ title: "Roadmap — BrandId", description: "Ce que nous construisons sur BrandId.", robots: "index, follow" });
+const STAGES = [
+  {
+    title: "Disponible en bêta",
+    dot: "bg-success",
+    items: [
+      { name: "Revue client par lien", desc: "Validation, demande de modification et commentaires, section par section." },
+      { name: "Publication par lien stable", desc: "Mot de passe et date de fin en option, vérifiés côté serveur." },
+      { name: "Éditeur sur téléphone", desc: "Remplir, faire valider et publier depuis un mobile." },
+    ],
+  },
+  {
+    title: "En cours",
+    dot: "bg-brand",
+    items: [{ name: "Licence par marque en F CFA", desc: "Création gratuite, licence annuelle payée à la publication, par mobile money ou par carte." }],
+  },
+];
 
-  const items = [
-    {
-      title: "Revue client",
-      desc: "Votre client commente et valide chaque section depuis un simple lien, sans créer de compte.",
-    },
-    {
-      title: "Publication sécurisée",
-      desc: "Un lien par brand book, mot de passe optionnel, accès vérifié côté serveur et révocable à tout moment.",
-    },
-    {
-      title: "Licence par marque en FCFA",
-      desc: "Création gratuite, licence annuelle payée à la publication, en mobile money ou par carte.",
-    },
-  ];
+const RoadmapPage = () => {
+  usePageMeta({ title: "Feuille de route · BrandId", description: "Ce qui est disponible et ce qui est en cours sur BrandId.", robots: "index, follow" });
 
   return (
-    <div className="min-h-screen bg-[#EDEDEC]">
+    <div className="titan-page">
       <PublicNavbar />
-
-      <section className="titan-container pt-8 md:pt-12">
-        <div className="titan-card">
-          <span className="titan-eyebrow">Bêta privée</span>
-          <h1 className="titan-h1 mt-3 mb-3">Ce que nous construisons</h1>
-          <p className="titan-lead max-w-xl">BrandId est en bêta privée. Voici les trois chantiers en cours avant l'ouverture.</p>
+      <main>
+        <PageHero title="Où en est BrandId" lead="Le produit est en bêta. Nous n'annonçons que ce qui est livré ou réellement en chantier." />
+        <div className="titan-container grid gap-4 lg:grid-cols-[2fr_1fr]">
+          {STAGES.map((s) => (
+            <section key={s.title} className="titan-card">
+              <h2 className="flex items-center gap-3 text-heading font-bold text-ink">
+                <span className={`h-2.5 w-2.5 rounded-full ${s.dot}`} aria-hidden /> {s.title}
+              </h2>
+              <ul className="mt-6 divide-y divide-line">
+                {s.items.map((i) => (
+                  <li key={i.name} className="py-4 first:pt-0 last:pb-0">
+                    <h3 className="text-base font-semibold text-ink">{i.name}</h3>
+                    <p className="mt-1 text-body text-ink-soft">{i.desc}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </div>
-      </section>
-
-      <section className="titan-container mt-6">
-        <div className="titan-card">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {items.map((item) => (
-              <div key={item.title} className="titan-card-inner !p-5">
-                <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-[rgba(255,102,0,0.1)] text-[#FF6600] mb-3">
-                  En cours
-                </span>
-                <h3 className="text-sm font-semibold text-[#1A1A18] mb-2">{item.title}</h3>
-                <p className="text-xs text-[#6B6967] leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </div>
+        <div className="titan-container mt-6 flex flex-wrap items-center gap-3">
+          <a href="mailto:product@brandid.online?subject=Id%C3%A9e%20pour%20BrandId" className="titan-cta-ghost">Proposer une idée</a>
+          <Link to="/changelog" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-brand-ink hover:underline">Voir les nouveautés</Link>
         </div>
-      </section>
-
-      {/* Feedback CTA */}
-      <section className="titan-container mt-6 mb-16">
-        <div className="titan-card flex flex-col md:flex-row justify-between items-center gap-6">
-          <div>
-            <h3 className="text-base font-bold text-[#1A1A18] mb-1">Une idée ? Influencez la roadmap</h3>
-            <p className="titan-lead">Votre feedback façonne le produit.</p>
-          </div>
-          <a href="mailto:product@brandid.online" className="titan-cta-orange whitespace-nowrap">
-            Soumettre une idée →
-          </a>
-        </div>
-      </section>
-
+      </main>
       <Footer />
     </div>
   );

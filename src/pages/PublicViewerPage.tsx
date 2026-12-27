@@ -3,15 +3,19 @@ import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { Menu, X, Download, ChevronDown, ChevronRight } from "lucide-react";
+import { List } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import Logo from "@/components/brand/Logo";
+import PublicMessage from "@/components/public/PublicMessage";
+import { readableOn } from "@/lib/color-utils";
+import { isBlockEmpty } from "@/lib/blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import ThemeToggle from "@/components/viewer/ThemeToggle";
 import { useViewerTheme } from "@/hooks/useViewerTheme";
 import { FEATURES } from "@/config/features";
-import { ReadOnlyBlock, type Block, type Section, type Chapter } from "@/components/viewer/ReadOnlyBlock";
-import { statusDot } from "@/lib/statusDot";
+import { ReadOnlyBlock, type Section, type Chapter } from "@/components/viewer/ReadOnlyBlock";
 
 // ─── Types ────────────────────────────────────────────────────
 interface PublicationConfig {
@@ -25,13 +29,8 @@ interface PublicationConfig {
   link_name: string | null;
 }
 
-// ─── SHA-256 helper ──────────────────────────────────────────
-async function sha256(text: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(text);
-  const hash = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
+const sectionHasContent = (s: Section) =>
+  s.blocks.some((b) => !isBlockEmpty(b)) || (s.blocks.length === 0 && !!(s.content_json?.text || s.content_json?.colors?.length));
 
 const PublicViewerPage = () => {
   const { token } = useParams();
@@ -45,11 +44,10 @@ const PublicViewerPage = () => {
   const [authenticated, setAuthenticated] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const sessionIdRef = useRef<string | null>(null);
   const startTimeRef = useRef(Date.now());
   const isPreview = new URLSearchParams(window.location.search).get("preview") === "true";
-  const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("dark");
+  const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("light");
 
   // ─── Load published content (verified server-side) ─────────
   // Une seule fonction serveur : get_public_content vérifie le jeton, la révocation,
@@ -103,7 +101,6 @@ const PublicViewerPage = () => {
 
     const result = (res.chapters ?? []) as Chapter[];
     setChapters(result);
-    setExpanded(Object.fromEntries(result.map((c) => [c.id, true])));
     if (result[0]?.sections[0]) setActiveSection(result[0].sections[0].id);
 
     setNeedsPassword(false);
@@ -217,7 +214,6 @@ const PublicViewerPage = () => {
     setMobileMenu(false);
   };
 
-  const toggleChapter = (id: string) => setExpanded(prev => ({ ...prev, [id]: !prev[id] }));
 
   // ─── SEO ────────────────────────────────────────────────────
   const bb = brandBook as any;
@@ -225,336 +221,206 @@ const PublicViewerPage = () => {
     ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/og-image?token=${token}`
     : undefined;
   usePageMeta({
-    title: bb ? `${bb.name} — Partagé via BrandId` : "Brand Guidelines",
-    description: bb?.description || (bb ? `Brand Book officiel de ${bb.name}` : ""),
+    title: bb ? `${bb.name} · Brand book` : "Brand book",
+    description: bb?.description || (bb ? `Brand book de ${bb.name}` : ""),
     robots: "noindex, nofollow",
     ogImage,
   });
 
-  // ─── Score ──────────────────────────────────────────────────
-  const allSections = useMemo(() => chapters.flatMap(ch => ch.sections), [chapters]);
-  const approvedCount = allSections.filter(s => s.validation_status === "approved").length;
-  const scorePct = allSections.length > 0 ? Math.round((approvedCount / allSections.length) * 100) : 0;
+  // Le lecteur ne voit que ce qui est rempli : ni section vide, ni statut de validation interne.
+  const visible = useMemo(
+    () =>
+      chapters
+        .map((ch) => ({ ...ch, sections: ch.sections.filter(sectionHasContent) }))
+        .filter((ch) => ch.sections.length > 0),
+    [chapters],
+  );
 
-  // ─── Error: not found ──────────────────────────────────────
-  if (errorState === "not_found") {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-muted p-4">
-        <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-8 text-center">
-          <span className="text-[40px]">🔍</span>
-          <h1 className="mt-4 text-[18px] font-bold text-foreground">Lien introuvable</h1>
-          <p className="mt-2 text-[13px] text-muted-foreground leading-relaxed">
-            Ce lien de partage n'existe pas ou a été supprimé.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // ─── Error: licence échue (lot 1.3) ────────────────────────
-  if (errorState === "licence_expired") {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-muted p-4">
-        <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-8 text-center">
-          <h1 className="text-[18px] font-bold text-foreground">
-            {brandBook?.name ? `Brand book ${brandBook.name} indisponible` : "Brand book indisponible"}
-          </h1>
-          <p className="mt-2 text-[13px] text-muted-foreground leading-relaxed">
-            La licence de publication de ce brand book a expiré.
-          </p>
-          <p className="mt-4 text-[12px] text-muted-foreground">Contactez l'agence qui l'a réalisé pour le consulter à nouveau.</p>
-        </div>
-      </div>
-    );
-  }
-
-  // ─── Error: expired ────────────────────────────────────────
-  if (errorState === "expired") {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-muted p-4">
-        <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-8 text-center">
-          <span className="text-[40px]">⏰</span>
-          <h1 className="mt-4 text-[18px] font-bold text-foreground">Ce lien a expiré</h1>
-          <p className="mt-2 text-[13px] text-muted-foreground leading-relaxed">
-            Ce lien de partage n'est plus valide.
-            {config?.expires_at && (
-              <span className="block mt-1">Expiré le {new Date(config.expires_at).toLocaleDateString("fr-FR")}</span>
-            )}
-          </p>
-          <p className="mt-4 text-[12px] text-muted-foreground">Contactez l'agence pour obtenir un nouveau lien.</p>
-        </div>
-      </div>
-    );
-  }
-
-  // ─── Password gate ─────────────────────────────────────────
-  if (needsPassword && !authenticated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-muted p-4">
-        <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-8">
-          <div className="text-center mb-6">
-            <span className="text-[16px] font-bold text-foreground">
-              brand<span className="text-primary">id</span>
-            </span>
-            <div className="mt-6 mb-2">
-              <h1 className="text-[20px] font-bold text-foreground">Accès protégé</h1>
-            </div>
-            <p className="text-[13px] text-muted-foreground">
-              Ce brand book est protégé par un mot de passe.
-            </p>
-          </div>
-          <div className="space-y-3">
-            <div>
-              <label className="text-[12px] font-medium text-foreground mb-1.5 block">Mot de passe d'accès</label>
-              <Input
-                type="password"
-                placeholder="Entrez le mot de passe"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handlePasswordSubmit()}
-                className="h-10 text-[13px] focus-visible:ring-primary"
-              />
-            </div>
-            <Button
-              onClick={handlePasswordSubmit}
-              className="w-full h-10 bg-primary text-primary-foreground hover:bg-primary/90 text-[13px] font-semibold"
-            >
-              Accéder →
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ─── Loading ───────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <div className="flex h-screen items-center justify-center bg-page" role="status" aria-label="Chargement">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
       </div>
     );
   }
 
-  if (!config || !brandBook) {
+  if (errorState === "licence_expired") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-muted p-4">
-        <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-8 text-center">
-          <h1 className="text-[18px] font-bold text-foreground">Lien introuvable</h1>
-          <p className="mt-2 text-[13px] text-muted-foreground">Ce lien de partage n'existe pas.</p>
-        </div>
-      </div>
+      <PublicMessage title={bb?.name ? `Le brand book ${bb.name} est indisponible` : "Brand book indisponible"}>
+        <p>Sa licence de publication a expiré. Contactez l'agence qui l'a réalisé pour le consulter à nouveau.</p>
+      </PublicMessage>
     );
   }
+
+  if (errorState === "expired") {
+    return (
+      <PublicMessage title="Ce lien a expiré">
+        <p>
+          {config?.expires_at && <>Il était valable jusqu'au {new Date(config.expires_at).toLocaleDateString("fr-FR")}. </>}
+          Demandez un nouveau lien à l'agence.
+        </p>
+      </PublicMessage>
+    );
+  }
+
+  if (needsPassword && !authenticated) {
+    return (
+      <PublicMessage title={bb?.name ? `Brand book ${bb.name}` : "Accès protégé"}>
+        <p>Ce brand book est protégé. Saisissez le mot de passe transmis par l'agence.</p>
+        <form
+          className="space-y-3 pt-2 text-left"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handlePasswordSubmit();
+          }}
+        >
+          <label htmlFor="access-password" className="block text-small font-medium text-ink">Mot de passe</label>
+          <Input
+            id="access-password"
+            type="password"
+            autoComplete="off"
+            value={passwordInput}
+            onChange={(e) => setPasswordInput(e.target.value)}
+          />
+          <Button type="submit" disabled={!passwordInput} className="h-12 w-full">Ouvrir le brand book</Button>
+        </form>
+      </PublicMessage>
+    );
+  }
+
+  if (errorState === "not_found" || !config || !bb) {
+    return (
+      <PublicMessage title="Lien introuvable">
+        <p>Ce lien n'existe pas ou n'est plus partagé. Vérifiez l'adresse ou contactez l'agence.</p>
+      </PublicMessage>
+    );
+  }
+
+  const brandColor = /^#[0-9A-Fa-f]{6}$/.test(bb.primary_color ?? "") ? bb.primary_color : "#1A1A18";
+  const onBrand = readableOn(brandColor);
+
+  const navigation = (
+    <nav aria-label="Sommaire" className="space-y-4">
+      {visible.map((ch) => (
+        <div key={ch.id}>
+          <p className="px-3 text-small font-semibold text-ink">{ch.title}</p>
+          <ul className="mt-1">
+            {ch.sections.map((s) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection(s.id)}
+                  aria-current={activeSection === s.id ? "true" : undefined}
+                  className={cn(
+                    "flex min-h-11 w-full items-center rounded-md px-3 text-left text-small transition-colors md:min-h-8",
+                    activeSection === s.id ? "bg-inset font-semibold text-ink" : "text-ink-soft hover:bg-inset hover:text-ink",
+                  )}
+                >
+                  {s.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+
+  const signature = (
+    <a href="/" className="inline-flex min-h-11 items-center gap-1.5 text-xs text-ink-faint hover:text-ink">
+      Créé avec <Logo to={null} size="sm" className="text-small" />
+    </a>
+  );
 
   return (
-    <>
-      <div className="flex h-screen flex-col bg-background overflow-hidden">
-        {/* ─── TOPBAR ───────────────────────────────────────── */}
-        <header className="sticky top-0 z-[100] h-[56px] bg-background">
-          <div className="flex h-full items-center px-4 md:px-8">
-            {/* Left */}
-            <div className="flex items-center gap-2">
-              <span className="text-[16px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
-                brand<span className="text-primary">id</span>
-              </span>
-              {bb.primary_color && (
-                <>
-                  <span className="text-muted-foreground/40 mx-1">·</span>
-                  <div
-                    className="flex h-[22px] w-[22px] items-center justify-center rounded-full text-[9px] font-bold text-white"
-                    style={{ backgroundColor: bb.primary_color }}
-                  >
-                    {bb.name.charAt(0)}
-                  </div>
-                </>
-              )}
-            </div>
+    <div className="viewer-themed flex h-[100dvh] flex-col overflow-hidden">
+      <header className="flex h-14 shrink-0 items-center gap-3 px-4 md:px-6">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-small font-bold" style={{ background: brandColor, color: onBrand }} aria-hidden>
+          {bb.name.charAt(0)}
+        </span>
+        <p className="min-w-0 flex-1 truncate text-sm font-semibold">{bb.name}</p>
+        <ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />
+      </header>
 
-            {/* Center */}
-            <div className="flex-1 flex items-center justify-center gap-1.5">
-              <span className="text-[14px] font-semibold text-foreground hidden md:inline">{bb.name}</span>
-              <span className="text-[14px] text-muted-foreground hidden md:inline">· Brand Guidelines</span>
-            </div>
-
-            {/* Right */}
-            <div className="flex items-center gap-2">
-              <ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />
-              <span className="badge-orange">Publié</span>
-            </div>
-          </div>
-        </header>
-
-        <div className="flex flex-1 overflow-hidden">
-          {/* ─── SIDEBAR ──────────────────────────────────── */}
-          <aside className="hidden md:flex w-[260px] shrink-0 flex-col bg-white m-3 rounded-[24px] overflow-y-auto max-h-[calc(100vh-80px)]">
-            <nav className="flex-1 p-2 space-y-0.5">
-              {chapters.map(ch => (
-                <div key={ch.id}>
-                  <button
-                    onClick={() => toggleChapter(ch.id)}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[12px] font-semibold text-foreground hover:bg-secondary/50 transition-colors"
-                  >
-                    <span>{ch.title}</span>
-                    {expanded[ch.id] ? <ChevronDown className="h-3 w-3 text-muted-foreground" /> : <ChevronRight className="h-3 w-3 text-muted-foreground" />}
-                  </button>
-                  {expanded[ch.id] && (
-                    <div className="ml-3 space-y-0.5">
-                      {ch.sections.map(s => (
-                        <button
-                          key={s.id}
-                          onClick={() => scrollToSection(s.id)}
-                          className={cn(
-                            "flex w-full items-center gap-2 rounded-r-lg px-2.5 py-1.5 text-[12px] transition-colors",
-                            activeSection === s.id
-                              ? "border-l-2 border-primary bg-primary/[0.06] font-semibold text-primary"
-                              : "border-l-2 border-transparent text-foreground/70 hover:text-foreground hover:bg-secondary/30"
-                          )}
-                        >
-                          <div className={cn("h-[5px] w-[5px] rounded-full shrink-0", statusDot(s.validation_status))} />
-                          <span className="flex-1 text-left truncate">{s.title}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </nav>
-
-            {/* Score bar */}
-            <div className="p-3 mt-2">
-              <p className="text-[10px] font-medium text-muted-foreground mb-1.5">Score du brand book</p>
-              <div className="flex items-center gap-2">
-                <div className="flex-1 h-1.5 rounded-full bg-secondary overflow-hidden">
-                  <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${scorePct}%` }} />
-                </div>
-                <span className="text-[11px] font-semibold text-foreground">{scorePct}%</span>
-              </div>
-            </div>
-
-            <div className="px-3 pb-3">
-              <p className="text-[10px] text-muted-foreground/50 text-center">Créé avec brandid.online</p>
-            </div>
+      <div className="flex min-h-0 flex-1">
+        {visible.length > 0 && (
+          <aside className="viewer-card mb-3 ml-3 hidden w-[260px] shrink-0 flex-col rounded-card md:flex">
+            <div className="flex-1 overflow-y-auto px-3 py-5">{navigation}</div>
+            <div className="px-6 pb-3">{signature}</div>
           </aside>
+        )}
 
-          {/* ─── CONTENT ──────────────────────────────────── */}
-          <main id="public-content" className="flex-1 overflow-y-auto p-3 viewer-themed">
-            {chapters.map(ch => (
-              <div key={ch.id} className="mb-3">
-                {/* Chapter card */}
-                <div className="bg-white rounded-[24px] p-8 md:p-10 mb-3">
-                  <h2 className="text-[26px] font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
-                    {ch.title}
-                  </h2>
-                  <div className="flex items-center gap-2 mt-2">
-                    <div className="flex gap-1">
-                      {ch.sections.map(s => (
-                        <div key={s.id} className={cn("h-[3px] w-6 rounded-sm", statusDot(s.validation_status))} />
-                      ))}
-                    </div>
-                    <span className="text-[11px] text-muted-foreground">
-                      {ch.sections.filter(s => s.validation_status === "approved").length}/{ch.sections.length} validées
-                    </span>
+        <main id="public-content" className="flex-1 space-y-3 overflow-y-auto px-3 pb-24 md:pb-3">
+          <section className="flex min-h-[220px] flex-col justify-end rounded-card p-6 md:min-h-[320px] md:p-10" style={{ background: brandColor, color: onBrand }}>
+            <h1 className="max-w-3xl break-words text-4xl font-bold leading-none md:text-6xl">{bb.name}</h1>
+            {bb.description && <p className="mt-4 max-w-xl text-base">{bb.description}</p>}
+          </section>
+
+          {visible.map((ch) => (
+            <div key={ch.id} className="space-y-3">
+              <h2 className="px-6 pb-1 pt-8 text-object font-bold md:px-10">{ch.title}</h2>
+              {ch.sections.map((s) => (
+                <section key={s.id} data-sid={s.id} data-stitle={s.title} className="viewer-card scroll-mt-3 rounded-card p-5 md:p-10">
+                  <h3 className="text-heading font-bold">{s.title}</h3>
+                  <div className="mt-6 space-y-6">
+                    {s.blocks.length > 0
+                      ? s.blocks.map((block) => <ReadOnlyBlock key={block.id} block={block} />)
+                      : <LegacyContent section={s} />}
                   </div>
-                </div>
-
-                {/* Sections — chacune une carte blanche flottante */}
-                {ch.sections.map(s => (
-                  <section key={s.id} data-sid={s.id} data-stitle={s.title} className="bg-white rounded-[24px] p-8 md:p-10 mb-3">
-                    <div className="mb-6">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">{ch.title}</p>
-                      <div className="flex items-center gap-3">
-                        <h3 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
-                          {s.title}
-                        </h3>
-                        <div className={cn("h-2 w-2 rounded-full shrink-0", statusDot(s.validation_status))} />
-                      </div>
-                    </div>
-
-                    {/* Blocks */}
-                    {s.blocks.length > 0 ? (
-                      <div className="space-y-3">
-                        {s.blocks.map(block => (
-                          <div key={block.id} className="rounded-[16px] bg-[#F5F4F2] p-4">
-                            <ReadOnlyBlock block={block} />
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      /* Fallback to content_json */
-                      <div className="rounded-[16px] bg-[#F5F4F2] p-6">
-                        {s.content_type === "colors" && s.content_json?.colors ? (
-                          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                            {(s.content_json.colors as any[]).map((c: any, i: number) => (
-                              <div key={i}>
-                                <div className="aspect-square rounded-[16px]" style={{ backgroundColor: c.hex || c }} />
-                                <p className="mt-1.5 text-[11px] font-medium text-foreground">{c.name || ""}</p>
-                                <p className="text-[10px] text-muted-foreground uppercase">{c.hex || c}</p>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="text-[14px] text-muted-foreground leading-relaxed">
-                            {typeof s.content_json === "object" && s.content_json?.text
-                              ? s.content_json.text
-                              : "Contenu à venir…"}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </section>
-                ))}
-              </div>
-            ))}
-
-            {chapters.length === 0 && (
-              <div className="text-center py-20 bg-white rounded-[24px]">
-                <p className="text-[14px] text-muted-foreground">Aucun contenu publié.</p>
-              </div>
-            )}
-          </main>
-        </div>
-
-        {/* ─── MOBILE MENU BUTTON ──────────────────────────── */}
-        <button
-          onClick={() => setMobileMenu(true)}
-          className="md:hidden fixed bottom-6 left-6 z-[200] flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background shadow-lg"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-
-        {/* Mobile drawer */}
-        {mobileMenu && (
-          <div className="md:hidden fixed inset-0 z-[300] bg-background/80 backdrop-blur-sm" onClick={() => setMobileMenu(false)}>
-            <div className="absolute inset-y-0 left-0 w-[280px] bg-card border-r border-border p-4 overflow-y-auto animate-slideInLeft" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-[14px] font-bold text-foreground">{bb.name}</span>
-                <button onClick={() => setMobileMenu(false)}><X className="h-4 w-4 text-muted-foreground" /></button>
-              </div>
-              {chapters.map(ch => (
-                <div key={ch.id} className="mb-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-2 py-2">{ch.title}</p>
-                  {ch.sections.map(s => (
-                    <button
-                      key={s.id}
-                      onClick={() => scrollToSection(s.id)}
-                      className={cn(
-                        "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[12px]",
-                        activeSection === s.id ? "bg-secondary text-foreground font-medium" : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <div className={cn("h-1.5 w-1.5 rounded-full shrink-0", statusDot(s.validation_status))} />
-                      <span className="truncate">{s.title}</span>
-                    </button>
-                  ))}
-                </div>
+                </section>
               ))}
             </div>
-          </div>
-        )}
+          ))}
+
+          {visible.length === 0 && (
+            <p className="viewer-card rounded-card px-6 py-16 text-center text-sm text-ink-soft">
+              L'agence prépare encore ce brand book. Revenez bientôt.
+            </p>
+          )}
+          <div className="flex justify-center py-4 md:hidden">{signature}</div>
+        </main>
       </div>
-    </>
+
+      {visible.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setMobileMenu(true)}
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-night px-6 text-sm font-semibold text-white shadow-float md:hidden"
+        >
+          <List className="h-4 w-4" aria-hidden /> Sommaire
+        </button>
+      )}
+
+      <Dialog open={mobileMenu} onOpenChange={setMobileMenu}>
+        <DialogContent className="viewer-card">
+          <DialogHeader className="text-left">
+            <DialogTitle>Sommaire</DialogTitle>
+            <DialogDescription className="sr-only">Chapitres et sections de {bb.name}</DialogDescription>
+          </DialogHeader>
+          {navigation}
+        </DialogContent>
+      </Dialog>
+    </div>
   );
+};
+
+/** Contenu des sections créées avant l'éditeur par blocs. */
+const LegacyContent = ({ section }: { section: Section }) => {
+  const c = section.content_json ?? {};
+  if (Array.isArray(c.colors)) {
+    return (
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        {c.colors.map((x: any, i: number) => (
+          <div key={i}>
+            <div className="aspect-square rounded-xl" style={{ backgroundColor: x.hex || x }} />
+            <p className="mt-1.5 text-xs font-medium">{x.name || ""}</p>
+            <p className="font-mono text-xs">{x.hex || x}</p>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return <p className="text-sm leading-relaxed">{c.text}</p>;
 };
 
 export default PublicViewerPage;

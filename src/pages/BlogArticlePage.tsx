@@ -39,17 +39,17 @@ const BlogArticlePage = () => {
     <div className="min-h-screen titan-page">
       <PublicNavbar />
 
-      <main className="pt-28 pb-16 md:pt-32">
+      <main className="pt-6 pb-16 md:pt-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <BackToBlog />
 
           {/* Hero card */}
           <article className="titan-card p-6 sm:p-10 md:p-14 mt-6">
             <div className="flex items-center gap-3 mb-5">
-              <span className={`${article.tagColor} text-white px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.05em]`}>
+              <span className={`bg-inset text-ink px-3 py-1 rounded-full text-label font-bold uppercase tracking-[0.05em]`}>
                 {article.tag}
               </span>
-              <span className="text-sm text-muted-foreground">⏱ {article.readTime} de lecture</span>
+              <span className="text-sm text-muted-foreground">{article.readTime} de lecture</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-[-0.03em] leading-[1.1] mb-5 text-foreground">
               {article.title}
@@ -58,7 +58,7 @@ const BlogArticlePage = () => {
               {article.description}
             </p>
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-9 h-9 rounded-full bg-[#1A1A18] flex items-center justify-center text-[11px] font-bold text-white">B</div>
+              <div className="w-9 h-9 rounded-full bg-ink flex items-center justify-center text-xs font-bold text-white">B</div>
               <span className="text-sm font-semibold text-foreground">BrandId</span>
               <span className="text-sm text-muted-foreground">· {article.date}</span>
             </div>
@@ -77,17 +77,17 @@ const BlogArticlePage = () => {
             </div>
 
             {/* CTA */}
-            <div className="bg-[#1A1A18] rounded-[28px] p-8 sm:p-12 text-center my-12 max-w-3xl mx-auto">
+            <div className="bg-ink rounded-card p-8 sm:p-12 text-center my-12 max-w-3xl mx-auto">
               <h2 className="text-white text-xl sm:text-2xl font-bold mb-3">Créez votre premier brand book en ligne</h2>
-              <p className="text-white/60 text-sm max-w-[360px] mx-auto mb-6">Gratuit · Sans carte bancaire · En moins d'une heure</p>
+              <p className="text-white/70 text-sm max-w-[360px] mx-auto mb-6">Création gratuite · Sans carte bancaire</p>
               <Link to="/register" className="titan-cta-orange inline-flex items-center gap-2">
-                ✦ Commencer gratuitement →
+                Commencer gratuitement
               </Link>
             </div>
 
             {/* Author */}
-            <div className="flex items-center gap-3 py-5 my-8 bg-[#F5F4F2] rounded-2xl px-5 max-w-3xl mx-auto">
-              <div className="w-11 h-11 rounded-full bg-[#1A1A18] flex items-center justify-center text-sm font-bold text-white shrink-0">B</div>
+            <div className="flex items-center gap-3 py-5 my-8 bg-inset rounded-2xl px-5 max-w-3xl mx-auto">
+              <div className="w-11 h-11 rounded-full bg-ink flex items-center justify-center text-sm font-bold text-white shrink-0">B</div>
               <div>
                 <div className="text-sm font-semibold text-foreground">BrandId</div>
                 <div className="text-xs text-muted-foreground mt-0.5">La plateforme brand book pour agences · brandid.online</div>
@@ -103,9 +103,9 @@ const BlogArticlePage = () => {
                     <Link
                       key={r.slug}
                       to={`/blog/${r.slug}`}
-                      className="block bg-[#F5F4F2] rounded-2xl p-5 hover:bg-[#EDEDEC] transition-colors"
+                      className="block bg-inset rounded-2xl p-5 hover:bg-page transition-colors"
                     >
-                      <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#FF6600] mb-2">{r.tag}</div>
+                      <div className="text-label font-semibold uppercase tracking-[0.06em] text-brand-ink mb-2">{r.tag}</div>
                       <h4 className="text-sm font-semibold text-foreground mb-1 leading-snug">{r.title}</h4>
                       <p className="text-xs text-muted-foreground leading-relaxed">{r.description.slice(0, 80)}…</p>
                     </Link>

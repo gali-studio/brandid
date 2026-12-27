@@ -127,67 +127,67 @@ const PerformancePage = () => {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-[#1A1A18]">Performances</h1>
-        <p className="text-sm text-[#9E9A97] mt-1">Évolution du Brand Score sur tous vos projets</p>
+        <h1 className="text-2xl font-bold text-ink">Performances</h1>
+        <p className="text-sm text-ink-faint mt-1">Évolution du Brand Score sur tous vos projets</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 stagger-grid">
-        <div className="bg-white rounded-[20px] p-6">
-          <div className="text-xs uppercase tracking-wide text-[#9E9A97] mb-2">Score moyen</div>
-          <div className="text-5xl font-bold text-[#FF6600]">{avg}%</div>
-          <div className="h-2.5 rounded-full bg-[rgba(0,0,0,0.06)] mt-4 overflow-hidden">
-            <div className="h-full bg-[#FF6600] rounded-full transition-all" style={{ width: `${avg}%` }} />
+        <div className="bg-white rounded-xl p-6">
+          <div className="text-xs uppercase tracking-wide text-ink-faint mb-2">Score moyen</div>
+          <div className="text-5xl font-bold text-brand-ink">{avg}%</div>
+          <div className="h-2.5 rounded-full bg-line mt-4 overflow-hidden">
+            <div className="h-full bg-brand rounded-full transition-all" style={{ width: `${avg}%` }} />
           </div>
-          <div className="text-xs text-[#9E9A97] mt-2">Sur {books.length} projet{books.length > 1 ? "s" : ""}</div>
+          <div className="text-xs text-ink-faint mt-2">Sur {books.length} projet{books.length > 1 ? "s" : ""}</div>
         </div>
 
-        <div className="bg-white rounded-[20px] p-6">
-          <div className="text-xs uppercase tracking-wide text-[#9E9A97] mb-2">Meilleur projet</div>
+        <div className="bg-white rounded-xl p-6">
+          <div className="text-xs uppercase tracking-wide text-ink-faint mb-2">Meilleur projet</div>
           {best ? (
             <>
-              <div className="text-lg font-bold text-[#1A1A18] truncate">{best.name}</div>
+              <div className="text-lg font-bold text-ink truncate">{best.name}</div>
               <span
-                className="inline-flex items-center text-xs font-semibold rounded-full px-2.5 py-1 mt-3 bg-[rgba(22,163,74,0.1)] text-[#16a34a]"
+                className="inline-flex items-center text-xs font-semibold rounded-full px-2.5 py-1 mt-3 bg-success-soft text-success"
               >
                 {best.score}% — top performer
               </span>
             </>
           ) : (
-            <div className="text-sm text-[#9E9A97]">—</div>
+            <div className="text-sm text-ink-faint">—</div>
           )}
         </div>
 
-        <div className="bg-white rounded-[20px] p-6">
-          <div className="text-xs uppercase tracking-wide text-[#9E9A97] mb-2">À améliorer</div>
+        <div className="bg-white rounded-xl p-6">
+          <div className="text-xs uppercase tracking-wide text-ink-faint mb-2">À améliorer</div>
           {worst ? (
             <>
-              <div className="text-lg font-bold text-[#1A1A18] truncate">{worst.name}</div>
+              <div className="text-lg font-bold text-ink truncate">{worst.name}</div>
               <div className="flex items-center justify-between mt-3">
-                <span className="inline-flex items-center text-xs font-semibold rounded-full px-2.5 py-1 bg-[rgba(217,119,6,0.1)] text-[#d97706]">
+                <span className="inline-flex items-center text-xs font-semibold rounded-full px-2.5 py-1 bg-warning-soft text-warning">
                   {worst.score}%
                 </span>
                 <button
                   onClick={() => navigate(`/brand/${worst.slug}`)}
-                  className="text-xs text-[#FF6600] font-medium hover:underline inline-flex items-center gap-1"
+                  className="text-xs text-brand-ink font-medium hover:underline inline-flex items-center gap-1"
                 >
                   Voir <ArrowRight size={12} />
                 </button>
               </div>
             </>
           ) : (
-            <div className="text-sm text-[#9E9A97]">—</div>
+            <div className="text-sm text-ink-faint">—</div>
           )}
         </div>
       </div>
 
-      <div className="bg-white rounded-[20px] p-6 mb-4">
+      <div className="bg-white rounded-xl p-6 mb-4">
         <div className="mb-5">
-          <h3 className="text-sm font-semibold text-[#1A1A18]">Évolution des scores</h3>
-          <p className="text-xs text-[#9E9A97]">Progression hebdomadaire (top 5)</p>
+          <h3 className="text-sm font-semibold text-ink">Évolution des scores</h3>
+          <p className="text-xs text-ink-faint">Progression hebdomadaire (top 5)</p>
         </div>
         <div className="h-[220px]">
           {chartData.length === 0 ? (
-            <div className="flex items-center justify-center h-full text-sm text-[#9E9A97]">
+            <div className="flex items-center justify-center h-full text-sm text-ink-faint">
               Aucune donnée disponible
             </div>
           ) : (
@@ -221,15 +221,15 @@ const PerformancePage = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-[20px] p-6">
+      <div className="bg-white rounded-xl p-6">
         <div className="flex justify-between items-center mb-5">
-          <h3 className="text-sm font-semibold text-[#1A1A18]">Détail par projet</h3>
-          <span className="bg-[rgba(0,0,0,0.06)] text-[#6B6967] rounded-full text-[10px] font-semibold px-2 py-0.5">
+          <h3 className="text-sm font-semibold text-ink">Détail par projet</h3>
+          <span className="bg-line text-ink-soft rounded-full text-xs font-semibold px-2 py-0.5">
             {books.length}
           </span>
         </div>
 
-        <div className="grid grid-cols-[2fr_1.5fr_1fr_1fr_auto] gap-4 pb-3 border-b border-[rgba(0,0,0,0.06)] text-[10px] uppercase tracking-wide text-[#9E9A97] font-semibold">
+        <div className="grid grid-cols-[2fr_1.5fr_1fr_1fr_auto] gap-4 pb-3 border-b border-line text-label uppercase tracking-wide text-ink-faint font-semibold">
           <div>Projet</div>
           <div>Score</div>
           <div>Chapitres</div>
@@ -238,7 +238,7 @@ const PerformancePage = () => {
         </div>
 
         {books.length === 0 && (
-          <div className="py-12 text-center text-sm text-[#9E9A97]">Aucun brand book pour l'instant</div>
+          <div className="py-12 text-center text-sm text-ink-faint">Aucun brand book pour l'instant</div>
         )}
 
         {books.map((b) => {
@@ -249,7 +249,7 @@ const PerformancePage = () => {
           return (
             <div
               key={b.id}
-              className="grid grid-cols-[2fr_1.5fr_1fr_1fr_auto] gap-4 items-center py-3 border-b border-[rgba(0,0,0,0.04)] last:border-0"
+              className="grid grid-cols-[2fr_1.5fr_1fr_1fr_auto] gap-4 items-center py-3 border-b border-line last:border-0"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div
@@ -258,10 +258,10 @@ const PerformancePage = () => {
                 >
                   {b.name.charAt(0).toUpperCase()}
                 </div>
-                <div className="text-sm font-medium text-[#1A1A18] truncate">{b.name}</div>
+                <div className="text-sm font-medium text-ink truncate">{b.name}</div>
               </div>
               <div className="flex items-center gap-2">
-                <div className="relative h-1.5 rounded-full bg-[rgba(0,0,0,0.06)] flex-1 overflow-hidden">
+                <div className="relative h-1.5 rounded-full bg-line flex-1 overflow-hidden">
                   <div
                     className="h-full rounded-full"
                     style={{ width: `${b.score ?? 0}%`, background: color }}
@@ -271,11 +271,11 @@ const PerformancePage = () => {
                   {b.score ?? 0}%
                 </span>
               </div>
-              <div className="text-xs text-[#9E9A97]">{filled}/{total} remplis</div>
-              <div className="text-xs text-[#9E9A97]">{approved} approuvées</div>
+              <div className="text-xs text-ink-faint">{filled}/{total} remplis</div>
+              <div className="text-xs text-ink-faint">{approved} approuvées</div>
               <button
                 onClick={() => navigate(`/brand/${b.slug}`)}
-                className="text-xs text-[#FF6600] font-medium hover:underline"
+                className="text-xs text-brand-ink font-medium hover:underline"
               >
                 Ouvrir
               </button>
