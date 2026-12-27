@@ -106,6 +106,17 @@ describe.skipIf(!RUN)("Sécurité — deux comptes connectés", () => {
     expect([401, 403]).toContain(status);
   });
 
+  it("A ne peut pas créer de lien de revue sur un brand book de B (lot 4.3a)", async (ctx) => {
+    const { status, body } = await a.post("rpc/create_review_link", {
+      p_brand_book_id: bBrandBookIds[0] ?? "00000000-0000-0000-0000-000000000000",
+      p_reviewer_name: "Test",
+      p_reviewer_email: "test@example.com",
+    });
+    if ((body as { code?: string } | null)?.code === "PGRST202") return ctx.skip();
+    expect(status).toBe(200);
+    expect(body).toEqual({ error: "forbidden" });
+  });
+
   it("B ne peut pas exécuter grant_beta_licence", async () => {
     const { status } = await b.post("rpc/grant_beta_licence", {
       p_brand_book_id: bBrandBookIds[0] ?? "00000000-0000-0000-0000-000000000000",
