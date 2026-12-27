@@ -1,5 +1,7 @@
-import { useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, BookOpen } from "lucide-react";
+import { INDUSTRIES } from "@/data/industries";
 
 interface ProjectRow {
   id: string;
@@ -15,99 +17,122 @@ interface ProjectRow {
 
 interface Props {
   projects: ProjectRow[];
+  loading?: boolean;
   totalSectionsByProject?: Record<string, { done: number; total: number }>;
 }
 
-const scoreColor = (s: number) => (s >= 75 ? "#16a34a" : s >= 50 ? "#FF6600" : s >= 25 ? "#d97706" : "#dc2626");
+const STATUS: Record<string, { label: string; className: string }> = {
+  published: { label: "Publié", className: "bg-[rgba(22,163,74,0.1)] text-[#15803d]" },
+  archived: { label: "Archivé", className: "bg-[rgba(0,0,0,0.06)] text-[#6B6967]" },
+  draft: { label: "Brouillon", className: "bg-[rgba(0,0,0,0.06)] text-[#6B6967]" },
+};
 
 const relTime = (iso: string) => {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60000);
   if (m < 1) return "à l'instant";
-  if (m < 60) return `il y a ${m}m`;
+  if (m < 60) return `il y a ${m} min`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `il y a ${h}h`;
+  if (h < 24) return `il y a ${h} h`;
   const d = Math.floor(h / 24);
-  if (d < 30) return `il y a ${d}j`;
-  return `il y a ${Math.floor(d / 30)}mo`;
+  if (d < 30) return `il y a ${d} j`;
+  return `il y a ${Math.floor(d / 30)} mois`;
 };
 
-const RecentProjectsTable = ({ projects, totalSectionsByProject = {} }: Props) => {
-  const navigate = useNavigate();
-  const items = projects.slice(0, 5);
+const COLS = "grid grid-cols-[1fr_24px] sm:grid-cols-[1fr_140px_90px_90px_24px] items-center gap-3";
 
-  return (
-    <div className="bg-white rounded-[20px] p-6">
-      <div className="flex justify-between items-center mb-5">
-        <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-[#1A1A18]">Brand Books</h3>
-          <span className="bg-[rgba(0,0,0,0.06)] text-[#6B6967] rounded-full text-[10px] font-semibold px-2 py-0.5">
-            {projects.length}
-          </span>
-        </div>
-        <button onClick={() => navigate("/dashboard")} className="text-xs text-[#FF6600] font-medium hover:underline">
-          Voir tous →
+/** Liste complète des marques, seul point d'accès à chaque brand book. */
+const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }: Props) => {
+  const navigate = useNavigate();
+  const [showArchived, setShowArchived] = useState(false);
+  const archived = projects.filter((p) => p.status === "archived");
+  const items = showArchived ? archived : projects.filter((p) => p.status !== "archived");
+
+  if (loading) {
+    return <div className="h-40 animate-pulse rounded-[20px] bg-white" aria-label="Chargement des marques" />;
+  }
+
+  if (projects.length === 0) {
+    return (
+      <div className="flex flex-col items-center rounded-[20px] bg-white px-6 py-14 text-center">
+        <BookOpen className="mb-4 h-8 w-8 text-[#FF6600]" strokeWidth={1.5} aria-hidden />
+        <h2 className="text-lg font-bold text-[#1A1A18]">Créez votre première marque</h2>
+        <p className="mb-6 mt-1 max-w-sm text-sm text-[#6B6967]">
+          Un nom et un modèle suffisent pour commencer. Vous la ferez valider par votre client avant de la publier.
+        </p>
+        <button
+          onClick={() => navigate("/brand/new")}
+          className="rounded-full bg-[#FF6600] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E55A00]"
+        >
+          Nouvelle marque
         </button>
       </div>
+    );
+  }
 
-      <div className="w-full">
-        <div className="grid grid-cols-[1fr_60px_70px_90px_70px_24px] gap-3 px-1 pb-2 text-[10px] uppercase tracking-wide text-[#9E9A97] font-semibold">
-          <div>Projet</div>
-          <div className="text-right">Score</div>
-          <div className="text-right">Sections</div>
-          <div className="text-center">Statut</div>
-          <div className="text-right">MAJ</div>
-          <div />
-        </div>
-
-        {items.length === 0 && (
-          <div className="py-12 text-center text-sm text-[#9E9A97]">Aucun projet pour l'instant</div>
+  return (
+    <div className="rounded-[20px] bg-white p-6">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-[#1A1A18]">
+          {showArchived ? "Archives" : "Toutes les marques"} ({items.length})
+        </h2>
+        {(archived.length > 0 || showArchived) && (
+          <button onClick={() => setShowArchived((v) => !v)} className="text-xs font-medium text-[#FF6600] hover:underline">
+            {showArchived ? "Revenir aux marques" : `Voir les archives (${archived.length})`}
+          </button>
         )}
-
-        {items.map((p) => {
-          const sec = totalSectionsByProject[p.id] ?? { done: 0, total: 0 };
-          const initial = p.name.charAt(0).toUpperCase();
-          return (
-            <div
-              key={p.id}
-              className="grid grid-cols-[1fr_60px_70px_90px_70px_24px] gap-3 items-center py-3 border-b border-[rgba(0,0,0,0.04)] last:border-0 cursor-pointer hover:bg-[#F5F4F2]/40 rounded-lg px-1 transition-colors"
-              onClick={() => navigate(`/brand/${p.slug}`)}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className="w-8 h-8 rounded-lg flex-shrink-0 text-white text-xs font-bold flex items-center justify-center"
-                  style={{ background: p.primary_color || "#FF6600" }}
-                >
-                  {initial}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-medium text-[#1A1A18] truncate">{p.name}</div>
-                  <div className="text-xs text-[#9E9A97] truncate">{p.sector || "—"}</div>
-                </div>
-              </div>
-              <div className="text-sm font-bold text-right" style={{ color: scoreColor(p.score) }}>
-                {p.score}%
-              </div>
-              <div className="text-xs text-[#9E9A97] text-right">
-                {sec.done}/{sec.total || p.chapters_count}
-              </div>
-              <div className="flex justify-center">
-                {p.status === "published" ? (
-                  <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-[rgba(22,163,74,0.1)] text-[#16a34a]">
-                    Publié
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-[rgba(0,0,0,0.06)] text-[#9E9A97]">
-                    Brouillon
-                  </span>
-                )}
-              </div>
-              <div className="text-xs text-[#9E9A97] text-right">{relTime(p.updated_at)}</div>
-              <ArrowRight size={14} className="text-[#9E9A97]" />
-            </div>
-          );
-        })}
       </div>
+
+      <div className={`${COLS} px-2 pb-2 text-[11px] font-medium text-[#6B6967]`}>
+        <div>Marque</div>
+        <div className="hidden sm:block">Sections validées</div>
+        <div className="hidden sm:block">Statut</div>
+        <div className="hidden text-right sm:block">Modifié</div>
+        <div />
+      </div>
+
+      {items.length === 0 && (
+        <p className="py-8 text-center text-sm text-[#6B6967]">
+          {showArchived ? "Aucune marque archivée." : "Toutes vos marques sont archivées."}
+        </p>
+      )}
+
+      {items.map((p) => {
+        const sec = totalSectionsByProject[p.id] ?? { done: 0, total: 0 };
+        const status = STATUS[p.status] ?? STATUS.draft;
+        const sector = INDUSTRIES.find((x) => x.value === p.sector)?.label ?? p.sector;
+        return (
+          <Link
+            key={p.id}
+            to={`/brand/${p.slug}${p.status === "archived" ? "/settings" : ""}`}
+            className={`${COLS} rounded-xl px-2 py-3 transition-colors hover:bg-[#F5F4F2]`}
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <div
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
+                style={{ background: p.primary_color || "#FF6600" }}
+              >
+                {p.name.charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <div className="truncate text-sm font-medium text-[#1A1A18]">{p.name}</div>
+                {sector && <div className="truncate text-xs text-[#6B6967]">{sector}</div>}
+              </div>
+            </div>
+            <div className="hidden items-center gap-2 sm:flex">
+              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-black/[0.08]">
+                <div className="h-full rounded-full bg-[#FF6600]" style={{ width: `${sec.total ? (sec.done / sec.total) * 100 : 0}%` }} />
+              </div>
+              <span className="text-xs text-[#6B6967]">{sec.done}/{sec.total}</span>
+            </div>
+            <div className="hidden sm:block">
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${status.className}`}>{status.label}</span>
+            </div>
+            <div className="hidden text-right text-xs text-[#6B6967] sm:block">{relTime(p.updated_at)}</div>
+            <ArrowRight size={14} className="text-[#9E9A97]" aria-hidden />
+          </Link>
+        );
+      })}
     </div>
   );
 };

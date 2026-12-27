@@ -8,11 +8,10 @@ const TemplatesPage = () => {
   const navigate = useNavigate();
 
   const templates = [
-    { name: "Complet", badge: "Recommandé", badgeBg: "bg-[#FF6600] text-white", chapters: 12, desc: "Pour les chartes complètes.", items: ["Identité & positionnement", "Logo & déclinaisons", "Système couleurs complet"], more: "+9 chapitres", color: "#ff6600" },
-    { name: "Design System", badge: "Design System", badgeBg: "bg-[rgba(124,58,237,0.1)] text-[#7c3aed]", chapters: 17, desc: "Design system complet pour produits digitaux.", items: ["Design Tokens (3 layers)", "Composants & Patterns", "Motion & Accessibilité"], more: "+14 chapitres", color: "#8B5CF6" },
-    { name: "Essentiel", badge: "Populaire", badgeBg: "bg-[#1A1A18] text-white", chapters: 8, desc: "Périmètre bien défini.", items: ["Identité de marque", "Logo principal", "Palette & typographie"], more: "+5 chapitres", color: "#16A34A", selected: true },
-    { name: "Minimal", chapters: 4, desc: "Logo + charte de base.", items: ["Logo", "Couleurs", "Typographie"], more: "+1 chapitre", color: "#7C3AED" },
-    { name: "Startup", badge: "Agile", badgeBg: "bg-[rgba(255,102,0,0.1)] text-[#FF6600]", chapters: 5, desc: "Pour les jeunes marques.", items: ["Identité rapide", "Logo", "Couleurs & digital"], more: "+2 chapitres", color: "#EA580C" },
+    { id: "complete", name: "Complet", badge: "Recommandé", badgeBg: "bg-[#FF6600] text-white", chapters: 12, desc: "Pour les chartes complètes.", items: ["Identité & positionnement", "Logo & déclinaisons", "Système couleurs complet"], more: "+9 chapitres", color: "#ff6600" },
+    { id: "essential", name: "Essentiel", badge: "Populaire", badgeBg: "bg-[#1A1A18] text-white", chapters: 8, desc: "Périmètre bien défini.", items: ["Identité de marque", "Logo principal", "Palette & typographie"], more: "+5 chapitres", color: "#16A34A", selected: true },
+    { id: "minimal", name: "Minimal", chapters: 4, desc: "Logo + charte de base.", items: ["Logo", "Couleurs", "Typographie"], more: "+1 chapitre", color: "#7C3AED" },
+    { id: "startup", name: "Startup", badge: "Agile", badgeBg: "bg-[rgba(255,102,0,0.1)] text-[#FF6600]", chapters: 5, desc: "Pour les jeunes marques.", items: ["Identité rapide", "Logo", "Couleurs & digital"], more: "+2 chapitres", color: "#EA580C" },
   ];
 
   return (
@@ -31,13 +30,13 @@ const TemplatesPage = () => {
       </section>
 
       {/* Grid */}
-      <section className="titan-container mt-6">
+      <section className="titan-container mt-6 mb-16">
         <div className="titan-card">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {templates.map((t) => (
               <div
                 key={t.name}
-                onClick={() => navigate(`/brand/new?template=${t.name.toLowerCase()}`)}
+                onClick={() => navigate(`/brand/new?template=${t.id}`)}
                 className={`bg-[#F5F4F2] p-5 rounded-2xl cursor-pointer transition-all hover:bg-white ${t.selected ? "ring-2 ring-[#FF6600]" : ""}`}
                 style={{ border: "0.5px solid rgba(0,0,0,0.06)" }}
               >
@@ -76,18 +75,6 @@ const TemplatesPage = () => {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Custom template */}
-      <section className="titan-container mt-6 mb-16">
-        <div className="titan-card text-center">
-          <div className="text-[#FF6600] text-3xl mb-3">✨</div>
-          <h3 className="titan-h2 mb-2">Templates personnalisés sur Studio</h3>
-          <p className="titan-lead max-w-md mx-auto mb-6">Sauvegardez n'importe quel brand book comme template réutilisable.</p>
-          <button onClick={() => navigate("/pricing")} className="titan-cta-orange">
-            Voir le plan Studio
-          </button>
         </div>
       </section>
 

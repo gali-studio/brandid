@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink,
-  Settings, Search, Download, FileCode, FileJson, Printer, Send,
+  Settings, Search, FileCode, FileJson, Printer, Send, MoreHorizontal, Moon, Sun,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +16,6 @@ import {
   generateStyleDictionaryJSON,
   downloadFile,
 } from "@/lib/exportTokens";
-import ThemeToggle from "@/components/viewer/ThemeToggle";
 import type { ViewerTheme } from "@/hooks/useViewerTheme";
 import { FEATURES } from "@/config/features";
 
@@ -108,104 +107,44 @@ const ViewerTopBar = ({
   };
 
   return (
-    <header className="sticky top-0 z-[100] h-[56px] bg-[#EDEDEC] no-print" data-print-hide="true">
-      <div className="flex h-full items-center px-4">
-        {/* Left */}
-        <div className="flex w-[240px] items-center gap-3 shrink-0">
-          <button onClick={() => navigate("/dashboard")} className="flex items-center gap-1 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors">
-            <ArrowLeft className="h-3.5 w-3.5" /> Retour
-          </button>
-          <span className="text-[rgba(0,0,0,0.15)]">|</span>
-          <span className="text-sm font-bold text-[#1A1A18]" style={{ letterSpacing: "-0.01em" }}>
-            brandid
-          </span>
-        </div>
+    <header className="z-30 h-[56px] shrink-0 bg-[#EDEDEC] no-print" data-print-hide="true">
+      <div className="flex h-full items-center gap-4 px-4">
+        <button
+          onClick={() => navigate("/dashboard")}
+          className="flex shrink-0 items-center gap-1.5 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Mes marques
+        </button>
+        <div className="h-5 w-px shrink-0 bg-black/10" />
 
-        {/* Center */}
-        <div className="flex flex-1 items-center justify-center gap-3">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md text-[10px] font-bold text-white" style={{ backgroundColor: primaryColor }}>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white" style={{ backgroundColor: primaryColor }}>
             {projectName.charAt(0)}
           </div>
-          <span className="text-sm font-semibold text-[#1A1A18]">{projectName}</span>
-          <span className="text-sm text-[#9E9A97]">· Brand Guidelines</span>
-          <div className="flex items-center gap-2 ml-2">
-            <div className="w-32 h-1.5 rounded-full bg-black/[0.08] overflow-hidden">
+          <h1 className="truncate text-sm font-semibold text-[#1A1A18]">{projectName}</h1>
+          <div className="hidden shrink-0 items-center gap-2 lg:flex" title="Sections validées">
+            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-black/[0.08]">
               <div className="h-full rounded-full bg-[#FF6600] transition-all duration-500" style={{ width: `${pct}%` }} />
             </div>
-            <span className="text-xs text-[#6B6967]">{approvedCount}/{totalSections}</span>
+            <span className="text-xs text-[#6B6967]">{approvedCount}/{totalSections} validées</span>
           </div>
         </div>
 
-        {/* Right */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             onClick={() => window.dispatchEvent(new CustomEvent("brandid:open-cmdk"))}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs text-[#6B6967] hover:text-[#1A1A18] transition-colors"
-            title="Recherche (⌘K)"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[#6B6967] hover:bg-black/[0.05] transition-colors"
+            title="Rechercher (⌘K)"
+            aria-label="Rechercher"
           >
-            <Search className="h-3.5 w-3.5" />
-            <span>Rechercher</span>
-            <kbd className="ml-1 rounded bg-[#F5F4F2] px-1 py-px text-[9px] font-medium text-[#9E9A97]">⌘K</kbd>
+            <Search className="h-4 w-4" />
           </button>
-
-          <div className="mx-1 h-5 w-px bg-black/10" />
-
-          {FEATURES.analytics && (
-            <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-[#6B6967]">
-              <BarChart3 className="h-3.5 w-3.5" /> Analytics
-            </Button>
-          )}
-          <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/assets`)} className="gap-1 text-sm text-[#6B6967]">
-            <Diamond className="h-3.5 w-3.5" /> Assets
-          </Button>
-
-          {/* Export dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-1 text-sm text-[#6B6967]"
-                title="Exporter"
-              >
-                <Download className="h-3.5 w-3.5" /> Exporter
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-60">
-              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                Design tokens
-              </DropdownMenuLabel>
-              <DropdownMenuItem onClick={handleExportCSS} disabled={!brandBookId || exporting === "css"}>
-                <FileCode className="mr-2 h-3.5 w-3.5" />
-                <div className="flex flex-col">
-                  <span className="text-[12px]">CSS variables</span>
-                  <span className="text-[10px] text-muted-foreground">:root {"{ --token: value }"}</span>
-                </div>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleExportJSON} disabled={!brandBookId || exporting === "json"}>
-                <FileJson className="mr-2 h-3.5 w-3.5" />
-                <div className="flex flex-col">
-                  <span className="text-[12px]">JSON · Style Dictionary</span>
-                  <span className="text-[10px] text-muted-foreground">Compatible Theo / Figma Tokens</span>
-                </div>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                Document
-              </DropdownMenuLabel>
-              <DropdownMenuItem onClick={handleExportPDF} disabled={exporting === "pdf"}>
-                <Printer className="mr-2 h-3.5 w-3.5" />
-                <div className="flex flex-col">
-                  <span className="text-[12px]">PDF · Imprimer</span>
-                  <span className="text-[10px] text-muted-foreground">Vue print du brand book</span>
-                </div>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
           <button
             onClick={onToggleComments}
-            className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-colors ${showComments ? "bg-[#FF6600] text-white" : "text-[#6B6967] hover:bg-black/[0.05]"}`}
+            aria-label="Commentaires"
+            title="Commentaires"
+            aria-pressed={showComments}
+            className={`relative flex h-9 w-9 items-center justify-center rounded-full transition-colors ${showComments ? "bg-[#FF6600] text-white" : "text-[#6B6967] hover:bg-black/[0.05]"}`}
           >
             <MessageCircle className="h-4 w-4" />
             {commentCount > 0 && (
@@ -215,32 +154,58 @@ const ViewerTopBar = ({
             )}
           </button>
 
-          <div className="mx-1 h-5 w-px bg-black/10" />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                aria-label="Plus d'actions"
+                title="Plus d'actions"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[#6B6967] hover:bg-black/[0.05] transition-colors"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuItem onClick={onPresent}>
+                <Play className="mr-2 h-3.5 w-3.5" /> Présenter
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate(`/brand/${slug}/assets`)}>
+                <Diamond className="mr-2 h-3.5 w-3.5" /> Assets
+              </DropdownMenuItem>
+              {FEATURES.analytics && (
+                <DropdownMenuItem onClick={() => navigate(`/brand/${slug}/analytics`)}>
+                  <BarChart3 className="mr-2 h-3.5 w-3.5" /> Analytics
+                </DropdownMenuItem>
+              )}
+              {viewerTheme && onViewerThemeChange && (
+                <DropdownMenuItem onClick={() => onViewerThemeChange(viewerTheme === "dark" ? "light" : "dark")}>
+                  {viewerTheme === "dark" ? <Sun className="mr-2 h-3.5 w-3.5" /> : <Moon className="mr-2 h-3.5 w-3.5" />}
+                  {viewerTheme === "dark" ? "Aperçu en mode clair" : "Aperçu en mode sombre"}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Exporter</DropdownMenuLabel>
+              <DropdownMenuItem onClick={handleExportPDF} disabled={exporting === "pdf"}>
+                <Printer className="mr-2 h-3.5 w-3.5" /> PDF (imprimer)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportCSS} disabled={!brandBookId || exporting === "css"}>
+                <FileCode className="mr-2 h-3.5 w-3.5" /> Variables CSS
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportJSON} disabled={!brandBookId || exporting === "json"}>
+                <FileJson className="mr-2 h-3.5 w-3.5" /> Tokens JSON
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => navigate(`/brand/${slug}/settings`)}>
+                <Settings className="mr-2 h-3.5 w-3.5" /> Paramètres du brand book
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-          <Button variant="ghost" size="sm" onClick={onPresent} className="gap-1 text-sm text-[#6B6967]">
-            <Play className="h-3.5 w-3.5" /> Présenter
-          </Button>
-
-          {viewerTheme && onViewerThemeChange && (
-            <ThemeToggle theme={viewerTheme} onChange={onViewerThemeChange} />
-          )}
-
-          <div className="mx-1 h-5 w-px bg-black/10" />
-
-          <Button variant="ghost" size="icon" onClick={onTogglePublish} className="h-9 w-9 text-[#6B6967]" title="Paramètres du projet">
-            <Settings className="h-4 w-4" />
-          </Button>
           {onSendReview && (
-            <Button variant="ghost" size="sm" onClick={onSendReview} className="gap-1 text-sm text-[#6B6967]">
+            <Button variant="ghost" size="sm" onClick={onSendReview} className="ml-1 h-9">
               <Send className="h-3.5 w-3.5" /> Envoyer en revue
             </Button>
           )}
-          <Button
-            variant={showPublish ? "black" : "default"}
-            size="sm"
-            onClick={onTogglePublish}
-            className="gap-1"
-          >
+          <Button variant={showPublish ? "black" : "default"} size="sm" onClick={onTogglePublish} className="h-9">
             <ExternalLink className="h-3.5 w-3.5" /> Publier
           </Button>
         </div>

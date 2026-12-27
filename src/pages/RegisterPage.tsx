@@ -251,7 +251,7 @@ const RegisterPage = () => {
               CGU
             </Link>{" "}
             et la{" "}
-            <Link to="/privacy" className="text-[#1A1A18] underline underline-offset-2 hover:text-[#FF6600]">
+            <Link to="/confidentialite" className="text-[#1A1A18] underline underline-offset-2 hover:text-[#FF6600]">
               Politique de confidentialité
             </Link>
           </span>

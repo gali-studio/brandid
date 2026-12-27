@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { FEATURES } from "@/config/features";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import TopBar from "@/components/shared/TopBar";
-import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,13 +68,9 @@ const AccountSettingsPage = () => {
   const planLabel = (subscription?.plan ?? "starter").toUpperCase();
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden">
-      <TopBar />
-      <div className="flex flex-1 overflow-hidden">
-        <DashboardSidebar onUpgrade={() => navigate("/pricing")} />
-        <main className="flex-1 overflow-y-auto">
-          <div className="max-w-2xl mx-auto px-8 pt-8 pb-16">
-            <h1 className="text-3xl font-bold tracking-tight mb-8 text-foreground">
+    <div>
+          <div className="max-w-2xl pb-10">
+            <h1 className="text-2xl font-bold tracking-tight mb-6 text-foreground">
               Paramètres du compte
             </h1>
 
@@ -143,7 +138,9 @@ const AccountSettingsPage = () => {
 
             {/* Plan & déco */}
             <section className="bg-surface-container-lowest rounded-xl p-6 mb-4 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-              <h2 className="text-sm font-semibold text-foreground mb-3">Plan & session</h2>
+              <h2 className="text-sm font-semibold text-foreground mb-3">Session</h2>
+              {FEATURES.legacyBilling && (
+              <>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Plan actuel</span>
                 <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
@@ -156,6 +153,8 @@ const AccountSettingsPage = () => {
               <Button onClick={() => navigate("/pricing")} variant="outline" className="w-full rounded-[14px] mb-2">
                 Voir les plans
               </Button>
+              </>
+              )}
               <Button
                 onClick={handleSignOut}
                 className="w-full mt-2 bg-surface-container-highest text-foreground hover:bg-surface-container-high rounded-[14px] gap-2"
@@ -164,8 +163,6 @@ const AccountSettingsPage = () => {
               </Button>
             </section>
           </div>
-        </main>
-      </div>
     </div>
   );
 };

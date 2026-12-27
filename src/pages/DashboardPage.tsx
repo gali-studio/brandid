@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { BookOpen, TrendingUp, Link2, CheckCircle2, Plus } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { BookOpen, CheckCircle2, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -23,23 +22,14 @@ interface BB {
   created_at: string;
 }
 
-const DAY = 24 * 60 * 60 * 1000;
-
-const trendPct = (current: number, previous: number): number | null => {
-  if (previous === 0) return current > 0 ? 100 : null;
-  return ((current - previous) / previous) * 100;
-};
-
-const scoreColor = (s: number) => (s >= 75 ? "#16a34a" : s >= 50 ? "#FF6600" : s >= 25 ? "#d97706" : "#dc2626");
-
 const DashboardPage = () => {
-  usePageMeta({ title: "Dashboard", robots: "noindex, nofollow" });
-  const navigate = useNavigate();
+  usePageMeta({ title: "Mes marques", robots: "noindex, nofollow" });
   const { user, workspace } = useUser();
   const [projects, setProjects] = useState<BB[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [shareLinks30, setShareLinks30] = useState({ current: 0, previous: 0 });
-  const [validations, setValidations] = useState({ current: 0, previous: 0 });
+  const [loaded, setLoaded] = useState(false);
+  const [sectionsByProject, setSectionsByProject] = useState<Record<string, { done: number; total: number }>>({});
+  const [activeReviews, setActiveReviews] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -58,48 +48,31 @@ const DashboardPage = () => {
       .order("updated_at", { ascending: false });
 
     setProjects(bbs ?? []);
+    setLoaded(true);
     const ids = (bbs ?? []).map((b) => b.id);
     if (ids.length === 0) return;
 
-    // Share links / sessions in last 30 days vs previous 30
-    const now = Date.now();
-    const d30 = new Date(now - 30 * DAY).toISOString();
-    const d60 = new Date(now - 60 * DAY).toISOString();
-
-    const [{ count: cur }, { count: prev }] = await Promise.all([
-      supabase.from("access_sessions").select("id", { count: "exact", head: true }).in("brand_book_id", ids).gte("created_at", d30),
-      supabase
-        .from("access_sessions")
+    const [{ data: sections }, { count: reviews }] = await Promise.all([
+      supabase.from("sections").select("validation_status, chapters!inner(brand_book_id)").in("chapters.brand_book_id", ids),
+      (supabase as any)
+        .from("review_links")
         .select("id", { count: "exact", head: true })
         .in("brand_book_id", ids)
-        .gte("created_at", d60)
-        .lt("created_at", d30),
+        .is("revoked_at", null)
+        .is("completed_at", null)
+        .gt("expires_at", new Date().toISOString()),
     ]);
-    setShareLinks30({ current: cur ?? 0, previous: prev ?? 0 });
 
-    // Validated sections this month vs last month (from changelog)
-    const startThis = new Date();
-    startThis.setDate(1);
-    startThis.setHours(0, 0, 0, 0);
-    const startLast = new Date(startThis);
-    startLast.setMonth(startLast.getMonth() - 1);
-
-    const [{ count: curV }, { count: prevV }] = await Promise.all([
-      supabase
-        .from("brand_book_changelog")
-        .select("id", { count: "exact", head: true })
-        .in("brand_book_id", ids)
-        .in("action", ["validated", "approved"])
-        .gte("created_at", startThis.toISOString()),
-      supabase
-        .from("brand_book_changelog")
-        .select("id", { count: "exact", head: true })
-        .in("brand_book_id", ids)
-        .in("action", ["validated", "approved"])
-        .gte("created_at", startLast.toISOString())
-        .lt("created_at", startThis.toISOString()),
-    ]);
-    setValidations({ current: curV ?? 0, previous: prevV ?? 0 });
+    const byProject: Record<string, { done: number; total: number }> = {};
+    ((sections ?? []) as any[]).forEach((row) => {
+      const id = row.chapters?.brand_book_id;
+      if (!id) return;
+      const entry = (byProject[id] ??= { done: 0, total: 0 });
+      entry.total += 1;
+      if (row.validation_status === "approved") entry.done += 1;
+    });
+    setSectionsByProject(byProject);
+    setActiveReviews(reviews ?? 0);
   }, [workspace]);
 
   useEffect(() => {
@@ -107,75 +80,43 @@ const DashboardPage = () => {
   }, [fetchAll]);
 
   const activeProjects = projects.filter((p) => p.status !== "archived");
-  const avgScore = activeProjects.length
-    ? Math.round(activeProjects.reduce((s, p) => s + (p.score ?? 0), 0) / activeProjects.length)
-    : 0;
-
-  const projectsTrend = useMemo(() => {
-    const startThis = new Date();
-    startThis.setDate(1);
-    startThis.setHours(0, 0, 0, 0);
-    const startLast = new Date(startThis);
-    startLast.setMonth(startLast.getMonth() - 1);
-    const cur = projects.filter((p) => new Date(p.created_at) >= startThis).length;
-    const prev = projects.filter((p) => {
-      const d = new Date(p.created_at);
-      return d >= startLast && d < startThis;
-    }).length;
-    return trendPct(cur, prev);
-  }, [projects]);
+  const totals = activeProjects.reduce(
+    (acc, p) => {
+      const x = sectionsByProject[p.id];
+      return x ? { done: acc.done + x.done, total: acc.total + x.total } : acc;
+    },
+    { done: 0, total: 0 },
+  );
 
   const firstName = (user?.user_metadata?.full_name as string)?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "";
 
   return (
     <div>
-      <div className="flex justify-between items-start mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1A1A18]">Dashboard</h1>
-          <p className="text-sm text-[#9E9A97] mt-1">
-            Bienvenue{firstName ? `, ${firstName}` : ""}. Voici l'état de vos projets.
-          </p>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-[#1A1A18]">Mes marques</h1>
+        <p className="mt-1 text-sm text-[#6B6967]">
+          {firstName ? `Bonjour ${firstName}. ` : ""}Ouvrez une marque pour la compléter, l'envoyer en revue ou la publier.
+        </p>
+      </div>
+
+      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <KpiCard label={activeProjects.length > 1 ? "marques actives" : "marque active"} value={activeProjects.length} icon={BookOpen} />
+        <KpiCard label="sections validées" value={`${totals.done}/${totals.total}`} icon={CheckCircle2} />
+        <KpiCard label={activeReviews > 1 ? "revues client en cours" : "revue client en cours"} value={activeReviews} icon={Send} />
+      </div>
+
+      <div className="mb-4">
+        <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} />
+      </div>
+
+      {projects.length > 0 && (
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <ActivityChart workspaceId={workspace?.id} />
+          </div>
+          <RecentActivity workspaceId={workspace?.id} />
         </div>
-        <button
-          onClick={() => navigate("/brand/new")}
-          className="bg-gradient-to-br from-[#FF6600] to-[#FF8C00] text-white rounded-full px-4 h-9 text-sm font-semibold flex items-center gap-2 hover:opacity-95 transition-opacity"
-        >
-          <Plus size={14} />
-          Nouvelle marque
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <KpiCard label="Projets actifs" value={activeProjects.length} icon={BookOpen} trend={projectsTrend} />
-        <KpiCard
-          label="Score moyen"
-          value={`${avgScore}%`}
-          icon={TrendingUp}
-          trend={null}
-          valueColor={scoreColor(avgScore)}
-        />
-        <KpiCard
-          label="Liens partagés"
-          value={shareLinks30.current}
-          icon={Link2}
-          trend={trendPct(shareLinks30.current, shareLinks30.previous)}
-        />
-        <KpiCard
-          label="Sections validées"
-          value={validations.current}
-          icon={CheckCircle2}
-          trend={trendPct(validations.current, validations.previous)}
-        />
-      </div>
-
-      <ActivityChart workspaceId={workspace?.id} />
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2">
-          <RecentProjectsTable projects={projects} />
-        </div>
-        <RecentActivity workspaceId={workspace?.id} />
-      </div>
+      )}
 
       <OnboardingModal open={showOnboarding} onClose={() => setShowOnboarding(false)} />
     </div>

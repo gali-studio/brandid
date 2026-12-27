@@ -25,7 +25,7 @@ const BrandViewerPage = () => {
   const [chapters, setChapters] = useState<ChapterWithSections[]>([]);
   const [loading, setLoading] = useState(true);
   const [showComments, setShowComments] = useState(false);
-  const [showPublish, setShowPublish] = useState(false);
+  const [showPublish, setShowPublish] = useState(searchParams.get("publier") === "1");
   const [showReview, setShowReview] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
@@ -166,7 +166,7 @@ const BrandViewerPage = () => {
       <div className="flex h-screen flex-col items-center justify-center bg-background">
         <p className="text-[14px] font-medium text-foreground mb-2">Projet introuvable</p>
         <button onClick={() => navigate("/dashboard")} className="text-[12px] text-primary hover:underline">
-          Retour au dashboard
+          Retour à mes marques
         </button>
       </div>
     );
@@ -180,13 +180,13 @@ const BrandViewerPage = () => {
       <div className="editor-mobile-gate hidden flex-col items-center justify-center h-screen p-6 bg-background">
         <div className="w-full max-w-[340px] rounded-xl border border-brand-border bg-accent p-6 text-center">
           <span className="text-[32px]">🖥</span>
-          <p className="mt-3 text-[14px] font-semibold text-foreground">BrandId editor fonctionne mieux sur desktop.</p>
-          <p className="mt-1 text-[12px] text-muted-foreground">Utilisez un ordinateur pour éditer votre charte graphique.</p>
+          <p className="mt-3 text-[14px] font-semibold text-foreground">L'éditeur est conçu pour un ordinateur.</p>
+          <p className="mt-1 text-[12px] text-muted-foreground">Ouvrez BrandId sur un écran plus large pour modifier ce brand book.</p>
           <button
             onClick={() => navigate("/dashboard")}
             className="mt-4 text-[12px] text-primary font-medium hover:underline"
           >
-            Retour au dashboard
+            Retour à mes marques
           </button>
         </div>
       </div>
@@ -215,7 +215,7 @@ const BrandViewerPage = () => {
         <div className="flex items-center gap-3 bg-primary-container/10 px-6 py-3 animate-slideDown">
           <Sparkles className="h-4 w-4 text-primary-container shrink-0" />
           <p className="text-[13px] text-foreground flex-1">
-            Votre brand book est prêt ! Cliquez sur une section pour commencer à la remplir.
+            Votre brand book est prêt. Remplissez vos sections, envoyez-les en revue à votre client, puis publiez.
           </p>
           <button
             onClick={() => {

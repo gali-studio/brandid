@@ -72,9 +72,8 @@ const CommandPalette = ({ open, onClose }: CommandPaletteProps) => {
       {
         label: "Navigation rapide",
         items: [
-          { icon: LayoutDashboard, label: "Dashboard", shortcut: "G D", onSelect: () => go("/dashboard") },
+          { icon: LayoutDashboard, label: "Mes marques", shortcut: "G D", onSelect: () => go("/dashboard") },
           { icon: Plus, label: "Nouvelle marque", shortcut: "N", onSelect: () => go("/brand/new") },
-          { icon: FileText, label: "Changelog", onSelect: () => go("/changelog") },
           { icon: Settings, label: "Paramètres", onSelect: () => go("/settings") },
         ],
       },

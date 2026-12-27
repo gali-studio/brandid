@@ -217,10 +217,10 @@ const WorkspaceAnalyticsPage = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <KpiCard label="Vues totales" value={totalViews} icon={Eye} trend={null} />
-        <KpiCard label="Visiteurs uniq." value={uniqueVisitors} icon={Users} trend={null} />
-        <KpiCard label="Taux mobile" value={`${mobileRate}%`} icon={Smartphone} trend={null} />
-        <KpiCard label="Pays top" value={topCountry} icon={Globe2} trend={null} />
+        <KpiCard label="Vues totales" value={totalViews} icon={Eye} />
+        <KpiCard label="Visiteurs uniq." value={uniqueVisitors} icon={Users} />
+        <KpiCard label="Taux mobile" value={`${mobileRate}%`} icon={Smartphone} />
+        <KpiCard label="Pays top" value={topCountry} icon={Globe2} />
       </div>
 
       <div className="bg-white rounded-[20px] p-6 mb-4">

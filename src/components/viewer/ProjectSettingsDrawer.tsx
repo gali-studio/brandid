@@ -338,8 +338,8 @@ const ProjectSettingsDrawer = ({
         ref={drawerRef}
         role="dialog"
         aria-label="Paramètres du projet"
-        className={`fixed right-0 top-0 bottom-0 z-50 flex w-[320px] max-w-full flex-col bg-white shadow-[-8px_0_32px_rgba(0,0,0,0.08)] transition-transform duration-250 ease-out ${
-          open ? "translate-x-0" : "translate-x-full"
+        className={`fixed right-0 top-0 bottom-0 z-50 flex w-[320px] max-w-full flex-col bg-white transition-transform duration-250 ease-out ${
+          open ? "translate-x-0 shadow-[-8px_0_32px_rgba(0,0,0,0.08)]" : "translate-x-full"
         }`}
         style={{ transitionDuration: "250ms" }}
       >

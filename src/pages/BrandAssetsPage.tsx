@@ -18,6 +18,8 @@ import { fr } from "date-fns/locale";
 import RenewalModal from "@/components/dashboard/RenewalModal";
 import VersionSlider from "@/components/viewer/VersionSlider";
 import { FEATURES } from "@/config/features";
+import { INDUSTRIES } from "@/data/industries";
+import { COUNTRIES } from "@/data/countries";
 import { downloadBrandPack } from "@/lib/brandPack";
 
 interface Asset {
@@ -123,7 +125,7 @@ const BrandAssetsPage = () => {
         // Clean up storage on DB failure
         await supabase.storage.from("assets").remove([path]);
       } else {
-        toast.success(`${file.name} uploadé ✓`);
+        toast.success(`${file.name} ajouté`);
       }
     }
     fetchData();
@@ -180,13 +182,10 @@ const BrandAssetsPage = () => {
       <header className="sticky top-0 z-[100] flex h-[56px] items-center justify-between bg-[#EDEDEC] px-4">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors">
-            <ArrowLeft className="h-3.5 w-3.5" /> Retour
+            <ArrowLeft className="h-3.5 w-3.5" /> {bb.name}
           </button>
-          <span className="text-[rgba(0,0,0,0.15)]">|</span>
-          <span className="text-sm font-bold text-[#1A1A18]" style={{ letterSpacing: "-0.01em" }}>brandid</span>
-          <span className="text-sm text-[#9E9A97]">·</span>
-          <span className="text-sm font-medium text-[#1A1A18]">{bb.name}</span>
-          <span className="text-sm text-[#9E9A97]">· Assets</span>
+          <div className="h-5 w-px bg-black/10" />
+          <h1 className="text-sm font-semibold text-[#1A1A18]">Assets</h1>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -234,8 +233,8 @@ const BrandAssetsPage = () => {
               <div>
                 <p className="text-sm font-semibold text-[#1A1A18]">{bb.name}</p>
                 <div className="flex gap-1.5 mt-0.5">
-                  {bb.sector && <span className="text-[10px] rounded-full bg-[#F5F4F2] px-2 py-0.5 text-[#6B6967]">{bb.sector}</span>}
-                  {bb.country && <span className="text-[10px] rounded-full bg-[#F5F4F2] px-2 py-0.5 text-[#6B6967]">{bb.country}</span>}
+                  {bb.sector && <span className="text-[10px] rounded-full bg-[#F5F4F2] px-2 py-0.5 text-[#6B6967]">{INDUSTRIES.find((x) => x.value === bb.sector)?.label ?? bb.sector}</span>}
+                  {bb.country && <span className="text-[10px] rounded-full bg-[#F5F4F2] px-2 py-0.5 text-[#6B6967]">{COUNTRIES.find((x) => x.value === bb.country)?.label ?? bb.country}</span>}
                 </div>
               </div>
             </div>
@@ -266,9 +265,9 @@ const BrandAssetsPage = () => {
           <input {...getInputProps()} />
           <Upload className={cn("h-8 w-8 mx-auto mb-2", isDragActive ? "text-[#FF6600]" : "text-[#9E9A97]")} />
           <p className="text-sm font-medium text-[#6B6967] mb-1">
-            {isDragActive ? "Déposez les fichiers ici" : "Glisser-déposer ou cliquer pour uploader"}
+            {isDragActive ? "Déposez les fichiers ici" : "Glissez vos fichiers ici ou cliquez pour les choisir"}
           </p>
-          <p className="text-xs text-[#9E9A97]">PNG, JPG, SVG, PDF — Max 20 MB</p>
+          <p className="text-xs text-[#9E9A97]">PNG, JPG, SVG, WebP ou PDF</p>
         </div>
 
         {/* Tabs */}
@@ -294,7 +293,7 @@ const BrandAssetsPage = () => {
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <Upload className="h-10 w-10 text-muted-foreground/30 mb-3" />
             <p className="text-[14px] font-medium text-foreground mb-1">Aucun asset</p>
-            <p className="text-[12px] text-muted-foreground">Uploadez votre premier fichier</p>
+            <p className="text-[12px] text-muted-foreground">Déposez votre premier fichier ci-dessus</p>
           </div>
         ) : (
           <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}>
