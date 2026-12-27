@@ -63,29 +63,59 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
     },
   );
 
-  // PR-02 : anon n'a plus aucun droit direct sur ces tables (401, pas seulement 0 ligne).
-  // Tant que la migration n'est pas appliquée en production, toutes répondent 200 et les
-  // tests sont ignorés. Dès qu'une seule refuse, toutes doivent refuser.
+  // PR-02 et PR-03 : anon n'a plus aucun droit direct sur ces tables (401, pas seulement 0 ligne).
+  // Tant que la migration d'un lot n'est pas appliquée en production, ses tables répondent
+  // toutes 200 et ses tests sont ignorés. Dès qu'une seule refuse, toutes doivent refuser.
   // À faire après application : retirer cette tolérance.
-  describe("droits retirés à anon (PR-02)", () => {
-    const REVOKED_TABLES = [
-      "brand_books",
-      "chapters",
-      "sections",
-      "section_blocks",
-      "assets",
-      "publication_configs",
-      "subscriptions",
-    ];
+  describe.each([
+    {
+      lot: "PR-02",
+      tables: [
+        "brand_books",
+        "chapters",
+        "sections",
+        "section_blocks",
+        "assets",
+        "publication_configs",
+        "subscriptions",
+      ],
+    },
+    {
+      lot: "PR-03",
+      tables: [
+        "access_sessions",
+        "brand_book_changelog",
+        "brand_book_invitations",
+        "brand_score_history",
+        "comments",
+        "email_send_log",
+        "email_send_state",
+        "email_unsubscribe_tokens",
+        "live_cdn_links",
+        "notifications",
+        "profiles",
+        "session_section_views",
+        "suppressed_emails",
+        "workspace_members",
+        "workspaces",
+      ],
+    },
+  ])("droits retirés à anon ($lot)", ({ tables }) => {
     let results: Record<string, Awaited<ReturnType<typeof selectAnon>>> = {};
 
     beforeAll(async () => {
       results = Object.fromEntries(
-        await Promise.all(REVOKED_TABLES.map(async (t) => [t, await selectAnon(t)] as const)),
+        await Promise.all(tables.map(async (t) => [t, await selectAnon(t)] as const)),
       );
     });
 
-    it.for(REVOKED_TABLES)("refuse la lecture de %s", (table, ctx) => {
+    it.for(tables)("ne lit aucune ligne de %s", (table) => {
+      const { status, body } = results[table];
+      if (status === 200) expect(body).toEqual([]);
+      else expect(status).toBe(401);
+    });
+
+    it.for(tables)("refuse la lecture de %s", (table, ctx) => {
       if (Object.values(results).every((r) => r.status === 200)) return ctx.skip();
       expect(results[table].status).toBe(401);
       expect(results[table].body?.code).toBe("42501");
