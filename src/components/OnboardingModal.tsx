@@ -1,13 +1,13 @@
 import { forwardRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, BookOpen, UserPlus, Share2 } from "lucide-react";
+import { CheckCircle2, BookOpen, MessageSquare, Share2 } from "lucide-react";
 
 const steps = [
   {
     Icon: CheckCircle2,
     fill: true,
     title: "Bienvenue dans BrandId !",
-    text: "Votre workspace est prêt. Suivez ces 3 étapes pour créer et partager votre premier brand book.",
+    text: "Votre workspace est prêt. Trois étapes suffisent : créer, faire valider, publier.",
     cta: "Suivant →",
     action: "next" as const,
   },
@@ -15,25 +15,25 @@ const steps = [
     Icon: BookOpen,
     fill: false,
     title: "Créez votre premier brand book",
-    text: "Choisissez un template, remplissez vos sections, partagez un lien à votre client.",
+    text: "Donnez un nom à la marque, choisissez un modèle, puis remplissez vos sections.",
     cta: "Créer maintenant",
     action: "create" as const,
     secondaryCta: "Voir la suite d'abord",
     secondaryAction: "next" as const,
   },
   {
-    Icon: UserPlus,
+    Icon: MessageSquare,
     fill: false,
-    title: "Invitez votre équipe",
-    text: "Ajoutez des collaborateurs depuis les paramètres de chaque brand book.",
+    title: "Faites valider par votre client",
+    text: "« Envoyer en revue » crée un lien. Votre client commente et valide chaque section, sans créer de compte.",
     cta: "Suivant →",
     action: "next" as const,
   },
   {
     Icon: Share2,
     fill: false,
-    title: "Partagez avec votre client",
-    text: "Publiez → copiez le lien → envoyez à votre client. Aucun compte requis de son côté.",
+    title: "Publiez et partagez",
+    text: "Publiez le brand book, puis envoyez son lien. Aucun compte n'est nécessaire pour le consulter.",
     cta: "C'est parti !",
     action: "done" as const,
   },

@@ -47,8 +47,14 @@ import BrandSettingsPage from "./pages/BrandSettingsPage";
 import AccountSettingsPage from "./pages/AccountSettingsPage";
 import AppShell from "@/components/layout/AppShell";
 
+/** Pages de gestion : menu latéral et barre d'outils de l'application. */
 const Protected = ({ children }: { children: React.ReactNode }) => (
   <ProtectedRoute><AppShell>{children}</AppShell></ProtectedRoute>
+);
+
+/** Pages de travail (création, éditeur, assets) : plein écran, avec leur propre en-tête. */
+const ProtectedFocus = ({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute>{children}</ProtectedRoute>
 );
 
 const queryClient = new QueryClient();
@@ -111,15 +117,19 @@ const App = () => (
                 <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
                 <Route path="/dashboard/analytics" element={FEATURES.analytics ? <Protected><WorkspaceAnalyticsPage /></Protected> : <Navigate to="/dashboard" replace />} />
                 <Route path="/dashboard/performance" element={FEATURES.performance ? <Protected><PerformancePage /></Protected> : <Navigate to="/dashboard" replace />} />
-                <Route path="/brand/new" element={<Protected><BrandWizardPage /></Protected>} />
-                <Route path="/brand/:slug" element={<Protected><BrandViewerPage /></Protected>} />
-                <Route path="/brand/:slug/assets" element={<Protected><BrandAssetsPage /></Protected>} />
+                <Route path="/brand/new" element={<ProtectedFocus><BrandWizardPage /></ProtectedFocus>} />
+                <Route path="/brand/:slug" element={<ProtectedFocus><BrandViewerPage /></ProtectedFocus>} />
+                <Route path="/brand/:slug/assets" element={<ProtectedFocus><BrandAssetsPage /></ProtectedFocus>} />
                 <Route path="/brand/:slug/analytics" element={FEATURES.analytics ? <Protected><BrandAnalyticsPage /></Protected> : <Navigate to="/dashboard" replace />} />
                 <Route path="/brand/:slug/cdn-links" element={FEATURES.cdnLinks ? <Protected><BrandCdnLinksPage /></Protected> : <Navigate to="/dashboard" replace />} />
                 <Route path="/brand/:slug/settings" element={<Protected><BrandSettingsPage /></Protected>} />
                 <Route path="/notifications" element={<Protected><NotificationsPage /></Protected>} />
                 <Route path="/settings" element={<Protected><SettingsPage /></Protected>} />
                 <Route path="/account/settings" element={<Protected><AccountSettingsPage /></Protected>} />
+                {/* Anciennes adresses */}
+                <Route path="/settings/members" element={<Navigate to="/settings" replace />} />
+                <Route path="/assets" element={<Navigate to="/dashboard" replace />} />
+                <Route path="/privacy" element={<Navigate to="/confidentialite" replace />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>

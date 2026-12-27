@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { User, Building, Users, CreditCard, Bell, Shield, LogOut, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -338,6 +338,7 @@ const SettingsPage = () => {
                   <div>
                     <Label className="text-xs text-[#6B6967]">Email</Label>
                     <Input value={user?.email ?? ""} disabled className="mt-1.5 opacity-60" />
+                    <Link to="/account/settings" className="mt-1.5 inline-block text-xs text-[#FF6600] hover:underline">Changer d'email</Link>
                   </div>
                   <div>
                     <Label className="text-xs text-[#6B6967]">Téléphone</Label>
@@ -355,12 +356,7 @@ const SettingsPage = () => {
                   <div className="w-20 h-20 rounded-full bg-[#FF6600] text-white text-2xl font-bold flex items-center justify-center">
                     {(firstName.charAt(0) || user?.email?.charAt(0) || "?").toUpperCase()}
                   </div>
-                  <button
-                    onClick={() => toast("Upload d'avatar bientôt disponible")}
-                    className="rounded-full border border-[rgba(0,0,0,0.08)] px-4 py-2 text-sm text-[#6B6967] hover:bg-[rgba(0,0,0,0.02)]"
-                  >
-                    Changer
-                  </button>
+                  <p className="text-sm text-[#9E9A97]">Votre initiale sert d'avatar.</p>
                 </div>
               </div>
             </>

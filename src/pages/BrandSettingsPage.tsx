@@ -3,14 +3,14 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import TopBar from "@/components/shared/TopBar";
-import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ChevronRight, X, Mail, Trash2, AlertTriangle, Archive, Copy, Clock, Rocket, Pencil, Plus } from "lucide-react";
 import { logChange } from "@/lib/changelog";
 import { FEATURES } from "@/config/features";
+
+const STATUS_LABEL: Record<string, string> = { draft: "Brouillon", published: "Publié", archived: "Archivé" };
 
 type Tab = "members" | "publication" | "changelog" | "danger";
 
@@ -199,16 +199,20 @@ const BrandSettingsPage = () => {
     if (tab === "changelog") fetchChangelog();
   }, [tab, fetchChangelog]);
 
+  const isArchived = brandBook?.status === "archived";
+
   const handleArchive = async () => {
     if (!brandBook) return;
-    await supabase.from("brand_books").update({ status: "archived" }).eq("id", brandBook.id);
+    const next = isArchived ? "draft" : "archived";
+    const { error } = await supabase.from("brand_books").update({ status: next }).eq("id", brandBook.id);
+    if (error) return toast.error(error.message);
     await logChange({
       brand_book_id: brandBook.id,
       action: "status_changed",
       entity_label: brandBook.name,
-      metadata: { from: brandBook.status, to: "archived" },
+      metadata: { from: brandBook.status, to: next },
     });
-    toast.success("Brand book archivé");
+    toast.success(isArchived ? "Brand book restauré en brouillon" : "Brand book archivé");
     navigate("/dashboard");
   };
 
@@ -233,8 +237,7 @@ const BrandSettingsPage = () => {
 
   if (loading) {
     return (
-      <div className="flex h-screen flex-col bg-background">
-        <TopBar />
+      <div className="flex min-h-[60vh] flex-col">
         <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
           Chargement…
         </div>
@@ -244,11 +247,10 @@ const BrandSettingsPage = () => {
 
   if (!brandBook) {
     return (
-      <div className="flex h-screen flex-col bg-background">
-        <TopBar />
+      <div className="flex min-h-[60vh] flex-col">
         <div className="flex flex-1 flex-col items-center justify-center gap-3">
           <p className="text-foreground font-bold">Brand book introuvable</p>
-          <Button onClick={() => navigate("/dashboard")}>Retour au dashboard</Button>
+          <Button onClick={() => navigate("/dashboard")}>Retour à mes marques</Button>
         </div>
       </div>
     );
@@ -258,27 +260,22 @@ const BrandSettingsPage = () => {
     ...(FEATURES.editorInvites ? [{ key: "members" as Tab, label: "Membres" }] : []),
     { key: "publication", label: "Publication" },
     { key: "changelog", label: "Historique" },
-    { key: "danger", label: "Danger" },
+    { key: "danger", label: "Archiver ou supprimer" },
   ];
 
   return (
-    <div className="flex h-screen flex-col bg-[#EDEDEC] overflow-hidden">
-      <TopBar />
-      <div className="flex flex-1 overflow-hidden">
-        <DashboardSidebar onUpgrade={() => navigate("/pricing")} />
-        <main className="flex-1 overflow-y-auto bg-[#EDEDEC]">
-          <div className="max-w-3xl mx-auto px-8 pt-8 pb-16">
+    <div>
+          <div className="max-w-3xl pb-10">
             {/* Breadcrumb */}
             <nav className="flex items-center gap-1.5 text-sm text-[#9E9A97] mb-6">
-              <Link to="/dashboard" className="hover:text-[#1A1A18]">Dashboard</Link>
+              <Link to="/dashboard" className="hover:text-[#1A1A18]">Mes marques</Link>
               <ChevronRight className="h-3 w-3 text-[rgba(0,0,0,0.2)]" />
               <Link to={`/brand/${slug}`} className="hover:text-[#1A1A18]">{brandBook.name}</Link>
               <ChevronRight className="h-3 w-3 text-[rgba(0,0,0,0.2)]" />
               <span className="text-[#1A1A18]">Paramètres</span>
             </nav>
 
-            <h1 className="text-3xl font-bold tracking-tight text-[#1A1A18]">Paramètres</h1>
-            <p className="text-sm text-[#6B6967] mt-1 mb-8">{brandBook.name}</p>
+            <h1 className="text-2xl font-bold tracking-tight text-[#1A1A18] mb-6">Paramètres de {brandBook.name}</h1>
 
             {/* Tabs */}
             <div className="inline-flex bg-white rounded-full p-1 mb-8">
@@ -288,7 +285,7 @@ const BrandSettingsPage = () => {
                   onClick={() => setTab(t.key)}
                   className={`px-5 py-2 text-sm font-medium rounded-full transition-colors ${
                     tab === t.key
-                      ? "bg-white shadow-sm text-[#FF6600]"
+                      ? "bg-[#1A1A18] text-white"
                       : "text-[#6B6967] hover:text-[#1A1A18]"
                   }`}
                 >
@@ -425,7 +422,7 @@ const BrandSettingsPage = () => {
                   <h3 className="text-sm font-semibold text-foreground mb-2">Statut</h3>
                   <p className="text-xs text-muted-foreground mb-4">
                     Statut actuel :{" "}
-                    <span className="font-bold text-foreground capitalize">{brandBook.status}</span>
+                    <span className="font-bold text-foreground">{STATUS_LABEL[brandBook.status] ?? brandBook.status}</span>
                   </p>
                   {brandBook.share_token && (
                     <div className="bg-surface-container-low rounded-[14px] p-3 mb-3">
@@ -436,13 +433,14 @@ const BrandSettingsPage = () => {
                     </div>
                   )}
                   <Button
-                    onClick={() => navigate(`/brand/${slug}`)}
+                    onClick={() => navigate(`/brand/${slug}?publier=1`)}
                     className="bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-[14px]"
                   >
-                    Ouvrir le panneau de publication →
+                    Publier et partager →
                   </Button>
                 </div>
 
+                {FEATURES.readerTracking && (
                 <div className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
                   <h3 className="text-sm font-semibold text-foreground mb-3">Statistiques</h3>
                   <div className="grid grid-cols-2 gap-4">
@@ -460,6 +458,7 @@ const BrandSettingsPage = () => {
                     </div>
                   </div>
                 </div>
+                )}
               </div>
             )}
 
@@ -556,17 +555,19 @@ const BrandSettingsPage = () => {
                     <Archive className="h-5 w-5 text-warning shrink-0 mt-0.5" />
                     <div className="flex-1">
                       <h3 className="text-sm font-semibold text-foreground mb-1">
-                        Archiver ce brand book
+                        {isArchived ? "Restaurer ce brand book" : "Archiver ce brand book"}
                       </h3>
                       <p className="text-xs text-muted-foreground mb-3">
-                        Le projet ne sera plus visible dans le dashboard mais peut être restauré.
+                        {isArchived
+                          ? "Il revient dans vos marques, en brouillon. Publiez-le de nouveau pour réactiver son lien."
+                          : "Il disparaît de la liste de vos marques et son lien public ne répond plus. Vous pouvez le restaurer."}
                       </p>
                       <Button
                         onClick={handleArchive}
                         variant="outline"
                         className="rounded-[14px] text-warning border-warning/30 hover:bg-warning/10"
                       >
-                        Archiver
+                        {isArchived ? "Restaurer" : "Archiver"}
                       </Button>
                     </div>
                   </div>
@@ -602,8 +603,6 @@ const BrandSettingsPage = () => {
               </div>
             )}
           </div>
-        </main>
-      </div>
     </div>
   );
 };

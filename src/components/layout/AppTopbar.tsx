@@ -5,28 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const ROUTE_TITLES: Record<string, string> = {
-  "/dashboard": "Brand Books",
-  "/dashboard/analytics": "Analytics",
-  "/dashboard/performance": "Performances",
-  "/templates": "Templates",
-  "/changelog": "Changelog",
-  "/settings": "Paramètres",
-  "/settings/members": "Membres",
-  "/assets": "Assets Hub",
-  "/documentation": "Documentation",
-  "/aide": "Support",
-  "/notifications": "Notifications",
-  "/account/settings": "Mon compte",
-};
-
-const getTitle = (pathname: string) => {
-  if (ROUTE_TITLES[pathname]) return ROUTE_TITLES[pathname];
-  if (pathname.startsWith("/brand/new")) return "Nouvelle marque";
-  if (pathname.startsWith("/brand/")) return "Brand Book";
-  return "Dashboard";
-};
-
 interface AppTopbarProps {
   onMenuClick?: () => void;
 }
@@ -67,7 +45,6 @@ const AppTopbar = ({ onMenuClick }: AppTopbarProps) => {
           <AlignLeft size={20} className="text-[#6B6967]" />
         </button>
       )}
-      <h1 className="text-lg font-bold text-[#1A1A18] truncate">{getTitle(location.pathname)}</h1>
       <div className="flex-1" />
       <div className="flex items-center gap-2">
         <button

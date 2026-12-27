@@ -12,15 +12,17 @@ interface Entry {
   user_name: string | null;
   entity_label: string | null;
   created_at: string;
+  metadata: any;
 }
 
+// Clés = actions écrites par logChange().
 const ACTION_STYLE: Record<string, { bg: string; color: string; icon: LucideIcon; verb: string }> = {
-  created: { bg: "rgba(255,102,0,0.1)", color: "#FF6600", icon: Plus, verb: "a créé" },
-  updated: { bg: "rgba(59,130,246,0.1)", color: "#2563eb", icon: Pencil, verb: "a modifié" },
-  published: { bg: "rgba(22,163,74,0.1)", color: "#16a34a", icon: Share2, verb: "a publié" },
-  validated: { bg: "rgba(22,163,74,0.1)", color: "#16a34a", icon: Check, verb: "a validé" },
+  create: { bg: "rgba(255,102,0,0.1)", color: "#FF6600", icon: Plus, verb: "a ajouté" },
+  update: { bg: "rgba(59,130,246,0.1)", color: "#2563eb", icon: Pencil, verb: "a modifié" },
+  status_changed: { bg: "rgba(59,130,246,0.1)", color: "#2563eb", icon: Pencil, verb: "a changé le statut de" },
   approved: { bg: "rgba(22,163,74,0.1)", color: "#16a34a", icon: Check, verb: "a validé" },
-  deleted: { bg: "rgba(239,68,68,0.1)", color: "#dc2626", icon: Trash2, verb: "a supprimé" },
+  publish: { bg: "rgba(22,163,74,0.1)", color: "#16a34a", icon: Share2, verb: "a publié" },
+  delete: { bg: "rgba(239,68,68,0.1)", color: "#dc2626", icon: Trash2, verb: "a supprimé" },
 };
 
 const relTime = (iso: string) => {
@@ -49,7 +51,7 @@ const RecentActivity = ({ workspaceId }: Props) => {
       }
       const { data } = await supabase
         .from("brand_book_changelog")
-        .select("id, action, user_name, entity_label, created_at")
+        .select("id, action, user_name, entity_label, created_at, metadata")
         .in("brand_book_id", ids)
         .order("created_at", { ascending: false })
         .limit(8);
@@ -85,7 +87,7 @@ const RecentActivity = ({ workspaceId }: Props) => {
       {entries && entries.length > 0 && (
         <div className="flex flex-col gap-0">
           {entries.map((e, idx) => {
-            const style = ACTION_STYLE[e.action] ?? ACTION_STYLE.updated;
+            const style = ACTION_STYLE[e.metadata?.to === "approved" ? "approved" : e.action] ?? ACTION_STYLE.update;
             const Icon = style.icon;
             const isLast = idx === entries.length - 1;
             return (
@@ -103,7 +105,7 @@ const RecentActivity = ({ workspaceId }: Props) => {
                   <p className="text-xs text-[#6B6967] leading-relaxed">
                     <span className="font-medium text-[#1A1A18]">{e.user_name?.split(" ")[0] ?? "Quelqu'un"}</span>{" "}
                     {style.verb}{" "}
-                    <span className="text-[#1A1A18]">'{e.entity_label ?? "—"}'</span>
+                    <span className="text-[#1A1A18]">{e.entity_label ? `« ${e.entity_label} »` : "le brand book"}</span>
                   </p>
                   <p className="text-[10px] text-[#9E9A97] mt-0.5">{relTime(e.created_at)}</p>
                 </div>

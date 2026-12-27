@@ -22,7 +22,7 @@ const PERIODS: { label: string; value: Period }[] = [
 
 const ActivityChart = ({ workspaceId }: Props) => {
   const [period, setPeriod] = useState<Period>(30);
-  const [rows, setRows] = useState<{ created_at: string; action: string }[]>([]);
+  const [rows, setRows] = useState<{ created_at: string; action: string; metadata: any }[]>([]);
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -40,7 +40,7 @@ const ActivityChart = ({ workspaceId }: Props) => {
       }
       const { data } = await supabase
         .from("brand_book_changelog")
-        .select("created_at, action")
+        .select("created_at, action, metadata")
         .in("brand_book_id", ids)
         .gte("created_at", since)
         .order("created_at", { ascending: true });
@@ -70,18 +70,19 @@ const ActivityChart = ({ workspaceId }: Props) => {
       const key = new Date(r.created_at).toISOString().slice(0, 10);
       const b = buckets.get(key);
       if (!b) continue;
-      if (r.action === "validated" || r.action === "approved") b.validations += 1;
-      else b.blocks += 1;
+      if (r.action === "status_changed") {
+        if (r.metadata?.to === "approved") b.validations += 1;
+      } else if (r.action === "create") b.blocks += 1;
     }
     return Array.from(buckets.values());
   }, [rows, period]);
 
   return (
-    <div className="bg-white rounded-[20px] p-6 mb-6">
+    <div className="bg-white rounded-[20px] p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h3 className="text-sm font-semibold text-[#1A1A18]">Activité du workspace</h3>
-          <p className="text-xs text-[#9E9A97]">Sections ajoutées et validées</p>
+          <h3 className="text-sm font-semibold text-[#1A1A18]">Activité</h3>
+          <p className="text-xs text-[#9E9A97]">Contenus ajoutés et sections validées</p>
         </div>
         <div className="flex bg-[#F5F4F2] rounded-full p-1 gap-0.5">
           {PERIODS.map((p) => (
@@ -123,7 +124,7 @@ const ActivityChart = ({ workspaceId }: Props) => {
                 fontSize: "12px",
               }}
             />
-            <Area type="monotone" dataKey="blocks" stroke="#FF6600" strokeWidth={2} fill="url(#colorBlocks)" name="Blocs ajoutés" />
+            <Area type="monotone" dataKey="blocks" stroke="#FF6600" strokeWidth={2} fill="url(#colorBlocks)" name="Contenus ajoutés" />
             <Area type="monotone" dataKey="validations" stroke="#16a34a" strokeWidth={2} fill="url(#colorValid)" name="Validations" />
           </AreaChart>
         </ResponsiveContainer>

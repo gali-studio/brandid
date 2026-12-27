@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const navLinks = [
   { label: "Fonctionnalités", href: "/fonctionnalites" },
@@ -17,6 +18,11 @@ const PublicNavbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+  }, []);
 
   return (
     <>
@@ -51,6 +57,15 @@ const PublicNavbar = () => {
 
         {/* Right */}
         <div className="flex items-center gap-2">
+          {signedIn ? (
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-[#1A1A18] rounded-full hover:opacity-85 transition-opacity"
+            >
+              Mes marques
+            </Link>
+          ) : (
+            <>
           <Link
             to="/login"
             className="hidden sm:inline-flex items-center px-5 py-2 text-sm font-medium text-[#1A1A18] rounded-full border-[0.5px] border-[rgba(0,0,0,0.10)] hover:border-[rgba(0,0,0,0.16)] hover:bg-[rgba(0,0,0,0.02)] transition-colors"
@@ -63,6 +78,8 @@ const PublicNavbar = () => {
           >
             Commencer
           </Link>
+            </>
+          )}
           {/* Mobile hamburger */}
           <button
             onClick={() => setOpen(!open)}
@@ -90,10 +107,10 @@ const PublicNavbar = () => {
                 </button>
               ))}
               <button
-                onClick={() => { navigate("/login"); setOpen(false); }}
+                onClick={() => { navigate(signedIn ? "/dashboard" : "/login"); setOpen(false); }}
                 className="mt-4 flex w-full items-center px-4 py-3 text-sm text-[#6B6967] hover:bg-[rgba(0,0,0,0.04)] rounded-2xl"
               >
-                Se connecter
+                {signedIn ? "Mes marques" : "Se connecter"}
               </button>
             </nav>
           </div>

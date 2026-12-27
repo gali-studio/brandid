@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, Check, X, Lightbulb, Sparkles, FileText, AlertCircle } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Check, Sparkles, FileText, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
@@ -9,8 +9,17 @@ import SearchableSelect from "@/components/ui/SearchableSelect";
 import { INDUSTRIES } from "@/data/industries";
 import { COUNTRIES } from "@/data/countries";
 import { track } from "@/lib/analytics";
+import { FEATURES } from "@/config/features";
 
-const stepLabels = ["Identité", "Template", "Membres", "Révision"];
+type StepId = "identity" | "template" | "members" | "review";
+
+// L'étape Membres suit la décision D16 : invitations d'éditeurs masquées au MVP.
+const STEPS: { id: StepId; label: string }[] = [
+  { id: "identity", label: "Identité" },
+  { id: "template", label: "Modèle" },
+  ...(FEATURES.editorInvites ? [{ id: "members" as StepId, label: "Membres" }] : []),
+  { id: "review", label: "Vérification" },
+];
 
 
 const CHAPTER_COLORS = [
@@ -71,19 +80,24 @@ interface InvitedMember {
 const BrandWizardPage = () => {
   const navigate = useNavigate();
   const { workspace, loading: userLoading } = useUser();
+  const [searchParams] = useSearchParams();
   const [step, setStep] = useState(0);
+  const current = STEPS[step].id;
+  const goTo = (id: StepId) => setStep(STEPS.findIndex((x) => x.id === id));
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [creating, setCreating] = useState(false);
 
   // Étape 1
   const [name, setName] = useState("");
-  const [client, setClient] = useState("");
   const [country, setCountry] = useState("");
   const [sector, setSector] = useState("");
   const [color, setColor] = useState("#FF6600");
 
   // Étape 2 — pas de template sélectionné par défaut (l'aperçu reste en mode placeholder)
-  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(() => {
+    const wanted = searchParams.get("template");
+    return templates.find((t) => t.id === wanted)?.id ?? null;
+  });
 
   // Étape 3
   const [inviteEmail, setInviteEmail] = useState("");
@@ -94,16 +108,12 @@ const BrandWizardPage = () => {
   const template = templates.find((t) => t.id === selectedTemplate) ?? null;
 
   const slug =
-    (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "projet") +
+    (name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "projet") +
     "-" +
     Math.random().toString(36).slice(2, 6);
 
-  const canNext = [
-    name.trim() !== "",
-    !!selectedTemplate,
-    true,
-    true,
-  ];
+  const canContinue =
+    current === "identity" ? name.trim() !== "" : current === "template" ? !!selectedTemplate : true;
 
   const addMember = () => {
     const trimmed = inviteEmail.trim();
@@ -205,11 +215,12 @@ const BrandWizardPage = () => {
       sort_order: i,
     }));
 
-    const { data: insertedChapters } = await supabase
+    const { data: insertedChapters, error: chaptersError } = await supabase
       .from("chapters")
       .insert(chaptersToInsert as any)
       .select();
 
+    let contentError = chaptersError;
     if (insertedChapters) {
       const sectionsToInsert: any[] = [];
       (insertedChapters as any[]).forEach((ch) => {
@@ -223,7 +234,8 @@ const BrandWizardPage = () => {
           });
         });
       });
-      await supabase.from("sections").insert(sectionsToInsert as any);
+      const { error: sectionsError } = await supabase.from("sections").insert(sectionsToInsert as any);
+      contentError = contentError ?? sectionsError;
     }
 
     try {
@@ -237,7 +249,11 @@ const BrandWizardPage = () => {
       });
     } catch { /* silent */ }
 
-    toast.success(`✓ "${name}" créé avec succès`);
+    if (contentError) {
+      toast.error("Brand book créé, mais ses chapitres n'ont pas pu être enregistrés. Supprimez-le puis réessayez, ou contactez-nous.");
+    } else {
+      toast.success(`« ${name} » est créé`);
+    }
     navigate(`/brand/${(bb as any).slug}?new=true`);
   };
 
@@ -281,8 +297,8 @@ const BrandWizardPage = () => {
 
   // ─── Stepper ───
   const Stepper = () => (
-    <div className="flex items-center justify-center mb-12">
-      {stepLabels.map((label, i) => {
+    <div className="flex items-center justify-center mb-8">
+      {STEPS.map(({ label }, i) => {
         const isCurrent = step === i;
         const isDone = step > i;
         return (
@@ -312,9 +328,9 @@ const BrandWizardPage = () => {
                 {label}
               </span>
             </button>
-            {i < stepLabels.length - 1 && (
+            {i < STEPS.length - 1 && (
               <div
-                className={`w-20 h-px mx-3 mb-6 ${
+                className={`w-8 sm:w-20 h-px mx-3 mb-6 ${
                   step > i ? "bg-[#1A1A18]" : "bg-[rgba(0,0,0,0.1)]"
                 }`}
               />
@@ -336,7 +352,7 @@ const BrandWizardPage = () => {
       </div>
       <div className="min-w-0">
         <p className={`text-sm font-semibold truncate ${name ? "text-[#1A1A18]" : "text-[#9E9A97]"}`}>
-          {name || "Nom du projet"}
+          {name || "Nom de la marque"}
         </p>
         <p className={`text-xs truncate ${sector ? "text-[#6B6967]" : "text-[#9E9A97]"}`}>
           {INDUSTRIES.find((s) => s.value === sector)?.label || "Secteur"}
@@ -349,7 +365,7 @@ const BrandWizardPage = () => {
   const PreviewCard = () => {
     const showChapters = !!template;
     return (
-      <div className="bg-white rounded-[28px] p-6 sticky top-[88px]">
+      <div className="bg-white rounded-[28px] p-6 sticky top-6">
         <p className="text-[10px] uppercase tracking-[0.1em] text-[#9E9A97] mb-4">Aperçu</p>
 
         <div className="bg-[#F5F4F2] rounded-[20px] p-5">
@@ -361,7 +377,7 @@ const BrandWizardPage = () => {
               <div className="flex flex-col items-center text-center py-6">
                 <FileText className="h-8 w-8 text-[rgba(0,0,0,0.12)]" strokeWidth={1.5} />
                 <p className="text-xs text-[#9E9A97] leading-relaxed mt-3">
-                  Choisissez un template à l'étape suivante pour voir les chapitres apparaître ici.
+                  Choisissez un modèle à l'étape suivante : ses chapitres s'afficheront ici.
                 </p>
               </div>
             </>
@@ -414,52 +430,37 @@ const BrandWizardPage = () => {
             onClick={() => navigate("/dashboard")}
             className="flex items-center gap-1.5 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" /> Retour
+            <ArrowLeft className="h-4 w-4" /> Mes marques
           </button>
-          <Link
-            to="/"
-            className="absolute left-1/2 -translate-x-1/2 text-base font-bold text-[#1A1A18]"
-          >
-            brandid
-          </Link>
-          <div style={{ width: 80 }} />
+          <h1 className="text-base font-bold text-[#1A1A18] sm:absolute sm:left-1/2 sm:-translate-x-1/2">Nouvelle marque</h1>
         </div>
       </header>
 
       {/* Contenu */}
-      <main className="flex-1 max-w-5xl mx-auto w-full px-8 pt-12 pb-28">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-8 pt-6 pb-28">
         <Stepper />
 
         {/* ÉTAPE 1 — Identité */}
-        {step === 0 && (
+        {current === "identity" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
             <div className="bg-white rounded-[28px] p-8">
-              <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Identité du projet</h2>
+              <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Identité de la marque</h2>
               <p className="text-sm text-[#9E9A97] mb-8">
-                Donnez un nom à votre brand book et précisez le contexte.
+                Seul le nom est obligatoire.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className={labelClass}>Nom du projet</label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Ex : Identité Gali Studio 2026"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Nom du client</label>
-                  <input
-                    type="text"
-                    value={client}
-                    onChange={(e) => setClient(e.target.value)}
-                    placeholder="Ex : Gali Studio"
-                    className={inputClass}
-                  />
-                </div>
+              <div>
+                <label className={labelClass} htmlFor="brand-name">Nom de la marque</label>
+                <input
+                  id="brand-name"
+                  type="text"
+                  autoFocus
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && canContinue) setStep(step + 1); }}
+                  placeholder="Ex : Gali Studio"
+                  className={inputClass}
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
@@ -482,12 +483,13 @@ const BrandWizardPage = () => {
                     placeholder="Sélectionner un pays..."
                     searchPlaceholder="Rechercher un pays..."
                   />
+                </div>
               </div>
 
               {/* Couleur primaire */}
               <div className="mt-4">
                 <label className={labelClass}>Couleur primaire</label>
-                <div className="bg-[#F5F4F2] border border-[rgba(0,0,0,0.06)] rounded-2xl p-3 flex items-center gap-3">
+                <div className="bg-[#F5F4F2] border border-[rgba(0,0,0,0.06)] rounded-2xl p-3 flex flex-wrap items-center gap-3">
                   <label
                     className="relative h-10 w-10 rounded-xl shrink-0 cursor-pointer ring-1 ring-black/5 overflow-hidden"
                     style={{ backgroundColor: color }}
@@ -510,7 +512,7 @@ const BrandWizardPage = () => {
                     spellCheck={false}
                     className="bg-white rounded-xl px-3 py-2 text-sm font-mono text-[#1A1A18] w-28 outline-none border border-[rgba(0,0,0,0.06)] focus:border-[rgba(255,102,0,0.3)] transition-colors"
                   />
-                  <div className="flex flex-wrap gap-1.5 flex-1">
+                  <div className="flex flex-wrap gap-1.5 basis-full sm:basis-0 sm:flex-1">
                     {[
                       "#FF6600", "#1A1A18", "#E11D48", "#F59E0B",
                       "#16A34A", "#06B6D4", "#3B82F6", "#8B5CF6",
@@ -539,17 +541,7 @@ const BrandWizardPage = () => {
                   Cette couleur sera utilisée comme accent principal de votre brand book.
                 </p>
               </div>
-              </div>
 
-              <div className="bg-[rgba(255,102,0,0.06)] rounded-2xl p-4 flex gap-3 items-start mt-4">
-                <Lightbulb className="h-[18px] w-[18px] text-[#FF6600] mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-xs font-semibold text-[#FF6600] uppercase mb-0.5">Conseil</p>
-                  <p className="text-xs text-[#6B6967] leading-relaxed">
-                    Les clients peuvent être invités plus tard. Assurez-vous que le nom est unique dans votre portfolio.
-                  </p>
-                </div>
-              </div>
             </div>
 
             <PreviewCard />
@@ -557,14 +549,14 @@ const BrandWizardPage = () => {
         )}
 
         {/* ÉTAPE 2 — Template */}
-        {step === 1 && (
+        {current === "template" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
             <div className="bg-white rounded-[28px] p-8">
               <h2 className="text-xl font-bold text-[#1A1A18] mb-1">
                 Choisissez votre point de départ
               </h2>
               <p className="text-sm text-[#9E9A97]">
-                Le template définit les chapitres initiaux. Vous pourrez en ajouter ou supprimer après création.
+                Le modèle définit les chapitres de départ de votre brand book.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
@@ -630,7 +622,7 @@ const BrandWizardPage = () => {
         )}
 
         {/* ÉTAPE 3 — Membres */}
-        {step === 2 && (
+        {current === "members" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
             <div className="bg-white rounded-[28px] p-8">
               <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Invitez votre équipe</h2>
@@ -736,7 +728,7 @@ const BrandWizardPage = () => {
               )}
 
               <button
-                onClick={() => setStep(3)}
+                onClick={() => goTo("review")}
                 className="text-sm text-[#9E9A97] hover:text-[#6B6967] mt-6 block text-center mx-auto transition-colors"
               >
                 Passer cette étape →
@@ -748,7 +740,7 @@ const BrandWizardPage = () => {
         )}
 
         {/* ÉTAPE 4 — Révision */}
-        {step === 3 && (
+        {current === "review" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
             <div className="bg-white rounded-[28px] p-8">
               <h2 className="text-xl font-bold text-[#1A1A18] mb-1">Prêt à créer ?</h2>
@@ -758,17 +750,17 @@ const BrandWizardPage = () => {
 
               <div className="flex flex-col">
                 {[
-                  { label: "Nom du projet", value: name || "—", editStep: 0 },
-                  { label: "Client", value: client || "—", editStep: 0 },
-                  { label: "Secteur", value: INDUSTRIES.find((s) => s.value === sector)?.label || "—", editStep: 0 },
-                  { label: "Pays", value: COUNTRIES.find((c) => c.value === country)?.label || "—", editStep: 0 },
-                  { label: "Template", value: template?.name || "—", editStep: 1 },
-                  { label: "Chapitres", value: template ? `${template.chapters.length} chapitres` : "—", editStep: 1 },
+                  { label: "Nom", value: name || "—", edit: "identity" as StepId },
+                  { label: "Secteur", value: INDUSTRIES.find((x) => x.value === sector)?.label || "—", edit: "identity" as StepId },
+                  { label: "Pays", value: COUNTRIES.find((c) => c.value === country)?.label || "—", edit: "identity" as StepId },
                   {
-                    label: "Membres invités",
-                    value: members.length > 0 ? `${members.length} invités` : "Aucun pour l'instant",
-                    editStep: 2,
+                    label: "Modèle",
+                    value: template ? `${template.name} · ${template.chapters.length} chapitres` : "—",
+                    edit: "template" as StepId,
                   },
+                  ...(FEATURES.editorInvites
+                    ? [{ label: "Membres invités", value: members.length > 0 ? `${members.length} invités` : "Aucun pour l'instant", edit: "members" as StepId }]
+                    : []),
                 ].map((row) => (
                   <div
                     key={row.label}
@@ -782,7 +774,7 @@ const BrandWizardPage = () => {
                         {row.value}
                       </span>
                       <button
-                        onClick={() => setStep(row.editStep)}
+                        onClick={() => goTo(row.edit)}
                         className="text-xs text-[#FF6600] hover:underline"
                       >
                         Modifier
@@ -818,15 +810,15 @@ const BrandWizardPage = () => {
           )}
 
           <span className="text-xs text-[#9E9A97]">
-            Étape {step + 1} sur 4
+            Étape {step + 1} sur {STEPS.length}
           </span>
 
-          {step < 3 ? (
+          {current !== "review" ? (
             <button
               onClick={() => setStep(step + 1)}
-              disabled={!canNext[step]}
+              disabled={!canContinue}
               className={`bg-gradient-to-br from-[#FF6600] to-[#FF8C00] text-white rounded-full px-8 py-2.5 text-sm font-semibold shadow-[0_4px_16px_rgba(255,102,0,0.35)] transition-all duration-150 ${
-                !canNext[step]
+                !canContinue
                   ? "opacity-40 cursor-not-allowed"
                   : "hover:from-[#FF7A1A] hover:to-[#FF9A1A] hover:shadow-[0_6px_24px_rgba(255,102,0,0.45)] active:scale-[0.97] active:shadow-none"
               }`}
@@ -847,7 +839,7 @@ const BrandWizardPage = () => {
                   Création en cours...
                 </>
               ) : (
-                <>✦ Créer le brand book</>
+                <>Créer le brand book</>
               )}
             </button>
           )}

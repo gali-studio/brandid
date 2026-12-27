@@ -595,16 +595,18 @@
 
 /* ── Page transitions ── */
 .page-enter {
-  animation: pageEnter 200ms ease forwards;
+  /* Opacité seule : un transform ici décalerait tous les éléments en position fixed. */
+  animation: pageEnter 200ms ease;
 }
 @keyframes pageEnter {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* Stagger animation for grids of cards */
 .stagger-grid > * {
-  animation: pageEnter 200ms ease forwards;
+  /* Opacité seule : un transform ici décalerait tous les éléments en position fixed. */
+  animation: pageEnter 200ms ease;
   opacity: 0;
 }
 .stagger-grid > *:nth-child(1) { animation-delay: 0ms; }

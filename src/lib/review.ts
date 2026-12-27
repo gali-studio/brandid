@@ -140,15 +140,18 @@ export async function revokeReviewLink(id: string) {
 }
 
 export async function listReviewLinks(brandBookId: string): Promise<ReviewLink[]> {
-  // Table absente des types générés tant que Lovable ne les a pas régénérés.
-  const from = supabase.from as unknown as (t: string) => {
-    select: (c: string) => {
-      eq: (k: string, v: string) => {
-        order: (k: string, o: { ascending: boolean }) => Promise<{ data: ReviewLink[] | null; error: unknown }>;
+  // Table absente des types générés. Appeler from() sur le client : détachée, la méthode perd son `this`.
+  const client = supabase as unknown as {
+    from: (t: string) => {
+      select: (c: string) => {
+        eq: (k: string, v: string) => {
+          order: (k: string, o: { ascending: boolean }) => Promise<{ data: ReviewLink[] | null; error: unknown }>;
+        };
       };
     };
   };
-  const { data, error } = await from("review_links")
+  const { data, error } = await client
+    .from("review_links")
     .select("id, reviewer_name, reviewer_email, expires_at, revoked_at, completed_at, created_at")
     .eq("brand_book_id", brandBookId)
     .order("created_at", { ascending: false });
