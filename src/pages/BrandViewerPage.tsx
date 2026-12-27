@@ -6,6 +6,7 @@ import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
+import ReviewLinksDialog from "@/components/viewer/ReviewLinksDialog";
 import ProjectSettingsDrawer from "@/components/viewer/ProjectSettingsDrawer";
 import PresentationMode from "@/components/viewer/PresentationMode";
 import { ChapterHeader, SectionBlock, getChapterIcon } from "@/components/viewer/SectionContent";
@@ -25,6 +26,7 @@ const BrandViewerPage = () => {
   const [loading, setLoading] = useState(true);
   const [showComments, setShowComments] = useState(false);
   const [showPublish, setShowPublish] = useState(false);
+  const [showReview, setShowReview] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
   const [chaptersOpen, setChaptersOpen] = useState(false);
@@ -202,6 +204,7 @@ const BrandViewerPage = () => {
         onToggleComments={handleToggleComments}
         showPublish={showPublish}
         onTogglePublish={handleTogglePublish}
+        onSendReview={() => setShowReview(true)}
         onPresent={() => setPresenting(true)}
         viewerTheme={viewerTheme}
         onViewerThemeChange={setViewerTheme}
@@ -343,6 +346,12 @@ const BrandViewerPage = () => {
           onClose={() => setPresenting(false)}
         />
       )}
+      <ReviewLinksDialog
+        open={showReview}
+        onOpenChange={setShowReview}
+        brandBookId={bb.id}
+        brandName={bb.name}
+      />
       </div>
     </div>
   );
