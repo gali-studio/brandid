@@ -21,18 +21,6 @@ const ValidationClient = () => (
       <p className="text-lg font-semibold italic text-foreground !mb-0">« Un feedback non structuré n'est pas un retour client — c'est une conversation qu'il faut encore transformer en décision. »</p>
     </blockquote>
 
-    <div className="grid grid-cols-3 gap-3 my-7">
-      {[
-        { num: "5–10", label: "jours de délai moyen de validation par email" },
-        { num: "−67%", label: "de réduction avec un workflow intégré" },
-        { num: "24h", label: "délai moyen avec un brand book digital" },
-      ].map(s => (
-        <div key={s.num} className="bg-card rounded-xl p-4 text-center shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-          <div className="text-2xl font-bold text-[#7C3AED]">{s.num}</div>
-          <div className="text-[11px] text-muted-foreground mt-1 leading-snug">{s.label}</div>
-        </div>
-      ))}
-    </div>
 
     <div className="h-px bg-muted my-9" />
 
@@ -76,12 +64,12 @@ const ValidationClient = () => (
 
     <h2>Les deux scénarios terrain</h2>
 
-    <div className="bg-card rounded-xl p-5 my-4 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-destructive mb-2">🔴 Sans workflow structuré</div>
+    <div className="bg-card rounded-xl p-5 my-4 shadow-card">
+      <div className="text-label font-semibold uppercase tracking-wider text-danger mb-2">🔴 Sans workflow structuré</div>
       <p className="text-sm text-muted-foreground !mb-0">Vous envoyez le PDF le lundi. Vendredi, six commentaires mélangés. Trois semaines pour valider deux sections.</p>
     </div>
-    <div className="bg-card rounded-xl p-5 my-4 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-[hsl(142_71%_35%)] mb-2">🟢 Avec un brand book digital</div>
+    <div className="bg-card rounded-xl p-5 my-4 shadow-card">
+      <div className="text-label font-semibold uppercase tracking-wider text-[hsl(142_71%_35%)] mb-2">🟢 Avec un brand book digital</div>
       <p className="text-sm text-muted-foreground !mb-0">Vous publiez le lundi. Le client commente mardi. Correction dans l'après-midi. Mercredi : « Validé ». Deux jours. Zéro email.</p>
     </div>
 

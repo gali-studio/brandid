@@ -74,7 +74,7 @@ const OnboardingModal = forwardRef<HTMLDivElement, OnboardingModalProps>(({ open
         className="absolute inset-0 bg-foreground/50 backdrop-blur-sm"
         onClick={finish}
       />
-      <div className="relative w-full max-w-[520px] rounded-2xl bg-surface-container-lowest p-6 sm:p-8 shadow-[0_12px_40px_rgba(28,27,27,0.12)] animate-scaleIn">
+      <div className="relative w-full max-w-[520px] rounded-2xl bg-surface-container-lowest p-6 sm:p-8 shadow-float animate-scaleIn">
         {/* Dots */}
         <div className="flex justify-center gap-2 mb-6 sm:mb-8">
           {steps.map((_, i) => (
@@ -92,19 +92,19 @@ const OnboardingModal = forwardRef<HTMLDivElement, OnboardingModalProps>(({ open
         {/* Icon */}
         <div className="mx-auto mb-4 flex h-[64px] w-[64px] items-center justify-center rounded-full bg-primary-container/10">
           <current.Icon
-            className="h-8 w-8 text-primary-container"
+            className="h-8 w-8 text-brand-ink"
             strokeWidth={current.fill ? 2 : 1.75}
             fill={current.fill ? "currentColor" : "none"}
           />
         </div>
 
         <h2
-          className="text-center text-[20px] sm:text-[22px] font-bold text-foreground mb-2"
+          className="text-center text-xl sm:text-heading font-bold text-foreground mb-2"
           style={{ letterSpacing: "-0.01em" }}
         >
           {current.title}
         </h2>
-        <p className="text-center text-[13px] sm:text-[14px] text-muted-foreground leading-relaxed max-w-[400px] mx-auto mb-6">
+        <p className="text-center text-small sm:text-sm text-muted-foreground leading-relaxed max-w-[400px] mx-auto mb-6">
           {current.text}
         </p>
 
@@ -112,14 +112,14 @@ const OnboardingModal = forwardRef<HTMLDivElement, OnboardingModalProps>(({ open
         <div className="space-y-2">
           <button
             onClick={() => handleAction(current.action)}
-            className="w-full rounded-[14px] bg-gradient-to-br from-primary to-primary-container px-6 py-3 text-[13px] font-semibold text-on-primary transition-opacity hover:opacity-90 active:scale-[0.98]"
+            className="w-full rounded-full bg-brand px-6 py-3 text-small font-semibold text-on-brand transition-opacity hover:opacity-90 active:scale-[0.98]"
           >
             {current.cta}
           </button>
           {"secondaryCta" in current && current.secondaryCta && (
             <button
               onClick={() => handleAction(current.secondaryAction!)}
-              className="w-full rounded-[14px] bg-transparent px-6 py-3 text-[13px] font-medium text-muted-foreground hover:bg-surface-container-low transition-colors"
+              className="w-full rounded-xl bg-transparent px-6 py-3 text-small font-medium text-muted-foreground hover:bg-surface-container-low transition-colors"
             >
               {current.secondaryCta}
             </button>
@@ -129,7 +129,7 @@ const OnboardingModal = forwardRef<HTMLDivElement, OnboardingModalProps>(({ open
         {/* Skip */}
         <button
           onClick={finish}
-          className="mt-4 block mx-auto text-[12px] text-muted-foreground/60 hover:text-foreground transition-colors"
+          className="mt-4 block mx-auto text-xs text-ink-faint hover:text-foreground transition-colors"
         >
           Passer cette intro
         </button>

@@ -9,9 +9,9 @@ interface PageMeta {
   ogImage?: string;
 }
 
-const DEFAULT_TITLE = "BrandId · Brand Books pour les agences africaines";
+const DEFAULT_TITLE = "BrandId · Votre brand book en un lien";
 const DEFAULT_DESCRIPTION =
-  "Créez et partagez vos chartes graphiques en brand books web interactifs. Conçu pour les agences d'Afrique francophone.";
+  "Créez le brand book de vos clients, faites-le valider et publiez-le avec un lien.";
 
 function setMetaTag(name: string, content: string, attribute = "name") {
   let el = document.querySelector(`meta[${attribute}="${name}"]`);
@@ -26,7 +26,7 @@ function setMetaTag(name: string, content: string, attribute = "name") {
 export function usePageMeta(meta: PageMeta = {}) {
   useEffect(() => {
     const title = meta.title
-      ? `${meta.title} — BrandId`
+      ? (meta.title.includes("BrandId") ? meta.title : `${meta.title} · BrandId`)
       : DEFAULT_TITLE;
     document.title = title;
 

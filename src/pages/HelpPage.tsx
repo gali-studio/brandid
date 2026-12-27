@@ -1,98 +1,95 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import PublicNavbar from "@/components/shared/PublicNavbar";
 import Footer from "@/components/shared/Footer";
+import PageHero from "@/components/public/PageHero";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { toast } from "sonner";
 
-const faqs = [
-  { q: "Comment créer un brand book ?", a: "Cliquez sur '+ Nouveau projet' depuis votre dashboard, remplissez les 4 étapes du wizard et cliquez 'Créer le projet BrandId'." },
-  { q: "Comment partager avec un client ?", a: "Dans le viewer, cliquez 'Publier', choisissez les chapitres à inclure, activez le lien public. Copiez l'URL /p/[token] et partagez-la." },
-  { q: "Mon client peut-il modifier ?", a: "Non. Votre client consulte, commente et valide les sections ; seul le créateur modifie le brand book." },
-  { q: "Comment fonctionne le Brand Score ?", a: "Le Brand Score (0-100) mesure la complétude : 70% basés sur les statuts de validation, 30% sur le nombre d'assets. Il se recalcule automatiquement." },
-  { q: "Je ne reçois pas l'email de confirmation.", a: "Vérifiez votre dossier spam. Si le problème persiste, contactez product@brandid.online avec votre adresse email." },
-  { q: "Combien coûte BrandId ?", a: "La création est gratuite. Une licence annuelle par marque est demandée au moment de la publication ; les tarifs en FCFA, tout compris, seront communiqués au lancement. Pendant la bêta privée, l'accès se fait sur invitation : écrivez à contact@brandid.online." },
-  { q: "Puis-je utiliser pour plusieurs clients ?", a: "Oui. Chaque brand book est indépendant ; la licence s'applique par marque publiée." },
-  { q: "Quels moyens de paiement ?", a: "Le paiement des licences ouvrira au lancement, en FCFA, par mobile money et carte bancaire." },
+const GROUPS = [
+  {
+    title: "Créer un brand book",
+    faqs: [
+      { q: "Comment créer un brand book ?", a: "Dans Mes marques, choisissez « Nouvelle marque ». Donnez un nom, choisissez un modèle, vérifiez, puis créez. Vous arrivez directement dans l'éditeur." },
+      { q: "Puis-je changer les chapitres du modèle ?", a: "Oui. Dans l'éditeur, « Modifier le plan » permet de renommer, déplacer, ajouter ou supprimer des chapitres et des sections." },
+      { q: "Comment modifier le nom, le secteur, le pays ou la couleur ?", a: "Ouvrez la marque, puis « Plus d'actions » et « Identité et paramètres ». Le lien déjà partagé ne change pas." },
+      { q: "Puis-je travailler sur téléphone ?", a: "Oui. L'éditeur, la revue et la publication fonctionnent sur téléphone. L'ordinateur reste plus confortable pour les longues sessions." },
+    ],
+  },
+  {
+    title: "Faire valider par le client",
+    faqs: [
+      { q: "Mon client doit-il créer un compte ?", a: "Non. Il ouvre le lien personnel que vous lui envoyez depuis « Envoyer en revue ». Ce lien est valable 30 jours et vous pouvez le désactiver." },
+      { q: "Mon client peut-il modifier le brand book ?", a: "Non. Il valide une section, demande une modification ou laisse un commentaire. Vous seul modifiez le contenu." },
+      { q: "Pourquoi une section n'apparaît-elle pas chez mon client ?", a: "Une section vide n'apparaît pas sur la page publique. Ajoutez au moins un bloc rempli." },
+    ],
+  },
+  {
+    title: "Publier et payer",
+    faqs: [
+      { q: "Comment publier ?", a: "Dans l'éditeur, « Publier » crée le lien public. Vous pouvez ajouter un mot de passe et une date de fin. Le lien reste le même quand vous modifiez le contenu." },
+      { q: "Combien coûte BrandId ?", a: "La création est gratuite. Une licence annuelle par marque est demandée à la publication. Les prix, en F CFA et tout compris, seront communiqués au lancement. Pendant la bêta, l'accès à la publication se fait sur invitation : écrivez à contact@brandid.online." },
+      { q: "Quels moyens de paiement seront acceptés ?", a: "Le paiement en ligne ouvrira au lancement, en F CFA, par mobile money et par carte bancaire." },
+    ],
+  },
+  {
+    title: "Compte",
+    faqs: [
+      { q: "Je ne reçois pas l'email de confirmation.", a: "Regardez dans les courriers indésirables, puis demandez un nouvel envoi. Si rien n'arrive, écrivez à product@brandid.online." },
+    ],
+  },
 ];
 
 const HelpPage = () => {
-  usePageMeta({ title: "Aide — BrandId", description: "Centre d'aide BrandId.", robots: "index, follow" });
-  const navigate = useNavigate();
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  usePageMeta({ title: "Aide · BrandId", description: "Réponses aux questions fréquentes sur la création, la validation et la publication d'un brand book.", robots: "index, follow" });
   const [search, setSearch] = useState("");
-
-  const filtered = faqs.filter(f => f.q.toLowerCase().includes(search.toLowerCase()) || f.a.toLowerCase().includes(search.toLowerCase()));
+  const q = search.trim().toLowerCase();
+  const groups = GROUPS.map((g) => ({ ...g, faqs: g.faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q)) })).filter((g) => g.faqs.length);
 
   return (
-    <div className="min-h-screen bg-[#EDEDEC]">
+    <div className="titan-page">
       <PublicNavbar />
-
-      {/* Hero */}
-      <section className="titan-container pt-8 md:pt-12">
-        <div className="titan-card text-center">
-          <span className="titan-eyebrow">Centre d'aide</span>
-          <h1 className="titan-h1 mt-3 mb-6">Comment pouvons-nous vous aider ?</h1>
-          <div className="max-w-xl mx-auto relative">
-            <div className="bg-[#F5F4F2] rounded-full pl-12 pr-4 py-3 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#FF6600]/30 transition-all" style={{ border: "0.5px solid rgba(0,0,0,0.06)" }}>
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9E9A97]">🔍</span>
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Rechercher dans la documentation…"
-                className="w-full bg-transparent border-none outline-none text-sm text-[#1A1A18]"
-              />
-              <kbd className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9E9A97] text-xs">⌘K</kbd>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3 cards */}
-      <section className="titan-container mt-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div onClick={() => navigate("/documentation")} className="titan-card cursor-pointer hover:bg-[#F5F4F2] transition-all">
-            <div className="text-[#FF6600] text-3xl mb-3">📚</div>
-            <h3 className="text-base font-bold text-[#1A1A18] mb-2">Documentation</h3>
-            <p className="text-xs text-[#6B6967] leading-relaxed">Guides pas à pas pour créer et gérer vos brand books.</p>
-          </div>
-          <a href="mailto:product@brandid.online" className="titan-card hover:bg-[#F5F4F2] transition-all no-underline">
-            <div className="text-[#FF6600] text-3xl mb-3">✉️</div>
-            <h3 className="text-base font-bold text-[#1A1A18] mb-2">Support par email</h3>
-            <p className="text-xs text-[#6B6967] leading-relaxed">Notre équipe répond en moins de 24h (jours ouvrés).</p>
-          </a>
-          <div onClick={() => toast.info("Bientôt disponible !")} className="titan-card cursor-pointer hover:bg-[#F5F4F2] transition-all">
-            <div className="text-[#FF6600] text-3xl mb-3">💬</div>
-            <h3 className="text-base font-bold text-[#1A1A18] mb-2">Communauté</h3>
-            <p className="text-xs text-[#6B6967] leading-relaxed">Échangez avec d'autres agences utilisatrices de BrandId.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="titan-container mt-6 mb-16">
-        <div className="titan-card">
-          <h2 className="titan-h2 mb-6">Questions fréquentes</h2>
-          <div className="flex flex-col gap-2">
-            {filtered.map((f, i) => (
-              <div key={i} className="rounded-2xl hover:bg-[#F5F4F2] transition-colors">
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="flex w-full items-center justify-between px-4 py-4 text-left text-sm font-semibold text-[#1A1A18] gap-4"
-                >
-                  {f.q}
-                  <span className="text-[#9E9A97] text-lg min-w-[20px] text-center transition-transform" style={{ transform: openFaq === i ? "rotate(180deg)" : "" }}>▾</span>
-                </button>
-                {openFaq === i && (
-                  <div className="px-4 pb-4 text-sm text-[#6B6967] leading-relaxed">{f.a}</div>
-                )}
+      <main>
+        <PageHero title="Comment pouvons-nous vous aider ?">
+          <label htmlFor="help-search" className="sr-only">Rechercher dans l'aide</label>
+          <input
+            id="help-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Rechercher : lien, mot de passe, revue…"
+            className="h-12 w-full max-w-lg rounded-full border border-line-strong bg-white px-5 text-sm text-ink placeholder:text-ink-faint focus:border-ink focus:outline-none"
+          />
+        </PageHero>
+        <div className="titan-container space-y-4">
+          {groups.map((g) => (
+            <section key={g.title} className="titan-card grid gap-6 lg:grid-cols-[1fr_2fr]">
+              <h2 className="text-heading font-bold text-ink">{g.title}</h2>
+              <div className="divide-y divide-line">
+                {g.faqs.map((f) => (
+                  <details key={f.q} className="group" open={!!q}>
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-body font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                      {f.q}
+                      <ChevronDown className="h-4 w-4 shrink-0 text-ink-soft transition-transform group-open:rotate-180" aria-hidden />
+                    </summary>
+                    <p className="max-w-2xl pb-4 text-body text-ink-soft">{f.a}</p>
+                  </details>
+                ))}
               </div>
-            ))}
-          </div>
+            </section>
+          ))}
+          {groups.length === 0 && (
+            <p className="titan-card text-body text-ink-soft">Aucune réponse pour « {search} ». Écrivez-nous, nous vous répondrons.</p>
+          )}
+          <section className="titan-card flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+            <div>
+              <h2 className="text-heading font-bold text-ink">Vous débutez ?</h2>
+              <p className="mt-1 text-body text-ink-soft">Suivez la prise en main, ou écrivez à product@brandid.online.</p>
+            </div>
+            <Link to="/documentation" className="titan-cta-ghost shrink-0">Prise en main</Link>
+          </section>
         </div>
-      </section>
-
+      </main>
       <Footer />
     </div>
   );

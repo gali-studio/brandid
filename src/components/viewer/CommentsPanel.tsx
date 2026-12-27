@@ -125,13 +125,13 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
   };
 
   return (
-    <aside className="w-[300px] shrink-0 bg-surface-container-low flex flex-col">
+    <aside className="fixed inset-0 z-50 flex w-full shrink-0 flex-col bg-surface-container-low md:static md:z-auto md:w-[320px]">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-surface-container">
-        <h3 className="text-[13px] font-semibold text-foreground">
+        <h3 className="text-small font-semibold text-foreground">
           💬 Commentaires{filterSectionId ? " (section)" : ""} ({topLevel.length})
         </h3>
-        <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
+        <button onClick={onClose} aria-label="Fermer les commentaires" className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -139,31 +139,31 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
       {/* List */}
       <div ref={listRef} className="flex-1 overflow-y-auto p-3 space-y-3">
         {loading ? (
-          <p className="text-[12px] text-muted-foreground text-center py-8">Chargement…</p>
+          <p className="text-xs text-muted-foreground text-center py-8">Chargement…</p>
         ) : topLevel.length === 0 ? (
-          <p className="text-[12px] text-muted-foreground text-center py-8">Aucun commentaire</p>
+          <p className="text-xs text-muted-foreground text-center py-8">Aucun commentaire</p>
         ) : (
           topLevel.map((c) => (
             <div key={c.id} className={`space-y-2 ${c.resolved_at ? "opacity-[0.45]" : ""}`}>
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <div className="h-[26px] w-[26px] rounded-full bg-primary/15 flex items-center justify-center text-[10px] font-bold text-primary">
+                  <div className="h-[26px] w-[26px] rounded-full bg-primary/15 flex items-center justify-center text-xs font-bold text-brand-ink">
                     {initials(c)}
                   </div>
-                  <span className="text-[11px] font-semibold text-foreground">{displayName(c)}</span>
+                  <span className="text-xs font-semibold text-foreground">{displayName(c)}</span>
                   {isClient(c) && (
-                    <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[9px] font-semibold text-primary">Client</span>
+                    <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-xs font-semibold text-brand-ink">Client</span>
                   )}
-                  <span className="text-[10px] text-muted-foreground ml-auto">{timeAgo(c.created_at)}</span>
+                  <span className="text-xs text-muted-foreground ml-auto">{timeAgo(c.created_at)}</span>
                 </div>
-                <div className="bg-surface-container-lowest rounded-[14px] px-3 py-2 shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-                  <p className="text-[13px] leading-[1.5] text-foreground">{c.body}</p>
+                <div className="bg-surface-container-lowest rounded-xl px-3 py-2 shadow-card">
+                  <p className="text-small leading-[1.5] text-foreground">{c.body}</p>
                 </div>
                 {!c.resolved_at && (
                   <div className="flex gap-3 pl-1">
                     <button
                       onClick={() => setReplyTo(replyTo === c.id ? null : c.id)}
-                      className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+                      className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                     >
                       <Reply className="h-3 w-3" /> Répondre
                     </button>
@@ -171,7 +171,7 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
                     {!isClient(c) && (
                       <button
                         onClick={() => handleResolve(c.id)}
-                        className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-success transition-colors"
+                        className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-success transition-colors"
                       >
                         <CheckCircle className="h-3 w-3" /> Résoudre
                       </button>
@@ -183,14 +183,14 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
               {repliesOf(c.id).map((r) => (
                 <div key={r.id} className={`ml-4 space-y-1.5 ${r.resolved_at ? "opacity-[0.45]" : ""}`}>
                   <div className="flex items-center gap-2">
-                    <div className="h-[22px] w-[22px] rounded-full bg-surface-container-high flex items-center justify-center text-[9px] font-bold text-muted-foreground">
+                    <div className="h-[22px] w-[22px] rounded-full bg-surface-container-high flex items-center justify-center text-xs font-bold text-muted-foreground">
                       {initials(r)}
                     </div>
-                    <span className="text-[10px] font-semibold text-foreground">{displayName(r)}</span>
-                    <span className="text-[9px] text-muted-foreground ml-auto">{timeAgo(r.created_at)}</span>
+                    <span className="text-xs font-semibold text-foreground">{displayName(r)}</span>
+                    <span className="text-xs text-muted-foreground ml-auto">{timeAgo(r.created_at)}</span>
                   </div>
-                  <div className="bg-surface-container-lowest rounded-[14px] px-3 py-2">
-                    <p className="text-[12px] leading-[1.5] text-foreground">{r.body}</p>
+                  <div className="bg-surface-container-lowest rounded-xl px-3 py-2">
+                    <p className="text-xs leading-[1.5] text-foreground">{r.body}</p>
                   </div>
                 </div>
               ))}
@@ -202,12 +202,12 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
                     onChange={(e) => setReplyBody(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSubmit(c.id)}
                     placeholder="Répondre…"
-                    className="flex-1 rounded-[14px] bg-surface-container-lowest px-2.5 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-primary-container"
+                    className="flex-1 rounded-xl bg-surface-container-lowest px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary-container"
                   />
                   <button
                     onClick={() => handleSubmit(c.id)}
                     disabled={!replyBody.trim()}
-                    className="rounded-[14px] bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground disabled:opacity-40"
+                    className="rounded-xl bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-40"
                   >
                     ↩
                   </button>
@@ -225,12 +225,12 @@ const CommentsPanel = ({ brandBookId, filterSectionId, onClose }: CommentsPanelP
           onChange={(e) => setBody(e.target.value)}
           placeholder="Ajouter un commentaire…"
           rows={2}
-          className="w-full resize-none rounded-[14px] bg-surface-container-lowest px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary-container"
+          className="w-full resize-none rounded-xl bg-surface-container-lowest px-3 py-2 text-small focus:outline-none focus:ring-1 focus:ring-primary-container"
         />
         <button
           onClick={() => handleSubmit()}
           disabled={!body.trim() || !filterSectionId}
-          className="w-full rounded-[14px] bg-gradient-to-br from-primary to-primary-container py-2 text-[12px] font-semibold text-on-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 active:scale-95"
+          className="w-full rounded-full bg-brand py-2 text-xs font-semibold text-on-brand transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 active:scale-95"
         >
           Commenter
         </button>

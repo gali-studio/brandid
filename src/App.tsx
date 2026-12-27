@@ -44,7 +44,6 @@ import LegalPage from "./pages/LegalPage";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import BrandSettingsPage from "./pages/BrandSettingsPage";
-import AccountSettingsPage from "./pages/AccountSettingsPage";
 import AppShell from "@/components/layout/AppShell";
 
 /** Pages de gestion : menu latéral et barre d'outils de l'application. */
@@ -125,7 +124,7 @@ const App = () => (
                 <Route path="/brand/:slug/settings" element={<Protected><BrandSettingsPage /></Protected>} />
                 <Route path="/notifications" element={<Protected><NotificationsPage /></Protected>} />
                 <Route path="/settings" element={<Protected><SettingsPage /></Protected>} />
-                <Route path="/account/settings" element={<Protected><AccountSettingsPage /></Protected>} />
+                <Route path="/account/settings" element={<Navigate to="/settings" replace />} />
                 {/* Anciennes adresses */}
                 <Route path="/settings/members" element={<Navigate to="/settings" replace />} />
                 <Route path="/assets" element={<Navigate to="/dashboard" replace />} />

@@ -9,9 +9,9 @@ import { useT } from "@/lib/i18n/LanguageContext";
 import { getAuthError } from "@/lib/auth-errors";
 
 const inputClass =
-  "w-full rounded-full bg-[#F5F4F2] border-[0.5px] border-[rgba(0,0,0,0.06)] px-[18px] py-2.5 text-sm text-[#1A1A18] placeholder:text-[#9E9A97] focus:outline-none focus:border-[rgba(0,0,0,0.16)] focus:bg-white transition-colors";
+  "w-full rounded-full bg-inset border-[0.5px] border-line px-[18px] h-12 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:border-line-strong focus:bg-white transition-colors";
 const labelClass =
-  "block text-[11px] font-medium uppercase tracking-wide text-[#6B6967] mb-1.5";
+  "block text-label font-medium uppercase tracking-wide text-ink-soft mb-1.5";
 
 const LoginPage = () => {
   const t = useT("auth");
@@ -68,15 +68,16 @@ const LoginPage = () => {
 
   return (
     <AuthLayout>
-      <h1 className="text-[22px] font-bold tracking-[-0.01em] text-[#1A1A18] text-center">
+      <h1 className="text-heading font-bold tracking-[-0.01em] text-ink text-center">
         {titles[mode]}
       </h1>
-      <p className="mt-1 text-[13px] text-[#6B6967] text-center">{subs[mode]}</p>
+      <p className="mt-1 text-small text-ink-soft text-center">{subs[mode]}</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <div>
-          <label className={labelClass}>{t("email")}</label>
+          <label className={labelClass} htmlFor="login-email">{t("email")}</label>
           <input
+            id="login-email"
             type="email"
             className={inputClass}
             placeholder={t("placeholder_email")}
@@ -90,16 +91,17 @@ const LoginPage = () => {
         {mode === "login" && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className={labelClass + " mb-0"}>{t("password")}</label>
+              <label className={labelClass + " mb-0"} htmlFor="login-password">{t("password")}</label>
               <button
                 type="button"
                 onClick={() => setMode("reset")}
-                className="text-[11px] font-medium text-[#FF6600] hover:underline"
+                className="text-xs font-medium text-brand-ink hover:underline"
               >
                 {t("forgot")}
               </button>
             </div>
             <input
+              id="login-password"
               type="password"
               className={inputClass}
               placeholder={t("placeholder_password")}
@@ -114,7 +116,7 @@ const LoginPage = () => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA94D] text-white shadow-[0_8px_24px_-8px_rgba(255,90,31,0.55)] rounded-full px-6 py-2.5 text-sm font-semibold hover:from-[#F04B14] hover:to-[#FF9933] active:scale-[0.97] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full inline-flex items-center justify-center gap-1.5 bg-brand text-on-brand rounded-full px-6 min-h-12 py-2.5 text-sm font-semibold hover:bg-brand-hover active:scale-[0.97] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading
             ? t("btn_loading")
@@ -127,9 +129,9 @@ const LoginPage = () => {
       {mode === "login" && (
         <div className="mt-5">
           <div className="flex items-center gap-3 mb-5">
-            <div className="h-px flex-1 bg-[rgba(0,0,0,0.06)]" />
-            <span className="text-[11px] uppercase tracking-wide text-[#9E9A97]">{t("or")}</span>
-            <div className="h-px flex-1 bg-[rgba(0,0,0,0.06)]" />
+            <div className="h-px flex-1 bg-line" />
+            <span className="text-label uppercase tracking-wide text-ink-faint">{t("or")}</span>
+            <div className="h-px flex-1 bg-line" />
           </div>
           <button
             type="button"
@@ -139,7 +141,7 @@ const LoginPage = () => {
               });
               if (error) toast.error(getAuthError(error));
             }}
-            className="w-full inline-flex items-center justify-center gap-2 bg-transparent text-[#1A1A18] border-[0.5px] border-[rgba(0,0,0,0.10)] rounded-full px-6 py-2.5 text-sm font-medium hover:border-[rgba(0,0,0,0.16)] hover:bg-[rgba(0,0,0,0.02)] transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 bg-transparent text-ink border-[0.5px] border-line-strong rounded-full px-6 min-h-12 py-2.5 text-sm font-medium hover:border-line-strong hover:bg-line-soft transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
             {t("google")}
@@ -151,15 +153,15 @@ const LoginPage = () => {
         <p className="mt-6 text-center">
           <button
             onClick={() => setMode("login")}
-            className="text-[12px] font-medium text-[#FF6600] hover:underline"
+            className="text-xs font-medium text-brand-ink hover:underline"
           >
             {t("back_login")}
           </button>
         </p>
       ) : (
-        <p className="mt-6 text-center text-[12px] text-[#9E9A97]">
+        <p className="mt-6 text-center text-xs text-ink-faint">
           {t("no_account")}{" "}
-          <Link to="/register" className="font-medium text-[#FF6600] hover:underline">
+          <Link to="/register" className="font-medium text-brand-ink hover:underline">
             {t("signup")}
           </Link>
         </p>

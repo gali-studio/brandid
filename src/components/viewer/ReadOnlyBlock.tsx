@@ -7,6 +7,17 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import ComponentCardBlock from "@/components/blocks/ComponentCardBlock";
 import PatternCardBlock from "@/components/blocks/PatternCardBlock";
+import ColorBlockPro from "@/components/blocks/ColorBlockPro";
+import TokenBlock from "@/components/blocks/TokenBlock";
+import DoDontBlock from "@/components/blocks/DoDontBlock";
+import IconLibraryBlock from "@/components/blocks/IconLibraryBlock";
+import IllustrationsBlock from "@/components/blocks/IllustrationsBlock";
+import ElevationBlock from "@/components/blocks/ElevationBlock";
+import AccessibilityBlock from "@/components/blocks/AccessibilityBlock";
+import TypographyBlock from "@/components/blocks/TypographyBlock";
+import LinkBlock from "@/components/blocks/LinkBlock";
+import SpacingBlock from "@/components/blocks/SpacingBlock";
+import { isBlockEmpty, safeEmbedUrl } from "@/lib/blocks";
 import { sanitizeHtml } from "@/lib/sanitize";
 
 export interface Block {
@@ -66,52 +77,59 @@ const LANG_COLORS: Record<string, string> = {
 // ═══════════════════════════════════════════════════════════════
 // BLOCK RENDERER (read-only)
 // ═══════════════════════════════════════════════════════════════
+const extOf = (c: any) => String(c.ext || c.fileName?.split(".").pop() || "").toLowerCase();
+const noop = () => {};
+
 export function ReadOnlyBlock({ block }: { block: Block }) {
+  if (isBlockEmpty(block)) return null;
   const c = block.content || {};
 
   switch (block.block_type) {
     case "text":
       return (
         <div
-          className="text-[14px] text-foreground leading-[1.7] prose prose-sm max-w-none"
+          className="text-sm text-foreground leading-[1.7] prose prose-sm max-w-none"
           style={{ fontFamily: c.fontFamily }}
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.html) }}
         />
       );
 
     case "heading": {
-      const Tag = c.level === "h3" ? "h3" : "h2";
-      const cls = c.level === "h3"
-        ? "text-[16px] font-semibold text-muted-foreground"
-        : "text-[22px] font-bold text-foreground tracking-tight";
-      return <Tag className={cls} style={{ fontFamily: c.fontFamily }}>{c.text || ""}</Tag>;
+      const Tag = c.level === "h3" ? "h4" : "h3";
+      const cls = c.level === "h3" ? "text-base font-semibold text-ink-soft" : "text-heading font-bold text-ink";
+      // L'éditeur enregistre du HTML ; les anciens blocs ont un champ text.
+      return c.html
+        ? <Tag className={cls} dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.html) }} />
+        : <Tag className={cls}>{c.text || ""}</Tag>;
     }
 
     case "image":
       if (!c.url) return null;
       return (
-        <div style={{ textAlign: c.align || "left" }}>
+        <div style={{ textAlign: c.align || "center" }}>
           <img
             src={c.url}
             alt={c.caption || ""}
-            className="rounded-lg"
-            style={{ maxWidth: c.size === "small" ? 240 : c.size === "medium" ? 480 : "100%" }}
+            className="inline-block rounded-lg"
+            style={{ width: "100%", maxWidth: c.size === "small" ? 240 : c.size === "medium" ? 480 : "100%" }}
           />
-          {c.caption && <p className="mt-1.5 text-[12px] italic text-muted-foreground">{c.caption}</p>}
+          {c.caption && <p className="mt-1.5 text-xs italic text-muted-foreground">{c.caption}</p>}
         </div>
       );
 
-    case "video":
-      if (c.youtubeId) {
+    case "video": {
+      const embed = safeEmbedUrl(c.embedUrl ?? (c.youtubeId ? `https://www.youtube.com/embed/${c.youtubeId}` : null));
+      if (embed) {
         return (
           <div>
             <iframe
-              src={`https://www.youtube.com/embed/${c.youtubeId}`}
-              className="w-full rounded-lg aspect-video"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              src={embed}
+              title={c.caption || "Vidéo"}
+              className="aspect-video w-full rounded-lg"
+              allow="encrypted-media; picture-in-picture"
               allowFullScreen
             />
-            {c.caption && <p className="mt-1.5 text-[12px] italic text-muted-foreground">{c.caption}</p>}
+            {c.caption && <p className="mt-1.5 text-xs italic text-ink-soft">{c.caption}</p>}
           </div>
         );
       }
@@ -119,19 +137,20 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
       return (
         <div>
           <video controls preload="metadata" className="w-full rounded-lg" src={c.url} />
-          {c.caption && <p className="mt-1.5 text-[12px] italic text-muted-foreground">{c.caption}</p>}
+          {c.caption && <p className="mt-1.5 text-xs italic text-muted-foreground">{c.caption}</p>}
         </div>
       );
+    }
 
     case "audio":
       if (!c.url) return null;
       return (
-        <div className="rounded-[10px] bg-secondary p-3">
+        <div className="rounded-md bg-secondary p-3">
           <div className="flex items-center gap-3 mb-2">
-            <span className="text-[32px]">🎵</span>
+            <span className="text-figure">🎵</span>
             <div>
-              <p className="text-[13px] font-semibold text-foreground">{c.fileName || "Audio"}</p>
-              {c.fileSize && <p className="text-[11px] text-muted-foreground">{formatBytes(c.fileSize)}</p>}
+              <p className="text-small font-semibold text-foreground">{c.fileName || "Audio"}</p>
+              {c.fileSize && <p className="text-xs text-muted-foreground">{formatBytes(c.fileSize)}</p>}
             </div>
           </div>
           <audio controls className="w-full" src={c.url} />
@@ -141,20 +160,21 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
     case "file":
       if (!c.url) return null;
       return (
-        <div className="flex items-center gap-3 rounded-[10px] border border-border bg-muted p-3.5">
-          <span className="text-[24px]">{getFileIcon(c.ext || "")}</span>
+        <div className="flex items-center gap-3 rounded-md border border-border bg-muted p-3.5">
+          <span className="text-2xl">{getFileIcon(extOf(c))}</span>
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-semibold text-foreground truncate">{c.fileName || "Fichier"}</p>
+            <p className="text-small font-semibold text-foreground truncate">{c.fileName || "Fichier"}</p>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="rounded bg-border px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">{c.ext || "?"}</span>
-              {c.fileSize && <span className="text-[12px] text-muted-foreground">{formatBytes(c.fileSize)}</span>}
+              <span className="rounded bg-border px-1.5 py-0.5 text-label font-medium uppercase text-muted-foreground">{extOf(c) || "?"}</span>
+              {c.fileSize && <span className="text-xs text-muted-foreground">{formatBytes(c.fileSize)}</span>}
             </div>
           </div>
           <button
-            onClick={() => window.open(c.url, "_blank")}
-            className="shrink-0 rounded-md bg-secondary px-3 py-1.5 text-[12px] font-medium text-foreground hover:bg-secondary/80 transition-colors"
+            type="button"
+            onClick={() => window.open(c.url, "_blank", "noopener")}
+            className="shrink-0 rounded-md bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary/80 transition-colors"
           >
-            ⬇ Télécharger
+            Télécharger
           </button>
         </div>
       );
@@ -163,12 +183,12 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
       const lang = c.language || "plaintext";
       const langColor = LANG_COLORS[lang] || "#9CA3AF";
       return (
-        <div className="rounded-[10px] overflow-hidden">
+        <div className="rounded-md overflow-hidden">
           <div className="flex items-center justify-between bg-[#2D2D2D] px-3.5 py-2 rounded-t-[10px]">
-            <span className="text-[11px] font-medium" style={{ color: langColor }}>{lang.toUpperCase()}</span>
+            <span className="text-xs font-medium" style={{ color: langColor }}>{lang.toUpperCase()}</span>
             <CopyCodeBtn code={c.code || ""} />
           </div>
-          <pre className="bg-[#1E1E1E] p-4 overflow-x-auto text-[13px] leading-[1.6] rounded-b-[10px]" style={{ fontFamily: "'Courier New', monospace" }}>
+          <pre className="bg-[#1E1E1E] p-4 overflow-x-auto text-small leading-[1.6] rounded-b-[10px]" style={{ fontFamily: "'Courier New', monospace" }}>
             <code dangerouslySetInnerHTML={{ __html: highlightCode(c.code || "") }} />
           </pre>
         </div>
@@ -182,8 +202,8 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
           {c.colors.map((color: any, i: number) => (
             <div key={i}>
               <div className="aspect-square rounded-xl border border-border" style={{ backgroundColor: color.hex || color }} />
-              <p className="mt-1.5 text-[11px] font-medium text-foreground">{color.name || ""}</p>
-              <p className="text-[10px] text-muted-foreground uppercase">{color.hex || color}</p>
+              <p className="mt-1.5 text-xs font-medium text-foreground">{color.name || ""}</p>
+              <p className="text-label text-muted-foreground uppercase">{color.hex || color}</p>
             </div>
           ))}
         </div>
@@ -209,6 +229,27 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
         />
       );
 
+    case "colors_pro":
+      return <ColorBlockPro content={c} canEdit={false} onChange={noop} />;
+    case "tokens":
+      return <TokenBlock content={c} canEdit={false} onChange={noop} />;
+    case "dodont":
+      return <DoDontBlock blockId={block.id} content={c} canEdit={false} onChange={noop} />;
+    case "icon_library":
+      return <IconLibraryBlock blockId={block.id} brandBookId={null} content={c} canEdit={false} onChange={noop} />;
+    case "illustrations":
+      return <IllustrationsBlock blockId={block.id} brandBookId={null} content={c} canEdit={false} onChange={noop} />;
+    case "elevation":
+      return <ElevationBlock blockId={block.id} content={c} canEdit={false} onChange={noop} />;
+    case "accessibility":
+      return <AccessibilityBlock blockId={block.id} content={c} canEdit={false} onChange={noop} />;
+    case "typography":
+      return <TypographyBlock content={c} canEdit={false} onChange={noop} />;
+    case "link":
+      return <LinkBlock content={c} canEdit={false} onChange={noop} />;
+    case "spacing":
+      return <SpacingBlock content={c} canEdit={false} onChange={noop} />;
+
     case "divider":
       return <hr className="border-none border-t border-border my-2" />;
 
@@ -222,7 +263,7 @@ function CopyCodeBtn({ code }: { code: string }) {
   return (
     <button
       onClick={() => { navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
-      className="text-[11px] text-[#9CA3AF] hover:text-white transition-colors"
+      className="text-xs text-[#9CA3AF] hover:text-white transition-colors"
     >
       {copied ? "✓ Copié" : "⎘ Copier"}
     </button>

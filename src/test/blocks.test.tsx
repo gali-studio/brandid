@@ -1,0 +1,103 @@
+import { describe, expect, it, vi } from "vitest";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { isBlockEmpty, safeEmbedUrl, safeUrl } from "@/lib/blocks";
+import { validateIdentity } from "@/lib/identity";
+import { moveItem } from "@/lib/structure";
+import { readableOn, getContrastRatio } from "@/lib/color-utils";
+import { TEMPLATES } from "@/data/templates";
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+
+import { ReadOnlyBlock } from "@/components/viewer/ReadOnlyBlock";
+
+/** Un contenu rempli par type proposé dans l'éditeur. */
+const FILLED: Record<string, unknown> = {
+  text: { html: "<p>Bonjour</p>" },
+  heading: { html: "Titre", level: "h2" },
+  image: { url: "https://x.test/a.png" },
+  video: { embedUrl: "https://www.youtube.com/embed/abcdefghijk" },
+  colors_pro: { colors: [{ name: "Forêt", hex: "#14532D" }] },
+  typography: { family: "Inter", role: "Titres" },
+  dodont: { do: { description: "Laisser respirer" } },
+  tokens: { layers: { reference: [{ name: "vert", value: "#14532D" }], semantic: [], component: [] } },
+  spacing: { values: [4, 8] },
+  elevation: { shadows: [], borders: [], radii: [] },
+  accessibility: { fg: "#111111", bg: "#FFFFFF" },
+  icon_library: { icons: [{ id: "1", name: "fleche", url: "https://x.test/i.svg", path: "p" }] },
+  illustrations: { items: [{ id: "1", url: "https://x.test/i.png", caption: "Scène" }] },
+  link: { url: "https://x.test", title: "Site" },
+  file: { url: "https://x.test/f.pdf", fileName: "f.pdf" },
+};
+const block = (block_type: string, content: unknown) => ({ id: "b", section_id: "s", block_type, position: 0, content });
+
+describe("blocs : ce que l'agence remplit, le client le voit", () => {
+  const picker = readFileSync("src/components/blocks/BlockPicker.tsx", "utf8");
+  const types = [...picker.matchAll(/\{ type: "(\w+)"/g)].map((m) => m[1]);
+
+  it("propose des types connus", () => {
+    expect(types.length).toBeGreaterThan(10);
+    expect(types.filter((t) => !(t in FILLED))).toEqual([]);
+  });
+
+  it.each(Object.keys(FILLED))("affiche un bloc %s rempli", (type) => {
+    expect(renderToStaticMarkup(<ReadOnlyBlock block={block(type, FILLED[type]) as never} />).length).toBeGreaterThan(20);
+  });
+
+  it.each(Object.keys(FILLED))("n'affiche rien pour un bloc %s vide", (type) => {
+    expect(isBlockEmpty(block(type, {}) as never)).toBe(true);
+    expect(renderToStaticMarkup(<ReadOnlyBlock block={block(type, {}) as never} />)).toBe("");
+  });
+
+  it("refuse les adresses dangereuses", () => {
+    expect(safeUrl("javascript:alert(1)")).toBeNull();
+    expect(safeUrl("data:text/html,x")).toBeNull();
+    expect(safeUrl("exemple.ci")).toBe("https://exemple.ci/");
+    expect(safeEmbedUrl("https://evil.test/embed/x")).toBeNull();
+    expect(safeEmbedUrl("https://player.vimeo.com/video/12")).toBe("https://player.vimeo.com/video/12");
+  });
+});
+
+describe("identité et plan", () => {
+  const ok = { name: "A", description: "", sector: "", country: "", primary_color: "#ff6600" };
+  it("contrôle le nom et la couleur", () => {
+    expect(validateIdentity(ok)).toBeNull();
+    expect(validateIdentity({ ...ok, name: "" })).toMatch(/nom/);
+    expect(validateIdentity({ ...ok, primary_color: "rouge" })).toMatch(/couleur/);
+  });
+  it("déplace sans jamais perdre d'élément", () => {
+    expect(moveItem([1, 2, 3], 0, 2)).toEqual([2, 3, 1]);
+    expect(moveItem([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
+    expect(moveItem([1, 2, 3], 2, 3)).toEqual([1, 2, 3]);
+  });
+  it("garde quatre modèles distincts", () => {
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(4);
+  });
+  it("choisit un texte lisible sur toute couleur de marque", () => {
+    for (const hex of ["#FF6600", "#256644", "#EC4899", "#FFFFFF", "#000000", "#FACC15"]) {
+      expect(getContrastRatio(hex, readableOn(hex))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe("design system", () => {
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((f) => {
+      const p = join(dir, f);
+      return statSync(p).isDirectory() ? files(p) : /\.tsx$/.test(p) ? [p] : [];
+    });
+  const sources = files("src").filter((f) => !f.includes("/test/")).map((f) => [f, readFileSync(f, "utf8")] as const);
+
+  it("n'écrit pas les couleurs de l'interface à la main", () => {
+    const banned = /(?:text|bg|border|ring)-\[(?:#(?:1A1A18|6B6967|9E9A97|FF6600|F5F4F2|EDEDEC|16A34A|DC2626)|rgba\(0,0,0)/i;
+    expect(sources.filter(([, s]) => banned.test(s)).map(([f]) => f)).toEqual([]);
+  });
+  it("ne descend pas sous 12 px (11 px pour les surtitres en capitales)", () => {
+    expect(sources.filter(([, s]) => /text-\[(?:[0-9]|10|11)(?:\.\d+)?px\]/.test(s)).map(([f]) => f)).toEqual([]);
+  });
+  it("tient les contrastes de texte annoncés", () => {
+    const pairs = [["#1A1A18", "#FF6600"], ["#575553", "#EDEDEC"], ["#6B6967", "#EDEDEC"], ["#AE4000", "#EDEDEC"], ["#AE4000", "#FFF0E6"]];
+    for (const [a, b] of pairs) expect(getContrastRatio(a, b)).toBeGreaterThanOrEqual(4.5);
+  });
+});

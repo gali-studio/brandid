@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import {
+  AlignCenter, AlignLeft, AlignRight, Bold, Check, Italic, Link as LinkIcon, PilcrowLeft,
+  RemoveFormatting, Underline, Unlink, type LucideIcon,
+} from "lucide-react";
+import { loadFont } from "@/lib/fonts";
 
 // ─── Types ────────────────────────────────────────────────────
 export interface TextFormatToolbarProps {
@@ -22,7 +27,6 @@ const BLOCK_STYLES: { value: string; label: string; tag: string }[] = [
 
 const FONT_OPTIONS = [
   "Geist",
-  "Instrument Sans",
   "Inter",
   "Roboto",
   "Poppins",
@@ -36,47 +40,16 @@ const FONT_OPTIONS = [
 
 const FONT_SIZES = ["10", "11", "12", "14", "16", "18", "20", "24", "32", "40", "48"];
 
-// ─── Material Symbols loader ─────────────────────────────────
-let symbolsLoaded = false;
-function ensureMaterialSymbols() {
-  if (symbolsLoaded || typeof document === "undefined") return;
-  const id = "material-symbols-rounded-link";
-  if (!document.getElementById(id)) {
-    const link = document.createElement("link");
-    link.id = id;
-    link.rel = "stylesheet";
-    link.href =
-      "https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20,400,0,0";
-    document.head.appendChild(link);
-  }
-  symbolsLoaded = true;
-}
-
-// ─── Google Font loader ───────────────────────────────────────
-const loadedFonts = new Set<string>();
-function loadFont(name: string) {
-  if (loadedFonts.has(name)) return;
-  if (["Geist", "Instrument Sans"].includes(name)) {
-    loadedFonts.add(name);
-    return;
-  }
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = `https://fonts.googleapis.com/css2?family=${name.replace(/ /g, "+")}:wght@400;500;700&display=swap`;
-  document.head.appendChild(link);
-  loadedFonts.add(name);
-}
-
 // ─── Icon ─────────────────────────────────────────────────────
-function Icon({ name, size = 16 }: { name: string; size?: number }) {
-  return (
-    <span
-      className="material-symbols-rounded"
-      style={{ fontSize: size, lineHeight: 1 }}
-    >
-      {name}
-    </span>
-  );
+const ICONS: Record<string, LucideIcon> = {
+  format_bold: Bold, format_italic: Italic, format_underlined: Underline,
+  format_align_left: AlignLeft, format_align_center: AlignCenter, format_align_right: AlignRight,
+  check: Check, link: LinkIcon, link_off: Unlink, format_clear: RemoveFormatting,
+  format_textdirection_r_to_l: PilcrowLeft,
+};
+function Icon({ name }: { name: string }) {
+  const I = ICONS[name];
+  return I ? <I className="h-4 w-4" aria-hidden /> : null;
 }
 
 // ─── Toolbar button ───────────────────────────────────────────
@@ -95,12 +68,14 @@ function TbBtn({
     <button
       type="button"
       title={title}
+      aria-label={title}
+      aria-pressed={active}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+      className={`flex h-9 w-9 shrink-0 items-center md:h-7 md:w-7 justify-center rounded-lg transition-colors ${
         active
-          ? "bg-[rgba(255,255,255,0.15)] text-white"
-          : "text-[rgba(255,255,255,0.7)] hover:bg-[rgba(255,255,255,0.1)] hover:text-white"
+          ? "bg-white/15 text-white"
+          : "text-white/70 hover:bg-white/10 hover:text-white"
       }`}
     >
       {children}
@@ -109,11 +84,11 @@ function TbBtn({
 }
 
 const Divider = () => (
-  <span className="mx-1 h-4 w-px bg-[rgba(255,255,255,0.1)]" />
+  <span className="mx-1 h-4 w-px bg-white/10" />
 );
 
 const selectClass =
-  "cursor-pointer border-none bg-transparent pr-5 text-xs text-[rgba(255,255,255,0.7)] outline-none hover:text-white focus:text-white";
+  "cursor-pointer border-none bg-transparent pr-5 text-xs text-white/70 outline-none hover:text-white focus:text-white";
 
 // ─── Selection helpers ───────────────────────────────────────
 function getSelectionState() {
@@ -171,7 +146,6 @@ const TextFormatToolbar = ({
   const savedRangeRef = useRef<Range | null>(null);
 
   useEffect(() => {
-    ensureMaterialSymbols();
   }, []);
 
   // Save current selection (for restoring after interacting with inputs)
@@ -291,7 +265,7 @@ const TextFormatToolbar = ({
       role="toolbar"
       aria-label="Mise en forme"
       style={{ top: pos.top, left: pos.left, position: "fixed" }}
-      className="z-[200] flex items-center gap-0.5 rounded-xl bg-[#1A1A18] px-2 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.25)] animate-in fade-in zoom-in-95 duration-100"
+      className="z-[200] flex max-w-[calc(100vw-16px)] items-center gap-0.5 overflow-x-auto rounded-xl bg-ink px-2 py-1.5 shadow-float animate-in fade-in zoom-in-95 duration-100"
       onMouseDown={(e) => e.stopPropagation()}
     >
       {/* GROUP 1 — Block style */}
@@ -304,7 +278,7 @@ const TextFormatToolbar = ({
         title={currentBlockLabel}
       >
         {BLOCK_STYLES.map((b) => (
-          <option key={b.value} value={b.value} className="bg-[#1A1A18]">
+          <option key={b.value} value={b.value} className="bg-ink">
             {b.label}
           </option>
         ))}
@@ -320,7 +294,7 @@ const TextFormatToolbar = ({
         className={selectClass}
       >
         {FONT_OPTIONS.map((f) => (
-          <option key={f} value={f} className="bg-[#1A1A18]">
+          <option key={f} value={f} className="bg-ink">
             {f}
           </option>
         ))}
@@ -338,11 +312,11 @@ const TextFormatToolbar = ({
         onMouseDown={(e) => e.stopPropagation()}
         className={selectClass}
       >
-        <option value="" className="bg-[#1A1A18]">
+        <option value="" className="bg-ink">
           Taille
         </option>
         {FONT_SIZES.map((s) => (
-          <option key={s} value={s} className="bg-[#1A1A18]">
+          <option key={s} value={s} className="bg-ink">
             {s}
           </option>
         ))}
@@ -430,7 +404,7 @@ const TextFormatToolbar = ({
               }
             }}
             placeholder="https://…"
-            className="h-6 w-40 rounded-md bg-[rgba(255,255,255,0.08)] px-2 text-xs text-white placeholder-[rgba(255,255,255,0.4)] outline-none focus:bg-[rgba(255,255,255,0.12)]"
+            className="h-6 w-40 rounded-md bg-white/10 px-2 text-xs text-white placeholder-[rgba(255,255,255,0.4)] outline-none focus:bg-white/10"
           />
           <TbBtn title="Valider" onClick={applyLink}>
             <Icon name="check" />

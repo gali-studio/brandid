@@ -24,17 +24,13 @@ interface Props {
 }
 
 const DEFAULT: ColorBlockProContent = {
-  colors: [
-    { name: "Primary", hex: "#FF6600" },
-    { name: "Foreground", hex: "#1B1A18" },
-    { name: "Surface", hex: "#F7F6F4" },
-  ],
+  colors: [],
   showTints: true,
-  showDataviz: true,
+  showDataviz: false,
 };
 
 function normalize(c: any): ColorBlockProContent {
-  if (c?.colors) return { showTints: true, showDataviz: true, ...c };
+  if (c?.colors) return { showTints: true, showDataviz: false, ...c };
   return DEFAULT;
 }
 
@@ -47,9 +43,9 @@ function WcagBadge({ hex }: { hex: string }) {
     ? "bg-success/10 text-success"
     : level === "AA"
     ? "bg-[hsl(var(--info)/0.1)] text-[hsl(var(--info))]"
-    : "bg-destructive/10 text-destructive";
+    : "bg-destructive/10 text-danger";
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${cls}`} title={`vs blanc: ${onLight} · vs noir: ${onDark}`}>
+    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-bold ${cls}`} title={`vs blanc: ${onLight} · vs noir: ${onDark}`}>
       {level} {best.toFixed(1)}
     </span>
   );
@@ -59,7 +55,7 @@ function CopyChip({ label, value, onCopy, copied }: { label: string; value: stri
   return (
     <button
       onClick={onCopy}
-      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-mono transition-colors ${
+      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-mono transition-colors ${
         copied ? "bg-success/10 text-success" : "bg-secondary text-muted-foreground hover:text-foreground"
       }`}
     >
@@ -102,19 +98,20 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
           const hslStr = `${hsl.h}°, ${hsl.s}%, ${hsl.l}%`;
           const id = `${idx}-${c.hex}`;
           return (
-            <div key={id} className="rounded-[12px] bg-card p-3 space-y-2.5 group">
+            <div key={idx} className="rounded-xl bg-card p-3 space-y-2.5 group">
               {/* Swatch */}
               <div className="relative">
                 <div
-                  className="w-full rounded-[12px] ring-1 ring-foreground/10"
+                  className="w-full rounded-xl ring-1 ring-foreground/10"
                   style={{ backgroundColor: c.hex, height: 80 }}
                 />
                 {canEdit && (
                   <button
                     onClick={() => removeColor(idx)}
-                    className="absolute top-2 right-2 p-1 rounded-full bg-background/80 backdrop-blur opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:bg-background"
+                    aria-label={`Retirer ${c.name}`}
+                    className="absolute top-2 right-2 p-1 rounded-full bg-background/80 backdrop-blur reveal text-danger hover:bg-background"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
@@ -122,11 +119,12 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
               {canEdit ? (
                 <input
                   value={c.name}
+                  aria-label={`Nom de la couleur ${idx + 1}`}
                   onChange={(e) => updateColor(idx, { ...c, name: e.target.value })}
-                  className="w-full bg-transparent text-[13px] font-semibold text-foreground outline-none border-b border-transparent focus:border-primary"
+                  className="w-full bg-transparent text-small font-semibold text-foreground outline-none border-b border-transparent focus:border-primary"
                 />
               ) : (
-                <p className="text-[13px] font-semibold text-foreground">{c.name}</p>
+                <p className="text-small font-semibold text-foreground">{c.name}</p>
               )}
               {/* WCAG */}
               <div className="flex items-center justify-between gap-2">
@@ -136,7 +134,8 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
                     type="color"
                     value={c.hex}
                     onChange={(e) => updateColor(idx, { ...c, hex: e.target.value.toUpperCase() })}
-                    className="h-5 w-5 rounded cursor-pointer bg-transparent"
+                    aria-label={`Couleur ${c.name}`}
+                    className="h-9 w-9 rounded cursor-pointer bg-transparent"
                   />
                 )}
               </div>
@@ -166,20 +165,20 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
         {canEdit && (
           <button
             onClick={addColor}
-            className="rounded-[12px] ring-2 ring-dashed ring-muted-foreground/20 min-h-[180px] flex flex-col items-center justify-center gap-1 text-muted-foreground hover:ring-primary/30 hover:text-primary transition-colors"
+            className="rounded-xl ring-2 ring-dashed ring-muted-foreground/20 min-h-[180px] flex flex-col items-center justify-center gap-1 text-muted-foreground hover:ring-primary/30 hover:text-brand-ink transition-colors"
           >
             <Plus className="h-5 w-5" />
-            <span className="text-[12px] font-medium">Ajouter une couleur</span>
+            <span className="text-xs font-medium">Ajouter une couleur</span>
           </button>
         )}
       </div>
 
       {/* Data Visualization palette */}
       {safe.showDataviz && (
-        <div className="rounded-[12px] bg-card p-4 space-y-2">
+        <div className="rounded-xl bg-card p-4 space-y-2">
           <div>
-            <p className="text-[12px] font-bold text-foreground">Data Visualization</p>
-            <p className="text-[11px] text-muted-foreground">8 couleurs distinctes accessibles en daltonisme.</p>
+            <p className="text-xs font-bold text-foreground">Data Visualization</p>
+            <p className="text-xs text-muted-foreground">8 couleurs distinctes accessibles en daltonisme.</p>
           </div>
           <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
             {DATAVIZ_PALETTE.map((hex) => (
@@ -189,51 +188,53 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
                 className="group/dv flex flex-col items-center gap-1"
               >
                 <div className="h-10 w-full rounded-lg ring-1 ring-foreground/10 group-hover/dv:scale-105 transition-transform" style={{ backgroundColor: hex }} />
-                <span className="font-mono text-[10px] text-muted-foreground">{hex}</span>
+                <span className="font-mono text-xs text-muted-foreground">{hex}</span>
               </button>
             ))}
           </div>
         </div>
       )}
 
-      {/* Color picker / contrast tester */}
-      <div className="rounded-[12px] bg-card p-4 space-y-3">
+      {/* Outil de travail : jamais montré au lecteur */}
+      {canEdit && <div className="rounded-xl bg-card p-4 space-y-3">
         <div>
-          <p className="text-[12px] font-bold text-foreground">Tester un contraste</p>
-          <p className="text-[11px] text-muted-foreground">Saisissez un HEX pour vérifier sa lisibilité.</p>
+          <p className="text-xs font-bold text-foreground">Tester un contraste</p>
+          <p className="text-xs text-muted-foreground">Saisissez un HEX pour vérifier sa lisibilité.</p>
         </div>
         <div className="flex items-center gap-2">
           <input
             type="color"
+            aria-label="Couleur à tester"
             value={pickerHex}
             onChange={(e) => setPickerHex(e.target.value.toUpperCase())}
-            className="h-9 w-9 rounded-lg cursor-pointer bg-transparent"
+            className="h-11 w-11 shrink-0 rounded-lg cursor-pointer bg-transparent"
           />
           <input
+            aria-label="Code de la couleur à tester"
             value={pickerHex}
             onChange={(e) => setPickerHex(e.target.value.toUpperCase())}
-            className="flex-1 rounded-lg bg-secondary px-3 py-1.5 text-[13px] font-mono text-foreground outline-none focus:ring-1 focus:ring-primary"
+            className="min-w-0 flex-1 rounded-lg bg-secondary px-3 py-1.5 text-small font-mono text-foreground outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-lg p-3 bg-white text-center">
-            <p className="text-[10px] uppercase font-semibold text-[#0A0909]/60 mb-1">vs Blanc</p>
-            <p className="text-[18px] font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#FFFFFF")}:1</p>
+            <p className="text-label uppercase font-semibold text-ink-soft mb-1">vs Blanc</p>
+            <p className="text-lg font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#FFFFFF")}:1</p>
             <WcagBadge hex={pickerHex} />
           </div>
-          <div className="rounded-lg p-3 bg-[#0A0909] text-center">
-            <p className="text-[10px] uppercase font-semibold text-white/60 mb-1">vs Noir</p>
-            <p className="text-[18px] font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#0A0909")}:1</p>
-            <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+          <div className="rounded-lg p-3 bg-ink text-center">
+            <p className="text-label uppercase font-semibold text-white/60 mb-1">vs Noir</p>
+            <p className="text-lg font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#0A0909")}:1</p>
+            <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-bold ${
               getWcagLevel(getContrastRatio(pickerHex, "#0A0909")) === "AAA" ? "bg-success/20 text-success" :
               getWcagLevel(getContrastRatio(pickerHex, "#0A0909")) === "AA" ? "bg-[hsl(var(--info)/0.2)] text-[hsl(var(--info))]" :
-              "bg-destructive/20 text-destructive"
+              "bg-destructive/20 text-danger"
             }`}>
               {getWcagLevel(getContrastRatio(pickerHex, "#0A0909"))}
             </span>
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 };

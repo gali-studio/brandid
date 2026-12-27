@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, MessageSquare, PenLine, ShieldCheck, X } from "lucide-react";
+import Logo from "@/components/brand/Logo";
+import PublicMessage from "@/components/public/PublicMessage";
+import { isBlockEmpty } from "@/lib/blocks";
 import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ReadOnlyBlock } from "@/components/viewer/ReadOnlyBlock";
@@ -39,7 +42,7 @@ function writeNoticeSeen() {
 
 const STATUS_LABEL: Record<string, { label: string; className: string }> = {
   approved: { label: "Validée", className: "bg-success/15 text-success" },
-  rejected: { label: "Modification demandée", className: "bg-destructive/15 text-destructive" },
+  rejected: { label: "Modification demandée", className: "bg-destructive/15 text-danger" },
   review: { label: "À relire", className: "bg-warning/15 text-warning" },
   pending: { label: "À relire", className: "bg-muted text-muted-foreground" },
 };
@@ -74,9 +77,6 @@ function SectionReview({
         {section.blocks.map((block) => (
           <ReadOnlyBlock key={block.id} block={block} />
         ))}
-        {section.blocks.length === 0 && (
-          <p className="text-sm text-muted-foreground">Cette section ne contient pas encore de contenu.</p>
-        )}
       </div>
 
       {roots.length > 0 && (
@@ -117,7 +117,7 @@ function SectionReview({
             maxLength={2000}
             rows={3}
             placeholder="Votre remarque sur cette section…"
-            className="w-full rounded-[16px] border border-border bg-background p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-xl border border-border bg-background p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           />
           <div className="flex gap-2">
             <button type="submit" className="btn-black text-sm" disabled={busy || draft.trim().length === 0}>
@@ -131,24 +131,18 @@ function SectionReview({
       )}
 
       <footer className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="btn-primary flex items-center gap-1.5 text-sm"
-          disabled={busy || section.validation_status === "approved"}
-          onClick={() => onDecision("approved")}
-        >
-          <Check className="h-4 w-4" aria-hidden /> Valider
-        </button>
-        <button
-          type="button"
-          className="btn-ghost flex items-center gap-1.5 text-sm"
-          disabled={busy || section.validation_status === "rejected"}
-          onClick={() => onDecision("rejected")}
-        >
-          <PenLine className="h-4 w-4" aria-hidden /> Demander une modification
-        </button>
+        {section.validation_status !== "approved" && (
+          <button type="button" className="btn-black w-full justify-center sm:w-auto" disabled={busy} onClick={() => onDecision("approved")}>
+            <Check className="h-4 w-4" aria-hidden /> Valider
+          </button>
+        )}
+        {section.validation_status !== "rejected" && (
+          <button type="button" className="btn-ghost w-full justify-center sm:w-auto" disabled={busy} onClick={() => onDecision("rejected")}>
+            <PenLine className="h-4 w-4" aria-hidden /> Demander une modification
+          </button>
+        )}
         {!open && (
-          <button type="button" className="btn-ghost flex items-center gap-1.5 text-sm" onClick={() => setOpen(true)}>
+          <button type="button" className="btn-ghost w-full justify-center sm:w-auto" onClick={() => setOpen(true)}>
             <MessageSquare className="h-4 w-4" aria-hidden /> Commenter
           </button>
         )}
@@ -236,30 +230,27 @@ const ReviewPage = () => {
 
   if (error || !content || !progress) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-background p-6">
-        <div className="card max-w-md space-y-3 text-center">
-          <h1 className="text-xl font-bold tracking-tight text-foreground">Lien indisponible</h1>
-          <p className="text-sm text-muted-foreground">
-            {REVIEW_ERROR_MESSAGES[error ?? "not_found"]} Contactez l'agence qui vous l'a envoyé pour obtenir un nouveau lien.
-          </p>
-          <p className="pt-2 text-xs text-muted-foreground">BrandId</p>
-        </div>
-      </main>
+      <PublicMessage title="Lien indisponible">
+        <p>{REVIEW_ERROR_MESSAGES[error ?? "not_found"]} Demandez un nouveau lien à l'agence.</p>
+      </PublicMessage>
     );
   }
 
   const { brand_book: bb, review } = content;
+  const filled = content.chapters
+    .map((c) => ({ ...c, sections: c.sections.filter((s) => s.blocks.some((b) => !isBlockEmpty(b))) }))
+    .filter((c) => c.sections.length > 0);
 
   return (
     <main className="min-h-screen bg-background">
-      <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-line bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <p className="truncate text-base font-bold tracking-tight text-foreground">{bb.name}</p>
+            <h1 className="truncate text-base font-bold tracking-tight text-foreground">{bb.name}</h1>
             <p className="text-xs text-muted-foreground">Revue de {review.reviewer_name}</p>
           </div>
           <p className="shrink-0 text-xs font-medium text-muted-foreground" aria-live="polite">
-            {progress.approved}/{progress.total} validées
+            {progress.approved} sur {progress.total} validées
           </p>
         </div>
         <div className="h-1 w-full bg-muted" aria-hidden>
@@ -273,7 +264,7 @@ const ReviewPage = () => {
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-6">
         {!noticeSeen && (
           <aside className="card-inner flex items-start gap-3" role="note">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-ink" aria-hidden />
             <div className="flex-1 space-y-2 text-sm text-foreground">
               <p>
                 Votre nom, vos commentaires et vos validations sont transmis à l'agence qui a préparé ce brand book.
@@ -284,7 +275,7 @@ const ReviewPage = () => {
             <button
               type="button"
               aria-label="Fermer"
-              className="text-muted-foreground hover:text-foreground"
+              className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"
               onClick={() => {
                 writeNoticeSeen();
                 setNoticeSeen(true);
@@ -295,7 +286,7 @@ const ReviewPage = () => {
           </aside>
         )}
 
-        {review.completed ? (
+        {progress.total > 0 && progress.approved === progress.total ? (
           <p className="card-inner text-sm font-medium text-success" role="status">
             Merci ! Toutes les sections sont validées.
           </p>
@@ -306,7 +297,11 @@ const ReviewPage = () => {
           </p>
         )}
 
-        {content.chapters.map((chapter) => (
+        {progress.total === 0 && (
+          <p className="card text-sm text-ink-soft">L'agence n'a pas encore rempli ce brand book. Revenez un peu plus tard.</p>
+        )}
+
+        {filled.map((chapter) => (
           <section key={chapter.id} className="space-y-4" aria-labelledby={`chapter-${chapter.id}`}>
             <h2 id={`chapter-${chapter.id}`} className="text-xl font-bold tracking-tight text-foreground">
               {chapter.title}
@@ -324,7 +319,7 @@ const ReviewPage = () => {
           </section>
         ))}
 
-        <footer className="pb-8 pt-4 text-center text-xs text-muted-foreground">BrandId</footer>
+        <footer className="flex justify-center pb-8 pt-4"><Logo size="sm" /></footer>
       </div>
     </main>
   );

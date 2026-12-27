@@ -22,8 +22,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
           boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
         },
         classNames: {
-          success: "!border-l-[3px] !border-l-[#16a34a]",
-          error: "!border-l-[3px] !border-l-[#dc2626]",
+          success: "!border-l-[3px] !border-l-success",
+          error: "!border-l-[3px] !border-l-danger",
           description: "group-[.toast]:text-muted-foreground",
           actionButton: "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",

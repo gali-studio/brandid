@@ -80,11 +80,11 @@ function CopyButton({ value, className }: { value: string; className?: string })
       onClick={handle}
       title="Copier"
       className={cn(
-        "inline-flex items-center justify-center h-7 w-7 rounded-full bg-[#F5F4F2] hover:bg-[#EDEDEC] text-[#6B6967] transition-colors",
+        "inline-flex items-center justify-center h-7 w-7 rounded-full bg-inset hover:bg-page text-ink-soft transition-colors",
         className,
       )}
     >
-      {copied ? <Check className="h-3.5 w-3.5 text-[#16a34a]" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
     </button>
   );
 }
@@ -143,12 +143,12 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
     section: "shadows" | "borders" | "radii";
   }) => (
     <div className="flex items-center justify-between mb-4">
-      <div className="text-[11px] uppercase tracking-wider text-[#9E9A97]">{title}</div>
+      <div className="text-label uppercase tracking-wider text-ink-faint">{title}</div>
       {canEdit && (
         <button
           type="button"
           onClick={() => setEditing(editing === section ? null : section)}
-          className="text-xs text-[#7A7876] hover:text-[#1A1A18] inline-flex items-center gap-1"
+          className="text-xs text-ink-soft hover:text-ink inline-flex items-center gap-1"
         >
           <Pencil className="h-3 w-3" />
           {editing === section ? "Terminer" : "Éditer"}
@@ -168,22 +168,22 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
           {shadows.map((s, i) => (
             <div key={i} className="flex flex-col items-center gap-3">
               <div
-                className="w-full h-24 rounded-[14px] bg-[#161514] flex items-center justify-center text-white/60 text-xs"
+                className="w-full h-24 rounded-xl bg-[#161514] flex items-center justify-center text-white/60 text-xs"
                 style={{ boxShadow: s.css === "none" ? undefined : s.css }}
               >
                 Niveau {s.level}
               </div>
               <div className="text-center">
-                <div className="text-xs font-semibold text-[#1A1A18]">{s.name}</div>
-                <div className="text-[10px] text-[#9E9A97] mt-0.5">{s.usage}</div>
+                <div className="text-xs font-semibold text-ink">{s.name}</div>
+                <div className="text-xs text-ink-faint mt-0.5">{s.usage}</div>
               </div>
             </div>
           ))}
         </div>
 
         {/* Table */}
-        <div className="rounded-[14px] bg-[#F5F4F2] overflow-hidden">
-          <div className="grid grid-cols-[60px_120px_1fr_140px_40px] gap-3 px-4 py-2.5 text-[10px] uppercase tracking-wider text-[#9E9A97]">
+        <div className="rounded-xl bg-inset overflow-hidden">
+          <div className="grid grid-cols-[60px_120px_1fr_140px_40px] gap-3 px-4 py-2.5 text-label uppercase tracking-wider text-ink-faint">
             <div>Niveau</div>
             <div>Nom</div>
             <div>CSS</div>
@@ -195,7 +195,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
               key={i}
               className="grid grid-cols-[60px_120px_1fr_140px_40px] gap-3 px-4 py-3 items-center bg-white/60 hover:bg-white transition-colors text-sm"
             >
-              <div className="text-[#1A1A18] font-mono text-xs">{s.level}</div>
+              <div className="text-ink font-mono text-xs">{s.level}</div>
               {editing === "shadows" ? (
                 <input
                   value={s.name}
@@ -203,7 +203,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                   className="bg-white rounded-md px-2 py-1 text-xs focus:outline-none"
                 />
               ) : (
-                <div className="text-[#1A1A18] font-medium text-xs">{s.name}</div>
+                <div className="text-ink font-medium text-xs">{s.name}</div>
               )}
               {editing === "shadows" ? (
                 <input
@@ -212,7 +212,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                   className="bg-white rounded-md px-2 py-1 text-xs font-mono focus:outline-none"
                 />
               ) : (
-                <code className="text-[11px] text-[#1A1A18] font-mono truncate">{s.css}</code>
+                <code className="text-xs text-ink font-mono truncate">{s.css}</code>
               )}
               {editing === "shadows" ? (
                 <input
@@ -221,7 +221,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                   className="bg-white rounded-md px-2 py-1 text-xs focus:outline-none"
                 />
               ) : (
-                <div className="text-xs text-[#6B6967] truncate">{s.usage}</div>
+                <div className="text-xs text-ink-soft truncate">{s.usage}</div>
               )}
               <div className="flex items-center justify-end gap-1">
                 <CopyButton value={`box-shadow: ${s.css};`} />
@@ -229,7 +229,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                   <button
                     type="button"
                     onClick={() => removeShadow(i)}
-                    className="h-7 w-7 rounded-full hover:bg-[#FF6600]/10 text-[#7A7876] hover:text-[#FF6600] inline-flex items-center justify-center"
+                    className="h-7 w-7 rounded-full hover:bg-brand/10 text-ink-soft hover:text-brand-ink inline-flex items-center justify-center"
                     title="Supprimer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -242,7 +242,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
             <button
               type="button"
               onClick={addShadow}
-              className="w-full py-2.5 text-xs text-[#7A7876] hover:text-[#1A1A18] hover:bg-white/80 inline-flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 text-xs text-ink-soft hover:text-ink hover:bg-white/80 inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="h-3.5 w-3.5" /> Ajouter un niveau
             </button>
@@ -254,8 +254,8 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
       <section>
         <SectionHeader title="Bordures" section="borders" />
 
-        <div className="rounded-[14px] bg-[#F5F4F2] overflow-hidden">
-          <div className="grid grid-cols-[120px_120px_1fr_1fr_60px_40px] gap-3 px-4 py-2.5 text-[10px] uppercase tracking-wider text-[#9E9A97]">
+        <div className="rounded-xl bg-inset overflow-hidden">
+          <div className="grid grid-cols-[120px_120px_1fr_1fr_60px_40px] gap-3 px-4 py-2.5 text-label uppercase tracking-wider text-ink-faint">
             <div>Width</div>
             <div>Style</div>
             <div>Couleur</div>
@@ -275,7 +275,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                   className="bg-white rounded-md px-2 py-1 text-xs font-mono focus:outline-none"
                 />
               ) : (
-                <code className="text-[11px] text-[#1A1A18] font-mono">{b.width}</code>
+                <code className="text-xs text-ink font-mono">{b.width}</code>
               )}
               {editing === "borders" ? (
                 <select
@@ -288,7 +288,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                   <option value="dotted">dotted</option>
                 </select>
               ) : (
-                <div className="text-xs text-[#1A1A18]">{b.style}</div>
+                <div className="text-xs text-ink">{b.style}</div>
               )}
               {editing === "borders" ? (
                 <input
@@ -297,7 +297,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                   className="bg-white rounded-md px-2 py-1 text-xs font-mono focus:outline-none"
                 />
               ) : (
-                <code className="text-[11px] text-[#6B6967] font-mono truncate">{b.color}</code>
+                <code className="text-xs text-ink-soft font-mono truncate">{b.color}</code>
               )}
               {editing === "borders" ? (
                 <input
@@ -306,7 +306,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                   className="bg-white rounded-md px-2 py-1 text-xs focus:outline-none"
                 />
               ) : (
-                <div className="text-xs text-[#6B6967] truncate">{b.usage}</div>
+                <div className="text-xs text-ink-soft truncate">{b.usage}</div>
               )}
               <div
                 className="h-8 rounded-md bg-white"
@@ -318,7 +318,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                   <button
                     type="button"
                     onClick={() => removeBorder(i)}
-                    className="h-7 w-7 rounded-full hover:bg-[#FF6600]/10 text-[#7A7876] hover:text-[#FF6600] inline-flex items-center justify-center"
+                    className="h-7 w-7 rounded-full hover:bg-brand/10 text-ink-soft hover:text-brand-ink inline-flex items-center justify-center"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -330,7 +330,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
             <button
               type="button"
               onClick={addBorder}
-              className="w-full py-2.5 text-xs text-[#7A7876] hover:text-[#1A1A18] hover:bg-white/80 inline-flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 text-xs text-ink-soft hover:text-ink hover:bg-white/80 inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="h-3.5 w-3.5" /> Ajouter une bordure
             </button>
@@ -346,7 +346,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
           {radii.map((r, i) => (
             <div key={i} className="flex flex-col items-center gap-2.5">
               <div
-                className="w-full aspect-square bg-[#FF6600]"
+                className="w-full aspect-square bg-brand"
                 style={{ borderRadius: r.px }}
               />
               <div className="text-center w-full">
@@ -360,20 +360,20 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
                     <input
                       value={r.px}
                       onChange={(e) => updateRadius(i, { px: e.target.value })}
-                      className="w-full text-center text-[10px] font-mono rounded-md bg-white px-2 py-1 focus:outline-none"
+                      className="w-full text-center text-xs font-mono rounded-md bg-white px-2 py-1 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => removeRadius(i)}
-                      className="mt-1 text-[10px] text-[#FF6600] hover:underline"
+                      className="mt-1 text-xs text-brand-ink hover:underline"
                     >
                       Supprimer
                     </button>
                   </>
                 ) : (
                   <>
-                    <div className="text-xs font-semibold text-[#1A1A18]">{r.label}</div>
-                    <div className="text-[10px] text-[#9E9A97] font-mono mb-1.5">{r.px}</div>
+                    <div className="text-xs font-semibold text-ink">{r.label}</div>
+                    <div className="text-xs text-ink-faint font-mono mb-1.5">{r.px}</div>
                     <CopyButton
                       value={`border-radius: ${r.px};`}
                       className="mx-auto"
@@ -387,7 +387,7 @@ export default function ElevationBlock({ blockId, content, canEdit, onChange }: 
             <button
               type="button"
               onClick={addRadius}
-              className="flex flex-col items-center justify-center aspect-square rounded-[14px] bg-white border border-dashed border-[rgba(0,0,0,0.12)] text-[#7A7876] hover:text-[#1A1A18] hover:border-[#1A1A18] transition-colors text-xs gap-1"
+              className="flex flex-col items-center justify-center aspect-square rounded-xl bg-white border border-dashed border-line-strong text-ink-soft hover:text-ink hover:border-ink transition-colors text-xs gap-1"
             >
               <Plus className="h-4 w-4" />
               Ajouter

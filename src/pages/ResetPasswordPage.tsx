@@ -1,3 +1,4 @@
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useState, useEffect, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,11 +7,12 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import { getAuthError } from "@/lib/auth-errors";
 
 const inputClass =
-  "w-full rounded-[14px] bg-surface-container-low px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors";
+  "w-full rounded-xl bg-surface-container-low px-3 py-[9px] text-sm text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors";
 const labelClass =
-  "block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5";
+  "block text-label font-semibold uppercase tracking-wide text-muted-foreground mb-1.5";
 
 const ResetPasswordPage = () => {
+  usePageMeta({ title: "Nouveau mot de passe", robots: "noindex, nofollow" });
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -66,10 +68,10 @@ const ResetPasswordPage = () => {
     <AuthLayout>
       <div className="w-full max-w-[370px] mx-auto flex flex-col gap-5">
         <div className="text-center mb-2">
-          <h1 className="text-[22px] font-bold text-foreground tracking-tight">
+          <h1 className="text-heading font-bold text-foreground tracking-tight">
             Nouveau mot de passe
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
+          <p className="text-small text-muted-foreground mt-1">
             {isRecovery
               ? "Entrez votre nouveau mot de passe ci-dessous."
               : "Vérifiez votre email pour le lien de réinitialisation, puis définissez votre nouveau mot de passe ici."}
@@ -78,32 +80,36 @@ const ResetPasswordPage = () => {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
           <div>
-            <label className={labelClass}>Nouveau mot de passe</label>
+            <label className={labelClass} htmlFor="new-password">Nouveau mot de passe</label>
             <input
+              id="new-password"
+              autoComplete="new-password"
               type="password"
               className={inputClass}
-              placeholder="••••••••"
+              placeholder="8 caractères minimum"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoFocus
-              minLength={6}
+              minLength={8}
             />
           </div>
           <div>
-            <label className={labelClass}>Confirmer le mot de passe</label>
+            <label className={labelClass} htmlFor="confirm-password">Confirmer le mot de passe</label>
             <input
+              id="confirm-password"
+              autoComplete="new-password"
               type="password"
               className={inputClass}
               placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              minLength={6}
+              minLength={8}
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-[14px] bg-gradient-to-br from-primary to-primary-container px-6 py-3 text-[13px] font-semibold text-on-primary hover:opacity-90 transition-colors disabled:opacity-60 active:scale-95"
+            className="w-full rounded-full bg-brand px-6 py-3 text-small font-semibold text-on-brand hover:opacity-90 transition-colors disabled:opacity-60 active:scale-95"
           >
             {loading ? "Mise à jour…" : "Mettre à jour le mot de passe"}
           </button>

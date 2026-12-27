@@ -15,6 +15,8 @@ interface Props {
   placeholder: string;
   searchPlaceholder?: string;
   className?: string;
+  /** Nom du champ, lu avec la valeur choisie. */
+  label?: string;
 }
 
 const highlight = (text: string, query: string): ReactNode => {
@@ -46,6 +48,7 @@ const SearchableSelect = ({
   placeholder,
   searchPlaceholder = "Rechercher...",
   className = "",
+  label,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -137,7 +140,7 @@ const SearchableSelect = ({
     }
     if (e.key === "Enter") {
       e.preventDefault();
-      const opt = filtered[activeIndex];
+      const opt = filtered[activeIndex] ?? filtered[0];
       if (opt) choose(opt);
     }
   };
@@ -152,10 +155,10 @@ const SearchableSelect = ({
         role="combobox"
         aria-expanded={isOpen}
         aria-haspopup="listbox"
-        aria-label={placeholder}
+        aria-label={label ? `${label} : ${selected?.label ?? "non renseigné"}` : placeholder}
         onClick={() => setIsOpen((v) => !v)}
         onKeyDown={handleTriggerKey}
-        className="bg-[#F5F4F2] border border-[rgba(0,0,0,0.06)] rounded-2xl px-4 py-3 text-sm cursor-pointer w-full flex items-center justify-between gap-2 text-left hover:bg-[#F0EFEC] focus:outline-none focus:border-[rgba(255,102,0,0.3)] transition-colors"
+        className="bg-inset border border-line rounded-2xl px-4 min-h-12 py-3 text-sm cursor-pointer w-full flex items-center justify-between gap-2 text-left hover:bg-line focus:outline-none focus:border-brand/30 transition-colors"
       >
         {selected ? (
           <span className="flex items-center gap-2.5 min-w-0">
@@ -164,15 +167,15 @@ const SearchableSelect = ({
                 {renderEmoji(selected)}
               </span>
             )}
-            <span className="text-sm text-[#1A1A18] truncate">
+            <span className="text-sm text-ink truncate">
               {selected.label}
             </span>
           </span>
         ) : (
-          <span className="text-sm text-[#9E9A97] truncate">{placeholder}</span>
+          <span className="text-sm text-ink-faint truncate">{placeholder}</span>
         )}
         <ChevronDown
-          className={`h-4 w-4 text-[#9E9A97] flex-shrink-0 transition-transform ${
+          className={`h-4 w-4 text-ink-faint flex-shrink-0 transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
         />
@@ -181,7 +184,7 @@ const SearchableSelect = ({
       {/* Dropdown */}
       {isOpen && (
         <div
-          className="absolute left-0 z-[200] w-full bg-white rounded-2xl overflow-hidden border border-[rgba(0,0,0,0.08)] flex flex-col"
+          className="absolute left-0 z-[200] w-full bg-white rounded-2xl overflow-hidden border border-line flex flex-col"
           style={{
             top: "calc(100% + 6px)",
             maxHeight: 300,
@@ -190,14 +193,15 @@ const SearchableSelect = ({
           onKeyDown={handleListKey}
         >
           {/* Search */}
-          <div className="flex-shrink-0 p-3 border-b border-[rgba(0,0,0,0.06)] bg-white">
+          <div className="flex-shrink-0 p-3 border-b border-line bg-white">
             <input
               ref={inputRef}
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={searchPlaceholder}
-              className="bg-[#F5F4F2] rounded-xl px-4 py-2.5 text-sm w-full text-[#1A1A18] placeholder:text-[#9E9A97] outline-none border-none"
+              aria-label={searchPlaceholder}
+              className="bg-inset rounded-xl px-4 py-2.5 text-sm w-full text-ink placeholder:text-ink-faint outline-none border-none"
               style={{ fontFamily: "inherit" }}
             />
           </div>
@@ -210,7 +214,7 @@ const SearchableSelect = ({
           >
             {filtered.length === 0 ? (
               <div className="py-8 text-center">
-                <p className="text-xs text-[#9E9A97]">
+                <p className="text-xs text-ink-faint">
                   Aucun résultat pour «&nbsp;{search}&nbsp;»
                 </p>
               </div>
@@ -226,12 +230,12 @@ const SearchableSelect = ({
                     aria-selected={isSelected}
                     onClick={() => choose(opt)}
                     onMouseEnter={() => setActiveIndex(i)}
-                    className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer text-sm text-[#1A1A18] transition-colors ${
+                    className={`flex items-center gap-3 px-4 min-h-11 cursor-pointer text-sm text-ink transition-colors ${
                       isSelected
-                        ? "bg-[rgba(255,102,0,0.04)]"
+                        ? "bg-brand-soft"
                         : isActive
-                        ? "bg-[#F5F4F2]"
-                        : "hover:bg-[#F5F4F2]"
+                        ? "bg-inset"
+                        : "hover:bg-inset"
                     }`}
                   >
                     {renderEmoji(opt) && (
@@ -243,7 +247,7 @@ const SearchableSelect = ({
                       {highlight(opt.label, search)}
                     </span>
                     {isSelected && (
-                      <Check className="h-3.5 w-3.5 text-[#FF6600] ml-auto flex-shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-brand-ink ml-auto flex-shrink-0" />
                     )}
                   </div>
                 );

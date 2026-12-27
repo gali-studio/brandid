@@ -1,123 +1,71 @@
-import { useState } from "react";
+import { Link } from "react-router-dom";
 import PublicNavbar from "@/components/shared/PublicNavbar";
 import Footer from "@/components/shared/Footer";
+import PageHero from "@/components/public/PageHero";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
-const sidebar = [
-  { cat: "Getting Started", items: [{ id: "intro", label: "Introduction" }, { id: "quickstart", label: "Quick Start" }, { id: "setup", label: "Setup Workflow" }] },
-  { cat: "Core Concepts", items: [{ id: "brandbooks", label: "Brand Books" }, { id: "sections", label: "Sections & Blocs" }, { id: "assets", label: "Assets Hub" }] },
-  { cat: "Référence", items: [{ id: "score", label: "Brand Score" }] },
+const STEPS = [
+  {
+    id: "marque",
+    title: "Créez la marque",
+    body: ["Dans Mes marques, choisissez « Nouvelle marque ». Seul le nom est obligatoire : le secteur, le pays et la couleur se complètent plus tard.", "Prenez le modèle Minimal pour une première livraison, Complet pour une charte de référence."],
+  },
+  {
+    id: "plan",
+    title: "Ajustez le plan",
+    body: ["« Modifier le plan » vous laisse renommer, déplacer, ajouter ou supprimer des chapitres et des sections.", "Retirez ce qui ne sert pas à votre client : un plan court est plus facile à valider."],
+  },
+  {
+    id: "blocs",
+    title: "Remplissez les sections",
+    body: ["Chaque section reçoit des blocs : texte, image, couleurs, typographie, à faire et à éviter, tokens, liens, fichiers. L'enregistrement est automatique.", "Les logos et documents à télécharger se rangent dans les Assets de la marque."],
+  },
+  {
+    id: "revue",
+    title: "Envoyez en revue",
+    body: ["« Envoyer en revue » crée un lien personnel pour votre client, valable 30 jours. Il valide ou demande une modification section par section, sans compte.", "Vous recevez une notification à chaque réponse et voyez l'avancement dans l'éditeur."],
+  },
+  {
+    id: "publication",
+    title: "Publiez",
+    body: ["« Publier » crée le lien public de la marque, avec mot de passe et date de fin en option. Seules les sections remplies apparaissent.", "Le lien ne change pas quand vous corrigez le contenu : votre client a toujours la bonne version."],
+  },
 ];
 
 const DocumentationPage = () => {
-  usePageMeta({ title: "Documentation — BrandId", description: "Guides et référence pour utiliser BrandId.", robots: "index, follow" });
-  const [active, setActive] = useState("intro");
+  usePageMeta({ title: "Prise en main · BrandId", description: "Créer, faire valider et publier un brand book avec BrandId, en cinq étapes.", robots: "index, follow" });
 
   return (
-    <div className="min-h-screen bg-[#EDEDEC]">
+    <div className="titan-page">
       <PublicNavbar />
-
-      <div className="flex min-h-screen pt-16">
-        {/* Sidebar */}
-        <aside className="hidden md:flex w-72 sticky top-16 h-[calc(100vh-4rem)] px-6 py-8 overflow-y-auto flex-col gap-6 bg-white" style={{ borderRight: "0.5px solid rgba(0,0,0,0.06)" }}>
-          {sidebar.map((sec) => (
-            <div key={sec.cat}>
-              <div className="text-[10px] uppercase tracking-[0.08em] font-semibold text-[#9E9A97] mb-3 px-3">{sec.cat}</div>
-              <div className="flex flex-col gap-1">
-                {sec.items.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActive(item.id)}
-                    className={`relative text-left px-3 py-2 rounded-xl text-sm transition-colors ${
-                      active === item.id
-                        ? "bg-[#F5F4F2] text-[#FF6600] font-semibold"
-                        : "text-[#6B6967] hover:bg-[#F5F4F2]/60"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </aside>
-
-        {/* Content */}
-        <div className="flex-1 px-6 md:px-10 py-8 md:py-12">
-          <div className="titan-container !mx-0 !px-0">
-            <div className="titan-card">
-              <div className="text-xs text-[#9E9A97] mb-4">Documentation / {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}</div>
-
-              {active === "intro" && (
-                <>
-                  <h1 className="titan-h1 mb-4">Bienvenue dans BrandId.</h1>
-                  <p className="titan-lead text-base mb-10 max-w-2xl">
-                    La plateforme de brand books en ligne pensée pour les agences créatives, studios et freelances.
-                  </p>
-
-              <div className="grid md:grid-cols-3 gap-12 mb-16">
-                <div className="md:col-span-2">
-                  <h2 className="text-2xl font-bold tracking-[-0.02em] mb-4 text-[#1A1A18]">Ce que vous pouvez faire</h2>
-                  <p className="text-[#6B6967] leading-[1.6]">
-                    Créez des brand books interactifs, centralisez vos assets, partagez via un lien public et obtenez un Brand Score automatique.
-                  </p>
-                  <div className="bg-[#F5F4F2] rounded-2xl p-8 mt-8">
-                    <h4 className="text-sm uppercase tracking-[0.05em] text-[#FF6600] mb-4 font-bold">Pro Tip</h4>
-                    <p className="text-sm text-[#6B6967] leading-[1.6]">Commencez par choisir un template, puis remplissez chaque section une par une. Le Brand Score s'actualise automatiquement.</p>
-                  </div>
+      <main>
+        <PageHero title="Votre premier brand book, étape par étape" lead="Cinq étapes, dans l'ordre où vous les ferez." />
+        <div className="titan-container grid gap-6 lg:grid-cols-[220px_1fr]">
+          <nav aria-label="Étapes" className="hidden lg:block">
+            <ol className="sticky top-24 space-y-1">
+              {STEPS.map((s, i) => (
+                <li key={s.id}>
+                  <a href={`#${s.id}`} className="flex min-h-9 items-center rounded-md px-3 text-small text-ink-soft hover:bg-white hover:text-ink">{i + 1}. {s.title}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <ol className="titan-card divide-y divide-line">
+            {STEPS.map((s, i) => (
+              <li key={s.id} id={s.id} className="scroll-mt-24 py-8 first:pt-0 last:pb-0">
+                <h2 className="text-heading font-bold text-ink">{i + 1}. {s.title}</h2>
+                <div className="mt-3 max-w-2xl space-y-3 text-body text-ink-soft">
+                  {s.body.map((p) => <p key={p}>{p}</p>)}
                 </div>
-                <div className="bg-[#F5F4F2] rounded-2xl p-6">
-                  <h4 className="text-xs font-bold uppercase tracking-[0.05em] text-[#9E9A97] mb-4">Sur cette page</h4>
-                  <div className="flex flex-col gap-2 text-sm text-[#6B6967]">
-                    <span>Ce que vous pouvez faire</span>
-                    <span>Guide de démarrage</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Steps */}
-              <div className="flex flex-col gap-10 mb-16">
-                {[
-                  { n: "1", title: "Créez votre compte", desc: "Inscrivez-vous gratuitement sur brandid.online/register" },
-                  { n: "2", title: "Créez un projet", desc: "Cliquez '+ Nouveau projet' et choisissez un template" },
-                  { n: "3", title: "Remplissez vos sections", desc: "Ajoutez du contenu bloc par bloc dans chaque section" },
-                  { n: "4", title: "Publiez et partagez", desc: "Cliquez 'Publier' et envoyez le lien à votre client" },
-                ].map((s) => (
-                  <div key={s.n} className="flex gap-8 group">
-                    <div className="w-12 h-12 rounded-full bg-[rgba(255,102,0,0.1)] flex items-center justify-center text-[#FF6600] font-bold shrink-0 group-hover:bg-[#FF6600] group-hover:text-white transition-colors">
-                      {s.n}
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-[#1A1A18] mb-1">{s.title}</h3>
-                      <p className="text-[#6B6967] leading-[1.6]">{s.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Nav */}
-              <div className="mt-20 flex justify-between items-center">
-                <div />
-                <button onClick={() => setActive("quickstart")} className="text-sm font-semibold text-[#FF6600] hover:gap-4 transition-all flex items-center gap-2">
-                  Quick Start →
-                </button>
-              </div>
-            </>
-          )}
-
-              {active !== "intro" && (
-                <div>
-                  <h1 className="titan-h1 mb-4">
-                    {sidebar.flatMap(s => s.items).find(i => i.id === active)?.label}
-                  </h1>
-                  <p className="titan-lead">Contenu en cours de rédaction. Revenez bientôt.</p>
-                </div>
-              )}
-            </div>
-          </div>
+              </li>
+            ))}
+          </ol>
         </div>
-      </div>
-
+        <div className="titan-container mt-6 flex flex-wrap gap-3">
+          <Link to="/brand/new" className="titan-cta-orange">Créer une marque</Link>
+          <Link to="/aide" className="titan-cta-ghost">Questions fréquentes</Link>
+        </div>
+      </main>
       <Footer />
     </div>
   );

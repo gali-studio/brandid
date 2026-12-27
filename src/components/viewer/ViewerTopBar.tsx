@@ -1,8 +1,9 @@
+import { readableOn } from "@/lib/color-utils";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink,
-  Settings, Search, FileCode, FileJson, Printer, Send, MoreHorizontal, Moon, Sun,
+  Settings, Search, FileCode, FileJson, Printer, Send, MoreHorizontal, Moon, Sun, ListTree,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,7 @@ interface ViewerTopBarProps {
   onTogglePublish: () => void;
   onPresent: () => void;
   onSendReview?: () => void;
+  onEditStructure?: () => void;
   viewerTheme?: ViewerTheme;
   onViewerThemeChange?: (theme: ViewerTheme) => void;
 }
@@ -42,7 +44,7 @@ const safeName = (n: string) =>
 
 const ViewerTopBar = ({
   slug, brandBookId, projectName, primaryColor, approvedCount, totalSections,
-  commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent, onSendReview,
+  commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent, onSendReview, onEditStructure,
   viewerTheme, onViewerThemeChange,
 }: ViewerTopBarProps) => {
   const navigate = useNavigate();
@@ -107,33 +109,34 @@ const ViewerTopBar = ({
   };
 
   return (
-    <header className="z-30 h-[56px] shrink-0 bg-[#EDEDEC] no-print" data-print-hide="true">
-      <div className="flex h-full items-center gap-4 px-4">
+    <header className="z-30 h-[56px] shrink-0 bg-page no-print" data-print-hide="true">
+      <div className="flex h-full items-center gap-2 px-2 md:gap-4 md:px-4">
         <button
           onClick={() => navigate("/dashboard")}
-          className="flex shrink-0 items-center gap-1.5 text-sm text-[#6B6967] hover:text-[#1A1A18] transition-colors"
+          aria-label="Mes marques"
+          className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-ink md:justify-start"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Mes marques
+          <ArrowLeft className="h-4 w-4 md:h-3.5 md:w-3.5" aria-hidden /> <span className="hidden md:inline">Mes marques</span>
         </button>
-        <div className="h-5 w-px shrink-0 bg-black/10" />
+        <div className="hidden h-5 w-px shrink-0 bg-black/10 md:block" />
 
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white" style={{ backgroundColor: primaryColor }}>
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold" style={{ backgroundColor: primaryColor, color: readableOn(primaryColor) }}>
             {projectName.charAt(0)}
           </div>
-          <h1 className="truncate text-sm font-semibold text-[#1A1A18]">{projectName}</h1>
+          <h1 className="truncate text-sm font-semibold text-ink">{projectName}</h1>
           <div className="hidden shrink-0 items-center gap-2 lg:flex" title="Sections validées">
             <div className="h-1.5 w-20 overflow-hidden rounded-full bg-black/[0.08]">
-              <div className="h-full rounded-full bg-[#FF6600] transition-all duration-500" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-brand transition-all duration-500" style={{ width: `${pct}%` }} />
             </div>
-            <span className="text-xs text-[#6B6967]">{approvedCount}/{totalSections} validées</span>
+            <span className="text-xs text-ink-soft">{approvedCount}/{totalSections} validées</span>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             onClick={() => window.dispatchEvent(new CustomEvent("brandid:open-cmdk"))}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#6B6967] hover:bg-black/[0.05] transition-colors"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft md:h-9 md:w-9 hover:bg-black/[0.05] transition-colors"
             title="Rechercher (⌘K)"
             aria-label="Rechercher"
           >
@@ -144,11 +147,11 @@ const ViewerTopBar = ({
             aria-label="Commentaires"
             title="Commentaires"
             aria-pressed={showComments}
-            className={`relative flex h-9 w-9 items-center justify-center rounded-full transition-colors ${showComments ? "bg-[#FF6600] text-white" : "text-[#6B6967] hover:bg-black/[0.05]"}`}
+            className={`relative flex h-11 w-11 items-center md:h-9 md:w-9 justify-center rounded-full transition-colors ${showComments ? "bg-brand text-on-brand" : "text-ink-soft hover:bg-black/[0.05]"}`}
           >
             <MessageCircle className="h-4 w-4" />
             {commentCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground">
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-xs font-bold text-destructive-foreground">
                 {commentCount}
               </span>
             )}
@@ -159,12 +162,17 @@ const ViewerTopBar = ({
               <button
                 aria-label="Plus d'actions"
                 title="Plus d'actions"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-[#6B6967] hover:bg-black/[0.05] transition-colors"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft md:h-9 md:w-9 hover:bg-black/[0.05] transition-colors"
               >
                 <MoreHorizontal className="h-4 w-4" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
+              {onEditStructure && (
+                <DropdownMenuItem onClick={onEditStructure}>
+                  <ListTree className="mr-2 h-3.5 w-3.5" /> Modifier le plan
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={onPresent}>
                 <Play className="mr-2 h-3.5 w-3.5" /> Présenter
               </DropdownMenuItem>
@@ -183,7 +191,7 @@ const ViewerTopBar = ({
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Exporter</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-label uppercase tracking-wider text-muted-foreground">Exporter</DropdownMenuLabel>
               <DropdownMenuItem onClick={handleExportPDF} disabled={exporting === "pdf"}>
                 <Printer className="mr-2 h-3.5 w-3.5" /> PDF (imprimer)
               </DropdownMenuItem>
@@ -195,17 +203,17 @@ const ViewerTopBar = ({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => navigate(`/brand/${slug}/settings`)}>
-                <Settings className="mr-2 h-3.5 w-3.5" /> Paramètres du brand book
+                <Settings className="mr-2 h-3.5 w-3.5" /> Identité et paramètres
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
           {onSendReview && (
-            <Button variant="ghost" size="sm" onClick={onSendReview} className="ml-1 h-9">
+            <Button variant="ghost" size="sm" onClick={onSendReview} className="ml-1 hidden md:inline-flex">
               <Send className="h-3.5 w-3.5" /> Envoyer en revue
             </Button>
           )}
-          <Button variant={showPublish ? "black" : "default"} size="sm" onClick={onTogglePublish} className="h-9">
+          <Button variant={showPublish ? "black" : "default"} size="sm" onClick={onTogglePublish} className="hidden md:inline-flex">
             <ExternalLink className="h-3.5 w-3.5" /> Publier
           </Button>
         </div>

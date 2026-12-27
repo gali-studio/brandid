@@ -31,30 +31,18 @@ const ChartePdfObsolete = () => (
       <p className="text-lg font-semibold italic text-foreground !mb-0">« Une charte que personne ne consulte n'est pas une charte — c'est une archive. »</p>
     </blockquote>
 
-    <div className="grid grid-cols-3 gap-3 my-7">
-      {[
-        { num: "67%", label: "des allers-retours agence ↔ client concernent des erreurs d'assets" },
-        { num: "3,4", label: "versions d'une même charte en circulation après 6 mois" },
-        { num: "×4", label: "le temps passé à retrouver des assets vs. un hub centralisé" },
-      ].map(s => (
-        <div key={s.num} className="bg-card rounded-xl p-4 text-center shadow-[0_12px_40px_rgba(28,27,27,0.04)]">
-          <div className="text-2xl font-bold text-primary-container">{s.num}</div>
-          <div className="text-[11px] text-muted-foreground mt-1 leading-snug">{s.label}</div>
-        </div>
-      ))}
-    </div>
 
     <div className="h-px bg-muted my-9" />
 
     <h2>Charte PDF vs. Brand book digital : la comparaison</h2>
 
-    <div className="bg-card rounded-xl overflow-hidden shadow-[0_12px_40px_rgba(28,27,27,0.04)] my-6">
-      <table className="w-full text-[13px]">
+    <div className="bg-card rounded-xl overflow-hidden shadow-card my-6">
+      <table className="w-full text-small">
         <thead>
           <tr className="bg-muted">
-            <th className="p-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Critère</th>
-            <th className="p-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Charte PDF</th>
-            <th className="p-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Brand book digital</th>
+            <th className="p-3 text-left text-label font-semibold uppercase tracking-wider text-muted-foreground">Critère</th>
+            <th className="p-3 text-left text-label font-semibold uppercase tracking-wider text-muted-foreground">Charte PDF</th>
+            <th className="p-3 text-left text-label font-semibold uppercase tracking-wider text-muted-foreground">Brand book digital</th>
           </tr>
         </thead>
         <tbody>
@@ -67,8 +55,8 @@ const ChartePdfObsolete = () => (
           ].map(([criteria, bad, good]) => (
             <tr key={criteria} className="border-b border-muted last:border-0">
               <td className="p-3 font-semibold text-foreground">{criteria}</td>
-              <td className="p-3 text-destructive">{bad}</td>
-              <td className="p-3 text-[hsl(142_71%_35%)]">{good}</td>
+              <td className="p-3 text-danger">{bad}</td>
+              <td className="p-3 text-success">{good}</td>
             </tr>
           ))}
         </tbody>
@@ -76,10 +64,10 @@ const ChartePdfObsolete = () => (
     </div>
 
     <h2>Ce que ça coûte vraiment</h2>
-    <p>Pour une agence gérant 10 clients actifs, chaque aller-retour lié à une erreur d'asset représente en moyenne 45 minutes de travail non facturé. Sur un an, c'est plusieurs semaines entières absorbées dans des corrections qui n'auraient jamais dû exister.</p>
+    <p>Pour une agence, chaque aller-retour lié à une erreur d'asset, c'est du travail non facturé. Répété sur l'année et sur tous les clients, ce temps finit par peser sur la marge.</p>
 
     <h2>Comment faire la transition</h2>
-    <ol className="list-decimal pl-5 space-y-2 text-base text-foreground/80">
+    <ol className="list-decimal pl-5 space-y-2 text-base text-ink-soft">
       <li><strong>Concevez comme avant</strong> — Figma, Illustrator, InDesign. Votre process créatif ne change pas.</li>
       <li><strong>Structurez en chapitres</strong> — Identité, Logo, Couleurs, Typographie, Ton de voix.</li>
       <li><strong>Centralisez vos assets</strong> — Tous les fichiers sources dans un hub avec URL permanente.</li>

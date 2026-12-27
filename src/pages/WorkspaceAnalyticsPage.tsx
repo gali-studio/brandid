@@ -189,17 +189,17 @@ const WorkspaceAnalyticsPage = () => {
     <div>
       <div className="flex justify-between items-start mb-8 gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A18]">Analytics</h1>
-          <p className="text-sm text-[#9E9A97] mt-1">Suivi des visites et validations client</p>
+          <h1 className="text-2xl font-bold text-ink">Analytics</h1>
+          <p className="text-sm text-ink-faint mt-1">Suivi des visites et validations client</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="bg-white rounded-full p-1 flex gap-0.5 border border-[rgba(0,0,0,0.06)]">
+          <div className="bg-white rounded-full p-1 flex gap-0.5 border border-line">
             {PERIODS.map((p) => (
               <button
                 key={p.value}
                 onClick={() => setPeriod(p.value)}
                 className={`text-sm rounded-full px-4 py-1.5 transition-colors ${
-                  period === p.value ? "bg-[#1A1A18] text-white" : "text-[#9E9A97] hover:text-[#1A1A18]"
+                  period === p.value ? "bg-ink text-white" : "text-ink-faint hover:text-ink"
                 }`}
               >
                 {p.label}
@@ -208,7 +208,7 @@ const WorkspaceAnalyticsPage = () => {
           </div>
           <button
             onClick={exportCSV}
-            className="flex items-center gap-2 bg-white border border-[rgba(0,0,0,0.08)] rounded-full px-4 py-2 text-sm text-[#6B6967] hover:bg-[rgba(0,0,0,0.02)] transition-colors"
+            className="flex items-center gap-2 bg-white border border-line rounded-full px-4 py-2 text-sm text-ink-soft hover:bg-line-soft transition-colors"
           >
             <Download size={16} />
             CSV
@@ -223,10 +223,10 @@ const WorkspaceAnalyticsPage = () => {
         <KpiCard label="Pays top" value={topCountry} icon={Globe2} />
       </div>
 
-      <div className="bg-white rounded-[20px] p-6 mb-4">
+      <div className="bg-white rounded-xl p-6 mb-4">
         <div className="mb-5">
-          <h3 className="text-sm font-semibold text-[#1A1A18]">Vues au fil du temps</h3>
-          <p className="text-xs text-[#9E9A97]">Trafic mensuel</p>
+          <h3 className="text-sm font-semibold text-ink">Vues au fil du temps</h3>
+          <p className="text-xs text-ink-faint">Trafic mensuel</p>
         </div>
         <div className="h-[240px]">
           <ResponsiveContainer width="100%" height={240}>
@@ -255,41 +255,41 @@ const WorkspaceAnalyticsPage = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        <div className="bg-white rounded-[20px] p-6">
-          <h3 className="text-sm font-semibold text-[#1A1A18] mb-5">Top Brand Books</h3>
+        <div className="bg-white rounded-xl p-6">
+          <h3 className="text-sm font-semibold text-ink mb-5">Top Brand Books</h3>
           {topProjects.items.length === 0 && (
-            <div className="text-xs text-[#9E9A97] text-center py-8">Aucune visite sur cette période</div>
+            <div className="text-xs text-ink-faint text-center py-8">Aucune visite sur cette période</div>
           )}
           {topProjects.items.map((p, i) => (
-            <div key={p.id} className="flex items-center gap-3 py-2.5 border-b border-[rgba(0,0,0,0.04)] last:border-0">
-              <div className="text-xs font-bold text-[#9E9A97] w-4">{String(i + 1).padStart(2, "0")}</div>
+            <div key={p.id} className="flex items-center gap-3 py-2.5 border-b border-line last:border-0">
+              <div className="text-xs font-bold text-ink-faint w-4">{String(i + 1).padStart(2, "0")}</div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-[#1A1A18] truncate">{p.name}</div>
+                <div className="text-sm font-medium text-ink truncate">{p.name}</div>
               </div>
-              <div className="text-sm font-semibold text-[#1A1A18]">{p.views}</div>
-              <div className="relative h-1.5 rounded-full bg-[rgba(0,0,0,0.06)] w-24 overflow-hidden">
-                <div className="h-full bg-[#FF6600] rounded-full" style={{ width: `${(p.views / topProjects.max) * 100}%` }} />
+              <div className="text-sm font-semibold text-ink">{p.views}</div>
+              <div className="relative h-1.5 rounded-full bg-line w-24 overflow-hidden">
+                <div className="h-full bg-brand rounded-full" style={{ width: `${(p.views / topProjects.max) * 100}%` }} />
               </div>
             </div>
           ))}
         </div>
 
-        <div className="bg-white rounded-[20px] p-6">
-          <h3 className="text-sm font-semibold text-[#1A1A18] mb-5">Pays visiteurs</h3>
+        <div className="bg-white rounded-xl p-6">
+          <h3 className="text-sm font-semibold text-ink mb-5">Pays visiteurs</h3>
           {!topCountries.hasData ? (
-            <div className="text-xs text-[#9E9A97] text-center py-8">
+            <div className="text-xs text-ink-faint text-center py-8">
               Données de géolocalisation bientôt disponibles
             </div>
           ) : (
             topCountries.items.map((c) => (
               <div key={c.code} className="flex items-center gap-3 py-2.5">
                 <span className="text-base">{FLAG[c.code] ?? "🌍"}</span>
-                <div className="text-sm text-[#1A1A18] flex-1">{COUNTRY_NAME[c.code] ?? c.code}</div>
-                <div className="text-xs text-[#9E9A97]">
+                <div className="text-sm text-ink flex-1">{COUNTRY_NAME[c.code] ?? c.code}</div>
+                <div className="text-xs text-ink-faint">
                   {c.count} · {c.pct.toFixed(0)}%
                 </div>
-                <div className="relative h-1.5 rounded-full bg-[rgba(0,0,0,0.06)] w-24 overflow-hidden">
-                  <div className="h-full bg-[#FF6600] rounded-full" style={{ width: `${(c.count / topCountries.max) * 100}%` }} />
+                <div className="relative h-1.5 rounded-full bg-line w-24 overflow-hidden">
+                  <div className="h-full bg-brand rounded-full" style={{ width: `${(c.count / topCountries.max) * 100}%` }} />
                 </div>
               </div>
             ))
@@ -297,16 +297,16 @@ const WorkspaceAnalyticsPage = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-[20px] p-6">
+      <div className="bg-white rounded-xl p-6">
         <div className="flex justify-between items-center mb-5">
-          <h3 className="text-sm font-semibold text-[#1A1A18]">Validations récentes</h3>
-          <span className="bg-[rgba(0,0,0,0.06)] text-[#6B6967] rounded-full text-[10px] font-semibold px-2 py-0.5">
+          <h3 className="text-sm font-semibold text-ink">Validations récentes</h3>
+          <span className="bg-line text-ink-soft rounded-full text-xs font-semibold px-2 py-0.5">
             {totalVal}
           </span>
         </div>
 
         <div className="w-full text-sm">
-          <div className="grid grid-cols-[2fr_2fr_1fr_1fr] gap-4 pb-3 border-b border-[rgba(0,0,0,0.06)] text-[10px] uppercase tracking-wide text-[#9E9A97] font-semibold">
+          <div className="grid grid-cols-[2fr_2fr_1fr_1fr] gap-4 pb-3 border-b border-line text-label uppercase tracking-wide text-ink-faint font-semibold">
             <div>Section</div>
             <div>Brand Book</div>
             <div>Statut</div>
@@ -314,7 +314,7 @@ const WorkspaceAnalyticsPage = () => {
           </div>
 
           {pageItems.length === 0 && (
-            <div className="py-12 text-center text-sm text-[#9E9A97]">Aucune validation pour l'instant</div>
+            <div className="py-12 text-center text-sm text-ink-faint">Aucune validation pour l'instant</div>
           )}
 
           {pageItems.map((v) => {
@@ -322,28 +322,28 @@ const WorkspaceAnalyticsPage = () => {
             return (
               <div
                 key={v.id}
-                className="grid grid-cols-[2fr_2fr_1fr_1fr] gap-4 items-center py-3 border-b border-[rgba(0,0,0,0.04)] last:border-0"
+                className="grid grid-cols-[2fr_2fr_1fr_1fr] gap-4 items-center py-3 border-b border-line last:border-0"
               >
-                <div className="text-sm text-[#1A1A18] truncate">{v.entity_label ?? "—"}</div>
-                <div className="text-xs text-[#9E9A97] truncate">{bbMap[v.brand_book_id] ?? "—"}</div>
+                <div className="text-sm text-ink truncate">{v.entity_label ?? "—"}</div>
+                <div className="text-xs text-ink-faint truncate">{bbMap[v.brand_book_id] ?? "—"}</div>
                 <div>
                   {statusKey === "approved" && (
-                    <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-[rgba(22,163,74,0.1)] text-[#16a34a]">
+                    <span className="text-xs font-semibold rounded-full px-2 py-0.5 bg-success-soft text-success">
                       Approuvé
                     </span>
                   )}
                   {statusKey === "rejected" && (
-                    <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-[rgba(239,68,68,0.1)] text-[#dc2626]">
+                    <span className="text-xs font-semibold rounded-full px-2 py-0.5 bg-danger-soft text-danger">
                       À revoir
                     </span>
                   )}
                   {statusKey === "review" && (
-                    <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-[rgba(0,0,0,0.06)] text-[#9E9A97]">
+                    <span className="text-xs font-semibold rounded-full px-2 py-0.5 bg-line text-ink-faint">
                       En revue
                     </span>
                   )}
                 </div>
-                <div className="text-xs text-[#9E9A97] text-right">{relTime(v.created_at)}</div>
+                <div className="text-xs text-ink-faint text-right">{relTime(v.created_at)}</div>
               </div>
             );
           })}
@@ -351,21 +351,21 @@ const WorkspaceAnalyticsPage = () => {
 
         {totalVal > PAGE_SIZE && (
           <div className="flex justify-between items-center mt-5">
-            <span className="text-xs text-[#9E9A97]">
+            <span className="text-xs text-ink-faint">
               Affichage {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, totalVal)} sur {totalVal}
             </span>
             <div className="flex gap-2">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="rounded-full border border-[rgba(0,0,0,0.08)] text-sm px-4 py-1.5 text-[#6B6967] hover:bg-[rgba(0,0,0,0.02)] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="rounded-full border border-line text-sm px-4 py-1.5 text-ink-soft hover:bg-line-soft disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Préc.
               </button>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="rounded-full border border-[rgba(0,0,0,0.08)] text-sm px-4 py-1.5 text-[#6B6967] hover:bg-[rgba(0,0,0,0.02)] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="rounded-full border border-line text-sm px-4 py-1.5 text-ink-soft hover:bg-line-soft disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Suiv.
               </button>

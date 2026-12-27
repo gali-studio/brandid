@@ -59,7 +59,7 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
         <div className="flex justify-end">
           <button
             onClick={() => setEditing(!editing)}
-            className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-foreground hover:bg-secondary/80"
+            className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-foreground hover:bg-secondary/80"
           >
             <Pencil className="h-3 w-3" />
             {editing ? "Terminer" : "Éditer"}
@@ -69,49 +69,55 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
 
       {/* CONTRAST */}
       <section>
-        <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Contraste</h4>
+        <h4 className="mb-3 text-label font-semibold uppercase tracking-wider text-muted-foreground">Contraste</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Pickers */}
-          <div className="space-y-3 rounded-[14px] bg-secondary/50 p-4">
+          <div className="space-y-3 rounded-xl bg-secondary/50 p-4">
             <div className="flex items-center gap-3">
-              <label className="text-[12px] font-medium text-foreground w-24">Texte</label>
-              <input
+              <span className="text-xs font-medium text-foreground w-24">Texte</span>
+              {canEdit && <input
                 type="color"
+                aria-label="Couleur : texte"
                 value={fg}
                 onChange={(e) => update({ fg: e.target.value })}
                 className="h-9 w-12 rounded cursor-pointer bg-transparent"
-              />
+              />}
               <input
                 type="text"
+                readOnly={!canEdit}
+                aria-label="Code : texte"
                 value={fg}
                 onChange={(e) => update({ fg: e.target.value })}
-                className="flex-1 rounded-md bg-background px-2 py-1.5 text-[12px] font-mono"
+                className="min-w-0 flex-1 rounded-md bg-background px-2 py-1.5 text-xs font-mono"
               />
             </div>
             <div className="flex items-center gap-3">
-              <label className="text-[12px] font-medium text-foreground w-24">Fond</label>
-              <input
+              <span className="text-xs font-medium text-foreground w-24">Fond</span>
+              {canEdit && <input
                 type="color"
+                aria-label="Couleur : fond"
                 value={bg}
                 onChange={(e) => update({ bg: e.target.value })}
                 className="h-9 w-12 rounded cursor-pointer bg-transparent"
-              />
+              />}
               <input
                 type="text"
+                readOnly={!canEdit}
+                aria-label="Code : fond"
                 value={bg}
                 onChange={(e) => update({ bg: e.target.value })}
-                className="flex-1 rounded-md bg-background px-2 py-1.5 text-[12px] font-mono"
+                className="min-w-0 flex-1 rounded-md bg-background px-2 py-1.5 text-xs font-mono"
               />
             </div>
 
             <div className="flex items-center justify-between pt-2">
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Ratio</div>
+                <div className="text-label uppercase tracking-wider text-muted-foreground">Ratio</div>
                 <div className="text-2xl font-bold text-foreground tabular-nums">{ratio.toFixed(2)}:1</div>
               </div>
               <button
                 onClick={copyRatio}
-                className="flex items-center gap-1 rounded-full bg-background px-3 py-1.5 text-[11px] hover:bg-background/70"
+                className="flex items-center gap-1 rounded-full bg-background px-3 py-1.5 text-xs hover:bg-background/70"
               >
                 <Copy className="h-3 w-3" /> Copier
               </button>
@@ -125,7 +131,7 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
           </div>
 
           {/* Preview */}
-          <div className="rounded-[14px] p-6 flex flex-col justify-center" style={{ backgroundColor: bg }}>
+          <div className="rounded-xl p-6 flex flex-col justify-center" style={{ backgroundColor: bg }}>
             {canEdit && editing ? (
               <input
                 value={sample}
@@ -136,10 +142,10 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
             ) : (
               <div className="text-2xl font-semibold leading-tight" style={{ color: fg }}>{sample}</div>
             )}
-            <div className="text-[13px] mt-2" style={{ color: fg, opacity: 0.85 }}>
+            <div className="text-small mt-2" style={{ color: fg, opacity: 0.85 }}>
               The quick brown fox jumps over the lazy dog.
             </div>
-            <div className="text-[11px] mt-3" style={{ color: fg, opacity: 0.6 }}>
+            <div className="text-xs mt-3" style={{ color: fg, opacity: 0.6 }}>
               Petit texte 11px · grand texte ≥ 18px ou 14px gras.
             </div>
           </div>
@@ -149,8 +155,8 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
       {/* CHECKLIST */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Checklist accessibilité</h4>
-          <div className="text-[12px] font-medium text-foreground tabular-nums">
+          <h4 className="text-label font-semibold uppercase tracking-wider text-muted-foreground">Checklist accessibilité</h4>
+          <div className="text-xs font-medium text-foreground tabular-nums">
             {score}/{total} validées
           </div>
         </div>
@@ -183,10 +189,10 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
                     next[i] = e.target.value;
                     update({ rules: next });
                   }}
-                  className="flex-1 bg-transparent border-none text-[13px] outline-none text-foreground"
+                  className="flex-1 bg-transparent border-none text-small outline-none text-foreground"
                 />
               ) : (
-                <span className={`flex-1 text-[13px] leading-relaxed ${checked[i] ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                <span className={`flex-1 text-small leading-relaxed ${checked[i] ? "text-muted-foreground line-through" : "text-foreground"}`}>
                   {rule}
                 </span>
               )}
@@ -197,7 +203,7 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
                     const nextChecked = checked.filter((_, idx) => idx !== i);
                     update({ rules: nextRules, checked: nextChecked });
                   }}
-                  className="opacity-0 group-hover:opacity-100 text-destructive hover:text-destructive/80 transition-opacity"
+                  className="opacity-0 group-hover:opacity-100 text-danger hover:text-destructive/80 transition-opacity"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -209,7 +215,7 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
         {canEdit && editing && (
           <button
             onClick={() => update({ rules: [...rules, "Nouvelle règle"], checked: [...checked, false] })}
-            className="mt-3 w-full rounded-lg ring-2 ring-dashed ring-muted-foreground/15 py-2 text-[12px] text-muted-foreground hover:ring-primary/30 hover:text-primary transition-colors"
+            className="mt-3 w-full rounded-lg ring-2 ring-dashed ring-muted-foreground/15 py-2 text-xs text-muted-foreground hover:ring-primary/30 hover:text-brand-ink transition-colors"
           >
             + Ajouter une règle
           </button>
@@ -222,8 +228,8 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
 function Badge({ ok, label }: { ok: boolean; label: string }) {
   return (
     <span
-      className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${
-        ok ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
+      className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-label font-semibold uppercase tracking-wider ${
+        ok ? "bg-success/15 text-success" : "bg-destructive/15 text-danger"
       }`}
     >
       {ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}

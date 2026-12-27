@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle, Pencil, UserPlus, Bell, X } from "lucide-react";
+import { CheckCircle, MessageCircle, Pencil, UserPlus, Bell, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -19,18 +19,17 @@ interface Notif {
 
 const TABS: { id: NotifCategory; label: string }[] = [
   { id: "all", label: "Toutes" },
-  { id: "validation", label: "Validations" },
-  { id: "member", label: "Membres" },
-  { id: "system", label: "Système" },
+  { id: "validation", label: "Réponses des clients" },
+  { id: "system", label: "Autres" },
 ];
 
 const relTime = (iso: string) => {
   const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
   if (m < 1) return "à l'instant";
-  if (m < 60) return `il y a ${m}m`;
+  if (m < 60) return `il y a ${m} min`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `il y a ${h}h`;
-  return `il y a ${Math.floor(h / 24)}j`;
+  if (h < 24) return `il y a ${h} h`;
+  return `il y a ${Math.floor(h / 24)} j`;
 };
 
 const categorize = (type: string): Exclude<NotifCategory, "all"> => {
@@ -40,13 +39,14 @@ const categorize = (type: string): Exclude<NotifCategory, "all"> => {
 };
 
 const iconFor = (cat: Exclude<NotifCategory, "all">, type: string) => {
+  if (type === "rejected") return { Icon: Pencil, bg: "bg-warning-soft", color: "text-warning" };
   if (cat === "validation" && type !== "comment")
-    return { Icon: CheckCircle, bg: "bg-[rgba(22,163,74,0.1)]", color: "text-[#16a34a]" };
+    return { Icon: CheckCircle, bg: "bg-success-soft", color: "text-success" };
   if (type === "comment" || type === "update")
-    return { Icon: Pencil, bg: "bg-[rgba(255,102,0,0.1)]", color: "text-[#FF6600]" };
+    return { Icon: MessageCircle, bg: "bg-brand-soft", color: "text-brand-ink" };
   if (cat === "member")
-    return { Icon: UserPlus, bg: "bg-[rgba(59,130,246,0.1)]", color: "text-[#2563eb]" };
-  return { Icon: Bell, bg: "bg-[rgba(107,114,128,0.1)]", color: "text-[#6b7280]" };
+    return { Icon: UserPlus, bg: "bg-line", color: "text-ink-soft" };
+  return { Icon: Bell, bg: "bg-line", color: "text-ink-soft" };
 };
 
 const NotificationsPage = () => {
@@ -100,28 +100,28 @@ const NotificationsPage = () => {
 
   const filtered = useMemo(() => {
     if (tab === "all") return items;
-    return items.filter((n) => categorize(n.type) === tab);
+    return items.filter((n) => (categorize(n.type) === "validation") === (tab === "validation"));
   }, [items, tab]);
 
   return (
     <div>
       <div className="flex justify-between items-center mb-6 gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A18]">Notifications</h1>
-          <p className="text-sm text-[#9E9A97] mt-1">Activité récente de votre workspace</p>
+          <h1 className="text-2xl font-bold text-ink">Notifications</h1>
+          <p className="text-sm text-ink-faint mt-1">Les réponses de vos clients, au fil de leurs revues</p>
         </div>
-        <button onClick={markAllRead} className="text-sm text-[#FF6600] hover:underline font-medium">
+        <button onClick={markAllRead} className="min-h-11 text-sm text-brand-ink hover:underline font-medium">
           Tout marquer comme lu
         </button>
       </div>
 
-      <div className="bg-white rounded-full p-1 flex gap-1 mb-6 w-fit">
+      <div className="mb-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`text-sm rounded-full px-4 py-1.5 transition-colors ${
-              tab === t.id ? "bg-[#1A1A18] text-white" : "text-[#9E9A97] hover:text-[#1A1A18]"
+            className={`min-h-11 shrink-0 whitespace-nowrap text-sm rounded-full px-4 transition-colors md:min-h-9 ${
+              tab === t.id ? "bg-ink text-white" : "text-ink-faint hover:text-ink"
             }`}
           >
             {t.label}
@@ -132,7 +132,7 @@ const NotificationsPage = () => {
       {loading ? (
         <div className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="bg-white rounded-[20px] p-5 flex items-start gap-4">
+            <div key={i} className="bg-white rounded-xl p-5 flex items-start gap-4">
               <div className="skeleton w-10 h-10 rounded-xl" />
               <div className="flex-1 space-y-2">
                 <div className="skeleton h-3 w-3/4" />
@@ -142,11 +142,11 @@ const NotificationsPage = () => {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-[20px] p-12 text-center">
-          <Bell size={32} className="text-[#9E9A97] mx-auto mb-3" />
-          <p className="text-sm font-medium text-[#1A1A18]">Aucune notification</p>
-          <p className="text-xs text-[#9E9A97] mt-1">
-            Vous serez prévenu·e des validations, commentaires et mises à jour.
+        <div className="bg-white rounded-xl p-12 text-center">
+          <Bell size={32} className="text-ink-faint mx-auto mb-3" />
+          <p className="text-sm font-medium text-ink">Aucune notification</p>
+          <p className="text-xs text-ink-faint mt-1">
+            Envoyez un brand book en revue : chaque réponse de votre client apparaîtra ici.
           </p>
         </div>
       ) : (
@@ -157,21 +157,21 @@ const NotificationsPage = () => {
             return (
               <div
                 key={n.id}
-                className={`bg-white rounded-[20px] p-5 flex items-start gap-4 transition-all ${
-                  !n.read ? "border-l-2 border-[#FF6600]" : "opacity-70"
+                className={`bg-white rounded-xl p-5 flex items-start gap-4 transition-all ${
+                  !n.read ? "border-l-2 border-brand" : ""
                 }`}
               >
                 <div className={`w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center ${bg}`}>
                   <Icon size={18} className={color} />
                 </div>
                 <button onClick={() => handleClick(n)} className="flex-1 text-left min-w-0">
-                  <div className="text-sm font-medium text-[#1A1A18]">{n.title}</div>
-                  <div className="text-[10px] text-[#9E9A97] mt-2">{relTime(n.created_at)}</div>
+                  <div className={`text-sm text-ink ${n.read ? "" : "font-semibold"}`}>{n.title}</div>
+                  <div className="text-xs text-ink-faint mt-2">{relTime(n.created_at)}</div>
                 </button>
                 <button
                   onClick={() => removeOne(n.id)}
-                  className="text-[#9E9A97] hover:text-[#1A1A18] transition-colors"
-                  aria-label="Supprimer"
+                  className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center text-ink-faint transition-colors hover:text-ink"
+                  aria-label="Marquer comme lue et masquer"
                 >
                   <X size={16} />
                 </button>

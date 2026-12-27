@@ -1,96 +1,75 @@
 import { Link } from "react-router-dom";
 import PublicNavbar from "@/components/shared/PublicNavbar";
 import Footer from "@/components/shared/Footer";
+import PageHero from "@/components/public/PageHero";
+import FinalCta from "@/components/public/FinalCta";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
+// N'annoncer ici que ce qui existe dans le produit (décision D10).
+const GROUPS = [
+  {
+    title: "Créer",
+    lead: "Une structure prête, que vous adaptez à chaque marque.",
+    items: [
+      { name: "Quatre modèles", desc: "De 4 à 12 chapitres, avec leurs sections déjà nommées. Vous renommez, ajoutez ou retirez ce que vous voulez." },
+      { name: "Des blocs pour chaque sujet", desc: "Texte, image, vidéo, couleurs, typographie, à faire et à éviter, tokens, espacement, élévation, accessibilité, icônes, illustrations." },
+      { name: "Bibliothèque d'assets", desc: "Logos, images et documents rangés par marque, exportables en ZIP." },
+      { name: "Mode présentation", desc: "Parcourez le brand book en plein écran, face au client." },
+    ],
+  },
+  {
+    title: "Faire valider",
+    lead: "Un avis clair par section, au lieu d'un fil d'emails.",
+    items: [
+      { name: "Lien personnel de revue", desc: "Un lien par réviseur, valable 30 jours, que vous pouvez couper à tout moment." },
+      { name: "Valider, corriger, commenter", desc: "Votre client répond section par section, sans créer de compte." },
+      { name: "Suivi de l'avancement", desc: "Vous voyez ce qui est validé et ce qui reste à reprendre." },
+    ],
+  },
+  {
+    title: "Publier",
+    lead: "Un lien stable, qui montre toujours la bonne version.",
+    items: [
+      { name: "Page publique", desc: "Lisible sur téléphone et ordinateur, en thème clair ou sombre." },
+      { name: "Accès maîtrisé", desc: "Mot de passe et date de fin en option. Dépubliez quand vous le souhaitez." },
+    ],
+  },
+];
+
 const FeaturesPage = () => {
-  usePageMeta({ title: "Fonctionnalités — BrandId", description: "Tout ce dont votre agence a besoin pour créer des brand books professionnels.", robots: "index, follow" });
-
-  const features = [
-    { icon: "👁", label: "visibility", title: "Viewer", desc: "Brand book interactif, navigation fluide." },
-    { icon: "📦", label: "inventory_2", title: "Assets Hub", desc: "Logos, couleurs et polices centralisés, prêts à télécharger." },
-    { icon: "✓", label: "verified", title: "Validation client", desc: "Votre client commente et valide chaque section." },
-    { icon: "📊", label: "monitoring", title: "Brand Score", desc: "Liste de contrôle de complétude du brand book." },
-    { icon: "🔔", label: "notifications_active", title: "Notifications", desc: "Alertes : validation, commentaires." },
-    { icon: "🌍", label: "public", title: "Page publique", desc: "Un lien par brand book, sans compte requis, mot de passe optionnel." },
-  ];
-
-  const blocks = [
-    { icon: "📝", name: "Texte riche" },
-    { icon: "🖼", name: "Image" },
-    { icon: "🎬", name: "Vidéo" },
-    { icon: "🎵", name: "Audio" },
-    { icon: "📄", name: "Fichier" },
-    { icon: "💻", name: "Code" },
-    { icon: "🎨", name: "Couleurs" },
-    { icon: "🔤", name: "Typographie" },
-  ];
+  usePageMeta({
+    title: "Fonctionnalités · BrandId",
+    description: "Créer, faire valider et publier un brand book en ligne : ce que BrandId permet aujourd'hui.",
+    robots: "index, follow",
+  });
 
   return (
-    <div className="min-h-screen bg-[#EDEDEC]">
+    <div className="titan-page">
       <PublicNavbar />
-
-      {/* Hero — Titan Pro */}
-      <section className="titan-container pt-8 md:pt-12">
-        <div className="titan-card">
-          <span className="titan-eyebrow">Tour produit</span>
-          <h1 className="titan-h1 mt-3 mb-4 max-w-3xl">
-            Tout ce dont votre marque a besoin
-          </h1>
-          <p className="titan-lead max-w-xl">
-            De la création à la livraison client, BrandId couvre l'ensemble du cycle de vie d'une identité de marque.
-          </p>
-        </div>
-      </section>
-
-      {/* Bento Grid */}
-      <section className="titan-container mt-6">
-        <div className="titan-card">
-          <h2 className="titan-h2 mb-2">Fonctionnalités</h2>
-          <p className="titan-lead mb-8 max-w-xl">Tout ce qu'il faut pour livrer un brand book pro.</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {features.map((f) => (
-              <div key={f.title} className="titan-card-inner">
-                <div className="text-2xl mb-3">{f.icon}</div>
-                <h3 className="text-sm font-semibold text-[#1A1A18] mb-2">{f.title}</h3>
-                <p className="text-xs text-[#6B6967] leading-relaxed">{f.desc}</p>
+      <main>
+        <PageHero title="Ce que vous pouvez faire dès aujourd'hui" lead="BrandId suit le chemin réel d'une livraison : construire la charte, obtenir l'accord du client, partager la version finale.">
+          <Link to="/templates" className="titan-cta-ghost">Voir les modèles</Link>
+        </PageHero>
+        <div className="titan-container space-y-4">
+          {GROUPS.map((g) => (
+            <section key={g.title} className="titan-card grid gap-8 lg:grid-cols-[1fr_2fr]">
+              <div>
+                <h2 className="titan-h2">{g.title}</h2>
+                <p className="mt-3 text-body text-ink-soft">{g.lead}</p>
               </div>
-            ))}
-          </div>
+              <dl className="divide-y divide-line">
+                {g.items.map((f) => (
+                  <div key={f.name} className="py-4 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[14rem_1fr] sm:gap-6">
+                    <dt className="text-base font-semibold text-ink">{f.name}</dt>
+                    <dd className="mt-1 text-body text-ink-soft sm:mt-0">{f.desc}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
         </div>
-      </section>
-
-      {/* Blocks editor section */}
-      <section className="titan-container mt-6">
-        <div className="titan-card">
-          <h2 className="titan-h2 mb-2">Blocs de contenu modulaires</h2>
-          <p className="titan-lead mb-8 max-w-xl">Composez vos sections avec des blocs riches : texte, image, vidéo, code, couleurs et plus.</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {blocks.map(b => (
-              <div key={b.name} className="titan-card-inner">
-                <div className="text-2xl mb-2">{b.icon}</div>
-                <div className="text-sm font-semibold text-[#1A1A18]">{b.name}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA final — style home */}
-      <section className="titan-container mt-6 mb-16">
-        <div className="titan-card text-center px-6 md:px-20 py-16">
-          <h2 className="text-3xl md:text-5xl font-bold text-[#1A1A18] tracking-tight leading-[1.05] mb-4">
-            Créez votre premier brand book en 5 minutes.
-          </h2>
-          <p className="text-base md:text-lg text-[#9E9A97] mb-10">
-            Gratuit · Sans carte bancaire · Sans installation
-          </p>
-          <Link to="/register" className="titan-cta-orange">
-            Commencer gratuitement →
-          </Link>
-        </div>
-      </section>
-
+        <FinalCta />
+      </main>
       <Footer />
     </div>
   );

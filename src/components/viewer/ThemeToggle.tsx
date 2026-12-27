@@ -13,9 +13,9 @@ const ThemeToggle = ({ theme, onChange, disabled, className }: ThemeToggleProps)
   return (
     <div
       role="group"
-      aria-label="Aperçu thème"
+      aria-label="Thème"
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-full bg-black/[0.06] p-1",
+        "inline-flex items-center gap-0.5 rounded-full bg-line p-1",
         disabled && "opacity-50 pointer-events-none",
         className,
       )}
@@ -24,12 +24,13 @@ const ThemeToggle = ({ theme, onChange, disabled, className }: ThemeToggleProps)
         type="button"
         onClick={() => onChange("light")}
         aria-pressed={theme === "light"}
+        aria-label="Thème clair"
         title="Mode clair"
         className={cn(
-          "flex h-7 w-7 items-center justify-center rounded-full transition-all",
+          "flex h-9 w-9 md:h-7 md:w-7 items-center justify-center rounded-full transition-all",
           theme === "light"
-            ? "bg-white text-[#FF6600] shadow-[0_1px_4px_rgba(0,0,0,0.12)]"
-            : "text-[#9E9A97] hover:text-[#6B6967]",
+            ? "bg-white text-ink shadow-card"
+            : "text-ink-faint hover:text-ink-soft",
         )}
       >
         <Sun size={13} strokeWidth={2} />
@@ -38,12 +39,13 @@ const ThemeToggle = ({ theme, onChange, disabled, className }: ThemeToggleProps)
         type="button"
         onClick={() => onChange("dark")}
         aria-pressed={theme === "dark"}
+        aria-label="Thème sombre"
         title="Mode sombre"
         className={cn(
-          "flex h-7 w-7 items-center justify-center rounded-full transition-all",
+          "flex h-9 w-9 md:h-7 md:w-7 items-center justify-center rounded-full transition-all",
           theme === "dark"
-            ? "bg-[#1A1A18] text-[#FF6600] shadow-[0_1px_4px_rgba(0,0,0,0.2)]"
-            : "text-[#9E9A97] hover:text-[#6B6967]",
+            ? "bg-night text-white shadow-card"
+            : "text-ink-faint hover:text-ink-soft",
         )}
       >
         <Moon size={13} strokeWidth={2} />

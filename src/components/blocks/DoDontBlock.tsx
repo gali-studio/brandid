@@ -47,9 +47,9 @@ const SidePanel = ({
 
   const isDo = variant === "do";
   const wrapClasses = isDo
-    ? "bg-[rgba(34,197,94,0.06)] border-[rgba(74,222,128,0.15)]"
-    : "bg-[rgba(239,68,68,0.06)] border-[rgba(248,113,113,0.15)]";
-  const headerColor = isDo ? "text-[#4ade80]" : "text-[#f87171]";
+    ? "bg-success-soft border-success/20"
+    : "bg-danger-soft border-danger/30";
+  const headerColor = isDo ? "text-success" : "text-danger";
   const HeaderIcon = isDo ? Check : X;
   const headerLabel = isDo ? "À faire" : "À éviter";
 
@@ -69,13 +69,13 @@ const SidePanel = ({
     <div className={`rounded-xl border p-5 ${wrapClasses}`}>
       <div className={`flex items-center gap-1.5 mb-3 ${headerColor}`}>
         <HeaderIcon className="h-3.5 w-3.5" strokeWidth={2.5} />
-        <span className="text-[11px] font-semibold uppercase tracking-wider">
+        <span className="text-label font-semibold uppercase tracking-wider">
           {headerLabel}
         </span>
       </div>
 
-      <div
-        className="relative aspect-video bg-[#111010] rounded-lg overflow-hidden mb-3 group"
+      {(canEdit || side.image_url) && <div
+        className="relative aspect-video bg-night rounded-lg overflow-hidden mb-3 group"
         onClick={() => canEdit && fileRef.current?.click()}
         role={canEdit ? "button" : undefined}
       >
@@ -86,7 +86,7 @@ const SidePanel = ({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="h-full w-full flex items-center justify-center text-[11px] text-white/40">
+          <div className="h-full w-full flex items-center justify-center text-xs text-white/70">
             {canEdit ? (
               <span className="inline-flex items-center gap-1.5">
                 <Upload className="h-3.5 w-3.5" /> Cliquer pour ajouter une image
@@ -113,7 +113,7 @@ const SidePanel = ({
             }}
           />
         )}
-      </div>
+      </div>}
 
       {canEdit ? (
         <textarea
@@ -121,10 +121,11 @@ const SidePanel = ({
           onChange={(e) => onUpdate({ ...side, description: e.target.value })}
           placeholder={isDo ? "Décrivez ce qu'il faut faire…" : "Décrivez ce qu'il faut éviter…"}
           rows={3}
-          className="w-full resize-none bg-transparent text-[13px] text-foreground/90 placeholder:text-foreground/30 outline-none leading-[1.5]"
+          aria-label={headerLabel}
+          className="w-full resize-none bg-transparent text-small text-ink-soft placeholder:text-ink-soft outline-none leading-[1.5]"
         />
       ) : (
-        <p className="text-[13px] text-foreground/90 leading-[1.5] whitespace-pre-wrap">
+        <p className="text-small text-ink-soft leading-[1.5] whitespace-pre-wrap">
           {side.description || ""}
         </p>
       )}
@@ -135,7 +136,7 @@ const SidePanel = ({
 const DoDontBlock = ({ blockId, content, canEdit, onChange }: Props) => {
   const c = content || {};
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid gap-4 sm:grid-cols-2">
       <SidePanel
         variant="do"
         side={c.do || {}}

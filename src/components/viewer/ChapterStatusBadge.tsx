@@ -26,38 +26,38 @@ export const chapterStatusConfig: Record<ChapterStatus, StatusCfg> = {
     label: "Nouveau",
     icon: Sparkles,
     classes:
-      "bg-[rgba(139,92,246,0.1)] text-[#a78bfa] border-[rgba(167,139,250,0.2)]",
+      "bg-brand-soft text-brand-ink border-transparent",
   },
   beta: {
     label: "Bêta",
     icon: FlaskConical,
     classes:
-      "bg-[rgba(251,191,36,0.1)] text-[#fbbf24] border-[rgba(251,191,36,0.2)]",
+      "bg-warning-soft text-warning border-transparent",
   },
   stable: {
     label: "Stable",
     icon: CheckCircle2,
     classes:
-      "bg-[rgba(34,197,94,0.1)] text-[#4ade80] border-[rgba(74,222,128,0.2)]",
+      "bg-success-soft text-success border-transparent",
     iconFill: true,
   },
   en_revision: {
     label: "En révision",
     icon: Clock,
     classes:
-      "bg-[rgba(59,130,246,0.1)] text-[#60a5fa] border-[rgba(96,165,250,0.2)]",
+      "bg-warning-soft text-warning border-transparent",
   },
   deprecie: {
     label: "Déprécié",
     icon: Ban,
     classes:
-      "bg-[rgba(107,114,128,0.1)] text-[#9ca3af] border-[rgba(156,163,175,0.2)]",
+      "bg-line text-ink-soft border-transparent",
   },
   a_corriger: {
     label: "À corriger",
     icon: AlertCircle,
     classes:
-      "bg-[rgba(239,68,68,0.1)] text-[#f87171] border-[rgba(248,113,113,0.2)]",
+      "bg-danger-soft text-danger border-transparent",
   },
 };
 
@@ -126,7 +126,7 @@ const ChapterStatusBadge = ({
   const badge = (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-[2px] text-[10px] font-semibold",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-[2px] text-xs font-semibold",
         cfg.classes,
       )}
       style={{ borderWidth: 0.5 }}
@@ -154,7 +154,7 @@ const ChapterStatusBadge = ({
         {badge}
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-44 rounded-xl bg-white p-1 shadow-[0_12px_40px_rgba(28,27,27,0.12)]">
+        <div className="absolute left-0 top-full z-50 mt-1 w-44 rounded-xl bg-white p-1 shadow-float">
           {ORDER.map((s) => {
             const c = chapterStatusConfig[s];
             const I = c.icon;
@@ -164,7 +164,7 @@ const ChapterStatusBadge = ({
                 key={s}
                 onClick={() => update(s)}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] transition-colors hover:bg-secondary",
+                  "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors hover:bg-secondary",
                   active && "bg-secondary",
                 )}
               >

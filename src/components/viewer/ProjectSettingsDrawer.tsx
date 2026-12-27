@@ -147,7 +147,7 @@ const ProjectSettingsDrawer = ({
           {state === "error" && (
             <div className="rounded-2xl bg-muted p-4 text-sm text-foreground">
               <p>Les réglages du lien n'ont pas pu être chargés.</p>
-              <button type="button" onClick={load} className="mt-2 font-semibold text-primary hover:underline">Réessayer</button>
+              <button type="button" onClick={load} className="mt-2 font-semibold text-brand-ink hover:underline">Réessayer</button>
             </div>
           )}
 

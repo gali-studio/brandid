@@ -45,7 +45,7 @@ const PlanGate = ({
     <div className="relative">
       <div className="blur-sm pointer-events-none select-none opacity-40">{children}</div>
       <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-container-lowest/80 rounded-xl">
-        <Lock className="h-7 w-7 text-muted-foreground/40 mb-2" />
+        <Lock className="h-7 w-7 text-ink-faint mb-2" />
         <p className="text-sm font-medium text-foreground mb-1">Plan {label} requis</p>
         {feature && (
           <p className="text-xs text-muted-foreground mb-4 text-center px-4 max-w-xs">
@@ -55,14 +55,14 @@ const PlanGate = ({
         {onUpgrade ? (
           <button
             onClick={onUpgrade}
-            className="bg-gradient-to-br from-primary to-primary-container text-on-primary text-xs font-semibold px-4 py-2 rounded-[14px]"
+            className="bg-brand text-on-brand text-xs font-semibold px-4 py-2 rounded-full"
           >
             Voir les plans →
           </button>
         ) : (
           <Link
             to="/pricing"
-            className="bg-gradient-to-br from-primary to-primary-container text-on-primary text-xs font-semibold px-4 py-2 rounded-[14px]"
+            className="bg-brand text-on-brand text-xs font-semibold px-4 py-2 rounded-full"
           >
             Voir les plans →
           </Link>

@@ -71,12 +71,12 @@ const TagInput = ({
     <div
       ref={wrapperRef}
       onClick={() => inputRef.current?.focus()}
-      className="flex min-h-[48px] cursor-text flex-wrap items-center gap-2 rounded-2xl bg-[#F5F4F2] p-3 ring-1 ring-transparent transition-colors focus-within:ring-[rgba(255,102,0,0.3)]"
+      className="flex min-h-[48px] cursor-text flex-wrap items-center gap-2 rounded-2xl bg-inset p-3 ring-1 ring-transparent transition-colors focus-within:ring-brand/30"
     >
       {tags.map((t) => (
         <span
           key={t}
-          className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs text-[#1A1A18] ring-1 ring-[rgba(0,0,0,0.08)]"
+          className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs text-ink ring-1 ring-line"
         >
           {t}
           <button
@@ -86,7 +86,7 @@ const TagInput = ({
               removeTag(t);
             }}
             aria-label={`Retirer ${t}`}
-            className="text-[#9E9A97] transition-colors hover:text-[#1A1A18]"
+            className="text-ink-faint transition-colors hover:text-ink"
           >
             <X className="h-3 w-3" />
           </button>
@@ -117,7 +117,7 @@ const TagInput = ({
           if (value.trim()) addTag(value);
         }}
         placeholder={tags.length === 0 ? placeholder : ""}
-        className="min-w-[80px] flex-1 border-none bg-transparent text-xs text-[#1A1A18] outline-none placeholder:text-[#9E9A97]"
+        className="min-w-[80px] flex-1 border-none bg-transparent text-xs text-ink outline-none placeholder:text-ink-faint"
       />
     </div>
 
@@ -128,7 +128,7 @@ const TagInput = ({
             key={tag}
             type="button"
             onClick={() => addTag(tag)}
-            className="rounded-full bg-black/[0.04] px-2.5 py-1 text-[10px] text-[#9E9A97] ring-1 ring-black/[0.06] transition-colors hover:bg-[rgba(255,102,0,0.08)] hover:text-[#FF6600]"
+            className="rounded-full bg-black/[0.04] px-2.5 py-1 text-xs text-ink-faint ring-1 ring-black/[0.06] transition-colors hover:bg-brand-soft hover:text-brand-ink"
           >
             + {tag}
           </button>

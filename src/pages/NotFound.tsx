@@ -1,8 +1,10 @@
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { useT } from "@/lib/i18n/LanguageContext";
 
 const NotFound = () => {
+  usePageMeta({ title: "Page introuvable", robots: "noindex, nofollow" });
   const location = useLocation();
   const t = useT("ui");
 

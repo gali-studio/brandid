@@ -19,7 +19,7 @@ const AppShell = ({ children }: AppShellProps) => {
   }, [location.pathname, isMobile]);
 
   return (
-    <div className="flex h-screen bg-[#EDEDEC] overflow-hidden">
+    <div className="flex h-screen bg-page overflow-hidden">
       {/* Desktop sidebar */}
       <div className="hidden md:block flex-shrink-0">
         <AppSidebar />
@@ -29,7 +29,7 @@ const AppShell = ({ children }: AppShellProps) => {
       {isMobile && sidebarOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-[#1A1A18]/40 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-sm transition-opacity"
             onClick={() => setSidebarOpen(false)}
           />
           <div className="fixed inset-y-0 left-0 z-50 w-60 transform transition-transform duration-250 ease-out">
