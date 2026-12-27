@@ -27,8 +27,8 @@ React 18, Vite, TypeScript, Tailwind, shadcn/ui. Lovable Cloud (Supabase managé
 
 ## Règles
 
-- **GitHub d'abord** : tout changement de code passe par une branche et une pull request ; jamais de commit direct sur `main`. Gauthier fusionne.
-- **Lovable pour le reste** : migrations, Edge Functions, secrets, Knowledge et publication, par prompts courts appliqués par Gauthier.
+- **GitHub d'abord** : tout changement de code passe par une branche et une pull request ; jamais de commit direct sur `main`. Claude fusionne ses propres pull requests une fois la CI verte (décision de Gauthier, 27 déc. 2026) ; les autres sont fusionnées par Gauthier.
+- **Lovable pour le reste** : migrations, Edge Functions, secrets, Knowledge et publication, par prompts courts appliqués par Gauthier. Sans crédits, une migration déjà fusionnée et idempotente peut être exécutée telle quelle dans l'éditeur SQL de Lovable, sur accord de Gauthier.
 - **Sécurité serveur** : aucun accès anonyme direct aux tables de contenu ; tout accès sans compte passe par des fonctions `SECURITY DEFINER`. Chaque correctif de sécurité arrive avec un test d'accès.
 - **Aucun secret** dans le code, la documentation ou Notion.
 - **Pas de modification de code** pendant une tâche de documentation ou d'audit.

@@ -63,10 +63,8 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
     },
   );
 
-  // PR-02 et PR-03 : anon n'a plus aucun droit direct sur ces tables (401, pas seulement 0 ligne).
-  // Tant que la migration d'un lot n'est pas appliquée en production, ses tables répondent
-  // toutes 200 et ses tests sont ignorés. Dès qu'une seule refuse, toutes doivent refuser.
-  // À faire après application : retirer cette tolérance.
+  // PR-02 et PR-03 (appliquées en production le 27 déc. 2026) : anon n'a aucun droit direct
+  // sur ces tables. Le refus (401) est exigé, pas seulement « 0 ligne ».
   describe.each([
     {
       lot: "PR-02",
@@ -109,14 +107,7 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
       );
     });
 
-    it.for(tables)("ne lit aucune ligne de %s", (table) => {
-      const { status, body } = results[table];
-      if (status === 200) expect(body).toEqual([]);
-      else expect(status).toBe(401);
-    });
-
-    it.for(tables)("refuse la lecture de %s", (table, ctx) => {
-      if (Object.values(results).every((r) => r.status === 200)) return ctx.skip();
+    it.for(tables)("refuse la lecture de %s", (table) => {
       expect(results[table].status).toBe(401);
       expect(results[table].body?.code).toBe("42501");
     });
@@ -164,24 +155,19 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
     expect(body?.unlock_token).toBeUndefined();
   });
 
-  // Lot 4.3a (revue client). Ces tests attendent que la migration soit appliquée en
-  // production : tant que la fonction n'existe pas (PGRST202), ils sont ignorés.
-  const notDeployed = (body: unknown) => (body as { code?: string } | null)?.code === "PGRST202";
-
-  it.for(["review_links", "review_actions"])("n'a aucun droit sur %s", async (table, ctx) => {
+  // Lot 4.3a (revue client), appliqué en production le 27 déc. 2026.
+  it.for(["review_links", "review_actions"])("n'a aucun droit sur %s", async (table) => {
     const { status, body } = await selectAnon(table);
-    if (status === 404) return ctx.skip();
-    if (status === 200) expect(body).toEqual([]);
-    else expect([401, 403]).toContain(status);
+    expect(status).toBe(401);
+    expect(body?.code).toBe("42501");
   });
 
   it.for([
     ["get_review_content", { p_token: "0".repeat(48) }],
     ["add_review_comment", { p_token: "0".repeat(48), p_section_id: "00000000-0000-0000-0000-000000000000", p_body: "test" }],
     ["set_review_decision", { p_token: "0".repeat(48), p_section_id: "00000000-0000-0000-0000-000000000000", p_decision: "approved" }],
-  ] as const)("%s refuse un jeton de revue inconnu", async ([fn, args], ctx) => {
+  ] as const)("%s refuse un jeton de revue inconnu", async ([fn, args]) => {
     const { status, body } = await rpcAnon(fn, args);
-    if (notDeployed(body)) return ctx.skip();
     expect(status).toBe(200);
     expect(body).toEqual({ error: "not_found" });
   });
@@ -189,10 +175,9 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
   it.for([
     ["create_review_link", { p_brand_book_id: "00000000-0000-0000-0000-000000000000", p_reviewer_name: "x", p_reviewer_email: "x@x.co" }],
     ["revoke_review_link", { p_id: "00000000-0000-0000-0000-000000000000" }],
-  ] as const)("ne peut pas exécuter %s", async ([fn, args], ctx) => {
-    const { status, body } = await rpcAnon(fn, args);
-    if (notDeployed(body)) return ctx.skip();
-    expect([401, 403, 404]).toContain(status);
+  ] as const)("ne peut pas exécuter %s", async ([fn, args]) => {
+    const { status } = await rpcAnon(fn, args);
+    expect([401, 403]).toContain(status);
   });
 
   it.skipIf(!TEST_TOKEN)("un lien publié renvoie le contenu sans aucun hachage", async () => {
