@@ -23,6 +23,7 @@ import WorkspaceAnalyticsPage from "./pages/WorkspaceAnalyticsPage";
 import PerformancePage from "./pages/PerformancePage";
 import BrandCdnLinksPage from "./pages/BrandCdnLinksPage";
 import PublicViewerPage from "./pages/PublicViewerPage";
+import ReviewPage from "./pages/ReviewPage";
 import SettingsPage from "./pages/SettingsPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import PricingPage from "./pages/PricingPage";
@@ -103,6 +104,7 @@ const App = () => (
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
                 <Route path="/p/:token" element={<PublicViewerPage />} />
+                <Route path="/r/:token" element={<ReviewPage />} />
                 {/* Protected pages */}
                 <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
                 <Route path="/dashboard/analytics" element={FEATURES.analytics ? <Protected><WorkspaceAnalyticsPage /></Protected> : <Navigate to="/dashboard" replace />} />
