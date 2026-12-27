@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ensurePublishLicence, isLicenceError, toastLicenceRequired } from "@/lib/licence";
 import { useNavigate } from "react-router-dom";
+import { track } from "@/lib/analytics";
 
 type Scope = "full" | "chapters" | "sections";
 
@@ -140,6 +141,7 @@ const PublishPanel = ({
       setPublishing(false);
       return;
     }
+    track("brand_book_published", { source: "publish_panel" });
 
     // Audit log (best-effort)
     const { logChange } = await import("@/lib/changelog");

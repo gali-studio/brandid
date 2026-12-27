@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ensurePublishLicence, isLicenceError, toastLicenceRequired } from "@/lib/licence";
 import { useUser } from "@/hooks/useUser";
 import TagInput from "@/components/ui/TagInput";
+import { track } from "@/lib/analytics";
 
 // ─── Types ────────────────────────────────────────────────────
 interface ProjectSettingsDrawerProps {
@@ -278,6 +279,7 @@ const ProjectSettingsDrawer = ({
       setPublishing(false);
       return;
     }
+    track("brand_book_published", { source: "settings_drawer" });
 
     try {
       const { logChange } = await import("@/lib/changelog");

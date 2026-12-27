@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ensurePublishLicence, isLicenceError, toastLicenceRequired } from "@/lib/licence";
 import type { Project } from "./ProjectCard";
+import { track } from "@/lib/analytics";
 
 interface ShareModalProps {
   project: Project | null;
@@ -35,6 +36,7 @@ const ShareModal = ({ project, onClose, onPublished }: ShareModalProps) => {
       if (isLicenceError(error)) toastLicenceRequired();
       else toast.error(error.message);
     } else {
+      track("brand_book_published", { source: "share_modal" });
       const { logChange } = await import("@/lib/changelog");
       await logChange({
         brand_book_id: project.id,

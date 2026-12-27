@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { FEATURES } from "@/config/features";
 import { TrackingScripts } from "@/components/shared/TrackingScripts";
+import { AnalyticsTracker } from "@/components/shared/AnalyticsTracker";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
@@ -83,6 +84,7 @@ const App = () => (
             <BrowserRouter>
               <ScrollToTop />
               <TrackingScripts />
+              <AnalyticsTracker />
               <GlobalCmdK />
               <Routes>
                 {/* Public pages */}

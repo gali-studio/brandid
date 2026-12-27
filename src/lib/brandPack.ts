@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { buildZip, uniqueEntryName, type ZipEntry } from "@/lib/zip";
+import { track } from "@/lib/analytics";
 
 export interface BrandPackResult {
   added: number;
@@ -38,6 +39,7 @@ export async function downloadBrandPack(brandBookId: string, brandName: string):
   }
 
   if (entries.length > 0) {
+    track("brand_pack_downloaded", { files: entries.length });
     const blob = new Blob([buildZip(entries)], { type: "application/zip" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
