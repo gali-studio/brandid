@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { toast } from "sonner";
-import { Link } from "react-router-dom";
-import { useUser } from "@/hooks/useUser";
+import {
+  AlignLeft, Accessibility, Brush, Component, FileUp, Grid3x3, Image, Layers, Link as LinkIcon,
+  ListChecks, Paperclip, Palette, Shapes, StretchHorizontal, Type, X, type LucideIcon,
+} from "lucide-react";
 
 // ─── Types ─────────────────────────────────────────────────────
 export interface BlockPickerProps {
@@ -16,89 +17,49 @@ export interface BlockPickerProps {
 interface BlockItem {
   type: string;
   label: string;
-  icon: string; // Material Symbols name
-  pro?: boolean;
+  icon: LucideIcon;
 }
 
 // ─── Catalog ───────────────────────────────────────────────────
 const CONTENT: BlockItem[] = [
-  { type: "text", label: "Texte", icon: "notes" },
-  { type: "image", label: "Image", icon: "image" },
-  { type: "colors_pro", label: "Couleurs", icon: "palette" },
-  { type: "typography", label: "Typographie", icon: "text_fields" },
-  { type: "dodont", label: "Do/Don't", icon: "rule" },
-  { type: "tokens", label: "Tokens", icon: "token", pro: true },
+  { type: "text", label: "Texte", icon: AlignLeft },
+  { type: "image", label: "Image", icon: Image },
+  { type: "colors_pro", label: "Couleurs", icon: Palette },
+  { type: "typography", label: "Typographie", icon: Type },
+  { type: "dodont", label: "À faire / à éviter", icon: ListChecks },
+  { type: "tokens", label: "Tokens", icon: Component },
 ];
 
 const ADVANCED: BlockItem[] = [
-  { type: "spacing", label: "Espacement", icon: "space_bar", pro: true },
-  { type: "grid", label: "Grille", icon: "grid_view", pro: true },
-  { type: "elevation", label: "Élévation", icon: "layers", pro: true },
-  { type: "accessibility", label: "A11y", icon: "accessibility_new", pro: true },
-  { type: "icon_library", label: "Icônes", icon: "interests", pro: true },
-  { type: "illustrations", label: "Illustrations", icon: "brush", pro: true },
+  { type: "spacing", label: "Espacement", icon: StretchHorizontal },
+  { type: "grid", label: "Grille", icon: Grid3x3 },
+  { type: "elevation", label: "Élévation", icon: Layers },
+  { type: "accessibility", label: "Accessibilité", icon: Accessibility },
+  { type: "icon_library", label: "Icônes", icon: Shapes },
+  { type: "illustrations", label: "Illustrations", icon: Brush },
 ];
 
 const RESOURCES: BlockItem[] = [
-  { type: "link", label: "Lien", icon: "link" },
-  { type: "file", label: "Fichier", icon: "attach_file" },
-  { type: "asset", label: "Asset", icon: "upload_file" },
+  { type: "link", label: "Lien", icon: LinkIcon },
+  { type: "file", label: "Fichier", icon: Paperclip },
+  { type: "asset", label: "Asset", icon: FileUp },
 ];
-
-// ─── Plan ranking ──────────────────────────────────────────────
-const PLAN_RANK: Record<string, number> = {
-  starter: 0,
-  free: 0,
-  pro: 1,
-  studio: 2,
-  bespoke: 2,
-};
-
-// ─── Material Symbols loader (one-shot) ────────────────────────
-let symbolsLoaded = false;
-function ensureMaterialSymbols() {
-  if (symbolsLoaded || typeof document === "undefined") return;
-  const id = "material-symbols-rounded-link";
-  if (!document.getElementById(id)) {
-    const link = document.createElement("link");
-    link.id = id;
-    link.rel = "stylesheet";
-    link.href =
-      "https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0";
-    document.head.appendChild(link);
-  }
-  symbolsLoaded = true;
-}
 
 // ─── Card component ────────────────────────────────────────────
 function BlockTypeCard({
   item,
-  locked,
   onClick,
 }: {
   item: BlockItem;
-  locked: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`relative flex flex-col items-center gap-2.5 rounded-[16px] bg-[#F5F4F2] p-4 transition-all duration-100 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:ring-2 hover:ring-[rgba(255,102,0,0.15)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(255,102,0,0.4)] ${
-        locked ? "opacity-60" : ""
-      }`}
+      className={`relative flex flex-col items-center gap-2.5 rounded-[16px] bg-[#F5F4F2] p-4 transition-all duration-100 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:ring-2 hover:ring-[rgba(255,102,0,0.15)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(255,102,0,0.4)]`}
     >
-      {item.pro && (
-        <span className="absolute right-1.5 top-1.5 rounded-full bg-[rgba(255,102,0,0.1)] px-1.5 py-0.5 text-[9px] font-semibold text-[#FF6600]">
-          Pro
-        </span>
-      )}
-      <span
-        className="material-symbols-rounded text-[#1A1A18]"
-        style={{ fontSize: 24, lineHeight: 1 }}
-      >
-        {item.icon}
-      </span>
+      <item.icon className="h-5 w-5 text-[#1A1A18]" strokeWidth={1.75} aria-hidden />
       <span className="text-center text-xs font-medium text-[#6B6967]">
         {item.label}
       </span>
@@ -118,17 +79,8 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 // ─── Main component ────────────────────────────────────────────
 const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) => {
   const popoverRef = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number; maxHeight: number } | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const { subscription } = useUser();
-
-  const currentPlan = (subscription?.plan as string) ?? "starter";
-  const userRank = PLAN_RANK[currentPlan] ?? 0;
-
-  // Load Material Symbols font once
-  useEffect(() => {
-    if (open) ensureMaterialSymbols();
-  }, [open]);
 
   // Detect mobile
   useEffect(() => {
@@ -151,8 +103,14 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
     const margin = 8;
     let left = rect.left + rect.width / 2 - width / 2;
     left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
-    const top = rect.bottom + margin;
-    setPos({ top, left });
+    // S'ouvre du côté qui a le plus de place, sans jamais sortir de l'écran.
+    const below = window.innerHeight - rect.bottom - margin * 2;
+    const above = rect.top - margin * 2;
+    setPos(
+      below >= above
+        ? { top: rect.bottom + margin, left, maxHeight: below }
+        : { bottom: window.innerHeight - rect.top + margin, left, maxHeight: above },
+    );
   }, [open, isMobile, anchorRef]);
 
   // Click-outside + Escape
@@ -182,33 +140,15 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
   if (!open) return null;
 
   const handleClick = (item: BlockItem) => {
-    const locked = !!item.pro && userRank < PLAN_RANK.pro;
-    if (locked) {
-      toast.error("Passez au plan Pro pour débloquer ce bloc", {
-        action: {
-          label: "Voir les plans",
-          onClick: () => (window.location.href = "/pricing"),
-        },
-      });
-      return;
-    }
     onSelect(item.type);
     onClose();
   };
 
   const renderGrid = (items: BlockItem[]) => (
     <div className="grid grid-cols-3 gap-2">
-      {items.map((item) => {
-        const locked = !!item.pro && userRank < PLAN_RANK.pro;
-        return (
-          <BlockTypeCard
-            key={item.type}
-            item={item}
-            locked={locked}
-            onClick={() => handleClick(item)}
-          />
-        );
-      })}
+      {items.map((item) => (
+        <BlockTypeCard key={item.type} item={item} onClick={() => handleClick(item)} />
+      ))}
     </div>
   );
 
@@ -222,12 +162,7 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
           aria-label="Fermer"
           className="text-[#9E9A97] transition-colors hover:text-[#1A1A18]"
         >
-          <span
-            className="material-symbols-rounded"
-            style={{ fontSize: 20, lineHeight: 1 }}
-          >
-            close
-          </span>
+          <X className="h-4 w-4" />
         </button>
       </div>
 
@@ -239,16 +174,6 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
 
       <SectionLabel>Ressources</SectionLabel>
       {renderGrid(RESOURCES)}
-
-      {userRank < PLAN_RANK.pro && (
-        <Link
-          to="/pricing"
-          onClick={onClose}
-          className="mt-4 text-center text-[11px] font-medium text-[#FF6600] hover:underline"
-        >
-          Voir les plans Pro →
-        </Link>
-      )}
     </div>
   );
 
@@ -282,8 +207,8 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
       ref={popoverRef}
       role="dialog"
       aria-label="Ajouter un bloc"
-      style={{ top: pos.top, left: pos.left, width: 420 }}
-      className="fixed z-[100] rounded-[24px] bg-white p-4 shadow-[0_8px_32px_rgba(0,0,0,0.1)] ring-1 ring-[rgba(0,0,0,0.06)] animate-in fade-in zoom-in-95 duration-150"
+      style={{ ...pos, width: 420 }}
+      className="fixed z-[100] overflow-y-auto rounded-[24px] bg-white p-4 shadow-[0_8px_32px_rgba(0,0,0,0.1)] ring-1 ring-[rgba(0,0,0,0.06)] animate-in fade-in zoom-in-95 duration-150"
     >
       {body}
     </div>,
