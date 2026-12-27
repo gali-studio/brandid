@@ -14,6 +14,7 @@ import {
   type ReviewLink,
   type ReviewLinkState,
 } from "@/lib/review";
+import { track } from "@/lib/analytics";
 
 const STATE_LABEL: Record<ReviewLinkState, { label: string; className: string }> = {
   active: { label: "En cours", className: "bg-warning/15 text-warning" },
@@ -57,6 +58,7 @@ const ReviewLinksDialog = ({ open, onOpenChange, brandBookId, brandName }: Revie
       return;
     }
     if (!("token" in res) || !res.token) return;
+    track("review_link_created");
     setCreated({ url: reviewUrl(res.token), name: name.trim() });
     setName("");
     setEmail("");

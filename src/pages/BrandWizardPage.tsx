@@ -8,6 +8,7 @@ import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import SearchableSelect from "@/components/ui/SearchableSelect";
 import { INDUSTRIES } from "@/data/industries";
 import { COUNTRIES } from "@/data/countries";
+import { track } from "@/lib/analytics";
 
 const stepLabels = ["Identité", "Template", "Membres", "Révision"];
 
@@ -175,6 +176,7 @@ const BrandWizardPage = () => {
       .select()
       .single();
 
+    if (!error && bb) track("brand_book_created", { chapters: template.chapters.length });
     if (error || !bb) {
       toast.error(error?.message ?? "Erreur de création");
       setCreating(false);

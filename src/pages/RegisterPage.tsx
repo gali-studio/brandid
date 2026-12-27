@@ -8,6 +8,7 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useT } from "@/lib/i18n/LanguageContext";
 import { getAuthError } from "@/lib/auth-errors";
+import { track } from "@/lib/analytics";
 
 const inputClass =
   "w-full rounded-full bg-[#F5F4F2] border-[0.5px] border-[rgba(0,0,0,0.06)] px-[18px] py-2.5 text-sm text-[#1A1A18] placeholder:text-[#9E9A97] focus:outline-none focus:border-[rgba(0,0,0,0.16)] focus:bg-white transition-colors";
@@ -82,6 +83,7 @@ const RegisterPage = () => {
     }
 
     if (data.user) {
+      track("signed_up", { method: "email" });
       const workspaceName = `${fullname.split(" ")[0]} Workspace`;
       await supabase.from("profiles").upsert({ id: data.user.id, full_name: fullname });
       const { error: wsError } = await supabase
