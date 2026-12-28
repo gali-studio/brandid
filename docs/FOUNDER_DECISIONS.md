@@ -55,7 +55,7 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 
 | Décision | Conséquence | Statut |
 | --- | --- | --- |
-| 2 | Aucun compte Jèko professionnel au nom de Gali Studio SARL : à ouvrir avant la phase 4 (12 janv. 2027). D'ici là, une prévente se facture par Zoho Books et se paie hors plateforme | `TO_VALIDATE` (bloquant pour le paiement en ligne) |
+| 2 | Compte Jèko ouvert (déclaré le 28 déc.) : contrôler le titulaire et le niveau de vérification. Tant que l'intégration n'est pas livrée, une prévente se facture par Zoho Books et se paie hors plateforme | `TO_VALIDATE` |
 | 2 | Mentions légales : reprendre l'identité de Gali Studio SARL (D18) ; brouillon complet dans [`07-legal/mentions-legales.md`](07-legal/mentions-legales.md) (adresse, téléphone, hébergement fournis le 8 nov.) ; relecture par un juriste à faire | `PROPOSED` |
 | 3 | TVA absorbée (D17) : si Gali Studio SARL est assujettie, une licence à 35 000 FCFA TTC rapporte ≈ 29 661 FCFA HT (TVA ≈ 5 339 FCFA). Le comptable confirme l'assujettissement et la ventilation sur facture | `TO_VALIDATE` |
 | 3 | Retirer « HT » des pages Accueil, Tarifs et Aide (pull request GitHub) | `PROPOSED` |

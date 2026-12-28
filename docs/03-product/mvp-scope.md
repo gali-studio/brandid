@@ -44,7 +44,7 @@ Gali Studio et 5 à 10 agences pilotes en bêta fermée, puis ouverture payante.
 | Exigence | Statut code | Critère d'acceptation |
 | --- | --- | --- |
 | Licence obligatoire | À construire | Sans licence active ou bêta, la publication est refusée par le serveur |
-| Paiement Jèko | À construire | Le montant prélevé est le prix de la grille, TTC, sur le compte marchand de Gali Studio SARL (à ouvrir) ; une licence n'est activée qu'après vérification serveur du paiement, jamais sur le retour navigateur |
+| Paiement Jèko | À construire | Le montant prélevé est le prix de la grille, TTC, sur le compte marchand Jèko de Gali Studio SARL ; une licence n'est activée qu'après vérification serveur du paiement, jamais sur le retour navigateur |
 | Lien public par fonction serveur | À corriger | Le lien fonctionne en navigation privée ; aucune table n'est lisible anonymement |
 | Mot de passe optionnel | Existe | Mot de passe haché ; tentatives limitées |
 | Téléchargement et export PDF | Existe | Le lecteur télécharge les fichiers publiés ; l'export PDF s'imprime proprement |

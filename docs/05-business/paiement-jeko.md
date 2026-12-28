@@ -16,7 +16,7 @@ Jèko encaisse en ligne en Côte d'Ivoire par Wave, Orange Money, MTN, Moov et D
 | Plafond | 2 000 000 F par transaction ; plafond mensuel selon la vérification (200 000 F, 4 M F, 250 M F) | Suffisant pour les trois offres |
 | Carte bancaire | Annoncée ; 1,5 % locale et 2,5 % internationale selon les conditions. **Absente des valeurs `paymentMethod` de l'API** | `TO_VALIDATE` avec Jèko avant de promettre la carte |
 | Agrément | Jèko opère pour le compte de Julaya, établissement de paiement agréé BCEAO | À citer comme sous-traitants dans la politique de confidentialité au lancement |
-| Compte SARL | RCCM, DFE, RIB, justificatif de domicile, PV de nomination du gérant ; pièces des associés si plusieurs | À ouvrir au nom de Gali Studio SARL (D14) |
+| Compte SARL | RCCM, DFE, RIB, justificatif de domicile, PV de nomination du gérant ; pièces des associés si plusieurs | Compte ouvert, déclaré par Gauthier le 28 déc. Titulaire affiché et niveau de vérification : `TO_VALIDATE` |
 
 Net par offre : 35 000 → 34 475 ; 150 000 → 147 750 ; 360 000 → 354 600 F, avant virement et TEE.
 
@@ -66,7 +66,7 @@ Passer de A à B quand au moins 5 licences sont vendues hors Côte d'Ivoire (`PR
 2. La carte Visa ou Mastercard est-elle disponible par l'API, et sur quel `paymentMethod` ?
 3. Date d'ouverture d'autres pays.
 4. Procédure de remboursement d'un paiement en ligne.
-5. Délai de validation du dossier SARL.
+5. Niveau de vérification actuel du compte et plafond mensuel appliqué.
 
 ## Sources
 
