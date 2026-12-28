@@ -8,6 +8,7 @@ import { menuBox, menuItem } from "./menuStyles";
 /** Toute l'aide au même endroit. La visite n'est proposée que là où elle existe. */
 const HelpMenu = () => {
   const { pathname } = useLocation();
+  const hasTour = pathname === "/dashboard" || /^\/brand\/(?!new$)[^/]+$/.test(pathname);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -18,7 +19,7 @@ const HelpMenu = () => {
         <CircleHelp size={18} aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={menuBox}>
-        {pathname === "/dashboard" && (
+        {hasTour && (
           <>
             {/* Le menu doit être refermé avant que la visite cherche ses repères. */}
             <DropdownMenuItem className={menuItem} onSelect={() => setTimeout(replayTour, 200)}><PlayCircle size={16} aria-hidden /> Revoir la visite guidée</DropdownMenuItem>

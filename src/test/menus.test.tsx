@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { matches } from "@/components/CommandPalette";
+import { filterPlan } from "@/components/viewer/ViewerSidebar";
 import { inView, toView, viewCounts, viewPath } from "@/lib/brandViews";
 
 const day = 86_400_000;
@@ -37,4 +38,18 @@ it("aucun menu ne partage l'ancien jeton, qui survit à une désactivation", () 
   for (const file of ["src/components/CommandPalette.tsx", "src/components/dashboard/BrandMenu.tsx", "src/pages/BrandSettingsPage.tsx"]) {
     expect(readFileSync(file, "utf8"), file).not.toContain("share_token");
   }
+});
+
+describe("plan de l'éditeur", () => {
+  const sec = (id: string, title: string) => ({ id, title, approved: false, comments: 0 });
+  const plan = [
+    { id: "1", title: "Couleurs", sections: [sec("a", "Palette principale"), sec("b", "Dégradés")] },
+    { id: "2", title: "Logo", sections: [sec("c", "Versions")] },
+  ];
+  it("trouve une section sans accent, ou tout un chapitre par son nom", () => {
+    expect(filterPlan(plan, "degrad").flatMap((c) => c.sections.map((s) => s.id))).toEqual(["b"]);
+    expect(filterPlan(plan, "coul")[0].sections).toHaveLength(2);
+    expect(filterPlan(plan, "  ")).toBe(plan);
+    expect(filterPlan(plan, "zzz")).toEqual([]);
+  });
 });

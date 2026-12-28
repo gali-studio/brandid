@@ -17,7 +17,8 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: "menu-aide", title: "Aide", text: "Centre d'aide, documentation, contact et cette visite : tout est ici." },
   ],
   editeur: [
-    { target: "plan", title: "Le plan", text: "Passez d'une section à l'autre. Une coche verte indique une section validée." },
+    { target: "plan", title: "Le plan", text: "Passez d'une section à l'autre. Une coche verte indique une section validée. « Modifier » ajoute ou déplace des chapitres." },
+    { target: "menu-marque", title: "Le menu de la marque", text: "Fichiers, identité, lien public et exports : tout ce qui concerne la marque est sous son nom." },
     { target: "ajouter-bloc", title: "Remplir une section", text: "Ajoutez du texte, des couleurs, des images ou des règles d'usage. Tout s'enregistre seul." },
     { target: "statut", title: "Le statut", text: "À relire, validée ou à modifier. Une section validée puis changée repasse à relire." },
     { target: "commentaires", title: "Les retours du client", text: "Lisez ses commentaires, répondez, puis marquez-les comme traités." },

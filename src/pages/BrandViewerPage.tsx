@@ -6,6 +6,7 @@ import { X, Sparkles, List, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
 import { useBrandComments } from "@/hooks/useBrandComments";
 import { openCountBySection } from "@/lib/comments";
@@ -186,6 +187,7 @@ const BrandViewerPage = () => {
         brandBookId={bb.id}
         projectName={bb.name}
         primaryColor={bb.primary_color}
+        published={bb.status === "published"}
         approvedCount={approvedCount}
         totalSections={allSections.length}
         commentCount={commentCount}
@@ -223,18 +225,10 @@ const BrandViewerPage = () => {
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <ViewerSidebar
-          slug={slug!}
-          brandBookId={bb.id}
-          projectName={bb.name}
-          description={bb.description ?? ""}
-          primaryColor={bb.primary_color}
-          sector={bb.sector}
           chapters={sidebarChapters}
           activeSectionId={activeSectionId}
           onSectionClick={scrollToSection}
-          canEdit={true}
           onEditStructure={() => setShowStructure(true)}
-          onProjectUpdate={(next) => setBrandBook((curr: any) => ({ ...curr, ...next }))}
         />
 
         {/* Main content */}
@@ -310,7 +304,7 @@ const BrandViewerPage = () => {
           onClick={() => setChaptersOpen(true)}
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong text-small font-semibold text-ink"
         >
-          <List className="h-4 w-4" aria-hidden /> Chapitres
+          <List className="h-4 w-4" aria-hidden /> Plan
         </button>
         <button
           type="button"
@@ -330,31 +324,21 @@ const BrandViewerPage = () => {
         </button>
       </nav>
 
-      {/* Mobile chapters bottom sheet */}
-      {chaptersOpen && (
-        <>
-          <div
-            className="md:hidden fixed inset-0 bg-foreground/40 z-40 animate-fadeIn"
-            onClick={() => setChaptersOpen(false)}
-          />
-          <div className="md:hidden fixed bottom-0 left-0 right-0 rounded-t-3xl bg-white shadow-sheet h-[75dvh] z-50 overflow-hidden flex flex-col animate-slideUp">
-            <div className="w-10 h-1 bg-surface-container-highest rounded-full mx-auto mt-3 mb-1 shrink-0" />
-            <div className="flex-1 overflow-y-auto">
-              <ViewerSidebar
-                slug={slug!}
-                projectName={bb.name}
-                primaryColor={bb.primary_color}
-                sector={bb.sector}
-                chapters={sidebarChapters}
-                activeSectionId={activeSectionId}
-                onSectionClick={scrollToSection}
-                variant="mobile"
-                onEditStructure={() => { setChaptersOpen(false); setShowStructure(true); }}
-              />
-            </div>
+      <Sheet open={chaptersOpen} onOpenChange={setChaptersOpen}>
+        <SheetContent side="bottom" className="h-[80dvh] overflow-hidden rounded-t-3xl border-line p-0 pt-2 md:hidden">
+          <SheetTitle className="sr-only">Plan du brand book</SheetTitle>
+          <SheetDescription className="sr-only">Choisissez une section pour y aller</SheetDescription>
+          <div className="h-full pr-0 [&_aside>div:first-child]:pr-14">
+            <ViewerSidebar
+              chapters={sidebarChapters}
+              activeSectionId={activeSectionId}
+              onSectionClick={scrollToSection}
+              variant="mobile"
+              onEditStructure={() => { setChaptersOpen(false); setShowStructure(true); }}
+            />
           </div>
-        </>
-      )}
+        </SheetContent>
+      </Sheet>
       {presenting && (
         <PresentationMode
           print={presenting === "print"}
