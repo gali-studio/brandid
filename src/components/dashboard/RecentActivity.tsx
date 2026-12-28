@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Plus, Pencil, Share2, Check, Trash2, type LucideIcon } from "lucide-react";
+import { changeSubject } from "@/lib/blocks";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Props {
@@ -10,6 +11,7 @@ interface Entry {
   id: string;
   action: string;
   user_name: string | null;
+  entity_type: string | null;
   entity_label: string | null;
   created_at: string;
   metadata: any;
@@ -51,7 +53,7 @@ const RecentActivity = ({ workspaceId }: Props) => {
       }
       const { data } = await supabase
         .from("brand_book_changelog")
-        .select("id, action, user_name, entity_label, created_at, metadata")
+        .select("id, action, user_name, entity_type, entity_label, created_at, metadata")
         .in("brand_book_id", ids)
         .order("created_at", { ascending: false })
         .limit(8);
@@ -105,7 +107,7 @@ const RecentActivity = ({ workspaceId }: Props) => {
                   <p className="text-xs text-ink-soft leading-relaxed">
                     <span className="font-medium text-ink">{e.user_name?.split(" ")[0] ?? "Quelqu'un"}</span>{" "}
                     {style.verb}{" "}
-                    <span className="text-ink">{e.entity_label ? `« ${e.entity_label} »` : "le brand book"}</span>
+                    <span className="text-ink">{e.entity_type === "block" && e.entity_label ? `un ${changeSubject(e)}` : e.entity_label ? `« ${e.entity_label} »` : "le brand book"}</span>
                   </p>
                   <p className="text-xs text-ink-faint mt-0.5">{relTime(e.created_at)}</p>
                 </div>

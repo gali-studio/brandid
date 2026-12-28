@@ -169,7 +169,7 @@ const BrandWizardPage = () => {
       "Papeterie": [{ title: "Carte de visite", type: "default" }, { title: "En-tête", type: "default" }],
       "Digital": [{ title: "Site web", type: "default" }, { title: "App mobile", type: "default" }],
       "Réseaux sociaux": [{ title: "Templates posts", type: "default" }, { title: "Stories", type: "default" }],
-      "Ton de voix": [{ title: "Personnalité", type: "default" }, { title: "Do & Don't", type: "default" }],
+      "Ton de voix": [{ title: "Personnalité", type: "default" }, { title: "À faire, à éviter", type: "default" }],
       "Applications": [{ title: "Signalétique", type: "default" }, { title: "Goodies", type: "default" }],
     };
 

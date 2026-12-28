@@ -52,3 +52,11 @@ export async function addChapter(brandBookId: string, title: string, sort_order:
 export async function saveChapterCount(brandBookId: string, chapters_count: number) {
   await supabase.from("brand_books").update({ chapters_count } as any).eq("id", brandBookId);
 }
+
+/** Section lue : la dernière dont le haut a passé le tiers de la zone visible, ou la dernière en bas de page. */
+export function sectionInView(tops: { id: string; top: number }[], view: { top: number; height: number }, atEnd: boolean): string | null {
+  if (tops.length === 0) return null;
+  if (atEnd) return tops[tops.length - 1].id;
+  const line = view.top + view.height * 0.35;
+  return (tops.filter((s) => s.top <= line).pop() ?? tops[0]).id;
+}

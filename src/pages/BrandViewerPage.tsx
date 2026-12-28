@@ -1,3 +1,4 @@
+import { sectionInView } from "@/lib/structure";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -117,24 +118,19 @@ const BrandViewerPage = () => {
     const container = contentRef.current;
     if (!container || allSections.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSectionId(entry.target.getAttribute("data-sid"));
-          }
-        }
-      },
-      { root: container, threshold: 0.3 }
-    );
-
-    // Small delay so DOM has rendered
-    const timer = setTimeout(() => {
-      const els = container.querySelectorAll("[data-sid]");
-      els.forEach((el) => observer.observe(el));
-    }, 100);
-
-    return () => { clearTimeout(timer); observer.disconnect(); };
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const tops = [...container.querySelectorAll<HTMLElement>("[data-sid]")].map((el) => ({ id: el.dataset.sid!, top: el.getBoundingClientRect().top }));
+      const { scrollTop, clientHeight, scrollHeight } = container;
+      const atEnd = scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - 2;
+      const id = sectionInView(tops, { top: container.getBoundingClientRect().top, height: clientHeight }, atEnd);
+      if (id) setActiveSectionId(id);
+    };
+    const onScroll = () => { frame ||= requestAnimationFrame(measure); };
+    onScroll();
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => { container.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
   }, [allSections]);
 
   const scrollToSection = useCallback((sectionId: string) => {

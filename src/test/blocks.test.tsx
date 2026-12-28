@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { isBlockEmpty, safeEmbedUrl, safeUrl } from "@/lib/blocks";
+import { BLOCK_LABELS, changeSubject, isBlockEmpty, safeEmbedUrl, safeUrl, statusLabel } from "@/lib/blocks";
 import { validateIdentity } from "@/lib/identity";
-import { moveItem } from "@/lib/structure";
+import { moveItem, sectionInView } from "@/lib/structure";
 import { readableOn, getContrastRatio } from "@/lib/color-utils";
 import { TEMPLATES } from "@/data/templates";
 
@@ -14,6 +14,7 @@ import { safeRedirect, withRedirect } from "@/lib/redirect";
 import { surfaceFor } from "@/lib/surface";
 import { accessState, type AdminBrand } from "@/lib/admin";
 import { statusConfig, toStatus } from "@/components/viewer/SectionStatusBadge";
+import { chapterStatusConfig } from "@/components/viewer/ChapterStatusBadge";
 import { ReadOnlyBlock } from "@/components/viewer/ReadOnlyBlock";
 
 /** Un contenu rempli par type proposé dans l'éditeur. */
@@ -146,4 +147,26 @@ describe("retour après connexion", () => {
     expect(withRedirect("/login", "/admin")).toBe("/login?redirect=%2Fadmin");
     expect(withRedirect("/login", null)).toBe("/login");
   });
+});
+
+describe("historique lisible", () => {
+  it("nomme chaque type de bloc en français", () => {
+    for (const type of Object.keys(FILLED)) expect(BLOCK_LABELS[type], type).toBeTruthy();
+    expect(changeSubject({ entity_type: "block", entity_label: "heading" })).toBe("bloc Titre");
+    expect(changeSubject({ entity_type: "block", entity_label: "inconnu" })).toBe("bloc de contenu");
+    expect(changeSubject({ entity_type: "section", entity_label: "Valeurs" })).toBe("Valeurs");
+  });
+  it("traduit les statuts de chapitre et de section", () => {
+    for (const status of [...Object.keys(statusConfig), ...Object.keys(chapterStatusConfig)]) expect(statusLabel(status), status).not.toBe(status);
+  });
+});
+
+describe("section lue dans l'éditeur", () => {
+  const tops = [{ id: "a", top: -200 }, { id: "b", top: 120 }, { id: "c", top: 380 }];
+  const view = { top: 60, height: 600 };
+  it("suit la section affichée, pas la suivante", () => {
+    expect(sectionInView(tops, view, false)).toBe("b");
+    expect(sectionInView([{ id: "a", top: 300 }], view, false)).toBe("a");
+  });
+  it("atteint la dernière section en bas de page", () => expect(sectionInView(tops, view, true)).toBe("c"));
 });
