@@ -99,7 +99,7 @@ export function PlancheBlock({ block, alone }: { block: Block; alone: boolean })
     );
   }
   if (block.block_type === "text") {
-    return <div className="md:[&_.prose]:!text-xl md:[&_.prose]:!leading-relaxed"><ReadOnlyBlock block={block} /></div>;
+    return <div className="md:[&_.rich]:!text-xl md:[&_.rich]:!leading-relaxed"><ReadOnlyBlock block={block} /></div>;
   }
   return <ReadOnlyBlock block={block} />;
 }

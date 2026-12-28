@@ -63,7 +63,8 @@ const BrandIdentityForm = ({ brandBookId, initial, onSaved }: Props) => {
       </div>
       <div>
         <label htmlFor={`${id}-d`} className={label}>Description</label>
-        <textarea id={`${id}-d`} value={form.description} maxLength={200} rows={2} onChange={(e) => set({ description: e.target.value })} placeholder="Une phrase qui présente la marque" className={`py-3 ${field}`} />
+        <textarea id={`${id}-d`} value={form.description} maxLength={200} rows={3} aria-describedby={`${id}-dl`} onChange={(e) => set({ description: e.target.value })} placeholder="Une phrase qui présente la marque" className={`grow py-3 ${field}`} />
+        <p id={`${id}-dl`} className="mt-1 text-small text-ink-soft">{form.description.length}/200 caractères</p>
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
         <div>

@@ -88,7 +88,7 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
     case "text":
       return (
         <div
-          className="text-sm text-foreground leading-[1.7] prose prose-sm max-w-none"
+          className="text-sm text-foreground leading-[1.7] rich"
           style={{ fontFamily: c.fontFamily }}
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.html) }}
         />
