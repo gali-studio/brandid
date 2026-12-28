@@ -1,8 +1,11 @@
+import { useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { fetchLicences, type Licence } from "@/lib/licence";
+import { fetchReviewing } from "@/hooks/useBrandNav";
+import { inView, toView, viewPath } from "@/lib/brandViews";
 import KpiCard from "@/components/dashboard/KpiCard";
 import ActivityChart from "@/components/charts/ActivityChart";
 import RecentProjectsTable from "@/components/dashboard/RecentProjectsTable";
@@ -26,10 +29,12 @@ interface BB {
 const DashboardPage = () => {
   usePageMeta({ title: "Mes marques", robots: "noindex, nofollow" });
   const { user, workspace } = useUser();
+  const [searchParams] = useSearchParams();
+  const view = toView(searchParams.get("vue"));
   const [projects, setProjects] = useState<BB[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [sectionsByProject, setSectionsByProject] = useState<Record<string, { done: number; total: number }>>({});
-  const [activeReviews, setActiveReviews] = useState(0);
+  const [reviewing, setReviewing] = useState<Set<string>>(new Set());
   const [licences, setLicences] = useState<Record<string, Licence>>({});
   /** null tant que le compte n'est pas connu : les premiers pas ne clignotent pas. */
   const [counts, setCounts] = useState<{ blocks: number; reviews: number } | null>(null);
@@ -51,15 +56,9 @@ const DashboardPage = () => {
     }
 
     void fetchLicences(ids).then(setLicences);
-    const [{ data: sections }, { count: reviews }, { count: allReviews }, { count: blocks }] = await Promise.all([
+    const [{ data: sections }, openReviews, { count: allReviews }, { count: blocks }] = await Promise.all([
       supabase.from("sections").select("validation_status, chapters!inner(brand_book_id)").in("chapters.brand_book_id", ids),
-      (supabase as any)
-        .from("review_links")
-        .select("id", { count: "exact", head: true })
-        .in("brand_book_id", ids)
-        .is("revoked_at", null)
-        .is("completed_at", null)
-        .gt("expires_at", new Date().toISOString()),
+      fetchReviewing(ids),
       (supabase as any).from("review_links").select("id", { count: "exact", head: true }).in("brand_book_id", ids),
       (supabase as any)
         .from("section_blocks")
@@ -77,7 +76,7 @@ const DashboardPage = () => {
       if (row.validation_status === "approved") entry.done += 1;
     });
     setSectionsByProject(byProject);
-    setActiveReviews(reviews ?? 0);
+    setReviewing(openReviews);
   }, [workspace]);
 
   useEffect(() => {
@@ -85,6 +84,7 @@ const DashboardPage = () => {
   }, [fetchAll]);
 
   const activeProjects = projects.filter((p) => p.status !== "archived");
+  const inReview = projects.filter((p) => inView(p, "revue", { reviewing, licences })).length;
   const totals = activeProjects.reduce(
     (acc, p) => {
       const x = sectionsByProject[p.id];
@@ -114,11 +114,11 @@ const DashboardPage = () => {
       {projects.length > 0 && <div className="cells mb-4 grid-cols-3">
         <KpiCard label={activeProjects.length > 1 ? "marques actives" : "marque active"} value={activeProjects.length} />
         <KpiCard label="sections validées" value={`${totals.done}/${totals.total}`} />
-        <KpiCard label={activeReviews > 1 ? "revues client en cours" : "revue client en cours"} value={activeReviews} />
+        <KpiCard label={inReview > 1 ? "marques en revue client" : "marque en revue client"} value={inReview} to={inReview ? viewPath("revue") : undefined} />
       </div>}
 
       <div className="mb-4" data-tour="liste-marques">
-        <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} licences={licences} />
+        <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} licences={licences} reviewing={reviewing} view={view} />
       </div>
 
       {projects.length > 0 && (

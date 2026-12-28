@@ -107,6 +107,7 @@ Quatre polices, un rôle chacune. Le choix est du fondateur ; la répartition pa
 | Illustration d'un modèle | `brand/TemplateIllustration`, fichiers `public/images/modeles/<id>.webp` et `<id>-576.webp` |
 | Page publique | `public/PageHero`, `public/FinalCta`, `shared/PublicNavbar`, `shared/Footer` |
 | État pour un lecteur (lien expiré, protégé) | `public/PublicMessage` |
+| Menu principal, menu d'aide, menu d'une marque | `layout/AppSidebar`, `layout/HelpMenu`, `dashboard/BrandMenu` ; styles partagés `layout/menuStyles` |
 | Bloc vu par le client | `viewer/ReadOnlyBlock` |
 | Rendu « Planches » (une section par écran) et présentation | `viewer/PlanchesView`, `viewer/PlancheBlock` |
 

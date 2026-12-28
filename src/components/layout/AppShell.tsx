@@ -1,46 +1,36 @@
-import { useState, useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import AppSidebar from "./AppSidebar";
 import AppTopbar from "./AppTopbar";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-interface AppShellProps {
-  children: ReactNode;
-}
-
-const AppShell = ({ children }: AppShellProps) => {
+const AppShell = ({ children }: { children: ReactNode }) => {
   const isMobile = useIsMobile();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname, search } = useLocation();
 
-  // Close sidebar on route change when mobile
-  useEffect(() => {
-    if (isMobile) setSidebarOpen(false);
-  }, [location.pathname, isMobile]);
+  useEffect(() => setMenuOpen(false), [pathname, search]);
 
   return (
-    <div className="flex h-screen bg-page overflow-hidden">
-      {/* Desktop sidebar */}
-      <div className="hidden md:block flex-shrink-0">
+    <div className="flex h-[100dvh] overflow-hidden bg-page">
+      <div className="hidden w-60 shrink-0 border-r border-line md:block">
         <AppSidebar />
       </div>
 
-      {/* Mobile drawer */}
-      {isMobile && sidebarOpen && (
-        <>
-          <div
-            className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-sm transition-opacity"
-            onClick={() => setSidebarOpen(false)}
-          />
-          <div className="fixed inset-y-0 left-0 z-50 w-60 transform transition-transform duration-250 ease-out">
+      {isMobile && (
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent side="left" className="w-[85vw] max-w-xs border-line p-0">
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <SheetDescription className="sr-only">Marques, paramètres et compte</SheetDescription>
             <AppSidebar />
-          </div>
-        </>
+          </SheetContent>
+        </Sheet>
       )}
 
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <AppTopbar onMenuClick={() => setSidebarOpen(true)} />
-        <main key={location.pathname} className="flex-1 overflow-y-auto p-4 md:p-6 page-enter">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <AppTopbar onMenuClick={() => setMenuOpen(true)} />
+        <main key={pathname} className="page-enter relative flex-1 overflow-y-auto p-4 md:p-6">
           {children}
         </main>
       </div>

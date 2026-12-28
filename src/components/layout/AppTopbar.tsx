@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Search, Bell, Plus, AlignLeft, CircleHelp } from "lucide-react";
+import { Search, Bell, Plus, AlignLeft } from "lucide-react";
 import Tip from "@/components/onboarding/Tip";
-import { replayTour } from "@/lib/tours";
+import HelpMenu from "./HelpMenu";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { useIsMobile } from "@/hooks/use-mobile";
+
+/** Émis quand des notifications viennent d'être lues : le compteur se met à jour sans changer de page. */
+export const NOTIFICATIONS_READ = "brandid:notifications-lues";
+
+/** Raccourci affiché selon le clavier réel. */
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
 
 interface AppTopbarProps {
   onMenuClick?: () => void;
@@ -21,7 +27,7 @@ const AppTopbar = ({ onMenuClick }: AppTopbarProps) => {
   useEffect(() => {
     if (!user?.id) return;
     let cancelled = false;
-    supabase
+    const count = () => supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
@@ -29,8 +35,11 @@ const AppTopbar = ({ onMenuClick }: AppTopbarProps) => {
       .then(({ count }) => {
         if (!cancelled) setUnread(count ?? 0);
       });
+    void count();
+    window.addEventListener(NOTIFICATIONS_READ, count);
     return () => {
       cancelled = true;
+      window.removeEventListener(NOTIFICATIONS_READ, count);
     };
   }, [user?.id, location.pathname]);
 
@@ -42,7 +51,7 @@ const AppTopbar = ({ onMenuClick }: AppTopbarProps) => {
         <button
           onClick={onMenuClick}
           className="w-11 h-11 md:w-9 md:h-9 rounded-full hover:bg-white flex items-center justify-center transition-colors flex-shrink-0"
-          aria-label="Menu"
+          aria-label="Ouvrir le menu"
         >
           <AlignLeft size={20} className="text-ink-soft" />
         </button>
@@ -57,16 +66,10 @@ const AppTopbar = ({ onMenuClick }: AppTopbarProps) => {
         >
           <Search size={14} />
           <span className="hidden md:inline">Rechercher…</span>
-          <kbd className="hidden md:inline text-xs bg-inset rounded px-1.5 py-0.5 text-ink-soft">⌘K</kbd>
+          <kbd className="hidden md:inline text-xs bg-inset rounded px-1.5 py-0.5 text-ink-soft">{SHORTCUT}</kbd>
         </button>
 
-        {location.pathname === "/dashboard" && (
-          <Tip label="Revoir la visite">
-            <button onClick={replayTour} aria-label="Revoir la visite guidée" className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-white md:h-9 md:w-9">
-              <CircleHelp size={18} aria-hidden />
-            </button>
-          </Tip>
-        )}
+        <HelpMenu />
 
         <Tip label="Notifications">
         <button
@@ -77,7 +80,9 @@ const AppTopbar = ({ onMenuClick }: AppTopbarProps) => {
         >
           <Bell size={18} className="text-ink-soft" />
           {unread > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-[7px] h-[7px] bg-brand rounded-full" />
+            <span aria-hidden className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-ink px-1 text-xs font-semibold leading-none text-white">
+              {unread > 9 ? "9+" : unread}
+            </span>
           )}
         </button>
         </Tip>

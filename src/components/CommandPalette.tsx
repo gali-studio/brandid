@@ -1,184 +1,79 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Plus,
-  FileText,
-  Settings,
-  BookOpen,
-  Upload,
-  Share2,
-  LogOut,
-  Search,
-  type LucideIcon,
-} from "lucide-react";
+import { Bell, BookOpen, BookText, Building, LifeBuoy, LogOut, Plus, Shield, User } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 
-interface CommandPaletteProps {
-  open: boolean;
-  onClose: () => void;
-}
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** « epice » trouve « Épicé » ; chaque mot saisi doit apparaître. */
+export const matches = (value: string, search: string) => (plain(search).split(/\s+/).every((w) => plain(value).includes(w)) ? 1 : 0);
 
-type Item = {
-  icon: LucideIcon;
-  label: string;
-  shortcut?: string;
-  onSelect: () => void;
-};
+interface Hit { id: string; name: string; slug: string; primary_color: string; status: string }
 
-type Group = {
-  label: string;
-  items: Item[];
-};
-
-const CommandPalette = ({ open, onClose }: CommandPaletteProps) => {
+/** Recherche globale (⌘K ou Ctrl K) : toutes les marques, puis les pages et les actions. */
+const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const navigate = useNavigate();
-  const { workspace } = useUser();
-  const [query, setQuery] = useState("");
-  const [recent, setRecent] = useState<{ id: string; name: string; slug: string; share_token: string | null }[]>([]);
-
-  useEffect(() => {
-    if (!open) {
-      setQuery("");
-      return;
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const { user, workspace } = useUser();
+  const [brands, setBrands] = useState<Hit[]>([]);
 
   useEffect(() => {
     if (!open || !workspace?.id) return;
+    let live = true;
     supabase
       .from("brand_books")
-      .select("id,name,slug,share_token")
+      .select("id, name, slug, primary_color, status")
       .eq("workspace_id", workspace.id)
       .order("updated_at", { ascending: false })
-      .limit(3)
-      .then(({ data }) => setRecent(data ?? []));
+      .then(({ data }) => { if (live) setBrands(data ?? []); });
+    return () => { live = false; };
   }, [open, workspace?.id]);
 
-  const go = (path: string) => {
-    onClose();
-    navigate(path);
-  };
+  const go = (path: string) => { onClose(); navigate(path); };
+  const signOut = async () => { await supabase.auth.signOut(); go("/login"); };
+  const openTab = (path: string) => { onClose(); window.open(path, "_blank", "noopener"); };
 
-  const groups = useMemo<Group[]>(() => {
-    const activeBrand = recent[0];
-    return [
-      {
-        label: "Navigation rapide",
-        items: [
-          { icon: LayoutDashboard, label: "Mes marques", shortcut: "G D", onSelect: () => go("/dashboard") },
-          { icon: Plus, label: "Nouvelle marque", shortcut: "N", onSelect: () => go("/brand/new") },
-          { icon: Settings, label: "Paramètres", onSelect: () => go("/settings") },
-        ],
-      },
-      {
-        label: "Projets récents",
-        items: recent.map((b) => ({
-          icon: BookOpen,
-          label: b.name,
-          onSelect: () => go(`/brand/${b.slug}`),
-        })),
-      },
-      {
-        label: "Actions",
-        items: [
-          {
-            icon: Upload,
-            label: "Ajouter des fichiers",
-            onSelect: () => go(activeBrand ? `/brand/${activeBrand.slug}/assets` : "/dashboard"),
-          },
-          ...(activeBrand?.share_token
-            ? [
-                {
-                  icon: Share2,
-                  label: "Copier le lien de partage",
-                  onSelect: () => {
-                    navigator.clipboard.writeText(`${window.location.origin}/p/${activeBrand.share_token}`);
-                    onClose();
-                  },
-                } as Item,
-              ]
-            : []),
-          {
-            icon: LogOut,
-            label: "Se déconnecter",
-            onSelect: async () => {
-              await supabase.auth.signOut();
-              onClose();
-              navigate("/login");
-            },
-          },
-        ],
-      },
-    ];
-  }, [recent]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return groups;
-    return groups
-      .map((g) => ({ ...g, items: g.items.filter((i) => i.label.toLowerCase().includes(q)) }))
-      .filter((g) => g.items.length > 0);
-  }, [groups, query]);
-
-  if (!open) return null;
+  const item = "min-h-11 cursor-pointer gap-3 rounded-lg px-3 text-sm text-ink data-[selected=true]:bg-inset data-[selected=true]:text-ink";
+  const icon = "shrink-0 text-ink-faint";
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm" onClick={onClose}>
-      <div
-        className="bg-white rounded-card max-w-lg w-[94vw] mx-auto mt-[18vh] shadow-float overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="border-b border-line px-5 py-4 flex items-center gap-3">
-          <Search size={18} className="text-ink-faint" />
-          <input
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="bg-transparent border-none outline-none text-base text-ink placeholder:text-ink-faint flex-1"
-            placeholder="Rechercher des pages, projets, actions..."
-          />
-          <kbd className="text-xs text-ink-faint bg-inset rounded px-1.5 py-0.5">Esc</kbd>
-        </div>
-
-        <div className="max-h-[320px] overflow-y-auto py-2">
-          {filtered.length === 0 && (
-            <div className="px-5 py-8 text-center text-sm text-ink-faint">Aucun résultat</div>
-          )}
-          {filtered.map((group) => (
-            <div key={group.label} className="py-1">
-              <div className="text-label font-semibold uppercase tracking-[0.1em] text-ink-faint px-5 py-1.5">
-                {group.label}
-              </div>
-              {group.items.map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={group.label + idx}
-                    onClick={item.onSelect}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-inset rounded-lg mx-2 transition-colors"
-                  >
-                    <Icon size={16} className="text-ink-faint flex-shrink-0" />
-                    <span className="text-sm text-ink truncate text-left flex-1">{item.label}</span>
-                    {item.shortcut && (
-                      <kbd className="text-xs text-ink-faint bg-inset rounded px-1.5 py-0.5 ml-auto">
-                        {item.shortcut}
-                      </kbd>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <Dialog open={open && !!user} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-w-lg gap-0 sm:top-[12vh] sm:translate-y-0 overflow-hidden rounded-card border-line bg-white p-0">
+        <DialogTitle className="sr-only">Rechercher</DialogTitle>
+        <DialogDescription className="sr-only">Une marque, une page ou une action</DialogDescription>
+        <Command filter={matches} className="bg-white text-ink">
+          <CommandInput placeholder="Une marque, une page, une action…" className="h-14 pr-10 text-base" />
+          <CommandList className="max-h-[50vh] p-1.5">
+            <CommandEmpty className="py-10 text-center text-sm text-ink-soft">Aucun résultat</CommandEmpty>
+            {brands.length > 0 && (
+              <CommandGroup heading="Marques">
+                {brands.map((b) => (
+                  <CommandItem key={b.id} value={`${b.name} ${b.slug}`} onSelect={() => go(b.status === "archived" ? `/brand/${b.slug}/settings` : `/brand/${b.slug}`)} className={item}>
+                    <span className="h-4 w-4 shrink-0 rounded-sm" style={{ background: b.primary_color }} aria-hidden />
+                    <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                    {b.status === "archived" && <span className="text-xs text-ink-faint">Archivée</span>}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+            <CommandGroup heading="Actions">
+              <CommandItem onSelect={() => go("/brand/new")} className={item}><Plus size={16} className={icon} aria-hidden /> Nouvelle marque</CommandItem>
+              <CommandItem onSelect={signOut} className={item}><LogOut size={16} className={icon} aria-hidden /> Se déconnecter</CommandItem>
+            </CommandGroup>
+            <CommandGroup heading="Aller à">
+              <CommandItem onSelect={() => go("/dashboard")} className={item}><BookOpen size={16} className={icon} aria-hidden /> Toutes les marques</CommandItem>
+              <CommandItem onSelect={() => go("/notifications")} className={item}><Bell size={16} className={icon} aria-hidden /> Notifications</CommandItem>
+              <CommandItem value="Paramètres Mon compte" onSelect={() => go("/settings?tab=account")} className={item}><User size={16} className={icon} aria-hidden /> Mon compte</CommandItem>
+              <CommandItem value="Paramètres Espace de travail" onSelect={() => go("/settings?tab=workspace")} className={item}><Building size={16} className={icon} aria-hidden /> Espace de travail</CommandItem>
+              <CommandItem value="Paramètres Sécurité mot de passe" onSelect={() => go("/settings?tab=security")} className={item}><Shield size={16} className={icon} aria-hidden /> Sécurité</CommandItem>
+              <CommandItem onSelect={() => openTab("/aide")} className={item}><LifeBuoy size={16} className={icon} aria-hidden /> Centre d'aide</CommandItem>
+              <CommandItem onSelect={() => openTab("/documentation")} className={item}><BookText size={16} className={icon} aria-hidden /> Documentation</CommandItem>
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </DialogContent>
+    </Dialog>
   );
 };
 
