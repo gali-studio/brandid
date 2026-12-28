@@ -5,10 +5,10 @@
 @layer base {
   :root {
     /* ── Polices par surface (attribut data-surface, src/lib/surface.ts) ──
-       Site : Syne pour la signature, Onest pour le texte. */
+       Site : Albert Sans pour la signature, Onest pour le texte. */
     --font-sans: 'Onest Variable', system-ui, sans-serif;
     --font-title: 'Onest Variable', system-ui, sans-serif;
-    --font-signature: 'Syne Variable', 'Onest Variable', sans-serif;
+    --font-signature: 'Albert Sans Variable', 'Onest Variable', sans-serif;
 
     /* ============================================
        TITAN PRO — designsystems.surf inspired
@@ -626,7 +626,7 @@ html[data-surface="brandbook"],
     @apply inline-flex items-center justify-center gap-1.5 bg-ink text-white rounded-full px-7 py-3 text-sm font-semibold hover:opacity-85 active:scale-[0.97] transition-all;
   }
   .titan-h1 {
-    @apply text-[34px] md:text-[48px] lg:text-[56px] font-bold leading-[1.02] tracking-[-0.03em] text-ink;
+    @apply text-[40px] md:text-[56px] lg:text-[64px] font-bold leading-none tracking-[-0.03em] text-ink;
     font-family: var(--font-signature);
   }
   .titan-h2 {

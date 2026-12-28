@@ -3,13 +3,13 @@ title: Design system BrandId
 description: Référence unique de l'interface : jetons, texte, formes, composants, accessibilité, gouvernance.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
-version: 1.1
+version: 1.2
 created: 2026-12-27
 updated: 2026-12-28
 related: [parcours.md, ../03-product/audit-ux.md]
 ---
 
-# Design system BrandId 1.1
+# Design system BrandId 1.2
 
 Référence unique. En cas d'écart entre ce document et le code, on corrige l'un des deux dans la même pull request. Les pratiques viennent de Yema (design system de Scoptiva) ; l'orange et le logo en Outfit restent ceux de BrandId ; les polices sont celles choisies par le fondateur le 27 décembre 2026.
 
@@ -53,7 +53,7 @@ Quatre polices, un rôle chacune. Le choix est du fondateur ; la répartition pa
 
 | Police | Positionnement | Où |
 | --- | --- | --- |
-| **Syne** | Signature créative | Grands titres du site (`titan-h1`, `titan-h2`), nulle part ailleurs |
+| **Albert Sans** | Signature créative | Grands titres du site (`titan-h1`, `titan-h2`), nulle part ailleurs |
 | **Onest** | Produit premium | Texte du site, titres de l'application |
 | **Funnel Sans** | Interface technique | Tout le reste de l'application : menus, champs, tableaux, boutons |
 | **Google Sans Flex** | Identité évolutive | Brand book publié, revue client, mode présentation |
@@ -74,7 +74,7 @@ Quatre polices, un rôle chacune. Le choix est du fondateur ; la répartition pa
 | `text-lg` | 18 px | Titre de carte |
 | `text-heading` | 22 px | Titre de section |
 | `text-object` | 28 px | Titre de chapitre |
-| `titan-h1` | 34 à 56 px | Titre d'une page publique |
+| `titan-h1` | 40 à 64 px | Titre d'une page publique |
 
 ## 4. Formes
 
@@ -113,5 +113,6 @@ Français, vouvoiement, phrases courtes. Un bouton dit ce qu'il fait, et garde c
 
 | Version | Date | Changement |
 | --- | --- | --- |
+| 1.2 | 2026-12-28 | Albert Sans remplace Syne (décision du fondateur) ; grands titres de 40 à 64 px |
 | 1.1 | 2026-12-28 | Onest, Funnel Sans, Syne et Google Sans Flex remplacent Geist ; Lucide confirmé ; statuts de section communs à l'agence et au client |
 | 1.0 | 2026-12-27 | Première version. Jetons nommés, contrastes corrigés, échelle de texte, une action pleine par écran, garde-fous automatiques |
