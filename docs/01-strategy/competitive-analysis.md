@@ -125,7 +125,7 @@ Lecture : la grille, validée le 8 novembre, se situe à environ un quart du pri
 
 ## 7. Opportunités
 
-1. **Paiement et devise locaux** : barrière réelle pour les concurrents, simple pour nous (CinetPay). `PROPOSED`
+1. **Paiement et devise locaux** : barrière réelle pour les concurrents, simple pour nous (Jèko). `PROPOSED`
 2. **Revue client sans compte** : les clients des agences n'ouvriront pas un compte pour valider une charte. `ASSUMPTION` — à vérifier en bêta.
 3. **Refacturation dans le devis** : la licence devient une ligne du devis de l'agence ; elle ne coûte rien à l'agence. `PROPOSED`
 4. **Canal Gali Studio** : chaque charte livrée par le studio passe par BrandID, ce qui donne des brand books de démonstration réels. `PROPOSED`
@@ -142,7 +142,7 @@ Lecture : la grille, validée le 8 novembre, se situe à environ un quart du pri
 | Action | Pourquoi | Fiabilité |
 | --- | --- | --- |
 | **Construire** la revue client sans compte et la validation par section | C'est notre différence de parcours | `DECIDED` (spec phase 1) |
-| **Construire** licence + CinetPay + page d'expiration | C'est notre différence commerciale | `DECIDED` |
+| **Construire** licence + Jèko + page d'expiration | C'est notre différence commerciale | `DECIDED` |
 | **Atteindre la parité** sur l'éditeur, le lien public, le mot de passe et le téléchargement | Sans cela, le PDF reste meilleur | `PROPOSED` |
 | **Ne pas construire** multi-éditeurs, domaine personnalisé, marque blanche, analytics, API | Terrain des concurrents ; hors de notre capacité | `DECIDED` (interdits de communication) |
 | **Masquer** les fonctionnalités déjà codées hors MVP (CDN Links, analytics) | Éviter de promettre ce qui n'est pas maintenu | `DECIDED` |

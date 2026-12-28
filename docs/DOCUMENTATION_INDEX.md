@@ -49,7 +49,7 @@ Règles de rédaction et étiquettes de fiabilité : [`DOCUMENTATION_GOVERNANCE.
 | Lot | Contenu | Statut |
 | --- | --- | --- |
 | 2 | `04-technical/` : architecture, modèle de données, sécurité (spec phase 1), workflow GitHub ↔ Lovable | PROPOSED |
-| 3 | `05-business/` : tarification, paiement CinetPay, plan de préventes | PROPOSED |
+| 3 | `05-business/` : tarification, [paiement Jèko](05-business/paiement-jeko.md), plan de préventes | PROPOSED |
 | 5 | `07-legal/` : brouillons CGU et confidentialité (ARTCI) — à faire valider par un juriste | PROPOSED |
 
 Les sources de ces lots existent déjà dans le Project claude.ai « BRANDID » (`WORKSTREAMS/BRANDID/`).

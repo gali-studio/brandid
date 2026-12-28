@@ -35,7 +35,7 @@ Détail et critères d'acceptation : [`mvp-scope.md`](../03-product/mvp-scope.md
 ## Modèle économique
 
 - Création, édition et revue client gratuites. `DECIDED`
-- Licence de publication annuelle par marque, en FCFA, payée par mobile money ou carte via CinetPay. `DECIDED`
+- Licence de publication annuelle par marque, en FCFA, payée par mobile money ou carte via Jèko (carte à confirmer). `DECIDED`
 - Grille : 35 000 FCFA par marque, 150 000 FCFA le pack de 5, 360 000 FCFA le pack de 15, par an. `DECIDED`
 - Prix affiché = prix payé, TTC : Gali Studio SARL absorbe la TVA. `DECIDED` ; assujettissement et ventilation sur facture à confirmer avec le comptable. `TO_VALIDATE`
 
@@ -49,7 +49,7 @@ L'agence peut refacturer la licence dans son devis de charte graphique. C'est l'
 | Serveur | Lovable Cloud (Supabase managé) : Postgres, Auth, Storage, Edge Functions | `CONFIRMED` |
 | Dépôt | `gali-studio/brandid`, branche `main`, synchronisée avec Lovable | `CONFIRMED` |
 | Emails produit | Infrastructure email Lovable (file d'envoi + Edge Function) | `OBSERVED` |
-| Paiement | CinetPay, checkout avec redirection et vérification serveur | `PROPOSED` |
+| Paiement | Jèko, checkout avec redirection et vérification serveur | `PROPOSED` |
 
 ## État au 8 novembre 2026
 
