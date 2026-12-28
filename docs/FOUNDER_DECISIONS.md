@@ -129,4 +129,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2026-12-28 | Orange #FF5E1F (T21) ; design system 2.0, système et écrans clés (T22) ; « Fichiers » au lieu de « Assets » ; couleur proposée par défaut #1A1A18 ; Brand Score retiré de la page des fichiers | `DECIDED` |
 | 2026-12-28 | Nom « BrandID » partout ; signature « Powered by BrandID » ; blanc sur orange ; un seul bouton orange par écran ; revue une section à la fois ; premiers pas et visite guidée ; Brand Score retiré de l'assistant | `DECIDED` |
 | 2026-12-28 | Décision 4 : Afrique francophone. 6 : licence bêta gratuite jusqu'au 2 mars 2027, sans remise. 7 : 15 jours de grâce, puis page d'expiration, contenu conservé. 8 : l'agence paie et refacture. 10 : 5 jours par semaine de janvier à mars | `DECIDED` |
+| 2026-12-28 | D37 confirmée : « Demander une modification » exige une explication. D41 : migration `pr_11` exécutée en production. Accès bêta de fin février prolongé au 2 mars 2027 | `DECIDED` |
 | — | P4 (étiquettes) | En attente |
