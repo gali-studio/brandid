@@ -88,7 +88,7 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
                 aria-label="Code : texte"
                 value={fg}
                 onChange={(e) => update({ fg: e.target.value })}
-                className="min-w-0 flex-1 rounded-md bg-background px-2 py-1.5 text-xs font-mono"
+                className="min-w-0 flex-1 rounded-md bg-background px-2 py-1.5 font-mono text-xs max-md:min-h-11"
               />
             </div>
             <div className="flex items-center gap-3">
@@ -106,7 +106,7 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
                 aria-label="Code : fond"
                 value={bg}
                 onChange={(e) => update({ bg: e.target.value })}
-                className="min-w-0 flex-1 rounded-md bg-background px-2 py-1.5 text-xs font-mono"
+                className="min-w-0 flex-1 rounded-md bg-background px-2 py-1.5 font-mono text-xs max-md:min-h-11"
               />
             </div>
 
@@ -117,7 +117,7 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
               </div>
               <button
                 onClick={copyRatio}
-                className="flex items-center gap-1 rounded-full bg-background px-3 py-1.5 text-xs hover:bg-background/70"
+                className="flex items-center gap-1 rounded-full bg-background px-3 py-1.5 text-xs max-md:min-h-11 hover:bg-background/70"
               >
                 <Copy className="h-3 w-3" /> Copier
               </button>
@@ -143,7 +143,7 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
               <div className="text-2xl font-semibold leading-tight" style={{ color: fg }}>{sample}</div>
             )}
             <div className="text-small mt-2" style={{ color: fg, opacity: 0.85 }}>
-              The quick brown fox jumps over the lazy dog.
+              Voix ambiguë d'un cœur qui préfère les jattes de kiwis.
             </div>
             <div className="text-xs mt-3" style={{ color: fg, opacity: 0.6 }}>
               Petit texte 11px · grand texte ≥ 18px ou 14px gras.
@@ -152,8 +152,22 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
         </div>
       </section>
 
+      {/* Le lecteur ne voit que les règles vérifiées : la liste en cours est un outil de l'agence. */}
+      {!canEdit && score > 0 && (
+        <section>
+          <h4 className="mb-3 text-small font-semibold text-foreground">Règles vérifiées</h4>
+          <ul className="space-y-2">
+            {rules.map((rule, i) => checked[i] && (
+              <li key={i} className="flex items-start gap-2 text-small text-foreground">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden /> {rule}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* CHECKLIST */}
-      <section>
+      {canEdit && <section>
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-label font-semibold uppercase tracking-wider text-muted-foreground">Checklist accessibilité</h4>
           <div className="text-xs font-medium text-foreground tabular-nums">
@@ -220,7 +234,7 @@ export default function AccessibilityBlock({ content, canEdit, onChange }: Acces
             + Ajouter une règle
           </button>
         )}
-      </section>
+      </section>}
     </div>
   );
 }
