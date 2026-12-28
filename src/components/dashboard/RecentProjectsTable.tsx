@@ -1,7 +1,8 @@
 import { readableOn } from "@/lib/color-utils";
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
+import BrandMenu from "./BrandMenu";
+import { BRAND_VIEWS, inView, viewPath, type BrandView } from "@/lib/brandViews";
 import { INDUSTRIES } from "@/data/industries";
 import { licenceState, shortDate, type Licence } from "@/lib/licence";
 
@@ -22,6 +23,8 @@ interface Props {
   loading?: boolean;
   totalSectionsByProject?: Record<string, { done: number; total: number }>;
   licences?: Record<string, Licence>;
+  reviewing?: Set<string>;
+  view?: BrandView;
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
@@ -61,14 +64,13 @@ const nextStep = (status: string, done: number, total: number): string => {
   return `Faire valider ${total - done} section${total - done > 1 ? "s" : ""}`;
 };
 
-const COLS = "grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_150px_90px_100px_190px]";
+const COLS = "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-3 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_150px_90px_100px_190px_36px]";
 
 /** Liste complète des marques, seul point d'accès à chaque brand book. */
-const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, licences = {} }: Props) => {
+const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, licences = {}, reviewing = new Set(), view = "toutes" }: Props) => {
   const navigate = useNavigate();
-  const [showArchived, setShowArchived] = useState(false);
-  const archived = projects.filter((p) => p.status === "archived");
-  const items = showArchived ? archived : projects.filter((p) => p.status !== "archived");
+  const current = BRAND_VIEWS.find((v) => v.id === view)!;
+  const items = projects.filter((p) => inView(p, view, { reviewing, licences }));
 
   if (loading) {
     return <div className="h-40 animate-pulse rounded-xl bg-white" aria-label="Chargement des marques" />;
@@ -96,13 +98,9 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
     <div className="overflow-hidden rounded-card border border-line bg-white">
       <div className="flex min-h-14 items-center justify-between px-4 sm:px-6">
         <h2 className="text-sm font-semibold text-ink">
-          {showArchived ? "Archives" : "Toutes les marques"} ({items.length})
+          {current.label} ({items.length})
         </h2>
-        {(archived.length > 0 || showArchived) && (
-          <button onClick={() => setShowArchived((v) => !v)} className="text-xs font-medium text-brand-ink hover:underline">
-            {showArchived ? "Revenir aux marques" : `Voir les archives (${archived.length})`}
-          </button>
-        )}
+        {view !== "toutes" && <Link to={viewPath("toutes")} className="action-link">Toutes les marques</Link>}
       </div>
 
       <div className={`${COLS} hidden border-t border-line py-2 text-xs text-ink-faint lg:grid`}>
@@ -111,11 +109,12 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
         <div>Statut</div>
         <div>Modifié</div>
         <div>Prochaine étape</div>
+        <span className="sr-only">Actions</span>
       </div>
 
       {items.length === 0 && (
-        <p className="py-8 text-center text-sm text-ink-soft">
-          {showArchived ? "Aucune marque archivée." : "Toutes vos marques sont archivées."}
+        <p className="px-6 py-8 text-center text-sm text-ink-soft">
+          {current.empty}
         </p>
       )}
 
@@ -125,11 +124,8 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
         const status = due ?? STATUS[p.status] ?? STATUS.draft;
         const sector = INDUSTRIES.find((x) => x.value === p.sector)?.label ?? p.sector;
         return (
-          <Link
-            key={p.id}
-            to={`/brand/${p.slug}${p.status === "archived" ? "/settings" : due ? "?publier=1" : ""}`}
-            className={`${COLS} group border-t border-line py-4 transition-colors hover:bg-page`}
-          >
+          // Toute la ligne ouvre la marque ; le menu reste au-dessus du lien étendu.
+          <div key={p.id} className={`${COLS} group relative border-t border-line py-4 transition-colors hover:bg-page`}>
             <div className="flex min-w-0 items-center gap-3">
               <div
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold"
@@ -138,7 +134,12 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
                 {p.name.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <div className="truncate text-sm font-medium text-ink">{p.name}</div>
+                <Link
+                  to={`/brand/${p.slug}${p.status === "archived" ? "/settings" : due ? "?publier=1" : ""}`}
+                  className="block truncate text-sm font-medium text-ink after:absolute after:inset-0 after:content-['']"
+                >
+                  {p.name}
+                </Link>
                 {sector && <div className="truncate text-xs text-ink-soft">{sector}</div>}
               </div>
             </div>
@@ -152,10 +153,11 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
               <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${status.className}`}>{status.label}</span>
             </div>
             <div className="hidden text-xs text-ink-soft lg:block">{relTime(p.updated_at)}</div>
-            <div className="order-4 flex items-center gap-1.5 justify-self-end text-small font-semibold text-ink group-hover:underline lg:order-none lg:justify-self-start">
+            <div className="order-4 col-span-2 flex items-center gap-1.5 justify-self-end text-small font-semibold text-ink group-hover:underline lg:order-none lg:col-span-1 lg:justify-self-start">
               {due?.step ?? nextStep(p.status, sec.done, sec.total)} <ArrowRight size={14} aria-hidden />
             </div>
-          </Link>
+            <div className="order-2 -mr-2 flex justify-self-end lg:order-none lg:mr-0"><BrandMenu brand={p} /></div>
+          </div>
         );
       })}
     </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle, MessageCircle, Pencil, UserPlus, Bell, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { NOTIFICATIONS_READ } from "@/components/layout/AppTopbar";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -82,12 +83,14 @@ const NotificationsPage = () => {
       .eq("user_id", user.id)
       .eq("read", false);
     setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+    window.dispatchEvent(new Event(NOTIFICATIONS_READ));
   };
 
   const removeOne = async (id: string) => {
     setItems((prev) => prev.filter((n) => n.id !== id));
     // notifications table has no DELETE policy → mark read instead as graceful fallback
     await supabase.from("notifications").update({ read: true }).eq("id", id);
+    window.dispatchEvent(new Event(NOTIFICATIONS_READ));
   };
 
   const handleClick = async (n: Notif) => {

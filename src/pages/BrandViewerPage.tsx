@@ -33,7 +33,7 @@ const BrandViewerPage = () => {
   const [showComments, setShowComments] = useState(searchParams.get("commentaires") === "1");
   const [commentsOnly, setCommentsOnly] = useState<string | null>(null);
   const [showPublish, setShowPublish] = useState(searchParams.get("publier") === "1");
-  const [showReview, setShowReview] = useState(false);
+  const [showReview, setShowReview] = useState(searchParams.get("revue") === "1");
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState<false | "screen" | "print">(false);
   const [showStructure, setShowStructure] = useState(false);

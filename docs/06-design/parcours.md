@@ -27,7 +27,17 @@ Accueil, puis « Créer un brand book », inscription, première marque. Les pag
 | 4. Corriger | Notifications, commentaires, éditeur | |
 | 5. Publier | Panneau « Publier » | Publier |
 
-Prise en main : le tableau de bord affiche quatre « Premiers pas », cochés d'après ce qui existe en base, jusqu'à ce que tout soit fait ou masqué. Une visite de cinq à six bulles s'ouvre à la première venue sur le tableau de bord, puis dans l'éditeur. Le bouton « ? » la rejoue.
+Menus : une destination, un seul chemin principal.
+
+| Où | Contenu |
+| --- | --- |
+| Menu de gauche | Vues des marques (toutes, en revue client, publiées, à renouveler, archives), cinq marques récentes, Paramètres, compte |
+| En-tête | Recherche, Aide, Notifications (avec le nombre non lu), Nouvelle marque |
+| « ⋯ » sur une marque | Modifier, revue, publication, lien public, fichiers, identité |
+
+Une vue vide n'apparaît pas. Elle a son adresse (`/dashboard?vue=revue`). Le lien public vient de `publication_configs`, jamais de `brand_books.share_token`, qui garde l'ancien lien après une désactivation.
+
+Prise en main : le tableau de bord affiche quatre « Premiers pas », cochés d'après ce qui existe en base, jusqu'à ce que tout soit fait ou masqué. Une visite de cinq à six bulles s'ouvre à la première venue sur le tableau de bord, puis dans l'éditeur. Le menu « ? » permet de la revoir.
 
 Règles : aucune étape ne s'ajoute à ce parcours sans décision. Tout ce qui est demandé à la création se modifie ensuite dans « Identité et paramètres ». Sur téléphone, Chapitres, Revue et Publier restent sous le pouce.
 

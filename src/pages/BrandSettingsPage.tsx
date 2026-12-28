@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { changeSubject, statusLabel } from "@/lib/blocks";
+import { fetchPublicLink } from "@/lib/publicLink";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -53,6 +54,7 @@ const BrandSettingsPage = () => {
   const [tab, setTab] = useState<Tab>("identity");
 
   const [brandBook, setBrandBook] = useState<any>(null);
+  const [publicLink, setPublicLink] = useState<string | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,6 +81,7 @@ const BrandSettingsPage = () => {
     const { data: bb } = await supabase.from("brand_books").select("*").eq("slug", slug).maybeSingle();
     if (!bb) { setLoading(false); return; }
     setBrandBook(bb);
+    void fetchPublicLink(bb.id).then(setPublicLink);
 
     // Members of the workspace
     const { data: mems } = await supabase
@@ -439,11 +442,11 @@ const BrandSettingsPage = () => {
                     Statut actuel :{" "}
                     <span className="font-bold text-foreground">{STATUS_LABEL[brandBook.status] ?? brandBook.status}</span>
                   </p>
-                  {brandBook.share_token && (
+                  {publicLink && (
                     <div className="bg-surface-container-low rounded-xl p-3 mb-3">
                       <p className="text-xs text-muted-foreground mb-1">Lien public</p>
                       <p className="text-xs font-mono text-brand-ink break-all">
-                        {window.location.origin}/p/{brandBook.share_token}
+                        {publicLink}
                       </p>
                     </div>
                   )}

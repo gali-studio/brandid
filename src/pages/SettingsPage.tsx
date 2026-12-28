@@ -34,7 +34,7 @@ const PLANS = [
 const SettingsPage = () => {
   usePageMeta({ title: "Paramètres", robots: "noindex, nofollow" });
   const t = useT("settings");
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, workspace, subscription } = useUser();
 
@@ -47,8 +47,9 @@ const SettingsPage = () => {
   ];
 
   const requestedTab = searchParams.get("tab") as TabId | null;
-  const initialTab: TabId = requestedTab && TABS.some((tab) => tab.id === requestedTab) ? requestedTab : "account";
-  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
+  // L'adresse décide de l'onglet : le menu du compte et le bouton Précédent restent justes.
+  const activeTab: TabId = requestedTab && TABS.some((tab) => tab.id === requestedTab) ? requestedTab : "account";
+  const setActiveTab = (tab: TabId) => setSearchParams({ tab }, { replace: true });
 
   // Account
   const [firstName, setFirstName] = useState("");
