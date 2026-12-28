@@ -116,6 +116,15 @@ describe.skipIf(!RUN)("Sécurité — deux comptes connectés", () => {
     expect(body).toEqual({ error: "forbidden" });
   });
 
+  it("resolve_comment refuse un commentaire inconnu ou d'un autre compte (PR-07)", async () => {
+    const { status, body } = await a.post("rpc/resolve_comment", {
+      p_id: "00000000-0000-0000-0000-000000000000",
+      p_resolved: true,
+    });
+    expect(status).toBe(200);
+    expect(body).toEqual({ error: "not_found" });
+  });
+
   it("B ne peut pas exécuter grant_beta_licence", async () => {
     const { status } = await b.post("rpc/grant_beta_licence", {
       p_brand_book_id: bBrandBookIds[0] ?? "00000000-0000-0000-0000-000000000000",

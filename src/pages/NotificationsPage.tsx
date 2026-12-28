@@ -95,7 +95,7 @@ const NotificationsPage = () => {
       await supabase.from("notifications").update({ read: true }).eq("id", n.id);
       setItems((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
     }
-    if (n.link_page && n.link_param) navigate(`/${n.link_page}/${n.link_param}`);
+    if (n.link_page && n.link_param) navigate(`/${n.link_page}/${n.link_param}${n.type === "comment" ? "?commentaires=1" : ""}`);
   };
 
   const filtered = useMemo(() => {

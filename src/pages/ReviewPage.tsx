@@ -83,7 +83,10 @@ function SectionReview({
         <ul className="space-y-3" aria-label="Commentaires">
           {roots.map((c) => (
             <li key={c.id} className="card-inner space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground">{c.author_name}</p>
+              <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
+                {c.author_name}
+                {c.resolved && <span className="font-medium text-success">Traité par l'agence</span>}
+              </p>
               <p className="whitespace-pre-wrap text-sm text-foreground">{c.body}</p>
               {replies(c.id).map((r) => (
                 <div key={r.id} className="ml-3 border-l-2 border-border pl-3">

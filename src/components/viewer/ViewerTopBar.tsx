@@ -144,7 +144,7 @@ const ViewerTopBar = ({
           </button>
           <button
             onClick={onToggleComments}
-            aria-label="Commentaires"
+            aria-label={commentCount > 0 ? `Commentaires, ${commentCount} à traiter` : "Commentaires"}
             title="Commentaires"
             aria-pressed={showComments}
             className={`relative flex h-11 w-11 items-center md:h-9 md:w-9 justify-center rounded-full transition-colors ${showComments ? "bg-brand text-on-brand" : "text-ink-soft hover:bg-black/[0.05]"}`}
