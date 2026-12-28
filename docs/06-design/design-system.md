@@ -140,3 +140,7 @@ Français, vouvoiement, phrases courtes. On écrit « fichiers », jamais « ass
 | 1.2 | 2026-12-28 | Albert Sans remplace Syne (décision du fondateur) ; grands titres de 40 à 64 px |
 | 1.1 | 2026-12-28 | Onest, Funnel Sans, Syne et Google Sans Flex remplacent Geist ; Lucide confirmé ; statuts de section communs à l'agence et au client |
 | 1.0 | 2026-12-27 | Première version. Jetons nommés, contrastes corrigés, échelle de texte, une action pleine par écran, garde-fous automatiques |
+
+## Texte saisi par l'agence
+
+La classe `rich` (`src/index.css`) met en forme le contenu d'un bloc Texte : paragraphes, listes, liens, titres, citations et tableaux. Elle sert dans l'éditeur, la revue, la page publique, les Planches et le PDF. Les classes `prose` de Tailwind n'existent pas dans ce projet. Sur téléphone, un tableau large défile seul, sans élargir la page.
