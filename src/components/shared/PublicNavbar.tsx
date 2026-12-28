@@ -25,7 +25,7 @@ const PublicNavbar = () => {
     <>
       <nav
         aria-label="Navigation principale"
-        className="sticky top-0 z-50 w-full bg-page flex items-center justify-between px-4 md:px-10 py-3"
+        className="sticky top-0 z-50 w-full bg-page/95 backdrop-blur border-b border-line flex items-center justify-between px-4 md:px-10 h-[68px]"
       >
         {/* Logo */}
         <Logo />
@@ -39,9 +39,7 @@ const PublicNavbar = () => {
                 key={l.href}
                 to={l.href}
                 aria-current={active ? "page" : undefined}
-                className={`text-sm font-normal transition-colors ${
-                  active ? "text-ink font-medium" : "text-ink-soft hover:text-ink"
-                }`}
+                className="tab-line h-[68px] transition-colors"
               >
                 {l.label}
               </Link>

@@ -19,12 +19,12 @@ interface Entry {
 
 // Clés = actions écrites par logChange().
 const ACTION_STYLE: Record<string, { bg: string; color: string; icon: LucideIcon; verb: string }> = {
-  create: { bg: "rgba(255,94,31,0.1)", color: "#FF5E1F", icon: Plus, verb: "a ajouté" },
-  update: { bg: "rgba(59,130,246,0.1)", color: "#2563eb", icon: Pencil, verb: "a modifié" },
-  status_changed: { bg: "rgba(59,130,246,0.1)", color: "#2563eb", icon: Pencil, verb: "a changé le statut de" },
-  approved: { bg: "rgba(22,163,74,0.1)", color: "#16a34a", icon: Check, verb: "a validé" },
-  publish: { bg: "rgba(22,163,74,0.1)", color: "#16a34a", icon: Share2, verb: "a publié" },
-  delete: { bg: "rgba(239,68,68,0.1)", color: "#dc2626", icon: Trash2, verb: "a supprimé" },
+  create: { bg: "hsl(var(--inset))", color: "hsl(var(--ink-soft))", icon: Plus, verb: "a ajouté" },
+  update: { bg: "hsl(var(--inset))", color: "hsl(var(--ink-soft))", icon: Pencil, verb: "a modifié" },
+  status_changed: { bg: "hsl(var(--inset))", color: "hsl(var(--ink-soft))", icon: Pencil, verb: "a changé le statut de" },
+  approved: { bg: "hsl(var(--success) / 0.1)", color: "hsl(var(--success))", icon: Check, verb: "a validé" },
+  publish: { bg: "hsl(var(--success) / 0.1)", color: "hsl(var(--success))", icon: Share2, verb: "a publié" },
+  delete: { bg: "hsl(var(--destructive) / 0.1)", color: "hsl(var(--destructive))", icon: Trash2, verb: "a supprimé" },
 };
 
 const relTime = (iso: string) => {
@@ -65,7 +65,7 @@ const RecentActivity = ({ workspaceId }: Props) => {
   }, [workspaceId]);
 
   return (
-    <div className="bg-white rounded-xl p-6">
+    <div className="rounded-card border border-line bg-white p-6">
       <h3 className="text-sm font-semibold text-ink mb-5">Activité récente</h3>
 
       {entries === null && (

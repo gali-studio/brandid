@@ -23,7 +23,7 @@ interface Props {
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
-  published: { label: "Publié", className: "bg-success-soft text-[#15803d]" },
+  published: { label: "Publié", className: "bg-success-soft text-success" },
   archived: { label: "Archivé", className: "bg-line text-ink-soft" },
   draft: { label: "Brouillon", className: "bg-line text-ink-soft" },
 };
@@ -40,7 +40,17 @@ const relTime = (iso: string) => {
   return `il y a ${Math.floor(d / 30)} mois`;
 };
 
-const COLS = "grid grid-cols-[1fr_24px] sm:grid-cols-[1fr_140px_90px_90px_24px] items-center gap-3";
+/** Ce qu'il reste à faire, déduit du statut et des sections validées. */
+const nextStep = (status: string, done: number, total: number): string => {
+  if (status === "archived") return "Restaurer";
+  if (status === "published") return "Voir la marque";
+  if (total === 0) return "Créer le plan";
+  if (done === total) return "Publier";
+  if (done === 0) return "Remplir les sections";
+  return `Faire valider ${total - done} section${total - done > 1 ? "s" : ""}`;
+};
+
+const COLS = "grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_150px_90px_100px_190px]";
 
 /** Liste complète des marques, seul point d'accès à chaque brand book. */
 const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }: Props) => {
@@ -55,7 +65,7 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
 
   if (projects.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-xl bg-white px-6 py-14 text-center">
+      <div className="flex flex-col items-center rounded-card border border-line bg-white px-6 py-14 text-center">
         <BookOpen className="mb-4 h-8 w-8 text-brand-ink" strokeWidth={1.5} aria-hidden />
         <h2 className="text-lg font-bold text-ink">Créez votre première marque</h2>
         <p className="mb-6 mt-1 max-w-sm text-sm text-ink-soft">
@@ -72,8 +82,8 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
   }
 
   return (
-    <div className="rounded-xl bg-white p-6">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="overflow-hidden rounded-card border border-line bg-white">
+      <div className="flex min-h-14 items-center justify-between px-4 sm:px-6">
         <h2 className="text-sm font-semibold text-ink">
           {showArchived ? "Archives" : "Toutes les marques"} ({items.length})
         </h2>
@@ -84,12 +94,12 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
         )}
       </div>
 
-      <div className={`${COLS} px-2 pb-2 text-xs font-medium text-ink-soft`}>
+      <div className={`${COLS} hidden border-t border-line py-2 text-xs text-ink-faint lg:grid`}>
         <div>Marque</div>
-        <div className="hidden sm:block">Sections validées</div>
-        <div className="hidden sm:block">Statut</div>
-        <div className="hidden text-right sm:block">Modifié</div>
-        <div />
+        <div>Sections validées</div>
+        <div>Statut</div>
+        <div>Modifié</div>
+        <div>Prochaine étape</div>
       </div>
 
       {items.length === 0 && (
@@ -106,12 +116,12 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
           <Link
             key={p.id}
             to={`/brand/${p.slug}${p.status === "archived" ? "/settings" : ""}`}
-            className={`${COLS} rounded-xl px-2 py-3 transition-colors hover:bg-inset`}
+            className={`${COLS} group border-t border-line py-4 transition-colors hover:bg-page`}
           >
             <div className="flex min-w-0 items-center gap-3">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
-                style={{ background: p.primary_color || "#FF5E1F", color: readableOn(p.primary_color || "#FF5E1F") }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold"
+                style={{ background: p.primary_color || "#1A1A18", color: readableOn(p.primary_color || "#1A1A18") }}
               >
                 {p.name.charAt(0).toUpperCase()}
               </div>
@@ -120,17 +130,19 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
                 {sector && <div className="truncate text-xs text-ink-soft">{sector}</div>}
               </div>
             </div>
-            <div className="hidden items-center gap-2 sm:flex">
-              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-black/[0.08]">
-                <div className="h-full rounded-full bg-brand" style={{ width: `${sec.total ? (sec.done / sec.total) * 100 : 0}%` }} />
+            <div className="order-3 flex items-center gap-2 lg:order-none">
+              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-line">
+                <div className="h-full rounded-full bg-success" style={{ width: `${sec.total ? (sec.done / sec.total) * 100 : 0}%` }} />
               </div>
-              <span className="text-xs text-ink-soft">{sec.done}/{sec.total}</span>
+              <span className="text-xs tabular-nums text-ink-soft">{sec.done}/{sec.total}<span className="lg:hidden"> validées</span></span>
             </div>
-            <div className="hidden sm:block">
+            <div className="order-2 justify-self-end lg:order-none lg:justify-self-start">
               <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${status.className}`}>{status.label}</span>
             </div>
-            <div className="hidden text-right text-xs text-ink-soft sm:block">{relTime(p.updated_at)}</div>
-            <ArrowRight size={14} className="text-ink-faint" aria-hidden />
+            <div className="hidden text-xs text-ink-soft lg:block">{relTime(p.updated_at)}</div>
+            <div className="order-4 flex items-center gap-1.5 justify-self-end text-small font-semibold text-ink group-hover:underline lg:order-none lg:justify-self-start">
+              {nextStep(p.status, sec.done, sec.total)} <ArrowRight size={14} aria-hidden />
+            </div>
           </Link>
         );
       })}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 
 type Period = 7 | 30 | 90;
@@ -78,11 +78,14 @@ const ActivityChart = ({ workspaceId }: Props) => {
   }, [rows, period]);
 
   return (
-    <div className="bg-white rounded-xl p-6">
+    <div className="rounded-card border border-line bg-white p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
           <h3 className="text-sm font-semibold text-ink">Activité</h3>
-          <p className="text-xs text-ink-faint">Contenus ajoutés et sections validées</p>
+          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-ink" aria-hidden /> Contenus ajoutés</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-success" aria-hidden /> Sections validées</span>
+          </p>
         </div>
         <div className="flex bg-inset rounded-full p-1 gap-0.5">
           {PERIODS.map((p) => (
@@ -102,21 +105,12 @@ const ActivityChart = ({ workspaceId }: Props) => {
       </div>
       <div className="h-[200px]">
         <ResponsiveContainer width="100%" height={200}>
-          <AreaChart data={chartData} margin={{ top: 5, right: 5, bottom: 0, left: -20 }}>
-            <defs>
-              <linearGradient id="colorBlocks" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#FF5E1F" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#FF5E1F" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="colorValid" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#16a34a" stopOpacity={0.12} />
-                <stop offset="95%" stopColor="#16a34a" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+          <BarChart data={chartData} barGap={1} margin={{ top: 5, right: 5, bottom: 0, left: -20 }}>
+            <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
             <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#6B6967" }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 12, fill: "#6B6967" }} axisLine={false} tickLine={false} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#6B6967" }} axisLine={false} tickLine={false} />
             <Tooltip
+              cursor={{ fill: "hsl(var(--inset))" }}
               contentStyle={{
                 background: "white",
                 border: "0.5px solid rgba(0,0,0,0.08)",
@@ -124,9 +118,9 @@ const ActivityChart = ({ workspaceId }: Props) => {
                 fontSize: "12px",
               }}
             />
-            <Area type="monotone" dataKey="blocks" stroke="#FF5E1F" strokeWidth={2} fill="url(#colorBlocks)" name="Contenus ajoutés" />
-            <Area type="monotone" dataKey="validations" stroke="#16a34a" strokeWidth={2} fill="url(#colorValid)" name="Validations" />
-          </AreaChart>
+            <Bar dataKey="blocks" fill="hsl(var(--ink))" radius={[2, 2, 0, 0]} maxBarSize={10} name="Contenus ajoutés" />
+            <Bar dataKey="validations" fill="hsl(var(--success))" radius={[2, 2, 0, 0]} maxBarSize={10} name="Sections validées" />
+          </BarChart>
         </ResponsiveContainer>
       </div>
     </div>

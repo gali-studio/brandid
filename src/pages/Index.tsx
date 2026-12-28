@@ -30,7 +30,7 @@ const CONTENT = [
   { icon: Component, title: "Tokens", desc: "Les valeurs prêtes à transmettre aux développeurs." },
 ];
 
-const CREATE = ["Brouillons illimités", "Modèles de brand book", "Bibliothèque d'assets", "Revue et validation par votre client"];
+const CREATE = ["Brouillons illimités", "Modèles de brand book", "Bibliothèque de fichiers", "Revue et validation par votre client"];
 const PUBLISH = ["Un lien public par marque", "Mot de passe et date de fin", "Mises à jour pendant un an"];
 
 const Index = () => {
@@ -66,29 +66,26 @@ const Index = () => {
         </section>
 
         <section className="titan-container" aria-labelledby="parcours">
-          <div className="titan-card">
-            <h2 id="parcours" className="titan-h2 max-w-xl">Du premier chapitre au lien livré</h2>
-            <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-              {STEPS.map((s, i) => (
-                <li key={s.title} className="border-t-2 border-ink pt-5">
-                  <h3 className="text-heading font-bold text-ink">{i + 1}. {s.title}</h3>
-                  <p className="mt-2 text-body text-ink-soft">{s.desc}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <h2 id="parcours" className="titan-h2 max-w-xl">Du premier chapitre au lien livré</h2>
+          <ol className="cells mt-8 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="p-6 md:p-8">
+                <p className="meta">Étape {i + 1}</p>
+                <h3 className="mt-1 text-heading text-ink">{s.title}</h3>
+                <p className="mt-2 text-body text-ink-soft">{s.desc}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className="titan-container mt-16 md:mt-24" aria-labelledby="contenu">
           <h2 id="contenu" className="titan-h2 max-w-2xl">Tout ce que votre client demande après la livraison</h2>
-          <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="cells mt-8 sm:grid-cols-2 lg:grid-cols-3">
             {CONTENT.map((c) => (
-              <li key={c.title} className="flex gap-4">
-                <c.icon className="mt-0.5 h-6 w-6 shrink-0 text-brand-ink" strokeWidth={1.75} aria-hidden />
-                <div>
-                  <h3 className="text-base font-semibold text-ink">{c.title}</h3>
-                  <p className="mt-1 text-sm text-ink-soft">{c.desc}</p>
-                </div>
+              <li key={c.title} className="p-6 md:p-8">
+                <c.icon className="h-5 w-5 text-ink" strokeWidth={1.75} aria-hidden />
+                <h3 className="mt-6 text-base font-semibold text-ink">{c.title}</h3>
+                <p className="mt-1 text-sm text-ink-soft">{c.desc}</p>
               </li>
             ))}
           </ul>
@@ -96,14 +93,14 @@ const Index = () => {
 
         <section className="titan-container mt-16 md:mt-24" aria-labelledby="tarifs">
           <h2 id="tarifs" className="titan-h2">Créez gratuitement. Payez à la publication.</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="cells mt-8 md:grid-cols-2">
             {[
               { title: "Création", price: "Gratuit", items: CREATE },
               { title: "Publication", price: "Une licence par marque, à l'année", items: PUBLISH },
             ].map((p) => (
-              <div key={p.title} className="titan-card">
+              <div key={p.title} className="p-6 md:p-10">
                 <h3 className="text-base font-semibold text-ink-soft">{p.title}</h3>
-                <p className="mt-1 text-object font-bold text-ink">{p.price}</p>
+                <p className="mt-1 text-object font-semibold tracking-[-0.02em] text-ink">{p.price}</p>
                 <ul className="mt-6 space-y-3">
                   {p.items.map((f) => (
                     <li key={f} className="flex items-start gap-3 text-sm text-ink-soft">

@@ -35,7 +35,7 @@ const AppTopbar = ({ onMenuClick }: AppTopbarProps) => {
   const openCmdK = () => window.dispatchEvent(new CustomEvent("brandid:open-cmdk"));
 
   return (
-    <header className="h-14 px-4 md:px-6 flex items-center gap-3 md:gap-4 bg-page">
+    <header className="h-14 px-4 md:px-6 flex items-center gap-3 md:gap-4 bg-page border-b border-line">
       {isMobile && onMenuClick && (
         <button
           onClick={onMenuClick}
