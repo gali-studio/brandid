@@ -105,8 +105,8 @@ const ProjectSettingsDrawer = ({
         onStatusChange("published");
       }
       apply(next);
-      if (isPublished) toast.success("Réglages du lien enregistrés");
-      else await copy(`${window.location.origin}/p/${next.token}`, "Brand book publié, lien copié");
+      if (isPublished && link) toast.success("Réglages du lien enregistrés");
+      else await copy(`${window.location.origin}/p/${next.token}`, isPublished ? "Nouveau lien créé et copié" : "Brand book publié, lien copié");
     } catch (e: any) {
       if (isLicenceError(e)) toastLicenceRequired();
       else toast.error(e?.message ?? "Publication impossible. Réessayez.");
@@ -222,10 +222,10 @@ const ProjectSettingsDrawer = ({
               <button
                 type="button"
                 onClick={save}
-                disabled={saving || (isPublished && !changed)}
+                disabled={saving || (isPublished && !!link && !changed)}
                 className="w-full rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {saving ? "Enregistrement…" : isPublished ? "Enregistrer les réglages" : "Publier"}
+                {saving ? "Enregistrement…" : !isPublished ? "Publier" : link ? "Enregistrer les réglages" : "Créer un nouveau lien"}
               </button>
             </>
           )}
