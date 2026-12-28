@@ -44,7 +44,7 @@ GRANT EXECUTE ON FUNCTION public.get_public_brand_book(text) TO anon, authentica
 DROP POLICY IF EXISTS "Authenticated users can upload to assets" ON storage.objects;
 
 -- 3) Add RLS on realtime.messages so users can only subscribe to channels for brand books they own
-ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY;
+-- RLS est deja active par Supabase sur realtime.messages, et la table ne peut pas etre modifiee.
 
 DROP POLICY IF EXISTS "Authenticated can read own brand_book channels" ON realtime.messages;
 CREATE POLICY "Authenticated can read own brand_book channels"
