@@ -125,6 +125,13 @@ describe.skipIf(!RUN)("Sécurité — deux comptes connectés", () => {
     expect(body).toEqual({ error: "not_found" });
   });
 
+  it("A ne peut pas lire le score d'un brand book (S6)", async () => {
+    const { status } = await a.post("rpc/calc_brand_score", {
+      p_brand_book_id: bBrandBookIds[0] ?? "00000000-0000-0000-0000-000000000000",
+    });
+    expect([401, 403, 404]).toContain(status);
+  });
+
   it("B ne peut pas exécuter grant_beta_licence", async () => {
     const { status } = await b.post("rpc/grant_beta_licence", {
       p_brand_book_id: bBrandBookIds[0] ?? "00000000-0000-0000-0000-000000000000",
