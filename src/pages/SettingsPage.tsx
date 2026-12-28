@@ -59,6 +59,7 @@ const SettingsPage = () => {
 
   // Workspace
   const [workspaceName, setWorkspaceName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
   const [savingWs, setSavingWs] = useState(false);
 
   // Members
@@ -74,7 +75,10 @@ const SettingsPage = () => {
   const [savingPwd, setSavingPwd] = useState(false);
 
   useEffect(() => {
-    if (workspace) setWorkspaceName(workspace.name);
+    if (workspace) {
+      setWorkspaceName(workspace.name);
+      setContactEmail(workspace.contact_email ?? "");
+    }
   }, [workspace]);
 
   useEffect(() => {
@@ -168,8 +172,9 @@ const SettingsPage = () => {
 
   const handleSaveWorkspace = async () => {
     if (!workspace) return;
+    if (contactEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) return void toast.error("L'email de contact n'est pas valide.");
     setSavingWs(true);
-    const { error } = await supabase.from("workspaces").update({ name: workspaceName }).eq("id", workspace.id);
+    const { error } = await supabase.from("workspaces").update({ name: workspaceName, contact_email: contactEmail.trim() || null }).eq("id", workspace.id);
     setSavingWs(false);
     if (error) toast.error(error.message);
     else toast.success("Espace de travail mis à jour");
@@ -349,6 +354,11 @@ const SettingsPage = () => {
                 <div>
                   <Label htmlFor="workspace-name" className="text-small text-ink">Nom de l'agence ou du studio</Label>
                   <Input id="workspace-name" value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="mt-1.5" />
+                </div>
+                <div>
+                  <Label htmlFor="workspace-contact" className="text-small text-ink">Email de contact pour vos clients</Label>
+                  <Input id="workspace-contact" type="email" placeholder="contact@votre-agence.com" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} aria-describedby="workspace-contact-hint" className="mt-1.5" />
+                  <p id="workspace-contact-hint" className="mt-1.5 text-small text-ink-soft">Affiché publiquement, avec le nom ci-dessus, si la licence d'une marque expire. Laissez vide pour ne montrer que le nom.</p>
                 </div>
               </div>
               <button onClick={handleSaveWorkspace} disabled={savingWs} className={`${saveBtn} mt-6 disabled:opacity-50`}>

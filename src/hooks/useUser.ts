@@ -6,6 +6,7 @@ interface Workspace {
   id: string;
   name: string;
   owner_id: string;
+  contact_email?: string | null;
   created_at: string;
   updated_at: string;
 }

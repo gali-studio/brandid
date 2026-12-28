@@ -133,6 +133,11 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
     expect(body).toEqual({ error: "not_found" });
   });
 
+  it("ne peut pas lire l'email de contact d'une agence dans la table", async () => {
+    const res = await fetch(`${URL}/rest/v1/workspaces?select=contact_email&limit=1`, { headers: headers() });
+    expect(res.status).toBe(401);
+  });
+
   it("ne peut pas lister les fichiers du bucket assets", async () => {
     const res = await fetch(`${URL}/storage/v1/object/list/assets`, {
       method: "POST",

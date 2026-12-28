@@ -44,3 +44,14 @@ Lien public, couverture à la couleur de la marque, sommaire, sections remplies.
 Page `/admin`, visible des seuls administrateurs (table `platform_admins`). Elle liste les marques, leur agence, leur avancement et leur accès, et permet d'accorder, prolonger ou terminer un accès bêta. Elle n'affiche jamais le contenu d'un brand book. Une licence payée ne peut pas y être modifiée. Chaque action est tracée dans `admin_actions`, et le serveur revérifie le droit à chaque appel.
 
 Ajouter un administrateur se fait en base, volontairement : `insert into public.platform_admins (user_id) values ('…')`.
+
+## Échéance d'une licence (D41, PR-11)
+
+| Moment | L'agence voit | Le lecteur voit |
+| --- | --- | --- |
+| 30 jours avant | « Renouveler avant le… » au tableau de bord et dans le panneau Publier | Le brand book |
+| De l'échéance à J+15 | Statut « Échue » et date de coupure ; nouvelle publication refusée | Le brand book, sans avertissement |
+| Après J+15 | Statut « Hors ligne » ; le contenu reste modifiable | Une page d'expiration avec le nom de l'agence et, si renseigné, son email de contact |
+| Après renouvellement | Statut « Publié » | Le brand book, au même lien |
+
+L'email de contact se saisit dans Paramètres, Espace de travail. L'email de connexion n'est jamais montré. Un accès retiré par l'administrateur coupe le lien tout de suite, sans délai.

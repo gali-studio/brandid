@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Copy, ExternalLink, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { ensurePublishLicence, isLicenceError, toastLicenceRequired } from "@/lib/licence";
+import { RENEW_MAILTO, ensurePublishLicence, fetchLicences, isLicenceError, licenceState, shortDate, toastLicenceRequired } from "@/lib/licence";
 import { fetchPublication, savePublication, toDateInput, validateOptions, type PublicationLayout, type PublicationLink } from "@/lib/publication";
 import { Switch } from "@/components/ui/switch";
 import TagInput from "@/components/ui/TagInput";
@@ -13,6 +13,7 @@ interface ProjectSettingsDrawerProps {
   open: boolean;
   onClose: () => void;
   brandBookId: string;
+  brandName: string;
   currentStatus: string;
   onStatusChange: (status: string) => void;
   initialTags?: string[];
@@ -51,6 +52,7 @@ const ProjectSettingsDrawer = ({
   open,
   onClose,
   brandBookId,
+  brandName,
   currentStatus,
   onStatusChange,
   initialTags = [],
@@ -59,6 +61,7 @@ const ProjectSettingsDrawer = ({
   const [link, setLink] = useState<PublicationLink | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [saving, setSaving] = useState(false);
+  const [licence, setLicence] = useState<ReturnType<typeof licenceState>>(null);
   const [usePassword, setUsePassword] = useState(false);
   const [password, setPassword] = useState("");
   const [expiresOn, setExpiresOn] = useState("");
@@ -83,8 +86,10 @@ const ProjectSettingsDrawer = ({
   }, [brandBookId, apply]);
 
   useEffect(() => {
-    if (open) load();
-  }, [open, load]);
+    if (!open) return;
+    load();
+    void fetchLicences([brandBookId]).then((r) => setLicence(licenceState(r[brandBookId])));
+  }, [open, load, brandBookId]);
 
   useEffect(() => {
     if (!open) return;
@@ -180,11 +185,26 @@ const ProjectSettingsDrawer = ({
 
           {state === "ready" && (
             <>
+              {isPublished && licence && licence.state !== "ok" && (
+                <section role="status" className="rounded-2xl border border-line bg-white p-4">
+                  <p className={`text-sm font-semibold ${licence.state === "cut" ? "text-danger" : "text-warning"}`}>
+                    {licence.state === "cut" ? "Le lien public est coupé" : licence.state === "grace" ? `Licence échue depuis le ${shortDate(licence.end)}` : `Licence valable jusqu'au ${shortDate(licence.end)}`}
+                  </p>
+                  <p className="mt-1 text-small text-ink-soft">
+                    {licence.state === "cut"
+                      ? "Vos lecteurs voient une page d'expiration avec le nom de votre agence et son email de contact, s'il est renseigné. Le contenu est conservé."
+                      : `Sans renouvellement, le lien sera coupé le ${shortDate(licence.cutoff)}. Vos lecteurs ne voient aucun avertissement d'ici là.`}
+                  </p>
+                  <a href={RENEW_MAILTO(brandName)} className="action-link mt-1">Renouveler la licence</a>
+                </section>
+              )}
               {isPublished && publicUrl ? (
                 <section className="space-y-3 rounded-2xl bg-muted p-4">
-                  <p className="text-sm font-semibold text-foreground">{expired ? "Lien expiré" : "En ligne"}</p>
+                  <p className="text-sm font-semibold text-foreground">{licence?.state === "cut" ? "Hors ligne" : expired ? "Lien expiré" : "En ligne"}</p>
                   <p className="text-xs text-muted-foreground">
-                    {expired
+                    {licence?.state === "cut"
+                      ? "Le même lien fonctionnera à nouveau après le renouvellement."
+                      : expired
                       ? "Vos lecteurs ne voient plus ce brand book. Choisissez une nouvelle date ci-dessous."
                       : "Vos modifications sont visibles tout de suite. Le lien ne change pas."}
                   </p>
