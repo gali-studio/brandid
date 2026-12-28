@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 /** Lot 1.3 : la publication exige une licence bêta ou active non échue (vérifiée aussi par le serveur). */
 export const BETA_ACCESS_MAILTO =
-  "mailto:contact@brandid.online?subject=Acc%C3%A8s%20b%C3%AAta%20BrandId";
+  "mailto:contact@brandid.online?subject=Acc%C3%A8s%20b%C3%AAta%20BrandID";
 
 export async function hasPublishLicence(brandBookId: string): Promise<boolean> {
   const { data, error } = await (supabase as any).rpc("has_publish_licence", {
@@ -33,4 +33,40 @@ export async function ensurePublishLicence(brandBookId: string): Promise<boolean
   if (await hasPublishLicence(brandBookId)) return true;
   toastLicenceRequired();
   return false;
+}
+
+/** Le lien public reste en ligne ce nombre de jours après l'échéance (même durée dans get_public_content). */
+export const GRACE_DAYS = 15;
+/** L'agence est prévenue à l'approche de l'échéance. */
+const NOTICE_DAYS = 30;
+const DAY = 86_400_000;
+
+export interface Licence {
+  status: "beta" | "active" | "grace" | "expired";
+  period_end: string;
+}
+
+export type LicenceState = "ok" | "soon" | "grace" | "cut";
+
+/** Où en est une licence, et jusqu'à quand le lien public répond. */
+export function licenceState(l: Licence | null | undefined, now = Date.now()): { state: LicenceState; end: Date; cutoff: Date } | null {
+  if (!l) return null;
+  const end = new Date(l.period_end);
+  const cutoff = new Date(end.getTime() + GRACE_DAYS * DAY);
+  const state: LicenceState =
+    l.status === "expired" || cutoff.getTime() <= now ? "cut"
+      : end.getTime() <= now ? "grace"
+        : end.getTime() - now <= NOTICE_DAYS * DAY ? "soon"
+          : "ok";
+  return { state, end, cutoff };
+}
+
+export const shortDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+
+export const RENEW_MAILTO = (brand: string) =>
+  `mailto:contact@brandid.online?subject=${encodeURIComponent(`Renouveler la licence de ${brand}`)}`;
+
+export async function fetchLicences(ids: string[]): Promise<Record<string, Licence>> {
+  const { data } = await supabase.from("licences").select("brand_book_id, status, period_end").in("brand_book_id", ids);
+  return Object.fromEntries((data ?? []).map((l) => [l.brand_book_id, { status: l.status, period_end: l.period_end }]));
 }

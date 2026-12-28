@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { fetchLicences, type Licence } from "@/lib/licence";
 import KpiCard from "@/components/dashboard/KpiCard";
 import ActivityChart from "@/components/charts/ActivityChart";
 import RecentProjectsTable from "@/components/dashboard/RecentProjectsTable";
@@ -29,6 +30,7 @@ const DashboardPage = () => {
   const [loaded, setLoaded] = useState(false);
   const [sectionsByProject, setSectionsByProject] = useState<Record<string, { done: number; total: number }>>({});
   const [activeReviews, setActiveReviews] = useState(0);
+  const [licences, setLicences] = useState<Record<string, Licence>>({});
   /** null tant que le compte n'est pas connu : les premiers pas ne clignotent pas. */
   const [counts, setCounts] = useState<{ blocks: number; reviews: number } | null>(null);
 
@@ -48,6 +50,7 @@ const DashboardPage = () => {
       return;
     }
 
+    void fetchLicences(ids).then(setLicences);
     const [{ data: sections }, { count: reviews }, { count: allReviews }, { count: blocks }] = await Promise.all([
       supabase.from("sections").select("validation_status, chapters!inner(brand_book_id)").in("chapters.brand_book_id", ids),
       (supabase as any)
@@ -115,7 +118,7 @@ const DashboardPage = () => {
       </div>}
 
       <div className="mb-4" data-tour="liste-marques">
-        <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} />
+        <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} licences={licences} />
       </div>
 
       {projects.length > 0 && (

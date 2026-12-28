@@ -42,6 +42,7 @@ const PublicViewerPage = () => {
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorState, setErrorState] = useState<"not_found" | "expired" | "licence_expired" | null>(null);
+  const [agency, setAgency] = useState<{ name: string; contact: string | null } | null>(null);
   const [needsPassword, setNeedsPassword] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
@@ -71,6 +72,7 @@ const PublicViewerPage = () => {
     }
     if (res.error === "licence_expired") {
       setBrandBook(res.brand);
+      setAgency(res.agency ?? null);
       setErrorState("licence_expired");
       setLoading(false);
       return;
@@ -251,7 +253,12 @@ const PublicViewerPage = () => {
   if (errorState === "licence_expired") {
     return (
       <PublicMessage title={bb?.name ? `Le brand book ${bb.name} est indisponible` : "Brand book indisponible"}>
-        <p>Sa licence de publication a expiré. Contactez l'agence qui l'a réalisé pour le consulter à nouveau.</p>
+        <p>Sa licence de publication a expiré. Contactez {agency?.name ?? "l'agence qui l'a réalisé"} pour le consulter à nouveau.</p>
+        {agency?.contact && (
+          <a href={`mailto:${agency.contact}?subject=${encodeURIComponent(`Brand book ${bb?.name ?? ""}`)}`} className="btn-black mt-2 max-w-full justify-center">
+            <span className="truncate">Écrire à {agency.name}</span>
+          </a>
+        )}
       </PublicMessage>
     );
   }

@@ -54,7 +54,7 @@ Gali Studio et 5 à 10 agences pilotes en bêta fermée, puis ouverture payante.
 
 | Exigence | Statut code | Critère d'acceptation |
 | --- | --- | --- |
-| Échéance d'un an | À construire | La licence porte une date de fin ; le serveur la respecte |
+| Échéance d'un an | À construire | La licence porte une date de fin ; le lien public reste en ligne 15 jours après, puis affiche une page d'expiration (D41, PR-11) |
 | Relance | À construire | Emails de relance avant échéance (calendrier à décider) |
 | Page d'expiration | À construire | Un lien expiré affiche une page sobre avec le contact de l'agence |
 

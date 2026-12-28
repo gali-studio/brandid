@@ -34,6 +34,7 @@ const CguPage = () => {
             </LegalSection>
             <LegalSection title="5. Conditions financières">
               <p>La création d'un brand book est gratuite. Sa publication demande une licence annuelle par marque, dont le prix est affiché en francs CFA, tout compris.</p>
+              <p>À l'échéance de la licence, le lien public reste en ligne 15 jours. Sans renouvellement, il affiche ensuite une page d'expiration avec le nom de l'agence et, si elle l'a renseigné, son email de contact. Le contenu du brand book est conservé.</p>
               <p>Pendant la bêta, l'accès à la publication est accordé sur invitation, sans paiement. Aucun paiement en ligne n'est proposé à ce jour. Les conditions de paiement et de renouvellement seront ajoutées ici avant l'ouverture des ventes.</p>
             </LegalSection>
             <LegalSection title="6. Limitation de responsabilité">

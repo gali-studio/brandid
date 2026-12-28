@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { INDUSTRIES } from "@/data/industries";
+import { licenceState, shortDate, type Licence } from "@/lib/licence";
 
 interface ProjectRow {
   id: string;
@@ -20,6 +21,7 @@ interface Props {
   projects: ProjectRow[];
   loading?: boolean;
   totalSectionsByProject?: Record<string, { done: number; total: number }>;
+  licences?: Record<string, Licence>;
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
@@ -40,6 +42,15 @@ const relTime = (iso: string) => {
   return `il y a ${Math.floor(d / 30)} mois`;
 };
 
+/** Licence d'une marque publiée : ne parle que si l'agence doit agir. */
+const renewal = (p: ProjectRow, licence?: Licence) => {
+  const l = p.status === "published" ? licenceState(licence) : null;
+  if (!l || l.state === "ok") return null;
+  if (l.state === "cut") return { label: "Hors ligne", className: "bg-danger-soft text-danger", step: "Renouveler la licence" };
+  const until = l.state === "grace" ? l.cutoff : l.end;
+  return { label: l.state === "grace" ? "Échue" : "Publié", className: l.state === "grace" ? "bg-warning-soft text-warning" : STATUS.published.className, step: `Renouveler avant le ${shortDate(until)}` };
+};
+
 /** Ce qu'il reste à faire, déduit du statut et des sections validées. */
 const nextStep = (status: string, done: number, total: number): string => {
   if (status === "archived") return "Restaurer";
@@ -53,7 +64,7 @@ const nextStep = (status: string, done: number, total: number): string => {
 const COLS = "grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_150px_90px_100px_190px]";
 
 /** Liste complète des marques, seul point d'accès à chaque brand book. */
-const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }: Props) => {
+const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, licences = {} }: Props) => {
   const navigate = useNavigate();
   const [showArchived, setShowArchived] = useState(false);
   const archived = projects.filter((p) => p.status === "archived");
@@ -110,12 +121,13 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
 
       {items.map((p) => {
         const sec = totalSectionsByProject[p.id] ?? { done: 0, total: 0 };
-        const status = STATUS[p.status] ?? STATUS.draft;
+        const due = renewal(p, licences[p.id]);
+        const status = due ?? STATUS[p.status] ?? STATUS.draft;
         const sector = INDUSTRIES.find((x) => x.value === p.sector)?.label ?? p.sector;
         return (
           <Link
             key={p.id}
-            to={`/brand/${p.slug}${p.status === "archived" ? "/settings" : ""}`}
+            to={`/brand/${p.slug}${p.status === "archived" ? "/settings" : due ? "?publier=1" : ""}`}
             className={`${COLS} group border-t border-line py-4 transition-colors hover:bg-page`}
           >
             <div className="flex min-w-0 items-center gap-3">
@@ -141,7 +153,7 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
             </div>
             <div className="hidden text-xs text-ink-soft lg:block">{relTime(p.updated_at)}</div>
             <div className="order-4 flex items-center gap-1.5 justify-self-end text-small font-semibold text-ink group-hover:underline lg:order-none lg:justify-self-start">
-              {nextStep(p.status, sec.done, sec.total)} <ArrowRight size={14} aria-hidden />
+              {due?.step ?? nextStep(p.status, sec.done, sec.total)} <ArrowRight size={14} aria-hidden />
             </div>
           </Link>
         );

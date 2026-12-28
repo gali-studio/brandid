@@ -1106,6 +1106,7 @@ export type Database = {
       }
       workspaces: {
         Row: {
+          contact_email: string | null
           created_at: string
           id: string
           name: string
@@ -1116,10 +1117,12 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          contact_email?: string | null
           owner_id: string
           updated_at?: string
         }
         Update: {
+          contact_email?: string | null
           created_at?: string
           id?: string
           name?: string
