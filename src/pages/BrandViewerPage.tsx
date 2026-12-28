@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
+import { useBrandComments } from "@/hooks/useBrandComments";
+import { openCountBySection } from "@/lib/comments";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
 import ReviewLinksDialog from "@/components/viewer/ReviewLinksDialog";
 import StructureDialog from "@/components/viewer/StructureDialog";
@@ -21,12 +23,13 @@ const BrandViewerPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const isNew = searchParams.get("new") === "true";
-  const { workspace, loading: userLoading } = useUser();
+  const { user, workspace, loading: userLoading } = useUser();
 
   const [brandBook, setBrandBook] = useState<any>(null);
   const [chapters, setChapters] = useState<ChapterWithSections[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showComments, setShowComments] = useState(false);
+  const [showComments, setShowComments] = useState(searchParams.get("commentaires") === "1");
+  const [commentsOnly, setCommentsOnly] = useState<string | null>(null);
   const [showPublish, setShowPublish] = useState(searchParams.get("publier") === "1");
   const [showReview, setShowReview] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
@@ -91,7 +94,10 @@ const BrandViewerPage = () => {
 
   const allSections = useMemo(() => chapters.flatMap((ch) => ch.sections), [chapters]);
   const approvedCount = allSections.filter((s) => s.validation_status === "approved").length;
-  const commentCount = allSections.reduce((s, sec) => s + sec.comments_count, 0);
+  // La colonne sections.comments_count n'est alimentée par rien : le décompte vient des commentaires.
+  const { comments, state: commentsState, reload: reloadComments } = useBrandComments(brandBook?.id);
+  const openCounts = useMemo(() => openCountBySection(comments), [comments]);
+  const commentCount = Object.values(openCounts).reduce((a, b) => a + b, 0);
 
   // Sidebar data for ViewerSidebar
   const sidebarChapters = useMemo(() => chapters.map((ch) => ({
@@ -102,9 +108,9 @@ const BrandViewerPage = () => {
       id: s.id,
       title: s.title,
       approved: s.validation_status === "approved",
-      comments: s.comments_count,
+      comments: openCounts[s.id] ?? 0,
     })),
-  })), [chapters]);
+  })), [chapters, openCounts]);
 
   // Scroll spy
   useEffect(() => {
@@ -154,7 +160,7 @@ const BrandViewerPage = () => {
     );
   };
 
-  const handleToggleComments = () => { setShowComments(!showComments); setShowPublish(false); };
+  const handleToggleComments = () => { setShowComments(!showComments); setCommentsOnly(null); setShowPublish(false); };
   const handleTogglePublish = () => { setShowPublish(!showPublish); setShowComments(false); };
 
   if (loading) {
@@ -261,14 +267,14 @@ const BrandViewerPage = () => {
                 {ch.sections.map((sec, idx) => (
                   <SectionBlock
                     key={sec.id}
-                    section={sec}
+                    section={{ ...sec, comments_count: openCounts[sec.id] ?? 0 }}
                     chapterLabel={ch.title}
                     primaryColor={bb.primary_color}
                     projectName={bb.name}
                     canEdit={true}
                     isFirstInChapter={idx === 0}
                     onStatusChange={handleStatusChange}
-                    onOpenComments={() => { setShowComments(true); setShowPublish(false); }}
+                    onOpenComments={() => { setCommentsOnly(sec.id); setShowComments(true); setShowPublish(false); }}
                   />
                 ))}
               </div>
@@ -279,7 +285,18 @@ const BrandViewerPage = () => {
         {showComments && (
           <CommentsPanel
             brandBookId={bb.id}
-            filterSectionId={activeSectionId}
+            userId={user?.id ?? null}
+            comments={comments}
+            state={commentsState}
+            reload={reloadComments}
+            sections={allSections}
+            activeSectionId={activeSectionId}
+            onlySectionId={commentsOnly}
+            onShowAll={() => setCommentsOnly(null)}
+            onGoToSection={(id) => {
+              if (window.innerWidth < 768) setShowComments(false);
+              scrollToSection(id);
+            }}
             onClose={() => setShowComments(false)}
           />
         )}

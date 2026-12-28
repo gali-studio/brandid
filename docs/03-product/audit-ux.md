@@ -60,3 +60,6 @@ Méthode : 20 pages publiques et 8 pages privées rendues à 1280 et 390 px avec
 - Section validée puis modifiée : repasse « À relire », contrôle fait en base.
 - Une demande de modification du client s'affichait « En attente » dans l'éditeur de l'agence, faute d'un vocabulaire commun : corrigé.
 - Icônes : Lucide confirmé.
+- Compteur de commentaires toujours à zéro dans l'éditeur (colonne `sections.comments_count` jamais alimentée) : calculé depuis les commentaires. Le panneau montre toutes les sections, avec « À traiter » et « Traités ».
+- L'agence peut marquer comme traité un commentaire de son client (`resolve_comment`) ; le client voit « Traité par l'agence ».
+- Plafond de 30 actions par quart d'heure atteint par une relecture normale : porté à 150, dont 30 commentaires.

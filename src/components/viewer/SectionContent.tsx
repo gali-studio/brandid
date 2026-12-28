@@ -133,7 +133,9 @@ export const SectionBlock = ({
             />
             {section.comments_count > 0 && (
               <button
+                type="button"
                 onClick={() => onOpenComments?.(section.id)}
+                aria-label={`${section.comments_count} ${section.comments_count > 1 ? "commentaires" : "commentaire"} à traiter`}
                 className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-brand-ink hover:bg-primary/15 transition-colors"
               >
                 <MessageCircle className="h-3 w-3" /> {section.comments_count}
