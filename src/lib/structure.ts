@@ -37,16 +37,20 @@ export async function addSection(chapterId: string, title: string, sort_order: n
   return error ? null : (data as any);
 }
 
-/** Un chapitre naît avec une section, sinon il n'y aurait rien à remplir. */
-export async function addChapter(brandBookId: string, title: string, sort_order: number) {
+/** Un chapitre naît avec ses sections, sinon il n'y aurait rien à remplir. */
+export async function addChapter(brandBookId: string, title: string, sort_order: number, titles: string[] = ["Introduction"]) {
   const { data, error } = await supabase
     .from("chapters")
     .insert({ brand_book_id: brandBookId, title, sort_order } as any)
     .select()
     .single();
   if (error || !data) return null;
-  const section = await addSection((data as any).id, "Introduction", 0);
-  return { chapter: data as any, section };
+  const { data: sections } = await supabase
+    .from("sections")
+    .insert(titles.map((t, i) => ({ chapter_id: (data as any).id, title: t, sort_order: i, content_type: "default" })) as any)
+    .select()
+    .order("sort_order");
+  return { chapter: data as any, sections: (sections ?? []) as any[] };
 }
 
 export async function saveChapterCount(brandBookId: string, chapters_count: number) {

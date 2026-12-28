@@ -10,8 +10,8 @@ const GROUPS = [
   {
     title: "Créer un brand book",
     faqs: [
-      { q: "Comment créer un brand book ?", a: "Dans Mes marques, choisissez « Nouvelle marque ». Donnez un nom, choisissez un modèle, vérifiez, puis créez. Vous arrivez directement dans l'éditeur." },
-      { q: "Puis-je changer les chapitres du modèle ?", a: "Oui. Dans l'éditeur, « Modifier le plan » permet de renommer, déplacer, ajouter ou supprimer des chapitres et des sections." },
+      { q: "Comment créer un brand book ?", a: "Dans Mes marques, choisissez « Nouvelle marque ». Donnez un nom, choisissez le type de marque et un modèle, cochez vos chapitres et vos sections, puis créez. Vous arrivez directement dans l'éditeur." },
+      { q: "Puis-je changer les chapitres du modèle ?", a: "Oui. Dans l'éditeur, « Modifier le plan » permet de renommer, déplacer, ajouter ou supprimer des chapitres et des sections, ou d'en reprendre un dans le catalogue." },
       { q: "Comment modifier le nom, le secteur, le pays ou la couleur ?", a: "Ouvrez la marque, puis « Plus d'actions » et « Identité et paramètres ». Le lien déjà partagé ne change pas." },
       { q: "Puis-je travailler sur téléphone ?", a: "Oui. L'éditeur, la revue et la publication fonctionnent sur téléphone. L'ordinateur reste plus confortable pour les longues sessions." },
     ],

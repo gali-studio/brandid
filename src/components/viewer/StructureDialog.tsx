@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import {
   addChapter, addSection, deleteItem, moveItem, renameItem, saveChapterCount, saveOrder,
 } from "@/lib/structure";
+import { CHAPTERS, FAMILIES } from "@/data/brandModel";
+import { defaultSections } from "@/lib/brandModel";
 import { type ChapterWithSections } from "@/components/viewer/SectionContent";
 
 interface StructureDialogProps {
@@ -89,21 +91,23 @@ const StructureDialog = ({ open, onOpenChange, brandBookId, chapters, onChange }
   const patch = (id: string, fn: (c: ChapterWithSections) => ChapterWithSections) =>
     chapters.map((c) => (c.id === id ? fn(c) : c));
 
-  const createChapter = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const title = newChapter.trim();
+  // Chapitres du catalogue absents du plan.
+  const missing = CHAPTERS.filter((c) => !chapters.some((x) => x.title === c.title));
+
+  const createChapter = async (title: string, sections?: string[]) => {
     if (!title || busy) return;
     setBusy(true);
     const order = Math.max(-1, ...chapters.map((c) => c.sort_order)) + 1;
-    const created = await addChapter(brandBookId, title, order);
+    const created = await addChapter(brandBookId, title, order, sections);
     setBusy(false);
     if (!created) return void toast.error(FAILED);
-    setNewChapter("");
+    if (!sections) setNewChapter("");
+    else toast.success(`« ${title} » ajouté à la fin du plan`);
     const next = [
       ...chapters,
       {
         id: created.chapter.id, title, sort_order: order, status: "stable" as const,
-        sections: created.section ? [{ ...created.section, comments_count: 0 }] : [],
+        sections: created.sections.map((x) => ({ ...x, comments_count: 0 })),
       },
     ];
     onChange(next);
@@ -187,7 +191,25 @@ const StructureDialog = ({ open, onOpenChange, brandBookId, chapters, onChange }
             </section>
           ))}
         </div>
-        <form onSubmit={createChapter} className="flex gap-2 border-t border-line px-4 py-4">
+        {missing.length > 0 && (
+          <div className="border-t border-line px-4 pt-3">
+            <label htmlFor="catalogue" className="mb-1.5 block text-small font-medium text-ink">Ajouter depuis le catalogue</label>
+            <select
+              id="catalogue"
+              value=""
+              disabled={busy}
+              onChange={(e) => { const c = CHAPTERS.find((x) => x.title === e.target.value); if (c) void createChapter(c.title, defaultSections(c.title, null)); }}
+              className="h-11 w-full rounded-full border border-line bg-inset px-4 text-sm text-ink focus:border-line-strong focus:outline-none"
+            >
+              <option value="">Choisir un chapitre et ses sections…</option>
+              {FAMILIES.map((f) => {
+                const list = missing.filter((c) => c.family === f.id);
+                return list.length > 0 && <optgroup key={f.id} label={f.label}>{list.map((c) => <option key={c.title}>{c.title}</option>)}</optgroup>;
+              })}
+            </select>
+          </div>
+        )}
+        <form onSubmit={(e) => { e.preventDefault(); void createChapter(newChapter.trim()); }} className="flex gap-2 px-4 py-4">
           <input
             value={newChapter}
             onChange={(e) => setNewChapter(e.target.value)}

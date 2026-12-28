@@ -27,6 +27,8 @@ Accueil, puis « Créer un brand book », inscription, première marque. Les pag
 | 4. Corriger | Notifications, commentaires, éditeur | |
 | 5. Publier | Panneau « Publier » | Publier |
 
+Configurer avant de commencer : l'étape « Modèle » croise un type de marque (huit, proposé d'après le secteur) et un des quatre modèles ; l'étape « Contenu » laisse cocher chapitres et sections, puis crée. Le catalogue (24 chapitres, cinq familles, un conseil et un bloc de départ par section) vit dans `src/data/brandModel.ts`, la composition dans `src/lib/brandModel.ts`. Les sections facultatives sont décochées, sauf si le métier les demande. « Modifier le plan » reprend le même catalogue après la création. Le type de marque n'est pas une colonne : il est noté dans l'historique à la création.
+
 Menus : une destination, un seul chemin principal.
 
 | Où | Contenu |

@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { BRAND_TYPES, CHAPTERS, FAMILIES, sectionGuide, typeForSector } from "@/data/brandModel";
+import { INDUSTRIES } from "@/data/industries";
+import { TEMPLATES } from "@/data/templates";
+import { composePlan, orderedPlan, planSize, toggleChapter, toggleSection } from "@/lib/brandModel";
+
+const titles = CHAPTERS.map((c) => c.title);
+const sections = CHAPTERS.flatMap((c) => c.sections.map((s) => s.title));
+
+describe("catalogue", () => {
+  it("ne contient ni doublon ni référence inconnue", () => {
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(new Set(sections).size).toBe(sections.length); // le conseil se retrouve par le titre
+    for (const t of TEMPLATES) expect(titles).toEqual(expect.arrayContaining(t.chapters));
+    for (const b of BRAND_TYPES) {
+      expect(titles).toEqual(expect.arrayContaining([...b.chapters, ...(b.skip ?? [])]));
+      expect(sections, b.id).toEqual(expect.arrayContaining(b.sections));
+    }
+    for (const f of FAMILIES) expect(CHAPTERS.some((c) => c.family === f.id)).toBe(true);
+  });
+  it("annonce le bon nombre de chapitres sur le site", () => expect([CHAPTERS.length, BRAND_TYPES.length]).toEqual([24, 8]));
+  it("rattache chaque secteur à un type", () => {
+    for (const i of INDUSTRIES) expect(BRAND_TYPES.some((b) => b.id === typeForSector(i.value)), i.value).toBe(true);
+    expect(typeForSector("")).toBeNull();
+  });
+  it("donne un conseil par section, rien pour un titre inventé", () => {
+    expect(sectionGuide("Mode clair et mode sombre")?.block).toBe("colors_pro");
+    expect(sectionGuide("Ma section")).toBeUndefined();
+  });
+});
+
+describe("plan proposé", () => {
+  it("sans type, reste le modèle seul", () => {
+    for (const t of TEMPLATES) expect(Object.keys(composePlan(t.id, null)).sort()).toEqual([...t.chapters].sort());
+  });
+  it("change avec le métier et grandit avec le modèle", () => {
+    expect(Object.keys(composePlan("startup", "saas"))).toContain("Textes d'interface");
+    expect(Object.keys(composePlan("startup", "distribution"))).toContain("Points de vente");
+    expect(Object.keys(composePlan("complete", "saas"))).not.toContain("Papeterie");
+    for (const b of BRAND_TYPES) {
+      const sizes = TEMPLATES.map((t) => planSize(composePlan(t.id, b.id)).sections);
+      expect(sizes, b.id).toEqual([...sizes].sort((x, y) => x - y));
+      expect(planSize(composePlan("minimal", b.id)).chapters).toBe(5);
+    }
+  });
+  it("suit l'ordre du catalogue, chapitres de l'agence en dernier", () => {
+    const plan = { Partenariats: ["Introduction"], ...composePlan("minimal", "saas") };
+    const order = orderedPlan(plan).map((c) => c.title);
+    expect(order.at(-1)).toBe("Partenariats");
+    expect(order.indexOf("Logo")).toBeLessThan(order.indexOf("Ton de voix"));
+  });
+});
+
+describe("réglages du plan", () => {
+  it("coche et décoche sans laisser de chapitre vide", () => {
+    let plan = toggleChapter({}, "Iconographie", null);
+    expect(plan.Iconographie).toEqual(["Style d'icônes", "Grille"]);
+    plan = toggleSection(plan, "Iconographie", "Style d'icônes");
+    plan = toggleSection(plan, "Iconographie", "Grille");
+    expect(plan).toEqual({});
+    expect(toggleSection({}, "Couleurs", "Conversions CMJN et Pantone")).toEqual({ Couleurs: ["Conversions CMJN et Pantone"] });
+  });
+});
