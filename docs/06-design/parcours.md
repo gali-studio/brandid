@@ -33,11 +33,14 @@ Menus : une destination, un seul chemin principal.
 
 | Où | Contenu |
 | --- | --- |
-| Menu de gauche | Vues des marques (toutes, en revue client, publiées, à renouveler, archives), cinq marques récentes, Paramètres, compte |
-| En-tête | Recherche, Aide, Notifications (avec le nombre non lu), Nouvelle marque |
+| Menu de gauche | L'agence et son menu (compte, agence, licences, sécurité, administration, déconnexion), notifications, recherche, vues des marques, marques récentes, aide |
+| Page « Mes marques » | Tri, liste ou grille, Nouvelle marque, puis la liste avant les chiffres |
 | « ⋯ » sur une marque | Modifier, revue, publication, lien public, fichiers, identité |
+| Téléphone | En-tête avec menu, recherche, notifications et Nouvelle marque |
 
 Une vue vide n'apparaît pas. Elle a son adresse (`/dashboard?vue=revue`). Le lien public vient de `publication_configs`, jamais de `brand_books.share_token`, qui garde l'ancien lien après une désactivation.
+
+Paramètres : une fenêtre au-dessus de la page en cours (`?parametres=compte|agence|licences|securite`), pas une page. Un réglage se lit d'abord et ne devient un champ que sur demande (`SettingsField`). `/settings` y renvoie. `SettingsPage` ne sert plus qu'aux fonctions masquées (membres, ancienne facturation).
 
 Prise en main : le tableau de bord affiche quatre « Premiers pas », cochés d'après ce qui existe en base, jusqu'à ce que tout soit fait ou masqué. Une visite de cinq à six bulles s'ouvre à la première venue sur le tableau de bord, puis dans l'éditeur. Le menu « ? » permet de la revoir.
 
@@ -66,4 +69,4 @@ Ajouter un administrateur se fait en base, volontairement : `insert into public.
 | Après J+15 | Statut « Hors ligne » ; le contenu reste modifiable | Une page d'expiration avec le nom de l'agence et, si renseigné, son email de contact |
 | Après renouvellement | Statut « Publié » | Le brand book, au même lien |
 
-L'email de contact se saisit dans Paramètres, Espace de travail. L'email de connexion n'est jamais montré. Un accès retiré par l'administrateur coupe le lien tout de suite, sans délai.
+L'email de contact se saisit dans le menu de l'agence, « Mon agence ». L'email de connexion n'est jamais montré. Un accès retiré par l'administrateur coupe le lien tout de suite, sans délai.

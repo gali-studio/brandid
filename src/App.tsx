@@ -3,13 +3,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { FEATURES } from "@/config/features";
 import { TrackingScripts } from "@/components/shared/TrackingScripts";
 import { AnalyticsTracker } from "@/components/shared/AnalyticsTracker";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import { fromOldSettings } from "@/lib/settings";
 import CommandPalette from "@/components/CommandPalette";
 import SurfaceSync from "@/components/shared/SurfaceSync";
 import ScrollToTop from "@/components/shared/ScrollToTop";
@@ -58,6 +59,9 @@ const Protected = ({ children }: { children: React.ReactNode }) => (
 const ProtectedFocus = ({ children }: { children: React.ReactNode }) => (
   <ProtectedRoute>{children}</ProtectedRoute>
 );
+
+/** /settings reste valable : les paramètres s'ouvrent désormais par-dessus le tableau de bord. */
+const OldSettings = () => <Navigate to={fromOldSettings(useLocation().search)} replace />;
 
 const queryClient = new QueryClient();
 
@@ -129,7 +133,7 @@ const App = () => (
                 <Route path="/brand/:slug/settings" element={<Protected><BrandSettingsPage /></Protected>} />
                 <Route path="/notifications" element={<Protected><NotificationsPage /></Protected>} />
                 <Route path="/admin" element={<Protected><AdminPage /></Protected>} />
-                <Route path="/settings" element={<Protected><SettingsPage /></Protected>} />
+                <Route path="/settings" element={FEATURES.editorInvites || FEATURES.legacyBilling ? <Protected><SettingsPage /></Protected> : <OldSettings />} />
                 <Route path="/account/settings" element={<Navigate to="/settings" replace />} />
                 {/* Anciennes adresses */}
                 <Route path="/settings/members" element={<Navigate to="/settings" replace />} />

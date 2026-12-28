@@ -14,6 +14,7 @@ export const changelog: ChangelogEntry[] = [
     title: "Un parcours complet, du plan à la publication",
     items: [
       "Modèles adaptés à huit types de marque, avec 24 chapitres à cocher avant de commencer.",
+      "Accueil plus direct : tri, liste ou grille, et paramètres ouverts sans quitter la page.",
       "Revue client par lien personnel : valider, demander une modification, commenter.",
       "Nom, secteur, pays et couleur modifiables après la création.",
       "Plan du brand book : renommer, déplacer, ajouter ou supprimer chapitres et sections.",

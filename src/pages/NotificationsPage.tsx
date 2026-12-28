@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle, MessageCircle, Pencil, UserPlus, Bell, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { NOTIFICATIONS_READ } from "@/components/layout/AppTopbar";
+import { NOTIFICATIONS_READ } from "@/hooks/useUnread";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -110,7 +110,7 @@ const NotificationsPage = () => {
     <div>
       <div className="flex justify-between items-center mb-6 gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-ink">Notifications</h1>
+          <h1 className="text-object font-semibold text-ink">Notifications</h1>
           <p className="text-sm text-ink-faint mt-1">Les réponses de vos clients, au fil de leurs revues</p>
         </div>
         <button onClick={markAllRead} className="min-h-11 text-sm text-brand-ink hover:underline font-medium">

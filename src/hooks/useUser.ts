@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { ACCOUNT_CHANGED } from "@/lib/settings";
 import type { Session, User } from "@supabase/supabase-js";
 
 interface Workspace {
@@ -133,8 +134,19 @@ export const useUser = () => {
       if (isActive) applySession(session);
     });
 
+    // Nom ou agence modifiés : chaque écran relit le compte.
+    const refresh = () => {
+      void supabase.auth.getUser().then(({ data }) => {
+        if (!isActive || !data.user) return;
+        setUser(data.user);
+        void fetchWorkspaceAndSub(data.user.id);
+      });
+    };
+    window.addEventListener(ACCOUNT_CHANGED, refresh);
+
     return () => {
       isActive = false;
+      window.removeEventListener(ACCOUNT_CHANGED, refresh);
       authSub.unsubscribe();
     };
   }, [fetchWorkspaceAndSub]);
