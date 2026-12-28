@@ -11,11 +11,13 @@ import {
   HelpCircle,
   FileText,
   ExternalLink,
+  KeyRound,
   LogOut,
   type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { FEATURES } from "@/config/features";
 
 type NavItem = {
@@ -57,6 +59,7 @@ const AppSidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, workspace, subscription } = useUser();
+  const isAdmin = useIsAdmin(user?.id);
   const [brandBooksCount, setBrandBooksCount] = useState(0);
   const [recent, setRecent] = useState<{ slug: string; name: string; primary_color: string }[]>([]);
 
@@ -136,6 +139,13 @@ const AppSidebar = () => {
             {group.items.map(renderItem)}
           </div>
         ))}
+
+        {isAdmin && (
+          <div>
+            <div className={groupLabel}>Administration</div>
+            {renderItem({ icon: KeyRound, label: "Accès bêta", to: "/admin" })}
+          </div>
+        )}
 
         {recent.length > 0 && (
           <div>

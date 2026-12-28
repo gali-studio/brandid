@@ -1,5 +1,5 @@
 /** Chargement à la demande des polices Google utilisées dans un brand book. */
-const LOCAL = ["Geist", "Outfit", "Georgia", "Courier New", "Arial", "Times New Roman", "Helvetica", "Verdana"];
+const LOCAL = ["Georgia", "Courier New", "Arial", "Times New Roman", "Helvetica", "Verdana"];
 const loaded = new Set<string>(LOCAL);
 
 export const FONT_SUGGESTIONS = [

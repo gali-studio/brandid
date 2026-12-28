@@ -3,14 +3,18 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-type ValidationStatus = "approved" | "in_review" | "needs_changes" | "pending";
+// Les trois états écrits par la revue client (set_review_decision). Les anciens noms sont traduits.
+type ValidationStatus = "approved" | "rejected" | "pending";
 
 const statusConfig: Record<ValidationStatus, { label: string; bg: string; text: string; dot: string }> = {
-  approved: { label: "Approuvé", bg: "bg-success-soft", text: "text-success", dot: "bg-success" },
-  in_review: { label: "En revue", bg: "bg-warning-soft", text: "text-warning", dot: "bg-warning" },
-  needs_changes: { label: "À modifier", bg: "bg-danger-soft", text: "text-danger", dot: "bg-danger" },
-  pending: { label: "En attente", bg: "bg-black/[0.06]", text: "text-ink-soft", dot: "bg-ink-faint" },
+  approved: { label: "Validée", bg: "bg-success-soft", text: "text-success", dot: "bg-success" },
+  rejected: { label: "Modification demandée", bg: "bg-danger-soft", text: "text-danger", dot: "bg-danger" },
+  pending: { label: "À relire", bg: "bg-line", text: "text-ink-soft", dot: "bg-ink-faint" },
 };
+
+const LEGACY: Record<string, ValidationStatus> = { needs_changes: "rejected", in_review: "pending", review: "pending" };
+const toStatus = (value: string): ValidationStatus =>
+  value in statusConfig ? (value as ValidationStatus) : LEGACY[value] ?? "pending";
 
 interface SectionStatusBadgeProps {
   sectionId: string;
@@ -18,7 +22,8 @@ interface SectionStatusBadgeProps {
   onStatusChange: (newStatus: ValidationStatus) => void;
 }
 
-const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatusBadgeProps) => {
+const SectionStatusBadge = ({ sectionId, status: raw, onStatusChange }: SectionStatusBadgeProps) => {
+  const status = toStatus(raw);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -30,7 +35,7 @@ const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatus
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const config = statusConfig[status] ?? statusConfig.pending;
+  const config = statusConfig[status];
 
   const handleSelect = async (newStatus: ValidationStatus) => {
     const previous = status;
@@ -61,7 +66,7 @@ const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatus
           });
         }
       } catch { /* silent */ }
-      toast.success(`Statut → ${statusConfig[newStatus].label}`);
+      toast.success(`Section : ${statusConfig[newStatus].label.toLowerCase()}`);
       onStatusChange(newStatus);
     }
     setOpen(false);
@@ -71,19 +76,19 @@ const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatus
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(!open)}
-        className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors", config.bg, config.text)}
+        className={cn("inline-flex items-center gap-1.5 rounded-full min-h-9 px-3 py-1 text-xs font-medium transition-colors md:min-h-0", config.bg, config.text)}
       >
         <div className={cn("h-[5px] w-[5px] rounded-full", config.dot)} />
         {config.label}
       </button>
       {open && (
-        <div className="absolute left-0 top-9 z-50 w-44 rounded-2xl bg-white shadow-float py-1 animate-scaleIn origin-top-left">
+        <div className="absolute left-0 top-9 z-50 w-56 rounded-2xl bg-white shadow-float py-1 animate-scaleIn origin-top-left">
           {(Object.keys(statusConfig) as ValidationStatus[]).map((s) => (
             <button
               key={s}
               onClick={() => handleSelect(s)}
               className={cn(
-                "flex w-full items-center gap-2 px-3 py-2 text-xs transition-colors hover:bg-inset",
+                "flex min-h-11 w-full items-center gap-2 px-3 text-small md:min-h-9 transition-colors hover:bg-inset",
                 s === status ? "font-semibold" : ""
               )}
             >
@@ -98,5 +103,5 @@ const SectionStatusBadge = ({ sectionId, status, onStatusChange }: SectionStatus
 };
 
 export default SectionStatusBadge;
-export { statusConfig };
+export { statusConfig, toStatus };
 export type { ValidationStatus };

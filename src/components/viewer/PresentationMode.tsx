@@ -71,7 +71,7 @@ const PresentationMode = ({ chapters, primaryColor, projectName, onClose }: Pres
   const slide = slides[idx];
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Présentation de ${projectName}`} className="fixed inset-0 z-[9999] flex flex-col bg-page">
+    <div role="dialog" aria-modal="true" aria-label={`Présentation de ${projectName}`} className="brandbook-voice fixed inset-0 z-[9999] flex flex-col bg-page">
       <header className="flex h-14 shrink-0 items-center gap-3 bg-night pl-4 pr-2 text-white">
         <span className="h-6 w-6 shrink-0 rounded-md" style={{ background: primaryColor }} aria-hidden />
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">{projectName}</p>

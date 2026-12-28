@@ -21,6 +21,7 @@ const GROUPS = [
     faqs: [
       { q: "Mon client doit-il créer un compte ?", a: "Non. Il ouvre le lien personnel que vous lui envoyez depuis « Envoyer en revue ». Ce lien est valable 30 jours et vous pouvez le désactiver." },
       { q: "Mon client peut-il modifier le brand book ?", a: "Non. Il valide une section, demande une modification ou laisse un commentaire. Vous seul modifiez le contenu." },
+      { q: "Que se passe-t-il si je modifie une section déjà validée ?", a: "Elle repasse « À relire ». Votre client peut la valider de nouveau avec le même lien, tant qu'il est actif. Déplacer un bloc ou changer sa largeur ne remet pas la validation en cause." },
       { q: "Pourquoi une section n'apparaît-elle pas chez mon client ?", a: "Une section vide n'apparaît pas sur la page publique. Ajoutez au moins un bloc rempli." },
     ],
   },

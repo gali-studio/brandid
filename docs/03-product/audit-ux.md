@@ -5,7 +5,7 @@ owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 1.0
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 related: [../06-design/design-system.md, ../06-design/parcours.md]
 ---
 
@@ -51,8 +51,12 @@ Méthode : 20 pages publiques et 8 pages privées rendues à 1280 et 390 px avec
 
 ## Points ouverts
 
-1. Page d'administration de la bêta : proposée, non construite.
-2. Une section validée puis modifiée reste « validée ». À trancher : repasser à « à relire ».
-3. Revue client à tester avec un vrai client sur un vrai téléphone.
-4. Email à l'agence quand le client répond : non prévu à ce jour, seule la notification dans l'application existe.
-5. Remixicon contre lucide : décision T9 à confirmer.
+1. Revue client à tester avec un vrai client sur un vrai téléphone.
+2. Email à l'agence quand le client répond : non prévu à ce jour, seule la notification dans l'application existe.
+
+## Réglés le 28 décembre 2026
+
+- Page d'administration de la bêta : livrée (`/admin`).
+- Section validée puis modifiée : repasse « À relire », contrôle fait en base.
+- Une demande de modification du client s'affichait « En attente » dans l'éditeur de l'agence, faute d'un vocabulaire commun : corrigé.
+- Icônes : Lucide confirmé.

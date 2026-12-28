@@ -1,8 +1,9 @@
-import SectionStatusBadge, { type ValidationStatus, statusConfig } from "./SectionStatusBadge";
+import SectionStatusBadge, { type ValidationStatus, statusConfig, toStatus } from "./SectionStatusBadge";
 import ChapterStatusBadge, { type ChapterStatus } from "./ChapterStatusBadge";
 import SectionBlockEditor from "./SectionBlockEditor";
 import SectionDivider from "./SectionDivider";
 import { MessageCircle } from "lucide-react";
+import { toast } from "sonner";
 
 interface SectionData {
   id: string;
@@ -74,7 +75,7 @@ export const ChapterHeader = ({ chapter, canEdit = true, onChapterStatusChange }
       <div className="flex items-center gap-2">
         <div className="flex gap-1">
           {chapter.sections.map((sec) => {
-            const cfg = statusConfig[sec.validation_status as ValidationStatus] || statusConfig.pending;
+            const cfg = statusConfig[toStatus(sec.validation_status)];
             return (
               <div
                 key={sec.id}
@@ -142,7 +143,16 @@ export const SectionBlock = ({
         </div>
 
         {/* Block editor */}
-        <SectionBlockEditor sectionId={section.id} canEdit={canEdit} />
+        <SectionBlockEditor
+          sectionId={section.id}
+          canEdit={canEdit}
+          onContentSaved={() => {
+            // La base a déjà rouvert la section : l'écran suit.
+            if (section.validation_status !== "approved") return;
+            onStatusChange(section.id, "pending");
+            toast.info(`« ${section.title} » a changé : elle repasse à relire.`);
+          }}
+        />
       </section>
     </>
   );
