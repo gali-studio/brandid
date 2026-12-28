@@ -15,6 +15,7 @@ export const changelog: ChangelogEntry[] = [
     items: [
       "Modèles adaptés à huit types de marque, avec 37 chapitres à cocher avant de commencer.",
       "Accueil plus direct : tri, liste ou grille, et paramètres ouverts sans quitter la page.",
+      "Éditeur plus clair : le nom de la marque ouvre son menu, et la colonne de gauche ne montre que le plan.",
       "Revue client par lien personnel : valider, demander une modification, commenter.",
       "Nom, secteur, pays et couleur modifiables après la création.",
       "Plan du brand book : renommer, déplacer, ajouter ou supprimer chapitres et sections.",

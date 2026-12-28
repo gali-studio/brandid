@@ -42,6 +42,8 @@ Une vue vide n'apparaît pas. Elle a son adresse (`/dashboard?vue=revue`). Le li
 
 Paramètres : une fenêtre au-dessus de la page en cours (`?parametres=compte|agence|licences|securite`), pas une page. Un réglage se lit d'abord et ne devient un champ que sur demande (`SettingsField`). `/settings` y renvoie. `SettingsPage` ne sert plus qu'aux fonctions masquées (membres, ancienne facturation).
 
+Menus de l'éditeur : le nom de la marque ouvre ce qui la concerne (identité, fichiers, plan, aperçu, lien public, exports). À droite, les outils puis « Envoyer en revue » et « Publier ». À gauche, le plan seul, avec une recherche à partir de 15 sections. Sur téléphone, la barre du bas porte Plan, Revue et Publier.
+
 Prise en main : le tableau de bord affiche quatre « Premiers pas », cochés d'après ce qui existe en base, jusqu'à ce que tout soit fait ou masqué. Une visite de cinq à six bulles s'ouvre à la première venue sur le tableau de bord, puis dans l'éditeur. Le menu « ? » permet de la revoir.
 
 Règles : aucune étape ne s'ajoute à ce parcours sans décision. Tout ce qui est demandé à la création se modifie ensuite dans « Identité et paramètres ». Sur téléphone, Chapitres, Revue et Publier restent sous le pouce.
