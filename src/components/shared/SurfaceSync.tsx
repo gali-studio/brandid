@@ -4,7 +4,7 @@ import { applySurface } from "@/lib/surface";
 
 const SurfaceSync = () => {
   const { pathname } = useLocation();
-  useLayoutEffect(() => applySurface(pathname), [pathname]);
+  useLayoutEffect(() => { applySurface(pathname); }, [pathname]);
   return null;
 };
 
