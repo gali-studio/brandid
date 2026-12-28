@@ -22,7 +22,8 @@ import IllustrationsBlock from "@/components/blocks/IllustrationsBlock";
 import TypographyBlock from "@/components/blocks/TypographyBlock";
 import LinkBlock from "@/components/blocks/LinkBlock";
 import SpacingBlock from "@/components/blocks/SpacingBlock";
-import { isBlockEmpty } from "@/lib/blocks";
+import { BLOCK_LABELS, isBlockEmpty } from "@/lib/blocks";
+import type { SectionDef } from "@/data/brandModel";
 import BlockPicker from "@/components/blocks/BlockPicker";
 import TextFormatToolbar from "@/components/blocks/TextFormatToolbar";
 import { sanitizeHtml } from "@/lib/sanitize";
@@ -45,6 +46,8 @@ interface SectionBlockEditorProps {
   canEdit: boolean;
   /** Appelé après une modification de contenu enregistrée en base. */
   onContentSaved?: () => void;
+  /** Conseil du catalogue, montré tant que la section est vide. */
+  guide?: SectionDef;
 }
 
 const BLOCK_TYPES = [
@@ -135,7 +138,7 @@ function formatBytes(bytes: number) {
 // ═══════════════════════════════════════════════════════════════
 // MAIN COMPONENT
 // ═══════════════════════════════════════════════════════════════
-const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved }: SectionBlockEditorProps) => {
+const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: SectionBlockEditorProps) => {
   const savedRef = useRef(onContentSaved);
   savedRef.current = onContentSaved;
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -552,6 +555,13 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved }: SectionBlock
       {blocks.length === 0 && !canEdit && (
         <div className="text-center py-8 text-muted-foreground text-small">
           Aucun contenu dans cette section
+        </div>
+      )}
+
+      {canEdit && blocks.length === 0 && guide && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <p className="min-w-0 flex-1 basis-60 text-small text-ink-soft">{guide.hint}</p>
+          <button type="button" onClick={() => addBlock(guide.block)} className="action-link shrink-0">Commencer par : {BLOCK_LABELS[guide.block]}</button>
         </div>
       )}
 

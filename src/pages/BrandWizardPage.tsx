@@ -1,6 +1,6 @@
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { readableOn } from "@/lib/color-utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, Sparkles, FileText, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,20 +10,24 @@ import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import ChapterIcon from "@/components/viewer/ChapterIcon";
 import SearchableSelect from "@/components/ui/SearchableSelect";
 import TemplateIllustration from "@/components/brand/TemplateIllustration";
+import BrandTypePicker from "@/components/brand/BrandTypePicker";
+import PlanConfigurator from "@/components/brand/PlanConfigurator";
+import { BRAND_TYPES, toBrandType, typeForSector, type BrandTypeId } from "@/data/brandModel";
+import { composePlan, orderedPlan, planLabel, type Plan } from "@/lib/brandModel";
 import { TEMPLATES } from "@/data/templates";
 import { INDUSTRIES } from "@/data/industries";
 import { COUNTRIES } from "@/data/countries";
 import { track } from "@/lib/analytics";
 import { FEATURES } from "@/config/features";
 
-type StepId = "identity" | "template" | "members" | "review";
+type StepId = "identity" | "template" | "members" | "plan";
 
 // L'étape Membres suit la décision D16 : invitations d'éditeurs masquées au MVP.
 const STEPS: { id: StepId; label: string }[] = [
   { id: "identity", label: "Identité" },
   { id: "template", label: "Modèle" },
   ...(FEATURES.editorInvites ? [{ id: "members" as StepId, label: "Membres" }] : []),
-  { id: "review", label: "Vérification" },
+  { id: "plan", label: "Contenu" },
 ];
 
 
@@ -48,6 +52,7 @@ const BrandWizardPage = () => {
   const [searchParams] = useSearchParams();
   const [step, setStep] = useState(0);
   const current = STEPS[step].id;
+  useEffect(() => window.scrollTo(0, 0), [step]);
   const goTo = (id: StepId) => setStep(STEPS.findIndex((x) => x.id === id));
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -64,6 +69,15 @@ const BrandWizardPage = () => {
     return templates.find((t) => t.id === wanted)?.id ?? null;
   });
 
+  // Type de marque : déduit du secteur tant que l'agence n'en a pas choisi un.
+  const [pickedType, setPickedType] = useState<BrandTypeId | null>(() => toBrandType(searchParams.get("type")));
+  const brandType = pickedType ?? typeForSector(sector);
+
+  // Plan modifié à la main ; null tant qu'il suit le modèle et le type.
+  const [customPlan, setCustomPlan] = useState<Plan | null>(null);
+  const plan = customPlan ?? (selectedTemplate ? composePlan(selectedTemplate, brandType) : {});
+  const chapters = orderedPlan(plan);
+
   // Étape 3
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"editor" | "viewer">("editor");
@@ -78,7 +92,7 @@ const BrandWizardPage = () => {
     Math.random().toString(36).slice(2, 6);
 
   const canContinue =
-    current === "identity" ? name.trim() !== "" : current === "template" ? !!selectedTemplate : true;
+    current === "identity" ? name.trim() !== "" : current === "template" ? !!selectedTemplate : current === "plan" ? chapters.length > 0 : true;
 
   const addMember = () => {
     const trimmed = inviteEmail.trim();
@@ -145,40 +159,20 @@ const BrandWizardPage = () => {
         primary_color: color,
         sector,
         country,
-        chapters_count: template.chapters.length,
+        chapters_count: chapters.length,
         members_count: 1 + members.length,
       } as any)
       .select()
       .single();
 
-    if (!error && bb) track("brand_book_created", { chapters: template.chapters.length });
+    if (!error && bb) track("brand_book_created", { chapters: chapters.length });
     if (error || !bb) {
       toast.error(error?.message ?? "Erreur de création");
       setCreating(false);
       return;
     }
 
-    const sectionsByChapter: Record<string, { title: string; type: string }[]> = {
-      "Identité": [{ title: "Vision & Mission", type: "default" }, { title: "Valeurs", type: "default" }, { title: "Positionnement", type: "default" }],
-      "Identité de marque": [{ title: "Vision & Mission", type: "default" }, { title: "Valeurs", type: "default" }, { title: "Positionnement", type: "default" }],
-      "Logo": [{ title: "Logo principal", type: "logo" }, { title: "Versions", type: "logo" }, { title: "Zone de protection", type: "default" }, { title: "Usages interdits", type: "default" }],
-      "Couleurs": [{ title: "Palette principale", type: "colors" }, { title: "Couleurs secondaires", type: "colors" }, { title: "Dégradés", type: "default" }, { title: "Applications couleur", type: "default" }],
-      "Typographie": [{ title: "Police primaire", type: "typography" }, { title: "Police secondaire", type: "typography" }, { title: "Hiérarchie", type: "default" }],
-      "Iconographie": [{ title: "Style d'icônes", type: "default" }, { title: "Grille", type: "default" }],
-      "Photographie": [{ title: "Direction artistique", type: "default" }, { title: "Cadrage", type: "default" }],
-      "Mise en page": [{ title: "Grille de mise en page", type: "default" }, { title: "Marges", type: "default" }],
-      "Papeterie": [{ title: "Carte de visite", type: "default" }, { title: "En-tête", type: "default" }],
-      "Digital": [{ title: "Site web", type: "default" }, { title: "App mobile", type: "default" }],
-      "Réseaux sociaux": [{ title: "Templates posts", type: "default" }, { title: "Stories", type: "default" }],
-      "Ton de voix": [{ title: "Personnalité", type: "default" }, { title: "À faire, à éviter", type: "default" }],
-      "Applications": [{ title: "Signalétique", type: "default" }, { title: "Goodies", type: "default" }],
-    };
-
-    const chaptersToInsert = template.chapters.map((title, i) => ({
-      brand_book_id: (bb as any).id,
-      title,
-      sort_order: i,
-    }));
+    const chaptersToInsert = chapters.map(({ title }, sort_order) => ({ brand_book_id: (bb as any).id, title, sort_order }));
 
     const { data: insertedChapters, error: chaptersError } = await supabase
       .from("chapters")
@@ -189,15 +183,8 @@ const BrandWizardPage = () => {
     if (insertedChapters) {
       const sectionsToInsert: any[] = [];
       (insertedChapters as any[]).forEach((ch) => {
-        const defs = sectionsByChapter[ch.title] || [{ title: "Introduction", type: "default" }];
-        defs.forEach((def, j) => {
-          sectionsToInsert.push({
-            chapter_id: ch.id,
-            title: def.title,
-            sort_order: j,
-            content_type: def.type,
-          });
-        });
+        const titles = chapters[ch.sort_order]?.sections ?? ["Introduction"];
+        titles.forEach((title, sort_order) => sectionsToInsert.push({ chapter_id: ch.id, title, sort_order, content_type: "default" }));
       });
       const { error: sectionsError } = await supabase.from("sections").insert(sectionsToInsert as any);
       contentError = contentError ?? sectionsError;
@@ -210,7 +197,7 @@ const BrandWizardPage = () => {
         action: "create",
         entity_type: "brand_book",
         entity_label: (bb as any).name,
-        metadata: { template: template.name, chapters: template.chapters.length },
+        metadata: { template: template.name, chapters: chapters.length, type: brandType, adapted: !!customPlan },
       });
     } catch { /* silent */ }
 
@@ -354,15 +341,15 @@ const BrandWizardPage = () => {
                 Chapitres
               </p>
               <div className="space-y-0">
-                {template.chapters.map((ch, i) => (
-                  <div key={i} className="flex items-center gap-2 py-1">
+                {chapters.map(({ title: ch }) => (
+                  <div key={ch} className="flex items-center gap-2 py-1">
                     <ChapterIcon title={ch} className="h-4 w-4 shrink-0 text-ink-faint" />
                     <span className="text-xs text-ink-soft">{ch}</span>
                   </div>
                 ))}
               </div>
 
-              <p className="meta mt-4 border-t border-line pt-3">Modèle {template.name} · {template.chapters.length} chapitres</p>
+              <p className="meta mt-4 border-t border-line pt-3">{template.name}{brandType ? ` · ${BRAND_TYPES.find((t) => t.id === brandType)!.name}` : ""}<br />{planLabel(plan)}</p>
             </div>
           )}
         </div>
@@ -507,17 +494,22 @@ const BrandWizardPage = () => {
               <h2 className="text-heading font-semibold text-ink mb-1">
                 Choisissez votre point de départ
               </h2>
-              <p className="text-sm text-ink-faint">
-                Le modèle définit les chapitres de départ de votre brand book.
+              <p className="text-sm text-ink-soft">
+                Le type de marque et le modèle composent votre plan. Vous l'ajustez à l'étape suivante.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+              <h3 className="mb-3 mt-6 text-sm font-semibold text-ink">Type de marque{!pickedType && brandType && <span className="font-normal text-ink-soft"> · proposé d'après le secteur</span>}</h3>
+              <BrandTypePicker value={brandType} onChange={(id) => { setPickedType(id); setCustomPlan(null); }} />
+
+              <h3 className="mb-3 mt-8 text-sm font-semibold text-ink">Modèle</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {templates.map((t) => {
                   const selected = selectedTemplate === t.id;
                   return (
                     <button
                       key={t.id}
                       onClick={() => {
+                        if (t.id !== selectedTemplate) setCustomPlan(null);
                         setSelectedTemplate(t.id);
                       }}
                       className={`flex flex-col overflow-hidden text-left bg-inset rounded-xl cursor-pointer border-2 transition-all ${
@@ -540,21 +532,7 @@ const BrandWizardPage = () => {
 
                       <p className="text-xs text-ink-faint leading-relaxed mb-3">{t.description}</p>
 
-                      <div className="flex flex-wrap gap-1">
-                        {t.chapters.slice(0, 3).map((c) => (
-                          <span
-                            key={c}
-                            className="bg-white rounded-full text-xs text-ink-soft px-2 py-0.5"
-                          >
-                            {c}
-                          </span>
-                        ))}
-                        {t.chapters.length > 3 && (
-                          <span className="text-xs text-ink-faint self-center">
-                            +{t.chapters.length - 3} {t.chapters.length - 3 > 1 ? "autres" : "autre"}
-                          </span>
-                        )}
-                      </div>
+                      <p className="text-xs font-medium text-ink">{planLabel(composePlan(t.id, brandType))}</p>
                       </div>
                     </button>
                   );
@@ -673,7 +651,7 @@ const BrandWizardPage = () => {
               )}
 
               <button
-                onClick={() => goTo("review")}
+                onClick={() => goTo("plan")}
                 className="text-sm text-ink-faint hover:text-ink-soft mt-6 block text-center mx-auto transition-colors"
               >
                 Passer cette étape →
@@ -684,50 +662,18 @@ const BrandWizardPage = () => {
           </div>
         )}
 
-        {/* ÉTAPE 4 — Révision */}
-        {current === "review" && (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
-            <div className="bg-white rounded-card border border-line p-5 sm:p-8">
-              <h2 className="text-heading font-semibold text-ink mb-1">Prêt à créer ?</h2>
-              <p className="text-sm text-ink-faint mb-8">
-                Vérifiez avant de lancer la création.
-              </p>
-
-              <div className="flex flex-col">
-                {[
-                  { label: "Nom", value: name || "—", edit: "identity" as StepId },
-                  { label: "Secteur", value: INDUSTRIES.find((x) => x.value === sector)?.label || "—", edit: "identity" as StepId },
-                  { label: "Pays", value: COUNTRIES.find((c) => c.value === country)?.label || "—", edit: "identity" as StepId },
-                  {
-                    label: "Modèle",
-                    value: template ? `${template.name} · ${template.chapters.length} chapitres` : "—",
-                    edit: "template" as StepId,
-                  },
-                  ...(FEATURES.editorInvites
-                    ? [{ label: "Membres invités", value: members.length > 0 ? `${members.length} invités` : "Aucun pour l'instant", edit: "members" as StepId }]
-                    : []),
-                ].map((row) => (
-                  <div
-                    key={row.label}
-                    className="flex justify-between items-center py-3 border-b border-line last:border-0 gap-3"
-                  >
-                    <span className="text-label uppercase tracking-wide text-ink-faint">
-                      {row.label}
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-medium text-ink text-right">
-                        {row.value}
-                      </span>
-                      <button
-                        onClick={() => goTo(row.edit)}
-                        className="text-xs text-brand-ink hover:underline"
-                      >
-                        Modifier
-                      </button>
-                    </div>
-                  </div>
-                ))}
+        {/* DERNIÈRE ÉTAPE — Contenu : le plan, puis la création */}
+        {current === "plan" && (
+          <div className="grid grid-cols-1 items-start gap-5 animate-scaleIn lg:grid-cols-[1fr_300px]">
+            <div className="rounded-card border border-line bg-white p-5 sm:p-8">
+              <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                <div>
+                  <h2 className="mb-1 text-heading font-semibold text-ink">Configurez votre plan</h2>
+                  <p className="text-sm text-ink-soft">Cochez ce dont vous avez besoin. Tout reste modifiable après la création.</p>
+                </div>
+                {customPlan && <button type="button" onClick={() => setCustomPlan(null)} className="action-link">Revenir au plan proposé</button>}
               </div>
+              <PlanConfigurator plan={plan} type={brandType} onChange={setCustomPlan} />
             </div>
 
             <PreviewCard />
@@ -755,10 +701,10 @@ const BrandWizardPage = () => {
           )}
 
           <span className="hidden whitespace-nowrap text-xs text-ink-faint sm:inline">
-            Étape {step + 1} sur {STEPS.length}
+            Étape {step + 1} sur {STEPS.length}{current === "plan" && ` · ${planLabel(plan)}`}
           </span>
 
-          {current !== "review" ? (
+          {current !== "plan" ? (
             <button
               onClick={() => setStep(step + 1)}
               disabled={!canContinue}
@@ -773,7 +719,7 @@ const BrandWizardPage = () => {
           ) : (
               <button
                 onClick={handleCreate}
-                disabled={creating || !template}
+                disabled={creating || !template || !canContinue}
                 className="rounded-full px-8 py-3 text-base font-bold text-on-brand bg-brand hover:bg-brand-hover active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-150 flex items-center gap-2"
               >
               {creating ? (

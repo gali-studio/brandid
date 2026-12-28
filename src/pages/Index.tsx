@@ -9,7 +9,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 const STEPS = [
   {
     title: "Créez",
-    desc: "Partez d'un modèle de 4 à 12 chapitres, puis remplissez chaque section : texte, images, couleurs, typographies, règles d'usage.",
+    desc: "Partez d'un modèle adapté à votre type de marque, cochez vos chapitres, puis remplissez chaque section : texte, images, couleurs, typographies, règles d'usage.",
   },
   {
     title: "Faites valider",

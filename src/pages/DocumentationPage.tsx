@@ -8,7 +8,7 @@ const STEPS = [
   {
     id: "marque",
     title: "Créez la marque",
-    body: ["Dans Mes marques, choisissez « Nouvelle marque ». Seul le nom est obligatoire : le secteur, le pays et la couleur se complètent plus tard.", "Prenez le modèle Minimal pour une première livraison, Complet pour une charte de référence."],
+    body: ["Dans Mes marques, choisissez « Nouvelle marque ». Seul le nom est obligatoire : le secteur, le pays et la couleur se complètent plus tard.", "Choisissez ensuite le type de marque : il adapte les chapitres. Prenez le modèle Minimal pour une première livraison, Complet pour une charte de référence, puis cochez ce que vous gardez."],
   },
   {
     id: "plan",

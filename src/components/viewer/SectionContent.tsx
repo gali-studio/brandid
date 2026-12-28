@@ -4,6 +4,7 @@ import SectionBlockEditor from "./SectionBlockEditor";
 import ChapterIcon from "./ChapterIcon";
 import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
+import { sectionGuide } from "@/data/brandModel";
 import { cn } from "@/lib/utils";
 
 interface SectionData {
@@ -114,6 +115,7 @@ export const SectionBlock = ({
         <SectionBlockEditor
           sectionId={section.id}
           canEdit={canEdit}
+          guide={sectionGuide(section.title)}
           onContentSaved={() => {
             // La base a déjà rouvert la section : l'écran suit.
             if (section.validation_status !== "approved") return;

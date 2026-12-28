@@ -11,7 +11,7 @@ const GROUPS = [
     title: "Créer",
     lead: "Une structure prête, que vous adaptez à chaque marque.",
     items: [
-      { name: "Quatre modèles", desc: "De 4 à 12 chapitres, avec leurs sections déjà nommées. Vous renommez, ajoutez ou retirez ce que vous voulez." },
+      { name: "Quatre modèles", desc: "Adaptés à huit types de marque, du SaaS à la grande distribution. Vous cochez chapitres et sections avant de commencer, puis vous modifiez quand vous voulez." },
       { name: "Des blocs pour chaque sujet", desc: "Texte, image, vidéo, couleurs, typographie, à faire et à éviter, tokens, espacement, élévation, accessibilité, icônes, illustrations." },
       { name: "Bibliothèque de fichiers", desc: "Logos, images et documents rangés par marque, exportables en ZIP." },
       { name: "Mode présentation", desc: "Parcourez le brand book en plein écran, face au client." },
