@@ -25,13 +25,13 @@ export const TEMPLATES: BrandTemplate[] = [
     id: "essential",
     name: "Essentiel",
     description: "Les fondamentaux d'une marque cohérente.",
+    recommended: true,
     chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Mise en page", "Ton de voix", "Applications"],
   },
   {
     id: "complete",
     name: "Complet",
     description: "Toute l'identité, jusqu'aux applications.",
-    recommended: true,
     chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page", "Papeterie", "Digital", "Réseaux sociaux", "Ton de voix", "Applications"],
   },
 ];

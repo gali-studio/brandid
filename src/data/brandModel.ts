@@ -26,6 +26,8 @@ export interface SectionDef {
 export interface ChapterDef {
   title: string;
   family: FamilyId;
+  /** Chapitre de métier : montré d'abord à ces types de marque, les autres le trouvent dans le catalogue complet. */
+  only?: BrandTypeId[];
   sections: SectionDef[];
 }
 
@@ -50,6 +52,12 @@ export const CHAPTERS: ChapterDef[] = [
     s("Marques filles et gammes", "image", "Le schéma des marques, gammes et sous-produits."),
     s("Co-branding", "dodont", "Ordre, taille et distance des logos avec un partenaire."),
     o("Hiérarchie des offres", "text", "Quelle offre porte le nom principal, lesquelles l'accompagnent."),
+  ] },
+
+  { title: "Offres et méthode", family: "strategie", only: ["studio"], sections: [
+    s("Services", "text", "Chaque service en une phrase : pour qui, pour quel résultat."),
+    s("Étapes de travail", "image", "La méthode en schéma, du brief à la livraison."),
+    o("Livrables types", "text", "Ce que le client reçoit à chaque étape, et sous quel format."),
   ] },
 
   { title: "Logo", family: "visuel", sections: [
@@ -86,6 +94,12 @@ export const CHAPTERS: ChapterDef[] = [
     s("Grille de mise en page", "image", "Colonnes, gouttières et alignements par format."),
     s("Marges", "spacing", "L'échelle d'espacement et les marges par format."),
   ] },
+  { title: "Design system", family: "visuel", only: ["saas"], sections: [
+    s("Composants et états", "image", "Boutons, champs et cartes : repos, survol, actif, erreur, inactif."),
+    s("Jetons de design", "tokens", "Couleurs, espacements, rayons et ombres, avec leur nom dans le code."),
+    s("Grille d'écran", "image", "Colonnes et points de rupture, du téléphone à l'ordinateur."),
+    o("Accessibilité des composants", "dodont", "Focus visible, taille des cibles, libellés pour lecteur d'écran."),
+  ] },
   { title: "Fichiers et licences", family: "visuel", sections: [
     s("Formats de fichiers", "file", "Quel fichier pour quel usage : SVG, EPS, PDF, PNG."),
     s("Licences de polices", "text", "Licence web et bureau, nombre de postes, où l'acheter."),
@@ -109,6 +123,46 @@ export const CHAPTERS: ChapterDef[] = [
     o("Rendus 3D", "image", "Lumière, matériaux et angles de vue."),
   ] },
 
+  { title: "Pochettes et sorties", family: "medias", only: ["culture"], sections: [
+    s("Pochettes", "image", "Album, single, projet : la composition commune et ce qui varie."),
+    s("Formats des plateformes", "text", "Dimensions et contraintes de chaque plateforme d'écoute et de vidéo."),
+    o("Calendrier visuel de sortie", "text", "Annonce, précommande, sortie, clip : un visuel par temps fort."),
+  ] },
+
+  { title: "Fiches de store", family: "terrain", only: ["saas"], sections: [
+    s("Icône et captures", "image", "L'icône, puis les captures dans l'ordre, une idée par écran."),
+    s("Textes de la fiche", "text", "Nom, sous-titre et description, par langue."),
+  ] },
+  { title: "Emails et notifications", family: "terrain", only: ["saas"], sections: [
+    s("Gabarit d'email", "image", "En-tête, bouton, pied de page et version téléphone."),
+    s("Objets et messages types", "dodont", "Bienvenue, confirmation, relance : une bonne formulation, une à éviter."),
+    o("Notifications push", "text", "Longueur, ton et fréquence maximale."),
+  ] },
+  { title: "Études de cas", family: "terrain", only: ["studio"], sections: [
+    s("Structure d'une étude de cas", "text", "Contexte, défi, approche, résultat, témoignage."),
+    s("Mise en scène des projets", "image", "Maquettes, cadrages et fonds pour présenter une réalisation."),
+    o("Accord et crédits du client", "text", "Ce que le client a autorisé, et qui citer."),
+  ] },
+  { title: "Propositions commerciales", family: "terrain", only: ["studio"], sections: [
+    s("Modèle de proposition", "file", "Le fichier type : besoin, réponse, planning, prix."),
+    s("Présentation de l'agence", "file", "Les quelques pages communes à toutes les propositions."),
+    o("Relances", "text", "Quand relancer, et avec quels mots."),
+  ] },
+  { title: "Scène et merchandising", family: "terrain", only: ["culture"], sections: [
+    s("Affiches et tournée", "image", "L'affiche type, la liste des dates et les logos partenaires."),
+    s("Produits dérivés", "image", "Vêtements et objets : placements, tailles et couleurs autorisés."),
+    o("Scénographie", "image", "Décor, écrans et lumière."),
+  ] },
+  { title: "Sites et sécurité", family: "terrain", only: ["industrie"], sections: [
+    s("Signalétique de site", "image", "Entrées, zones, circulation et stationnement."),
+    s("Tenues et équipements", "image", "Marquage des casques, gilets et vêtements de travail."),
+    o("Affichage de sécurité", "dodont", "Les pictogrammes normalisés priment : ce que la marque ne modifie jamais."),
+  ] },
+  { title: "Fiches techniques", family: "terrain", only: ["industrie"], sections: [
+    s("Fiche produit", "file", "Le modèle : photo, caractéristiques, références."),
+    s("Catalogue", "file", "La couverture, les gammes et les codes couleur."),
+    o("Normes et certifications", "text", "Les labels détenus et leurs règles d'affichage."),
+  ] },
   { title: "Produit et packaging", family: "terrain", sections: [
     s("Gabarits d'emballage", "image", "Les faces, l'emplacement du logo et des informations."),
     s("Étiquettes et mentions", "text", "Mentions obligatoires, code-barres, langues."),
@@ -167,6 +221,21 @@ export const CHAPTERS: ChapterDef[] = [
     o("Versions et mises à jour", "text", "L'historique des versions et la fréquence de révision."),
     o("Questions fréquentes", "text", "Les cas limites et leur réponse."),
   ] },
+  { title: "Protocole et partenaires", family: "gouvernance", only: ["institution"], sections: [
+    s("Ordre des logos officiels", "image", "Emblèmes, tutelles et partenaires : ordre, taille, espacement."),
+    s("Mentions des bailleurs", "text", "La phrase exigée par chaque bailleur et où la placer."),
+    o("Emblèmes et drapeaux", "dodont", "Les usages autorisés des symboles nationaux."),
+  ] },
+  { title: "Documents officiels", family: "gouvernance", only: ["institution"], sections: [
+    s("Rapports", "file", "La couverture, le sommaire et les tableaux types."),
+    s("Communiqués", "file", "Le modèle, l'ordre des informations et le contact presse."),
+    o("Langues d'usage", "text", "Langues de publication et règles de traduction."),
+  ] },
+  { title: "Kit presse et crédits", family: "gouvernance", only: ["culture"], sections: [
+    s("Biographie officielle", "text", "Une version courte et une version longue, datées."),
+    s("Photos officielles", "image", "Les portraits à utiliser, avec leur crédit."),
+    o("Crédits obligatoires", "text", "Auteurs, producteurs, label : l'ordre et la formulation."),
+  ] },
   { title: "Ressources et contact", family: "gouvernance", sections: [
     s("Kit presse", "link", "Le lien vers les logos, photos et textes pour la presse."),
     s("Contact marque", "text", "À qui écrire pour une question ou une autorisation."),
@@ -195,10 +264,10 @@ export interface BrandType {
 
 export const BRAND_TYPES: BrandType[] = [
   { id: "saas", name: "SaaS et application", examples: "Logiciel, app mobile, fintech",
-    chapters: ["Textes d'interface", "Motion design", "Règles de nommage", "Cibles", "Illustrations et matières"], skip: ["Papeterie"],
+    chapters: ["Design system", "Textes d'interface", "Fiches de store", "Emails et notifications", "Motion design", "Règles de nommage", "Cibles", "Illustrations et matières"], skip: ["Papeterie"],
     sections: ["Contrastes et accessibilité", "Mode clair et mode sombre", "Composants d'interface", "États vides et confirmations", "Réglages avancés", "Chargement"] },
   { id: "studio", name: "Studio et agence", examples: "Design, conseil, architecture",
-    chapters: ["Fichiers et licences", "Motion design", "Règles de nommage", "Cibles"],
+    chapters: ["Offres et méthode", "Études de cas", "Propositions commerciales", "Fichiers et licences", "Motion design", "Règles de nommage", "Cibles"],
     sections: ["Histoire et origine", "Présentations", "Signature email", "Devis et factures", "Campagnes"] },
   { id: "commerce", name: "Commerce et restauration", examples: "Boutique, restaurant, e-commerce",
     chapters: ["Points de vente", "Produit et packaging", "Cibles", "Identité sonore"],
@@ -207,13 +276,13 @@ export const BRAND_TYPES: BrandType[] = [
     chapters: ["Points de vente", "Architecture de marque", "Produit et packaging", "Identité sonore", "Règles de nommage"],
     sections: ["Rayons et balisage", "Hiérarchie des offres", "Véhicules", "Badges et tenues", "Conversions CMJN et Pantone", "Campagnes", "Réglages avancés"] },
   { id: "industrie", name: "Industrie", examples: "Usine, énergie, logistique, BTP",
-    chapters: ["Fichiers et licences", "Produit et packaging", "Architecture de marque", "Règles de nommage"], skip: ["Réseaux sociaux"],
+    chapters: ["Fiches techniques", "Sites et sécurité", "Fichiers et licences", "Produit et packaging", "Architecture de marque", "Règles de nommage"], skip: ["Réseaux sociaux"],
     sections: ["Conversions CMJN et Pantone", "Véhicules", "Badges et tenues", "Stands et événements", "Devis et factures", "Hiérarchie des offres"] },
   { id: "institution", name: "Institution et ONG", examples: "Ministère, collectivité, école, association",
-    chapters: ["Gouvernance", "Ressources et contact", "Architecture de marque", "Cibles"],
+    chapters: ["Protocole et partenaires", "Documents officiels", "Gouvernance", "Ressources et contact", "Architecture de marque", "Cibles"],
     sections: ["Histoire et origine", "Contrastes et accessibilité", "Présentations", "Signature email", "Versions et mises à jour", "Vocabulaire", "Stands et événements"] },
   { id: "culture", name: "Culture et médias", examples: "Artiste, label, média, événement",
-    chapters: ["Motion design", "Identité sonore", "Illustrations et matières", "Fichiers et licences"], skip: ["Papeterie"],
+    chapters: ["Pochettes et sorties", "Kit presse et crédits", "Scène et merchandising", "Motion design", "Identité sonore", "Illustrations et matières", "Fichiers et licences"], skip: ["Papeterie"],
     sections: ["Histoire et origine", "Photo de profil et couverture", "Droits d'usage des images", "Stands et événements", "Textures et matières", "Campagnes"] },
   { id: "autre", name: "Autre activité", examples: "Services, santé, immobilier",
     chapters: ["Cibles", "Fichiers et licences"], sections: ["Promesse et baseline", "Signature email"] },
