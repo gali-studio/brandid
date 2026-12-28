@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Block } from "@/components/viewer/ReadOnlyBlock";
@@ -12,6 +12,8 @@ interface PresentationModeProps {
   primaryColor: string;
   projectName: string;
   description?: string | null;
+  /** Ouvre l'impression (ou « Enregistrer en PDF ») dès que tout est affiché, puis se referme. */
+  print?: boolean;
   onClose: () => void;
 }
 
@@ -19,7 +21,7 @@ const iconBtn =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-30";
 
 /** Présentation plein écran : le rendu « Planches », avec les seules sections remplies. */
-const PresentationMode = ({ chapters, primaryColor, projectName, description, onClose }: PresentationModeProps) => {
+const PresentationMode = ({ chapters, primaryColor, projectName, description, print, onClose }: PresentationModeProps) => {
   const [blocks, setBlocks] = useState<Block[] | null>(null);
 
   useEffect(() => {
@@ -52,6 +54,27 @@ const PresentationMode = ({ chapters, primaryColor, projectName, description, on
     [chapters, blocks],
   );
 
+  const ready = print && plates.length > 0;
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (!ready) return;
+    let live = true;
+    const done = () => close.current();
+    window.addEventListener("afterprint", done);
+    const images = [...document.querySelectorAll<HTMLImageElement>(".print-overlay img")].map((img) => {
+      img.loading = "eager";
+      return img.decode().catch(() => {});
+    });
+    // Une image trop lente ne bloque pas l'impression.
+    const limit = new Promise((resolve) => setTimeout(resolve, 8000));
+    Promise.race([Promise.all([document.fonts?.ready, ...images]), limit]).then(() => live && window.print());
+    return () => {
+      live = false;
+      window.removeEventListener("afterprint", done);
+    };
+  }, [ready]);
+
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     else document.documentElement.requestFullscreen?.().catch(() => {});
@@ -79,7 +102,7 @@ const PresentationMode = ({ chapters, primaryColor, projectName, description, on
   );
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Présentation de ${projectName}`} className="fixed inset-0 z-[60] bg-page">
+    <div role="dialog" aria-modal="true" aria-label={`Présentation de ${projectName}`} className="print-overlay fixed inset-0 z-[60] bg-page">
       {blocks === null ? (
         <p className="p-10 text-center text-sm text-ink-soft">Préparation de la présentation…</p>
       ) : plates.length === 0 ? (

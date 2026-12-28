@@ -354,8 +354,8 @@ const PublicViewerPage = () => {
   }
 
   return (
-    <div className="viewer-themed flex h-[100dvh] flex-col overflow-hidden">
-      <header className="flex h-14 shrink-0 items-center gap-3 px-4 md:px-6">
+    <div className="print-flow viewer-themed flex h-[100dvh] flex-col overflow-hidden">
+      <header className="no-print flex h-14 shrink-0 items-center gap-3 px-4 md:px-6">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-small font-bold" style={{ background: brandColor, color: onBrand }} aria-hidden>
           {bb.name.charAt(0)}
         </span>
@@ -363,15 +363,15 @@ const PublicViewerPage = () => {
         <ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />
       </header>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="print-flow flex min-h-0 flex-1">
         {visible.length > 0 && (
-          <aside className="viewer-card mb-3 ml-3 hidden w-[260px] shrink-0 flex-col rounded-card md:flex">
+          <aside className="no-print viewer-card mb-3 ml-3 hidden w-[260px] shrink-0 flex-col rounded-card md:flex">
             <div className="flex-1 overflow-y-auto px-3 py-5">{navigation}</div>
             <div className="px-6 pb-3">{signature}</div>
           </aside>
         )}
 
-        <main id="public-content" className="flex-1 space-y-3 overflow-y-auto px-3 pb-24 md:pb-3">
+        <main id="public-content" className="print-flow relative flex-1 space-y-3 overflow-y-auto px-3 pb-24 md:pb-3">
           <section className="flex min-h-[220px] flex-col justify-end rounded-card p-6 md:min-h-[320px] md:p-10" style={{ background: brandColor, color: onBrand }}>
             <h1 className="max-w-3xl break-words text-4xl font-bold leading-none md:text-6xl">{bb.name}</h1>
             {bb.description && <p className="mt-4 max-w-xl text-base">{bb.description}</p>}
@@ -381,7 +381,7 @@ const PublicViewerPage = () => {
             <div key={ch.id} className="space-y-3">
               <h2 className="px-6 pb-1 pt-8 text-object font-bold md:px-10">{ch.title}</h2>
               {ch.sections.map((s) => (
-                <section key={s.id} data-sid={s.id} data-stitle={s.title} className="viewer-card scroll-mt-3 rounded-card p-5 md:p-10">
+                <section key={s.id} data-sid={s.id} data-stitle={s.title} className="print-whole viewer-card scroll-mt-3 rounded-card p-5 md:p-10">
                   <h3 className="text-heading font-bold">{s.title}</h3>
                   <div className="mt-6 space-y-6">
                     {s.blocks.length > 0

@@ -67,3 +67,11 @@ it("ne montre pas au lecteur la liste de travail de l'agence", () => {
   expect(html([true, false])).toContain("Focus visible");
   expect(html([true, false])).not.toContain("Texte alternatif");
 });
+
+it("l'impression n'enlève ni les couleurs ni les codes copiables", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const print = readFileSync("src/index.css", "utf8").split("@media print").slice(1).join("");
+  expect(print).toContain(".print-flow");
+  expect(print).not.toMatch(/(^|[\s,])(button|input)\b[^{}]*\{[^}]*display:\s*none/);
+  expect(existsSync("public/print.css")).toBe(false);
+});

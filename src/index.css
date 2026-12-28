@@ -702,3 +702,19 @@ html[data-surface="brandbook"],
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ── Impression et PDF : tout le contenu, sans les outils ── */
+@media print {
+  @page { margin: 12mm; }
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body > #root :is(header, nav, aside), .no-print, [data-sonner-toaster], #lovable-badge { display: none !important; }
+  .print-flow { display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; background: none !important; }
+  .print-overlay { position: static !important; }
+  .print-flow:has(> .print-overlay) > :not(.print-overlay) { display: none !important; }
+  .print-whole { break-inside: avoid; }
+  main h2 { break-after: avoid; }
+  [data-planche] { min-height: 209.9mm !important; break-inside: avoid; border: 0 !important; }
+  [data-planche] + [data-planche] { break-before: page; }
+  [data-planche].grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); align-content: center; gap: 14mm; }
+}

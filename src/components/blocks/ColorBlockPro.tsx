@@ -34,28 +34,34 @@ function normalize(c: any): ColorBlockProContent {
   return DEFAULT;
 }
 
-function WcagBadge({ hex }: { hex: string }) {
-  const onLight = getContrastRatio(hex, "#FFFFFF");
-  const onDark = getContrastRatio(hex, "#0A0909");
-  const best = Math.max(onLight, onDark);
-  const level = getWcagLevel(best);
-  const cls = level === "AAA"
-    ? "bg-success/10 text-success"
-    : level === "AA"
-    ? "bg-[hsl(var(--info)/0.1)] text-[hsl(var(--info))]"
-    : "bg-destructive/10 text-danger";
+const LEVEL_STYLE = {
+  AAA: "bg-success-soft text-success",
+  AA: "bg-success-soft text-success",
+  Fail: "bg-danger-soft text-danger",
+} as const;
+
+function LevelBadge({ ratio, prefix }: { ratio: number; prefix?: string }) {
+  const level = getWcagLevel(ratio);
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-bold ${cls}`} title={`vs blanc: ${onLight} · vs noir: ${onDark}`}>
-      {level} {best.toFixed(1)}
+    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-bold ${LEVEL_STYLE[level]}`}>
+      {prefix} {level === "Fail" ? "Insuffisant" : level}
     </span>
   );
+}
+
+/** La couleur de texte la plus lisible sur cette teinte, avec son niveau. */
+function WcagBadge({ hex }: { hex: string }) {
+  const white = getContrastRatio(hex, "#FFFFFF");
+  const black = getContrastRatio(hex, "#0A0909");
+  const best = Math.max(white, black);
+  return <LevelBadge ratio={best} prefix={`Texte ${white >= black ? "blanc" : "noir"} ${best.toFixed(1).replace(".", ",")}:1 ·`} />;
 }
 
 function CopyChip({ label, value, onCopy, copied }: { label: string; value: string; onCopy: () => void; copied: boolean }) {
   return (
     <button
       onClick={onCopy}
-      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-mono transition-colors ${
+      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-mono transition-colors max-md:min-h-11 max-md:px-3 ${
         copied ? "bg-success/10 text-success" : "bg-secondary text-muted-foreground hover:text-foreground"
       }`}
     >
@@ -152,8 +158,9 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
                     <button
                       key={t.step}
                       title={`${c.name} ${t.step} · ${t.hex}`}
+                      aria-label={`Copier ${t.hex}, nuance ${t.step} de ${c.name}`}
                       onClick={() => handleCopy(`${id}-tint-${t.step}`, t.hex, `${t.step}`)}
-                      className="h-5 flex-1 first:rounded-l last:rounded-r ring-1 ring-foreground/5 hover:scale-y-125 transition-transform origin-center"
+                      className="h-5 flex-1 max-md:h-11 first:rounded-l last:rounded-r ring-1 ring-foreground/5 hover:scale-y-125 transition-transform origin-center"
                       style={{ backgroundColor: t.hex }}
                     />
                   ))}
@@ -218,20 +225,14 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-lg p-3 bg-white text-center">
-            <p className="text-label uppercase font-semibold text-ink-soft mb-1">vs Blanc</p>
+            <p className="text-label uppercase font-semibold text-ink-soft mb-1">Sur blanc</p>
             <p className="text-lg font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#FFFFFF")}:1</p>
-            <WcagBadge hex={pickerHex} />
+            <LevelBadge ratio={getContrastRatio(pickerHex, "#FFFFFF")} />
           </div>
           <div className="rounded-lg p-3 bg-ink text-center">
-            <p className="text-label uppercase font-semibold text-white/60 mb-1">vs Noir</p>
+            <p className="text-label uppercase font-semibold text-white/60 mb-1">Sur noir</p>
             <p className="text-lg font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#0A0909")}:1</p>
-            <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-bold ${
-              getWcagLevel(getContrastRatio(pickerHex, "#0A0909")) === "AAA" ? "bg-success/20 text-success" :
-              getWcagLevel(getContrastRatio(pickerHex, "#0A0909")) === "AA" ? "bg-[hsl(var(--info)/0.2)] text-[hsl(var(--info))]" :
-              "bg-destructive/20 text-danger"
-            }`}>
-              {getWcagLevel(getContrastRatio(pickerHex, "#0A0909"))}
-            </span>
+            <LevelBadge ratio={getContrastRatio(pickerHex, "#0A0909")} />
           </div>
         </div>
       </div>}

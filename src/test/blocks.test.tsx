@@ -15,6 +15,7 @@ import { surfaceFor } from "@/lib/surface";
 import { accessState, type AdminBrand } from "@/lib/admin";
 import { statusConfig, toStatus } from "@/components/viewer/SectionStatusBadge";
 import { chapterStatusConfig } from "@/components/viewer/ChapterStatusBadge";
+import ColorBlockPro from "@/components/blocks/ColorBlockPro";
 import { ReadOnlyBlock } from "@/components/viewer/ReadOnlyBlock";
 
 /** Un contenu rempli par type proposé dans l'éditeur. */
@@ -169,4 +170,11 @@ describe("section lue dans l'éditeur", () => {
     expect(sectionInView([{ id: "a", top: 300 }], view, false)).toBe("a");
   });
   it("atteint la dernière section en bas de page", () => expect(sectionInView(tops, view, true)).toBe("c"));
+});
+
+it("le testeur de contraste juge chaque fond séparément", () => {
+  const html = renderToStaticMarkup(<ColorBlockPro content={{ colors: [] } as any} canEdit onChange={() => {}} />);
+  const [white, black] = [html.split("Sur blanc")[1].split("Sur noir")[0], html.split("Sur noir")[1]];
+  expect(white).toContain("Insuffisant"); // #FF6600 sur blanc : 2,94:1
+  expect(black).not.toContain("Insuffisant");
 });
