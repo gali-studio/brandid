@@ -103,7 +103,7 @@ const AppSidebar = () => {
     const active = !item.external && isActive(item.to);
     const className = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm cursor-pointer transition-all ${
       active
-        ? "bg-brand-soft text-brand-ink font-medium"
+        ? "relative bg-inset text-ink font-semibold before:absolute before:left-0 before:h-5 before:w-0.5 before:rounded-full before:bg-brand"
         : "text-ink-soft hover:bg-line-soft hover:text-ink"
     }`;
     return (
@@ -200,7 +200,7 @@ const AppSidebar = () => {
         )}
 
         <div className="flex items-center gap-3 pt-3">
-          <div className="w-8 h-8 rounded-full bg-brand text-on-brand text-xs font-bold flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
             {initial}
           </div>
           <div className="min-w-0 flex-1">

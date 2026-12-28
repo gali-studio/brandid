@@ -1,20 +1,13 @@
-import type { LucideIcon } from "lucide-react";
-
 interface KpiCardProps {
   label: string;
   value: string | number;
-  icon: LucideIcon;
 }
 
-const KpiCard = ({ label, value, icon: Icon }: KpiCardProps) => (
-  <div className="flex items-center gap-4 rounded-xl bg-white p-5">
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft">
-      <Icon size={18} className="text-brand-ink" />
-    </div>
-    <div className="min-w-0">
-      <div className="text-2xl font-bold leading-tight text-ink">{value}</div>
-      <div className="text-xs text-ink-soft">{label}</div>
-    </div>
+/** Repère chiffré d'une bande `cells` : la valeur, puis ce qu'elle compte. */
+const KpiCard = ({ label, value }: KpiCardProps) => (
+  <div className="p-4 sm:px-6 sm:py-5">
+    <div className="text-heading font-semibold tabular-nums tracking-[-0.02em] text-ink sm:text-object">{value}</div>
+    <div className="mt-0.5 text-xs text-ink-soft sm:text-small">{label}</div>
   </div>
 );
 

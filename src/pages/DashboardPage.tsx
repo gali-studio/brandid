@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, CheckCircle2, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -93,24 +92,24 @@ const DashboardPage = () => {
   return (
     <div className="flex flex-col">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink">Mes marques</h1>
+        <h1 className="text-object font-semibold text-ink">Mes marques</h1>
         <p className="mt-1 text-sm text-ink-soft">
           {firstName ? `Bonjour ${firstName}. ` : ""}Ouvrez une marque pour la compléter, l'envoyer en revue ou la publier.
         </p>
       </div>
 
-      <div className="order-2 mb-4 grid grid-cols-1 gap-4 sm:order-none sm:grid-cols-3">
-        <KpiCard label={activeProjects.length > 1 ? "marques actives" : "marque active"} value={activeProjects.length} icon={BookOpen} />
-        <KpiCard label="sections validées" value={`${totals.done}/${totals.total}`} icon={CheckCircle2} />
-        <KpiCard label={activeReviews > 1 ? "revues client en cours" : "revue client en cours"} value={activeReviews} icon={Send} />
+      <div className="cells mb-4 grid-cols-3">
+        <KpiCard label={activeProjects.length > 1 ? "marques actives" : "marque active"} value={activeProjects.length} />
+        <KpiCard label="sections validées" value={`${totals.done}/${totals.total}`} />
+        <KpiCard label={activeReviews > 1 ? "revues client en cours" : "revue client en cours"} value={activeReviews} />
       </div>
 
-      <div className="order-1 mb-4 sm:order-none">
+      <div className="mb-4">
         <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} />
       </div>
 
       {projects.length > 0 && (
-        <div className="order-3 grid grid-cols-1 items-start gap-4 sm:order-none lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <ActivityChart workspaceId={workspace?.id} />
           </div>

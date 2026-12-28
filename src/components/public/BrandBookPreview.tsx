@@ -190,7 +190,7 @@ const BrandBookPreview = () => {
             onClick={() => setBrandIdx(i)}
             className={cn(
               "inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-small transition-colors sm:gap-2 sm:px-4 md:min-h-10",
-              i === brandIdx ? "bg-white font-semibold text-ink" : "text-ink-soft hover:bg-white/60 hover:text-ink",
+              i === brandIdx ? "border border-line-strong bg-white font-semibold text-ink" : "text-ink-soft hover:bg-inset hover:text-ink",
             )}
           >
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: b.colors[0].hex }} aria-hidden />
@@ -200,7 +200,7 @@ const BrandBookPreview = () => {
       </div>
 
       <div
-        className="brandbook-voice overflow-hidden rounded-card bg-white shadow-float"
+        className="brandbook-voice overflow-hidden rounded-card border border-line bg-white shadow-card"
         onMouseEnter={() => setHeld(true)}
         onMouseLeave={() => setHeld(false)}
         onFocus={() => setHeld(true)}
