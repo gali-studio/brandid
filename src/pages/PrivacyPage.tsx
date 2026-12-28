@@ -16,7 +16,7 @@ const PrivacyPage = () => {
 
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">
             <LegalSection title="1. Responsable du traitement">
-              <p><strong>BrandId</strong> — Contact RGPD : <a href="mailto:product@brandid.online" className="text-brand-ink hover:underline">product@brandid.online</a></p>
+              <p><strong>BrandId</strong> — Contact : <a href="mailto:legal@brandid.online" className="text-brand-ink hover:underline">legal@brandid.online</a></p>
             </LegalSection>
             <LegalSection title="2. Données collectées">
               <ul className="list-none space-y-2 pl-0">
@@ -38,7 +38,7 @@ const PrivacyPage = () => {
               <p>Nous ne vendons jamais vos données. Sous-traitants : hébergement cloud, emails transactionnels, prestataire de paiement sécurisé.</p>
             </LegalSection>
             <LegalSection title="5. Vos droits">
-              <p>Accès · Rectification · Suppression · Portabilité · Opposition. Contact : <a href="mailto:product@brandid.online" className="text-brand-ink hover:underline">product@brandid.online</a></p>
+              <p>Accès · Rectification · Suppression · Portabilité · Opposition. Contact : <a href="mailto:legal@brandid.online" className="text-brand-ink hover:underline">legal@brandid.online</a></p>
             </LegalSection>
             <LegalSection title="6. Sécurité">
               <p>HTTPS/TLS · Hachage des mots de passe · Row Level Security · Accès restreint au personnel autorisé.</p>
@@ -50,7 +50,7 @@ const PrivacyPage = () => {
 
           <div className="bg-inset rounded-2xl p-6 mt-12">
             <h3 className="text-base font-bold text-ink mb-2">Des questions sur vos données ?</h3>
-            <a href="mailto:product@brandid.online" className="text-brand-ink font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
+            <a href="mailto:legal@brandid.online" className="text-brand-ink font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
               Contactez-nous →
             </a>
           </div>

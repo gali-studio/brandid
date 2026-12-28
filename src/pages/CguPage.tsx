@@ -3,7 +3,7 @@ import Footer from "@/components/shared/Footer";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 const CguPage = () => {
-  usePageMeta({ title: "CGU · BrandId", description: "Conditions Générales d'Utilisation de BrandId.", robots: "index, follow" });
+  usePageMeta({ title: "CGU · BrandId", description: "Conditions d'utilisation", robots: "index, follow" });
 
   return (
     <div className="min-h-screen bg-page">
@@ -11,7 +11,7 @@ const CguPage = () => {
       <section className="titan-container pt-8 md:pt-12 mb-16">
         <div className="titan-card max-w-3xl mx-auto">
           <span className="titan-eyebrow">Documentation légale</span>
-          <h1 className="titan-h1 mt-3 mb-3">Conditions Générales d'Utilisation</h1>
+          <h1 className="titan-h1 mt-3 mb-3">Conditions d'utilisation</h1>
           <p className="titan-lead mb-10">Dernière mise à jour : 18 mars 2026</p>
 
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">
@@ -42,13 +42,13 @@ const CguPage = () => {
               <p>Les présentes CGU sont régies par le droit applicable au siège de l'éditeur.</p>
             </LegalSection>
             <LegalSection title="8. Contact">
-              <p>Pour toute question : <a href="mailto:product@brandid.online" className="text-brand-ink hover:underline">product@brandid.online</a></p>
+              <p>Pour toute question : <a href="mailto:legal@brandid.online" className="text-brand-ink hover:underline">legal@brandid.online</a></p>
             </LegalSection>
           </div>
 
           <div className="bg-inset rounded-2xl p-6 mt-12">
             <h3 className="text-base font-bold text-ink mb-2">Des questions sur ces conditions ?</h3>
-            <a href="mailto:product@brandid.online" className="text-brand-ink font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
+            <a href="mailto:legal@brandid.online" className="text-brand-ink font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
               Contactez-nous →
             </a>
           </div>

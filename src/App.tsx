@@ -43,6 +43,7 @@ import HelpPage from "./pages/HelpPage";
 import CguPage from "./pages/CguPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import LegalPage from "./pages/LegalPage";
+import CookiesPage from "./pages/CookiesPage";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import BrandSettingsPage from "./pages/BrandSettingsPage";
@@ -111,6 +112,7 @@ const App = () => (
                 <Route path="/cgu" element={<CguPage />} />
                 <Route path="/confidentialite" element={<PrivacyPage />} />
                 <Route path="/mentions-legales" element={<LegalPage />} />
+                <Route path="/cookies" element={<CookiesPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
                 <Route path="/p/:token" element={<PublicViewerPage />} />

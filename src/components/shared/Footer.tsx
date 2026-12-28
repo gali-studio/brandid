@@ -20,19 +20,18 @@ const GROUPS = [
       { label: "Blog", to: "/blog" },
     ],
   },
-  {
-    title: "Légal",
-    links: [
-      { label: "CGU", to: "/cgu" },
-      { label: "Confidentialité", to: "/confidentialite" },
-      { label: "Mentions légales", to: "/mentions-legales" },
-    ],
-  },
+];
+
+const LEGAL = [
+  { label: "Mentions légales", to: "/mentions-legales" },
+  { label: "Conditions d'utilisation", to: "/cgu" },
+  { label: "Politique de confidentialité", to: "/confidentialite" },
+  { label: "Cookies", to: "/cookies" },
 ];
 
 const Footer = () => (
   <footer className="titan-container mt-16 pb-10">
-    <div className="grid grid-cols-2 gap-8 border-t border-line pt-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+    <div className="grid grid-cols-2 gap-8 border-t border-line pt-10 md:grid-cols-[2fr_1fr_1fr]">
       <div className="col-span-2 flex flex-col items-start gap-2 md:col-span-1">
         <Logo />
         <p className="text-small text-ink-soft">Le brand book en ligne des agences, studios et freelances.</p>
@@ -55,7 +54,18 @@ const Footer = () => (
         </nav>
       ))}
     </div>
-    <p className="mt-8 text-xs text-ink-faint">© {new Date().getFullYear()} BrandId · Tous droits réservés</p>
+    <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-small text-ink-soft md:flex-row md:items-center md:justify-between">
+      <p>© {new Date().getFullYear()} BrandId · Tous droits réservés</p>
+      <nav aria-label="Informations légales">
+        <ul className="flex flex-col md:flex-row md:flex-wrap md:gap-x-6">
+          {LEGAL.map((l) => (
+            <li key={l.to}>
+              <Link to={l.to} className="flex min-h-11 items-center transition-colors hover:text-ink md:min-h-8">{l.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   </footer>
 );
 

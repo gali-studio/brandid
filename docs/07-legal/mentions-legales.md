@@ -11,6 +11,8 @@ related: [../FOUNDER_DECISIONS.md, ../03-product/feature-inventory.md]
 
 # Mentions légales — brouillon
 
+> **Remplacé le 28 déc. 2026 (D35).** Le site public ne mentionne que « GSS » et les adresses contact@, product@ et legal@brandid.online. Texte en ligne : `src/pages/LegalPage.tsx`. Ce brouillon est conservé en interne.
+
 > Brouillon à faire valider par un juriste avant publication. Identité : fiche de Gali Studio SARL (`PROJECT_CONTEXT.md` § 1). Adresse, téléphone et hébergement : fournis par Gauthier le 8 nov. 2026. Les éléments entre crochets restent à confirmer : rien n'est inventé.
 
 ## Texte proposé
