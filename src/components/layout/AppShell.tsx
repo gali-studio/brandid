@@ -12,7 +12,7 @@ const AppShell = ({ children }: { children: ReactNode }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname, search } = useLocation();
 
-  useEffect(() => setMenuOpen(false), [pathname, search]);
+  useEffect(() => { setMenuOpen(false); }, [pathname, search]);
   useEffect(() => {
     // La visite et la recherche se lancent aussi depuis le tiroir : il s'efface.
     const close = () => setMenuOpen(false);
