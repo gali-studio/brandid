@@ -270,9 +270,12 @@ const ReviewPage = () => {
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-ink" aria-hidden />
             <div className="flex-1 space-y-2 text-sm text-foreground">
               <p>
-                Votre nom, vos commentaires et vos validations sont transmis à l'agence qui a préparé ce brand book.
-                Ils sont traités conformément à la loi ivoirienne n° 2013-450 relative à la protection des données à
-                caractère personnel. Pour toute demande : product@brandid.online.
+                Votre nom, votre email, vos commentaires et vos validations servent à cette revue et sont transmis à
+                l'agence qui vous a invité. Ils sont hébergés en Europe par BrandId (GALI STUDIO SARL). Vous pouvez les
+                consulter, les corriger ou les faire effacer (loi ivoirienne n° 2013-450).{" "}
+                <a href="/confidentialite" target="_blank" rel="noopener" className="font-medium text-brand-ink underline">
+                  Politique de confidentialité
+                </a>
               </p>
             </div>
             <button

@@ -12,39 +12,104 @@ const PrivacyPage = () => {
         <div className="titan-card max-w-3xl mx-auto">
           <span className="titan-eyebrow">Documentation légale</span>
           <h1 className="titan-h1 mt-3 mb-3">Politique de Confidentialité</h1>
-          <p className="titan-lead mb-10">Dernière mise à jour : 18 mars 2026</p>
+          <p className="titan-lead mb-10">Version du 28 décembre 2026</p>
 
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">
-            <LegalSection title="1. Responsable du traitement">
-              <p><strong>BrandId</strong> — Contact RGPD : <a href="mailto:product@brandid.online" className="text-brand-ink hover:underline">product@brandid.online</a></p>
+            <LegalSection title="En bref">
+              <List items={[
+                "Nous collectons ce qu'il faut pour faire fonctionner BrandId, rien pour la publicité.",
+                "Nous ne vendons pas vos données.",
+                "Vos données sont hébergées en Europe, donc hors de Côte d'Ivoire et de l'espace CEDEAO.",
+                <>Pour consulter, corriger ou effacer vos données, écrivez à <Mail />.</>,
+              ]} />
             </LegalSection>
-            <LegalSection title="2. Données collectées">
-              <ul className="list-none space-y-2 pl-0">
-                <li className="before:content-['—'] before:text-brand-ink before:mr-2"><strong>Compte :</strong> nom, email, mot de passe (haché), nom de l'agence, pays</li>
-                <li className="before:content-['—'] before:text-brand-ink before:mr-2"><strong>Usage :</strong> brand books, sections, assets, connexions</li>
-                <li className="before:content-['—'] before:text-brand-ink before:mr-2"><strong>Navigation :</strong> IP anonymisée, navigateur, pages visitées</li>
-                <li className="before:content-['—'] before:text-brand-ink before:mr-2"><strong>Visiteurs publics :</strong> token anonyme, pays, durée, sections consultées</li>
-              </ul>
+
+            <LegalSection title="1. Qui est responsable de vos données">
+              <p><strong>GALI STUDIO SARL</strong>, qui édite BrandId. Siège : Riviera Palmeraie, rue Ministre, lot 385, îlot 45, Cocody, Abidjan, Côte d'Ivoire. RCCM : CI-ABJ-03-2022-B12-06857. Contact : <Mail />.</p>
+              <p>Quand une agence dépose dans un brand book des données sur d'autres personnes, ou invite un client à relire, c'est elle qui décide de cet usage. Nous traitons alors ces données pour son compte.</p>
+              <p>Cette politique applique la loi ivoirienne n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel.</p>
             </LegalSection>
-            <LegalSection title="3. Finalités">
-              <ul className="list-none space-y-2 pl-0">
-                <li className="before:content-['—'] before:text-brand-ink before:mr-2">Fournir et améliorer le service BrandId</li>
-                <li className="before:content-['—'] before:text-brand-ink before:mr-2">Gérer votre compte et la facturation</li>
-                <li className="before:content-['—'] before:text-brand-ink before:mr-2">Envoyer les notifications transactionnelles</li>
-                <li className="before:content-['—'] before:text-brand-ink before:mr-2">Prévenir la fraude et assurer la sécurité</li>
-              </ul>
+
+            <LegalSection title="2. Les données que nous traitons, et pourquoi">
+              <h3 className="font-semibold text-ink">Vous avez un compte</h3>
+              <List items={[
+                "Nom ou nom d'agence, email et mot de passe chiffré de façon irréversible : créer et protéger votre compte.",
+                "Si vous choisissez « Continuer avec Google » : le nom, l'email et la photo de profil transmis par Google.",
+                "Vos marques, textes, fichiers, commentaires et l'historique des modifications : fournir le service.",
+                "Votre licence de publication : ouvrir et suivre vos droits.",
+              ]} />
+              <h3 className="pt-2 font-semibold text-ink">Vous relisez un brand book à la demande d'une agence</h3>
+              <List items={[
+                "Votre nom et votre email, saisis par l'agence : créer votre lien personnel et vous identifier auprès d'elle.",
+                "Vos commentaires et vos validations, avec leur date : les transmettre à l'agence. Elle seule y a accès, avec notre équipe lorsque l'assistance l'exige.",
+              ]} />
+              <h3 className="pt-2 font-semibold text-ink">Vous consultez un brand book publié</h3>
+              <List items={[
+                "Aucun compte ni aucun nom ne vous est demandé, et votre lecture n'est pas suivie section par section.",
+                "Si le brand book a un mot de passe : une empreinte de votre adresse IP, pour limiter les essais frauduleux.",
+              ]} />
+              <h3 className="pt-2 font-semibold text-ink">Toute visite du site</h3>
+              <List items={[
+                "Notre hébergeur produit des statistiques de visite : pages vues, provenance, pays, type d'appareil et durée.",
+                "Il traite aussi les données techniques nécessaires à l'affichage et à la sécurité, dont l'adresse IP.",
+              ]} />
+              <p>Le nom et l'email sont indispensables pour ouvrir un compte ou envoyer une revue. Le reste dépend de ce que vous déposez. N'ajoutez pas de données sensibles (santé, opinions, origine) dans un brand book.</p>
             </LegalSection>
-            <LegalSection title="4. Partage des données">
-              <p>Nous ne vendons jamais vos données. Sous-traitants : hébergement cloud, emails transactionnels, prestataire de paiement sécurisé.</p>
+
+            <LegalSection title="3. Qui y a accès">
+              <List items={[
+                "Vous, et les personnes à qui vous envoyez un lien.",
+                "L'équipe de GALI STUDIO SARL, seulement pour l'assistance, la sécurité et la gestion des accès.",
+                <><strong>Lovable</strong> : hébergement de l'application, base de données, fichiers, connexion et envoi des emails, avec ses propres prestataires techniques.</>,
+                <><strong>Google</strong> : si vous vous connectez avec Google, ou si un brand book affiche une police Google Fonts ou une vidéo YouTube.</>,
+                <><strong>Vimeo</strong> : si un brand book contient une vidéo Vimeo.</>,
+                "Les autorités, lorsque la loi nous y oblige.",
+              ]} />
+              <p>Google et Vimeo reçoivent alors votre adresse IP et appliquent leurs propres règles.</p>
             </LegalSection>
-            <LegalSection title="5. Vos droits">
-              <p>Accès · Rectification · Suppression · Portabilité · Opposition. Contact : <a href="mailto:product@brandid.online" className="text-brand-ink hover:underline">product@brandid.online</a></p>
+
+            <LegalSection title="4. Où elles sont hébergées">
+              <p>La base de données et les fichiers sont hébergés en Europe. Certains prestataires cités ci-dessus peuvent traiter des données dans d'autres pays, dont les États-Unis. Il s'agit d'un transfert hors de l'espace CEDEAO au sens de la loi n° 2013-450.</p>
             </LegalSection>
-            <LegalSection title="6. Sécurité">
-              <p>HTTPS/TLS · Hachage des mots de passe · Row Level Security · Accès restreint au personnel autorisé.</p>
+
+            <LegalSection title="5. Combien de temps nous les gardons">
+              <List items={[
+                "Compte, marques et fichiers : jusqu'à leur suppression. Sur demande de fermeture de compte, nous les effaçons sous 30 jours.",
+                "Nom et email d'un relecteur : effacés 12 mois après la fin de son lien. Ses commentaires restent dans le brand book, sans son nom.",
+                "Empreintes d'adresse IP et journaux de sécurité de la revue : 30 jours.",
+                "Journal d'envoi des emails : 12 mois.",
+                "Factures et pièces comptables : la durée imposée par la loi.",
+              ]} />
+              <p>Une donnée effacée peut subsister quelque temps dans les sauvegardes de notre hébergeur, jusqu'à leur renouvellement.</p>
             </LegalSection>
-            <LegalSection title="7. Cookies">
-              <p>Cookies strictement nécessaires au fonctionnement (session, auth). Aucun cookie publicitaire.</p>
+
+            <LegalSection title="6. Comment nous les protégeons">
+              <List items={[
+                "Échanges chiffrés (HTTPS) et mots de passe jamais conservés en clair.",
+                "Chaque agence n'accède qu'à ses propres marques. Cette séparation est contrôlée dans la base de données et testée automatiquement.",
+                "Les liens de revue sont personnels, valables 30 jours et désactivables à tout moment.",
+              ]} />
+              <p><strong>À savoir :</strong> toute personne qui possède l'adresse exacte d'un fichier déposé dans BrandId peut l'ouvrir, même si le brand book est protégé par un mot de passe. N'y déposez pas de document confidentiel.</p>
+            </LegalSection>
+
+            <LegalSection title="7. Vos droits">
+              <p>Vous pouvez demander à :</p>
+              <List items={[
+                "savoir si nous traitons vos données, et en recevoir une copie ;",
+                "les faire corriger, compléter ou effacer ;",
+                "vous opposer à un traitement pour un motif légitime ;",
+                "les récupérer dans un format électronique courant.",
+              ]} />
+              <p>Écrivez à <Mail />. Nous pourrons vous demander de confirmer votre identité, et nous répondons sous 30 jours. Si vous avez relu un brand book, vous pouvez aussi vous adresser à l'agence qui vous a invité.</p>
+              <p>En cas de désaccord, vous pouvez saisir l'Autorité de protection des données à caractère personnel de Côte d'Ivoire, l'ARTCI.</p>
+            </LegalSection>
+
+            <LegalSection title="8. Cookies et mémoire du navigateur">
+              <p>BrandId enregistre dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion, la langue, le thème d'affichage, les messages déjà lus et l'accès à un brand book protégé. Aucun cookie publicitaire.</p>
+            </LegalSection>
+
+            <LegalSection title="9. Changements">
+              <p>Si cette politique change de façon importante, nous prévenons les titulaires d'un compte avant son application. La date de la version figure en haut de cette page.</p>
             </LegalSection>
           </div>
 
@@ -60,6 +125,16 @@ const PrivacyPage = () => {
     </div>
   );
 };
+
+const Mail = () => (
+  <a href="mailto:product@brandid.online" className="text-brand-ink hover:underline">product@brandid.online</a>
+);
+
+const List = ({ items }: { items: React.ReactNode[] }) => (
+  <ul className="list-disc space-y-2 pl-5">
+    {items.map((item, i) => <li key={i}>{item}</li>)}
+  </ul>
+);
 
 const LegalSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div>
