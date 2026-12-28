@@ -33,7 +33,7 @@ React 18, Vite, TypeScript, Tailwind, shadcn/ui. Lovable Cloud (Supabase managé
 - **Aucun secret** dans le code, la documentation ou Notion.
 - **Pas de modification de code** pendant une tâche de documentation ou d'audit.
 - **Communication** : ne jamais annoncer Live CDN Links, analytics, API, intégrations Figma / Canva / Slack, nombre d'utilisateurs ou note client. Ne jamais inventer de client, témoignage, chiffre de traction ou fonctionnalité livrée.
-- **Signature** : contenus signés « BrandId ». Seules les mentions légales nomment l'éditeur, GALI STUDIO SARL.
+- **Signature** : contenus signés « BrandID ». Seules les mentions légales nomment l'éditeur, GALI STUDIO SARL.
 - **Prix** : grille en FCFA, prix affiché = prix payé (TVA absorbée). Ne plus écrire « HT ».
 - **Langue** : français (fr-FR).
 

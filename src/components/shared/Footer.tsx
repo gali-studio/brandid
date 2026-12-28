@@ -55,7 +55,7 @@ const Footer = () => (
       ))}
     </div>
     <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-small text-ink-soft md:flex-row md:items-center md:justify-between">
-      <p>© {new Date().getFullYear()} BrandId · Tous droits réservés</p>
+      <p>© {new Date().getFullYear()} BrandID · Tous droits réservés</p>
       <nav aria-label="Informations légales">
         <ul className="flex flex-col md:flex-row md:flex-wrap md:gap-x-6">
           {LEGAL.map((l) => (

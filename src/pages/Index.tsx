@@ -35,7 +35,7 @@ const PUBLISH = ["Un lien public par marque", "Mot de passe et date de fin", "Mi
 
 const Index = () => {
   usePageMeta({
-    title: "BrandId · Le brand book en ligne des agences et freelances",
+    title: "BrandID · Le brand book en ligne des agences et freelances",
     description:
       "Créez le brand book de vos clients, faites-le valider section par section et publiez-le avec un lien. Création gratuite.",
     robots: "index, follow",

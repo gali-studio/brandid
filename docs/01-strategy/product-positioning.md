@@ -1,6 +1,6 @@
 ---
 title: Positionnement produit
-description: Cible, catégorie, différenciation et message de BrandId au lancement.
+description: Cible, catégorie, différenciation et message de BrandID au lancement.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: DRAFT
 version: 0.1
@@ -13,7 +13,7 @@ related: [competitive-analysis.md, value-proposition.md, vision-and-mission.md]
 
 ## Énoncé proposé
 
-> Pour les agences, studios et freelances d'Afrique francophone qui livrent des chartes graphiques, BrandId est la plateforme de brand books en ligne qui fait valider la charte par le client et la publie par un lien. Contrairement aux PDF qui se perdent et aux outils internationaux payés en dollars, BrandId se paie par marque, en FCFA, par mobile money, et le client valide sans créer de compte.
+> Pour les agences, studios et freelances d'Afrique francophone qui livrent des chartes graphiques, BrandID est la plateforme de brand books en ligne qui fait valider la charte par le client et la publie par un lien. Contrairement aux PDF qui se perdent et aux outils internationaux payés en dollars, BrandID se paie par marque, en FCFA, par mobile money, et le client valide sans créer de compte.
 
 Statut : `PROPOSED`. La géographie « Afrique francophone » est à trancher (voir [`FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md), décision 4).
 

@@ -127,10 +127,11 @@ describe("revue client — page /r/:token", () => {
     await renderAt(TOKEN);
     await settle();
     expect(text()).toContain("0 sur 1 validées");
-    expect(buttons(/Valider/)).toHaveLength(1);
+    expect(text()).toContain("Section 1 sur 1");
+    expect(buttons("Valider")).toHaveLength(1);
   });
 
-  it("valide une section et met à jour la progression", async () => {
+  it("valide une section, avance la progression et ouvre la suivante", async () => {
     rpc.mockImplementation(async (fn: string) =>
       fn === "set_review_decision" ? { data: { ok: true, completed: false }, error: null } : { data: content(), error: null },
     );
@@ -140,6 +141,10 @@ describe("revue client — page /r/:token", () => {
     await settle();
     expect(rpc).toHaveBeenCalledWith("set_review_decision", { p_token: TOKEN, p_section_id: "s1", p_decision: "approved" });
     expect(text()).toContain("1 sur 2 validées");
+    expect(text()).toContain("Section 2 sur 2");
+    await click(buttons("Valider")[0]);
+    await settle();
+    expect(text()).toContain("Merci, tout est validé");
   });
 
   it("envoie un commentaire puis recharge la revue", async () => {
@@ -148,7 +153,8 @@ describe("revue client — page /r/:token", () => {
     );
     await renderAt(TOKEN);
     await settle();
-    await click(buttons(/Commenter/)[1]);
+    await click(host.querySelector('[aria-label="Section suivante"]')!);
+    await click(host.querySelector('[aria-label="Commenter"]')!);
     const area = host.querySelector("textarea") as HTMLTextAreaElement;
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
@@ -159,5 +165,23 @@ describe("revue client — page /r/:token", () => {
     await settle();
     expect(rpc).toHaveBeenCalledWith("add_review_comment", { p_token: TOKEN, p_section_id: "s2", p_body: "Plus de contraste" });
     expect(rpc.mock.calls.filter(([fn]) => fn === "get_review_content")).toHaveLength(2);
+  });
+
+  it("exige une explication pour demander une modification, puis envoie la décision avant le texte", async () => {
+    rpc.mockImplementation(async (fn: string) =>
+      fn === "get_review_content" ? { data: content(), error: null } : { data: { ok: true, completed: false }, error: null },
+    );
+    await renderAt(TOKEN);
+    await settle();
+    await click(buttons("Demander une modification")[0]);
+    expect((buttons("Envoyer la demande")[0] as HTMLButtonElement).disabled).toBe(true);
+    const area = host.querySelector("textarea") as HTMLTextAreaElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(area, "Logo plus grand");
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await click(buttons("Envoyer la demande")[0]);
+    await settle();
+    expect(rpc.mock.calls.map(([fn]) => fn).filter((fn) => fn !== "get_review_content")).toEqual(["set_review_decision", "add_review_comment"]);
   });
 });

@@ -117,7 +117,7 @@ const LoginPage = () => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center gap-1.5 bg-brand text-on-brand rounded-full px-6 min-h-12 py-2.5 text-sm font-semibold hover:bg-brand-hover active:scale-[0.97] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full inline-flex items-center justify-center gap-1.5 bg-brand text-on-brand rounded-full px-6 min-h-12 py-2.5 text-base font-bold hover:bg-brand-hover active:scale-[0.97] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading
             ? t("btn_loading")

@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
+import ChapterIcon from "@/components/viewer/ChapterIcon";
 import SearchableSelect from "@/components/ui/SearchableSelect";
 import TemplateIllustration from "@/components/brand/TemplateIllustration";
 import { TEMPLATES } from "@/data/templates";
@@ -127,7 +128,7 @@ const BrandWizardPage = () => {
         .select()
         .single();
       if (wsErr || !newWs) {
-        toast.error("Workspace introuvable. Rechargez la page.");
+        toast.error("Espace de travail introuvable. Rechargez la page.");
         return;
       }
       ws = newWs;
@@ -243,14 +244,14 @@ const BrandWizardPage = () => {
     return (
       <div className="flex h-screen items-center justify-center bg-page">
         <div className="rounded-card bg-white border border-line p-8 text-center max-w-sm">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand-ink text-2xl">⚠️</div>
-          <h2 className="text-lg font-bold text-ink mb-1">Workspace introuvable</h2>
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-warning-soft text-warning"><AlertCircle className="h-5 w-5" aria-hidden /></div>
+          <h2 className="text-lg font-bold text-ink mb-1">Espace de travail introuvable</h2>
           <p className="text-sm text-ink-soft mb-4">Votre espace de travail n'a pas pu être chargé.</p>
           <div className="flex gap-2 justify-center">
             <button onClick={() => window.location.reload()} className="bg-white border border-line-strong rounded-full text-sm text-ink px-4 py-2 hover:bg-line-soft">
               Réessayer
             </button>
-            <a href="mailto:product@brandid.online" className="bg-brand text-on-brand rounded-full text-sm px-4 py-2 hover:opacity-90">
+            <a href="mailto:product@brandid.online" className="bg-ink text-white rounded-full text-sm px-4 py-2 hover:opacity-85">
               Contacter le support
             </a>
           </div>
@@ -276,7 +277,7 @@ const BrandWizardPage = () => {
               <div
                 className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition-all ${
                   isCurrent
-                    ? "bg-brand text-on-brand"
+                    ? "border-2 border-ink bg-white text-ink"
                     : isDone
                     ? "bg-ink text-white"
                     : "bg-line text-ink-faint"
@@ -355,29 +356,13 @@ const BrandWizardPage = () => {
               <div className="space-y-0">
                 {template.chapters.map((ch, i) => (
                   <div key={i} className="flex items-center gap-2 py-1">
-                    <span
-                      className="h-1.5 w-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: CHAPTER_COLORS[i % CHAPTER_COLORS.length] }}
-                    />
+                    <ChapterIcon title={ch} className="h-4 w-4 shrink-0 text-ink-faint" />
                     <span className="text-xs text-ink-soft">{ch}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-4 pt-3 border-t border-line">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs text-ink-faint">Brand Score</p>
-                    <p className="text-xl font-bold leading-tight" style={{ color }}>0</p>
-                    <div className="h-1.5 bg-line rounded-full mt-1 w-full overflow-hidden">
-                      <div className="h-full rounded-full" style={{ width: "0%", backgroundColor: color }} />
-                    </div>
-                  </div>
-                  <span className="bg-line rounded-full text-xs text-ink-faint px-3 py-1 shrink-0">
-                    {template.chapters.length} ch · {template.name}
-                  </span>
-                </div>
-              </div>
+              <p className="meta mt-4 border-t border-line pt-3">Modèle {template.name} · {template.chapters.length} chapitres</p>
             </div>
           )}
         </div>
@@ -401,14 +386,14 @@ const BrandWizardPage = () => {
       </header>
 
       {/* Contenu */}
-      <main className="flex-1 max-w-5xl mx-auto w-full px-8 pt-6 pb-28">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-8 pt-6 pb-28">
         <Stepper />
 
         {/* ÉTAPE 1 — Identité */}
         {current === "identity" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
-            <div className="bg-white rounded-card border border-line p-8">
-              <h2 className="text-xl font-bold text-ink mb-1">Identité de la marque</h2>
+            <div className="bg-white rounded-card border border-line p-5 sm:p-8">
+              <h2 className="text-heading font-semibold text-ink mb-1">Identité de la marque</h2>
               <p className="text-sm text-ink-faint mb-8">
                 Seul le nom est obligatoire.
               </p>
@@ -518,8 +503,8 @@ const BrandWizardPage = () => {
         {/* ÉTAPE 2 — Template */}
         {current === "template" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
-            <div className="bg-white rounded-card border border-line p-8">
-              <h2 className="text-xl font-bold text-ink mb-1">
+            <div className="bg-white rounded-card border border-line p-5 sm:p-8">
+              <h2 className="text-heading font-semibold text-ink mb-1">
                 Choisissez votre point de départ
               </h2>
               <p className="text-sm text-ink-faint">
@@ -537,8 +522,8 @@ const BrandWizardPage = () => {
                       }}
                       className={`flex flex-col overflow-hidden text-left bg-inset rounded-xl cursor-pointer border-2 transition-all ${
                         selected
-                          ? "border-brand bg-brand-soft"
-                          : "border-transparent hover:border-brand/30"
+                          ? "border-ink bg-white"
+                          : "border-line hover:border-line-strong"
                       }`}
                       aria-pressed={selected}
                     >
@@ -549,7 +534,7 @@ const BrandWizardPage = () => {
                           {t.name}
                           </h3>
                         {t.recommended && (
-                          <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-ink">Recommandé</span>
+                          <span className="shrink-0 text-xs font-semibold text-ink-soft">Recommandé</span>
                         )}
                       </div>
 
@@ -584,8 +569,8 @@ const BrandWizardPage = () => {
         {/* ÉTAPE 3 — Membres */}
         {current === "members" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
-            <div className="bg-white rounded-card border border-line p-8">
-              <h2 className="text-xl font-bold text-ink mb-1">Invitez votre équipe</h2>
+            <div className="bg-white rounded-card border border-line p-5 sm:p-8">
+              <h2 className="text-heading font-semibold text-ink mb-1">Invitez votre équipe</h2>
               <p className="text-sm text-ink-faint mb-8">
                 Optionnel — vous pouvez inviter après la création.
               </p>
@@ -702,8 +687,8 @@ const BrandWizardPage = () => {
         {/* ÉTAPE 4 — Révision */}
         {current === "review" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
-            <div className="bg-white rounded-card border border-line p-8">
-              <h2 className="text-xl font-bold text-ink mb-1">Prêt à créer ?</h2>
+            <div className="bg-white rounded-card border border-line p-5 sm:p-8">
+              <h2 className="text-heading font-semibold text-ink mb-1">Prêt à créer ?</h2>
               <p className="text-sm text-ink-faint mb-8">
                 Vérifiez avant de lancer la création.
               </p>
@@ -752,7 +737,7 @@ const BrandWizardPage = () => {
 
       {/* Barre sticky bas */}
       <div className="fixed bottom-0 left-0 right-0 bg-page/90 backdrop-blur-sm border-t border-line py-4 z-40">
-        <div className="max-w-5xl mx-auto px-8 flex justify-between items-center">
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 flex justify-between items-center">
           {step === 0 ? (
             <button
               onClick={() => navigate("/dashboard")}
@@ -777,7 +762,7 @@ const BrandWizardPage = () => {
             <button
               onClick={() => setStep(step + 1)}
               disabled={!canContinue}
-              className={`min-h-11 whitespace-nowrap bg-brand text-on-brand rounded-full px-8 text-sm font-semibold transition-all duration-150 ${
+              className={`min-h-11 whitespace-nowrap bg-brand text-on-brand rounded-full px-8 text-base font-bold transition-all duration-150 ${
                 !canContinue
                   ? "opacity-40 cursor-not-allowed"
                   : "hover:bg-brand-hover active:scale-[0.97]"
@@ -789,7 +774,7 @@ const BrandWizardPage = () => {
               <button
                 onClick={handleCreate}
                 disabled={creating || !template}
-                className="rounded-full px-8 py-3 text-sm font-bold text-on-brand bg-brand hover:bg-brand-hover active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-150 flex items-center gap-2"
+                className="rounded-full px-8 py-3 text-base font-bold text-on-brand bg-brand hover:bg-brand-hover active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-150 flex items-center gap-2"
               >
               {creating ? (
                 <>

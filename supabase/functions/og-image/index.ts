@@ -45,7 +45,7 @@ function buildSvg(name: string, color: string, sector: string | null) {
   <text x="220" y="290" font-family="system-ui, -apple-system, sans-serif" font-size="100" font-weight="900" fill="#FFFFFF" text-anchor="middle" dominant-baseline="middle">${initial}</text>
   <text x="340" y="220" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="${color}" letter-spacing="2">${safeSector}</text>
   <text x="340" y="290" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" fill="#1C1B1B" letter-spacing="-1.5">${safeName}</text>
-  <text x="340" y="335" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#5C5B5B">Brand book partagé via BrandId</text>
+  <text x="340" y="335" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#5C5B5B">Brand book partagé via BrandID</text>
   <line x1="140" y1="420" x2="1060" y2="420" stroke="#E8E6E0" stroke-width="1"/>
   <text x="140" y="490" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800" fill="#1C1B1B">brand<tspan fill="${color}">id</tspan></text>
   <text x="1060" y="490" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="500" fill="#5C5B5B" text-anchor="end">brandid.online</text>

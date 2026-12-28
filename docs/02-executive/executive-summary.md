@@ -1,6 +1,6 @@
 ---
 title: Résumé exécutif
-description: BrandId en une page — produit, modèle, état, calendrier, décisions attendues.
+description: BrandID en une page — produit, modèle, état, calendrier, décisions attendues.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 0.2
@@ -11,7 +11,7 @@ related: [product-overview.md, ../03-product/mvp-scope.md, ../FOUNDER_DECISIONS.
 
 # Résumé exécutif
 
-BrandId transforme la charte graphique livrée par une agence en brand book en ligne, validé par le client et publié par lien. La création est gratuite ; la publication se paie par marque et par an, en FCFA et en mobile money. Le produit existe mais il est bloqué par des failles de partage et de collaboration (audit du 8 novembre 2026). Bêta fermée visée du 12 au 23 janvier 2027, lancement payant le 2 mars 2027, sous deux conditions : sécurité et préventes.
+BrandID transforme la charte graphique livrée par une agence en brand book en ligne, validé par le client et publié par lien. La création est gratuite ; la publication se paie par marque et par an, en FCFA et en mobile money. Le produit existe mais il est bloqué par des failles de partage et de collaboration (audit du 8 novembre 2026). Bêta fermée visée du 12 au 23 janvier 2027, lancement payant le 2 mars 2027, sous deux conditions : sécurité et préventes.
 
 ## Chiffres clés
 

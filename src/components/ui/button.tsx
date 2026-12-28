@@ -5,8 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Boutons BrandId : pilule, à plat. Une seule action pleine (default) par écran.
- * - default  → orange, texte encre
+ * Boutons BrandID : pilule, à plat. Une seule action pleine (default) par écran.
+ * - default  → orange, texte blanc en 16 px gras
  * - black    → dark fill (#1A1A18) inverted CTA
  * - ghost    → transparent + 0.5px subtle border
  * - outline  → alias of ghost (compat shadcn)
@@ -21,7 +21,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-brand text-on-brand hover:bg-brand-hover  ",
+          "bg-brand !text-base !font-bold text-on-brand hover:bg-brand-hover",
         black:
           "bg-ink text-white hover:opacity-85",
         ghost:
@@ -35,7 +35,7 @@ const buttonVariants = cva(
         link:
           "text-brand-ink underline-offset-4 hover:underline rounded-none",
         premium:
-          "bg-brand text-on-brand hover:bg-brand-hover ",
+          "bg-brand !text-base !font-bold text-on-brand hover:bg-brand-hover",
       },
       size: {
         default: "h-11 px-6 md:h-10",

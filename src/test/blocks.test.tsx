@@ -107,8 +107,10 @@ describe("design system", () => {
     expect(sources.filter(([, s]) => /text-\[(?:[0-9]|10|11)(?:\.\d+)?px\]/.test(s)).map(([f]) => f)).toEqual([]);
   });
   it("tient les contrastes de texte annoncés", () => {
-    const pairs = [["#1A1A18", "#FF5E1F"], ["#1A1A18", "#FF7038"], ["#575553", "#FAF9F7"], ["#6B6967", "#F4F2EF"], ["#C23600", "#FAF9F7"], ["#C23600", "#FFEFE9"]];
+    const pairs = [["#575553", "#FAF9F7"], ["#6B6967", "#F4F2EF"], ["#C23600", "#FAF9F7"], ["#C23600", "#FFEFE9"]];
     for (const [a, b] of pairs) expect(getContrastRatio(a, b)).toBeGreaterThanOrEqual(4.5);
+    // Blanc sur orange : admis en 16 px gras sur les boutons (décision du fondateur), jamais sous 3:1.
+    for (const orange of ["#FF5E1F", "#E8480C"]) expect(getContrastRatio("#FFFFFF", orange)).toBeGreaterThanOrEqual(3);
   });
 });
 

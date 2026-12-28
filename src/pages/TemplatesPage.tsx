@@ -9,7 +9,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 
 const TemplatesPage = () => {
   usePageMeta({
-    title: "Modèles de brand book · BrandId",
+    title: "Modèles de brand book · BrandID",
     description: "Quatre modèles de brand book, de 4 à 12 chapitres, à adapter à chaque marque.",
     robots: "index, follow",
   });

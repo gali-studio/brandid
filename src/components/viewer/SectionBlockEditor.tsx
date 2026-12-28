@@ -560,8 +560,9 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved }: SectionBlock
         <div className="relative">
           <button
             ref={addBtnRef}
+            data-tour="ajouter-bloc"
             onClick={() => setShowMenu(v => !v)}
-            className="min-h-12 w-full rounded-xl border border-dashed border-line-strong text-small font-medium text-ink-soft transition-colors hover:border-brand hover:text-brand-ink"
+            className="min-h-12 w-full rounded-xl border border-dashed border-line-strong text-small font-medium text-ink-soft transition-colors hover:border-ink hover:text-ink"
           >
             + Ajouter un bloc
           </button>

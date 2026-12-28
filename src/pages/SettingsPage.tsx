@@ -269,13 +269,13 @@ const SettingsPage = () => {
     navigate("/login");
   };
 
-  const orangeBtn =
-    "bg-brand text-on-brand rounded-full px-5 h-11 md:h-10 text-sm font-semibold hover:bg-brand-hover transition-opacity";
+  const saveBtn =
+    "bg-ink text-white rounded-full px-5 h-11 md:h-10 text-sm font-semibold hover:opacity-85 transition-opacity";
 
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink">Paramètres</h1>
+        <h1 className="text-object font-semibold text-ink">Paramètres</h1>
         <p className="text-sm text-ink-faint mt-1">Votre compte, votre espace de travail et la sécurité</p>
       </div>
 
@@ -292,7 +292,7 @@ const SettingsPage = () => {
                 className={cn(
                   "flex min-h-11 shrink-0 items-center gap-3 px-3 rounded-xl md:w-full text-sm cursor-pointer transition-all",
                   active
-                    ? "bg-brand-soft text-brand-ink font-medium"
+                    ? "relative bg-inset font-semibold text-ink before:absolute before:bottom-0 before:left-3 before:right-3 before:h-0.5 before:bg-brand md:before:bottom-auto md:before:left-0 md:before:right-auto md:before:h-5 md:before:w-0.5"
                     : "text-ink-soft hover:bg-line-soft",
                 )}
               >
@@ -324,7 +324,7 @@ const SettingsPage = () => {
                     <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1.5" />
                   </div>
                 </div>
-                <button onClick={handleSaveAccount} disabled={savingAccount} className={`${orangeBtn} mt-6 disabled:opacity-50`}>
+                <button onClick={handleSaveAccount} disabled={savingAccount} className={`${saveBtn} mt-6 disabled:opacity-50`}>
                   {savingAccount ? "Enregistrement…" : "Enregistrer"}
                 </button>
               </div>
@@ -351,7 +351,7 @@ const SettingsPage = () => {
                   <Input id="workspace-name" value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} className="mt-1.5" />
                 </div>
               </div>
-              <button onClick={handleSaveWorkspace} disabled={savingWs} className={`${orangeBtn} mt-6 disabled:opacity-50`}>
+              <button onClick={handleSaveWorkspace} disabled={savingWs} className={`${saveBtn} mt-6 disabled:opacity-50`}>
                 {savingWs ? "Enregistrement…" : "Enregistrer"}
               </button>
             </div>
@@ -379,7 +379,7 @@ const SettingsPage = () => {
                     <option value="editor">Éditeur</option>
                     <option value="admin">Admin</option>
                   </select>
-                  <button onClick={handleInvite} disabled={inviting || !inviteEmail} className={`${orangeBtn} disabled:opacity-50`}>
+                  <button onClick={handleInvite} disabled={inviting || !inviteEmail} className={`${saveBtn} disabled:opacity-50`}>
                     {inviting ? "Envoi…" : "Inviter"}
                   </button>
                 </div>
@@ -393,7 +393,7 @@ const SettingsPage = () => {
                   <div className="space-y-2">
                     {members.map((m) => (
                       <div key={m.id} className="flex items-center gap-3 py-2 border-b border-line last:border-0">
-                        <div className="w-9 h-9 rounded-full bg-brand text-on-brand text-xs font-bold flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center">
                           {m.initials}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -512,7 +512,7 @@ const SettingsPage = () => {
                 <button
                   onClick={handleChangePassword}
                   disabled={savingPwd || !newPassword}
-                  className={`${orangeBtn} mt-6 disabled:opacity-50`}
+                  className={`${saveBtn} mt-6 disabled:opacity-50`}
                 >
                   {savingPwd ? "Enregistrement…" : "Mettre à jour"}
                 </button>

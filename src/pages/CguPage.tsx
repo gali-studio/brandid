@@ -3,7 +3,7 @@ import Footer from "@/components/shared/Footer";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 const CguPage = () => {
-  usePageMeta({ title: "CGU · BrandId", description: "Conditions d'utilisation", robots: "index, follow" });
+  usePageMeta({ title: "CGU · BrandID", description: "Conditions d'utilisation", robots: "index, follow" });
 
   return (
     <div className="min-h-screen bg-page">
@@ -16,28 +16,28 @@ const CguPage = () => {
 
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">
             <LegalSection title="1. Présentation du service">
-              <p>BrandId est une plateforme SaaS accessible à l'adresse <strong>brandid.online</strong>, dédiée à la création et au partage de brand books numériques.</p>
-              <p>L'utilisation de BrandId implique l'acceptation pleine des présentes CGU.</p>
+              <p>BrandID est une plateforme SaaS accessible à l'adresse <strong>brandid.online</strong>, dédiée à la création et au partage de brand books numériques.</p>
+              <p>L'utilisation de BrandID implique l'acceptation pleine des présentes CGU.</p>
             </LegalSection>
             <LegalSection title="2. Accès au service">
-              <p>BrandId est accessible aux agences créatives, studios, indépendants et freelances souhaitant créer et partager des chartes graphiques numériques.</p>
+              <p>BrandID est accessible aux agences créatives, studios, indépendants et freelances souhaitant créer et partager des chartes graphiques numériques.</p>
             </LegalSection>
             <LegalSection title="3. Création de compte et responsabilités">
               <ul className="list-none space-y-2 pl-0">
                 <li className="before:content-['—'] before:text-brand-ink before:mr-2">Confidentialité de vos identifiants</li>
                 <li className="before:content-['—'] before:text-brand-ink before:mr-2">Toute activité réalisée depuis votre compte</li>
-                <li className="before:content-['—'] before:text-brand-ink before:mr-2">Les contenus uploadés dans BrandId</li>
+                <li className="before:content-['—'] before:text-brand-ink before:mr-2">Les contenus uploadés dans BrandID</li>
               </ul>
             </LegalSection>
             <LegalSection title="4. Propriété intellectuelle">
-              <p>Les contenus que vous créez dans BrandId restent votre propriété exclusive. La plateforme BrandId est la propriété exclusive de son éditeur.</p>
+              <p>Les contenus que vous créez dans BrandID restent votre propriété exclusive. La plateforme BrandID est la propriété exclusive de son éditeur.</p>
             </LegalSection>
             <LegalSection title="5. Conditions financières">
               <p>La création d'un brand book est gratuite. Sa publication demande une licence annuelle par marque, dont le prix est affiché en francs CFA, tout compris.</p>
               <p>Pendant la bêta, l'accès à la publication est accordé sur invitation, sans paiement. Aucun paiement en ligne n'est proposé à ce jour. Les conditions de paiement et de renouvellement seront ajoutées ici avant l'ouverture des ventes.</p>
             </LegalSection>
             <LegalSection title="6. Limitation de responsabilité">
-              <p>BrandId est fourni "en l'état". L'Éditeur ne saurait être tenu responsable des dommages indirects résultant de l'utilisation du service.</p>
+              <p>BrandID est fourni "en l'état". L'Éditeur ne saurait être tenu responsable des dommages indirects résultant de l'utilisation du service.</p>
             </LegalSection>
             <LegalSection title="7. Droit applicable">
               <p>Les présentes CGU sont régies par le droit applicable au siège de l'éditeur.</p>

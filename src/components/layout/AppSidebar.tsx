@@ -163,7 +163,7 @@ const AppSidebar = () => {
           </div>
         )}
 
-        <div>
+        <div data-tour="menu-aide">
           <div className={groupLabel}>{HELP.label}</div>
           {HELP.items.map(renderItem)}
         </div>

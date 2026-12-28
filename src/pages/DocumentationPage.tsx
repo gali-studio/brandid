@@ -33,7 +33,7 @@ const STEPS = [
 ];
 
 const DocumentationPage = () => {
-  usePageMeta({ title: "Prise en main · BrandId", description: "Créer, faire valider et publier un brand book avec BrandId, en cinq étapes.", robots: "index, follow" });
+  usePageMeta({ title: "Prise en main · BrandID", description: "Créer, faire valider et publier un brand book avec BrandID, en cinq étapes.", robots: "index, follow" });
 
   return (
     <div className="titan-page">

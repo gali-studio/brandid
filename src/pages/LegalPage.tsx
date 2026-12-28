@@ -8,12 +8,12 @@ const Mail = ({ to }: { to: string }) => (
 );
 
 const LegalPage = () => {
-  usePageMeta({ title: "Mentions légales · BrandId", description: "Mentions légales de BrandId.", robots: "index, follow" });
+  usePageMeta({ title: "Mentions légales · BrandID", description: "Mentions légales de BrandID.", robots: "index, follow" });
 
   return (
     <LegalDocument title="Mentions légales" version="28 décembre 2026">
       <LegalSection title="Éditeur">
-        <p>Le site <strong>brandid.online</strong> et la marque BrandId sont édités par <strong>{EDITOR}</strong>.</p>
+        <p>Le site <strong>brandid.online</strong> et la marque BrandID sont édités par <strong>{EDITOR}</strong>.</p>
         <p>L'identité complète de l'éditeur est communiquée sur demande à <LegalMail />.</p>
       </LegalSection>
       <LegalSection title="Contact">
@@ -27,7 +27,7 @@ const LegalPage = () => {
         <p>Application web : Lovable Hosting. Base de données et fichiers : Supabase, région Europe.</p>
       </LegalSection>
       <LegalSection title="Propriété intellectuelle">
-        <p>La marque BrandId, le site et ses éléments (textes, interfaces, logos, code) sont la propriété de {EDITOR}. Toute reproduction sans autorisation écrite est interdite.</p>
+        <p>La marque BrandID, le site et ses éléments (textes, interfaces, logos, code) sont la propriété de {EDITOR}. Toute reproduction sans autorisation écrite est interdite.</p>
         <p>Les contenus publiés par les utilisateurs dans leurs brand books (logos, chartes, fichiers) restent la propriété de leurs auteurs ou de leurs clients.</p>
       </LegalSection>
       <LegalSection title="Données personnelles">

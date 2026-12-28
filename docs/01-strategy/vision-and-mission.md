@@ -1,6 +1,6 @@
 ---
 title: Vision et mission
-description: Pourquoi BrandId existe et ce qu'il cherche à changer pour les créatifs d'Afrique francophone.
+description: Pourquoi BrandID existe et ce qu'il cherche à changer pour les créatifs d'Afrique francophone.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: DRAFT
 version: 0.1
@@ -38,9 +38,9 @@ Donner aux agences, studios et freelances un outil simple pour livrer, faire val
 | Sécurité avant vente | Aucune vente avant que tous les tests d'accès passent | `DECIDED` |
 | Simple avant complet | Quatre gestes ; tout le reste attend la v2 | `PROPOSED` |
 
-## Ce que BrandId n'est pas (au MVP)
+## Ce que BrandID n'est pas (au MVP)
 
 - Pas un DAM (gestion de grands volumes de fichiers).
 - Pas un outil de design system pour développeurs.
 - Pas une plateforme d'analytics ou d'API.
-- Pas un outil de création graphique : la charte se conçoit ailleurs (Illustrator, Figma), elle se livre sur BrandId.
+- Pas un outil de création graphique : la charte se conçoit ailleurs (Illustrator, Figma), elle se livre sur BrandID.

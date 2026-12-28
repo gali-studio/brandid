@@ -1,6 +1,6 @@
 ---
 title: Audit de sécurité
-description: Mesures reproductibles de l'exposition des données de BrandId, sans correctif.
+description: Mesures reproductibles de l'exposition des données de BrandID, sans correctif.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: DRAFT
 version: 0.1

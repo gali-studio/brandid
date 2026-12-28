@@ -21,7 +21,7 @@ const ScrollToTop = () => {
     <button
       onClick={scrollToTop}
       aria-label="Revenir en haut"
-      className={`fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full bg-primary-container text-white flex items-center justify-center shadow-float transition-all duration-300 hover:scale-110 ${
+      className={`fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full bg-ink text-white flex items-center justify-center shadow-float transition-all duration-300 hover:scale-110 ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
       }`}
     >

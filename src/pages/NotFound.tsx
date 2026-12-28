@@ -17,7 +17,7 @@ const NotFound = () => {
       <div className="text-center">
         <h1 className="mb-4 text-6xl font-bold text-foreground">404</h1>
         <p className="mb-6 text-lg text-muted-foreground">{t("error_not_found")}</p>
-        <Link to="/" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors">
+        <Link to="/" className="rounded-full bg-brand px-6 py-3 text-base font-bold text-on-brand hover:bg-brand-hover transition-colors">
           Retour à l'accueil
         </Link>
       </div>

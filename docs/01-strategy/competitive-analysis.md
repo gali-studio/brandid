@@ -1,6 +1,6 @@
 ---
 title: Analyse concurrentielle
-description: Brandpad, Corebook, Frontify, Zeroheight et les alternatives (PDF, Drive, Notion) — offre, prix, forces, faiblesses et implications pour le MVP de BrandId.
+description: Brandpad, Corebook, Frontify, Zeroheight et les alternatives (PDF, Drive, Notion) — offre, prix, forces, faiblesses et implications pour le MVP de BrandID.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 0.2
@@ -13,13 +13,13 @@ related: [product-positioning.md, value-proposition.md, ../03-product/mvp-scope.
 
 **Relevé du 8 novembre 2026.** Les prix changent vite : chaque chiffre porte sa source. Les sources tierces (comparateurs) sont signalées et moins fiables que les pages des éditeurs. Aucun concurrent n'a été testé en compte réel pour ce document.
 
-**Décision que ce document éclaire** : le périmètre et la différenciation du MVP de BrandId.
+**Décision que ce document éclaire** : le périmètre et la différenciation du MVP de BrandID.
 
 ## 1. Synthèse
 
-Le marché des brand books en ligne existe et se divise en deux : des outils pensés pour les studios (Brandpad, Corebook) et des plateformes de marque pour grandes entreprises (Frontify), plus des outils de design system pour équipes produit (Zeroheight). Tous facturent en dollars ou en euros, par carte, en anglais. Le concurrent réel de BrandId au lancement n'est pas l'un d'eux : c'est **le PDF envoyé par WhatsApp**. `ASSUMPTION`
+Le marché des brand books en ligne existe et se divise en deux : des outils pensés pour les studios (Brandpad, Corebook) et des plateformes de marque pour grandes entreprises (Frontify), plus des outils de design system pour équipes produit (Zeroheight). Tous facturent en dollars ou en euros, par carte, en anglais. Le concurrent réel de BrandID au lancement n'est pas l'un d'eux : c'est **le PDF envoyé par WhatsApp**. `ASSUMPTION`
 
-BrandId ne gagnera pas sur la richesse fonctionnelle. Il peut gagner sur trois points que personne ne couvre : prix par marque en FCFA, paiement mobile money, revue client sans compte en français. `PROPOSED`
+BrandID ne gagnera pas sur la richesse fonctionnelle. Il peut gagner sur trois points que personne ne couvre : prix par marque en FCFA, paiement mobile money, revue client sans compte en français. `PROPOSED`
 
 ## 2. Carte du marché
 
@@ -78,9 +78,9 @@ BrandId ne gagnera pas sur la richesse fonctionnelle. Il peut gagner sur trois p
 
 ## 4. Comparatif fonctionnel
 
-Échelle : Fort / Correct / Faible / Absent. BrandId noté **à la sortie du MVP visé**, pas aujourd'hui.
+Échelle : Fort / Correct / Faible / Absent. BrandID noté **à la sortie du MVP visé**, pas aujourd'hui.
 
-| Capacité | BrandId (MVP visé) | Brandpad | Corebook | Frontify | PDF |
+| Capacité | BrandID (MVP visé) | Brandpad | Corebook | Frontify | PDF |
 | --- | --- | --- | --- | --- | --- |
 | Éditeur de brand book | Correct | Fort | Fort | Fort | Fort (hors ligne) |
 | Revue client sans compte | Fort | `TO_VALIDATE` | `TO_VALIDATE` | Faible | Absent |
@@ -105,8 +105,8 @@ Taux indicatif retenu : 1 USD ≈ 570 FCFA. `ASSUMPTION` — à remplacer par le
 | Brandpad Brand (2 marques) | 500 $/an | 250 $ | ≈ 142 000 |
 | Brandpad Portfolio (6 marques) | 1 250 $/an | ≈ 208 $ | ≈ 119 000 |
 | Brandy Agence (10 marques) | 350 $/an | 35 $ | ≈ 20 000 |
-| BrandId licence 1 marque | 35 000 FCFA TTC/an | — | 35 000 TTC |
-| BrandId pack 15 marques | 360 000 FCFA TTC/an | — | 24 000 TTC |
+| BrandID licence 1 marque | 35 000 FCFA TTC/an | — | 35 000 TTC |
+| BrandID pack 15 marques | 360 000 FCFA TTC/an | — | 24 000 TTC |
 
 Lecture : la grille, validée le 8 novembre, se situe à environ un quart du prix par marque de Brandpad et au niveau de Brandy, sans conversion de devise ni carte bancaire. Elle n'est pas « trop chère » face à l'international ; la vraie question est son prix face au PDF gratuit, que seules les préventes trancheront. `PROPOSED`
 
@@ -128,7 +128,7 @@ Lecture : la grille, validée le 8 novembre, se situe à environ un quart du pri
 1. **Paiement et devise locaux** : barrière réelle pour les concurrents, simple pour nous (CinetPay). `PROPOSED`
 2. **Revue client sans compte** : les clients des agences n'ouvriront pas un compte pour valider une charte. `ASSUMPTION` — à vérifier en bêta.
 3. **Refacturation dans le devis** : la licence devient une ligne du devis de l'agence ; elle ne coûte rien à l'agence. `PROPOSED`
-4. **Canal Gali Studio** : chaque charte livrée par le studio passe par BrandId, ce qui donne des brand books de démonstration réels. `PROPOSED`
+4. **Canal Gali Studio** : chaque charte livrée par le studio passe par BrandID, ce qui donne des brand books de démonstration réels. `PROPOSED`
 
 ## 8. Menaces
 
@@ -153,7 +153,7 @@ Lecture : la grille, validée le 8 novembre, se situe à environ un quart du pri
 - Prix publics Brandpad, Corebook et Brandy : tous les trimestres.
 - Arrivée d'un paiement local chez un concurrent.
 - Évolution des kits de marque de Canva.
-- Retours des pilotes bêta : ce qu'ils utilisaient avant BrandId.
+- Retours des pilotes bêta : ce qu'ils utilisaient avant BrandID.
 
 ## Sources
 

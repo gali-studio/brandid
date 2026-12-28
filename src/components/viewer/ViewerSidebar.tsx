@@ -94,7 +94,7 @@ const ViewerSidebar = ({
   };
 
   return (
-    <aside className={cn(
+    <aside data-tour={variant === "desktop" ? "plan" : undefined} className={cn(
       "flex flex-col bg-white overflow-y-auto",
       variant === "desktop" ? "hidden md:flex w-[264px] shrink-0 border-r border-line" : "flex w-full h-full"
     )}>

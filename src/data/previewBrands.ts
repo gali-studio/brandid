@@ -1,6 +1,6 @@
 /**
  * Marques de démonstration de la page d'accueil. Toutes fictives, et signalées comme telles :
- * aucune marque réelle ici, car sa présence laisserait croire qu'elle est cliente de BrandId.
+ * aucune marque réelle ici, car sa présence laisserait croire qu'elle est cliente de BrandID.
  * Une vraie marque ne peut entrer dans cette liste qu'avec son accord écrit.
  */
 export type PreviewSectionId = "identite" | "logo" | "couleurs" | "typographie" | "ton";

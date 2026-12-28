@@ -9,7 +9,7 @@ interface PageMeta {
   ogImage?: string;
 }
 
-const DEFAULT_TITLE = "BrandId · Votre brand book en un lien";
+const DEFAULT_TITLE = "BrandID · Votre brand book en un lien";
 const DEFAULT_DESCRIPTION =
   "Créez le brand book de vos clients, faites-le valider et publiez-le avec un lien.";
 
@@ -26,7 +26,7 @@ function setMetaTag(name: string, content: string, attribute = "name") {
 export function usePageMeta(meta: PageMeta = {}) {
   useEffect(() => {
     const title = meta.title
-      ? (meta.title.includes("BrandId") ? meta.title : `${meta.title} · BrandId`)
+      ? (meta.title.includes("BrandID") ? meta.title : `${meta.title} · BrandID`)
       : DEFAULT_TITLE;
     document.title = title;
 

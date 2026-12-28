@@ -11,6 +11,7 @@ import { useBrandComments } from "@/hooks/useBrandComments";
 import { openCountBySection } from "@/lib/comments";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
 import ReviewLinksDialog from "@/components/viewer/ReviewLinksDialog";
+import GuidedTour from "@/components/onboarding/GuidedTour";
 import StructureDialog from "@/components/viewer/StructureDialog";
 import ProjectSettingsDrawer from "@/components/viewer/ProjectSettingsDrawer";
 import PresentationMode from "@/components/viewer/PresentationMode";
@@ -202,7 +203,7 @@ const BrandViewerPage = () => {
 
       {/* Welcome banner (after wizard creation) */}
       {isNew && (
-        <div className="flex items-center gap-3 bg-brand-soft py-1 pl-4 pr-2 md:pl-6 animate-slideDown">
+        <div className="flex items-center gap-3 border-b border-line bg-white py-1 pl-4 pr-2 md:pl-6 animate-slideDown">
           <Sparkles className="h-4 w-4 text-brand-ink shrink-0" />
           <p className="text-small text-foreground flex-1">
             Votre brand book est prêt. Remplissez vos sections, envoyez-les en revue à votre client, puis publiez.
@@ -241,7 +242,7 @@ const BrandViewerPage = () => {
           {chapters.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center">
               <p className="text-base font-semibold text-ink">Ce brand book n'a pas encore de chapitre.</p>
-              <button type="button" onClick={() => setShowStructure(true)} className="btn-primary mt-4">Créer le plan</button>
+              <button type="button" onClick={() => setShowStructure(true)} className="btn-black mt-4">Créer le plan</button>
             </div>
           ) : (
             chapters.map((ch) => (
@@ -304,6 +305,7 @@ const BrandViewerPage = () => {
       >
         <button
           type="button"
+          data-tour="plan"
           onClick={() => setChaptersOpen(true)}
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong text-small font-semibold text-ink"
         >
@@ -311,6 +313,7 @@ const BrandViewerPage = () => {
         </button>
         <button
           type="button"
+          data-tour="revue"
           onClick={() => setShowReview(true)}
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong text-small font-semibold text-ink"
         >
@@ -318,8 +321,9 @@ const BrandViewerPage = () => {
         </button>
         <button
           type="button"
+          data-tour="publier"
           onClick={handleTogglePublish}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand text-small font-semibold text-on-brand"
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand text-base font-bold text-on-brand"
         >
           Publier
         </button>
@@ -360,6 +364,7 @@ const BrandViewerPage = () => {
           onClose={() => setPresenting(false)}
         />
       )}
+      <GuidedTour id="editeur" ready={chapters.length > 0 && !showPublish && !showComments} />
       <ReviewLinksDialog
         open={showReview}
         onOpenChange={setShowReview}

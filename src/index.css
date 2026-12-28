@@ -15,7 +15,7 @@
        Page grise chaude, cartes blanches flottantes
        ============================================ */
 
-    /* ── Jetons BrandId (source : docs/06-design/design-system.md) ──
+    /* ── Jetons BrandID (source : docs/06-design/design-system.md) ──
        Contrastes vérifiés : tout texte ≥ 4,5:1 sur la page, les cartes et les champs. */
     --page: 40 23% 97%;          /* #FAF9F7 */
     --inset: 36 19% 95%;         /* #F4F2EF */
@@ -24,7 +24,7 @@
     --ink-soft: 30 2% 33%;       /* #575553 texte secondaire */
     --ink-faint: 30 2% 41%;      /* #6B6967 légendes, aide */
     --brand: 17 100% 56%;        /* #FF5E1F fond d'action, repères */
-    --brand-hover: 17 100% 61%;  /* #FF7038 survol : plus clair, l'encre reste lisible (6,3:1) */
+    --brand-hover: 17 90% 48%;   /* #E8480C survol : plus foncé, le blanc gagne en lisibilité (3,9:1) */
     --brand-ink: 17 100% 38%;    /* #C23600 orange lisible en texte */
     --brand-soft: rgba(255,94,31,0.10);
     --line-soft: rgba(26,26,24,0.04);
@@ -44,7 +44,7 @@
     --text-on-dark-muted: rgba(255,255,255,0.55);
 
     --orange:         #FF5E1F;
-    --orange-hover:   #FF7038;
+    --orange-hover:   #E8480C;
 
     --border:         rgba(0,0,0,0.06);
     --border-medium:  rgba(0,0,0,0.10);
@@ -68,8 +68,8 @@
 
     --primary: 17 100% 56%;             /* #FF5E1F */
     --primary-container: 17 100% 56%;
-    --primary-deep: 17 100% 61%;        /* #FF7038 hover */
-    --primary-foreground: 60 4% 10%;      /* encre sur orange : 6:1 (le blanc ferait 2,9:1) */
+    --primary-deep: 17 90% 48%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 40 7% 90%;             /* fond neutre */
     --secondary-foreground: 60 4% 10%;
@@ -111,7 +111,7 @@
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 40 6% 10%;
     --sidebar-primary: 17 100% 56%;
-    --sidebar-primary-foreground: 60 4% 10%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 30 5% 96%;        /* #F5F4F2 active */
     --sidebar-accent-foreground: 40 6% 10%;
     --sidebar-border: 0 0% 0%;
@@ -187,12 +187,12 @@ html[data-surface="brandbook"],
   /* ── Buttons ── */
   .btn-primary {
     background: var(--orange);
-    color: var(--text-primary);
+    color: #fff;
     border: none;
     border-radius: var(--r-pill);
     padding: 10px 24px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 700;
     cursor: pointer;
     transition: all 150ms ease;
     white-space: nowrap;
@@ -213,7 +213,7 @@ html[data-surface="brandbook"],
   /* CTA gradient utility (for inline buttons that don't use .btn-primary) */
   .btn-cta-gradient {
     background: var(--orange);
-    color: var(--text-primary);
+    color: #fff;
     transition: all 150ms ease;
   }
   .btn-cta-gradient:hover {
@@ -422,7 +422,7 @@ html[data-surface="brandbook"],
 }
 [data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-white { background-color: hsl(40 5% 17%); }
 [data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-ink { background-color: hsl(60 3% 6%); }
-[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-brand { color: #1A1A18; }
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-brand { color: #FFFFFF; }
 .viewer-card {
   background: hsl(var(--viewer-card));
   color: hsl(var(--viewer-text));
@@ -647,7 +647,7 @@ html[data-surface="brandbook"],
     border: 0.5px solid rgba(0,0,0,0.06);
   }
   .titan-cta-orange {
-    @apply inline-flex items-center justify-center gap-1.5 bg-brand text-on-brand rounded-full px-7 py-3 text-sm font-semibold hover:bg-brand-hover active:scale-[0.97] transition-all;
+    @apply inline-flex items-center justify-center gap-1.5 bg-brand text-on-brand rounded-full px-7 py-3 text-base font-bold hover:bg-brand-hover active:scale-[0.97] transition-all;
   }
   .titan-cta-ghost {
     @apply inline-flex items-center justify-center gap-1.5 bg-white text-ink rounded-full px-7 py-3 text-sm font-semibold hover:bg-inset hover:border-line-strong transition-colors;

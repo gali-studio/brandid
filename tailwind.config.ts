@@ -46,7 +46,8 @@ export default {
           ink: "hsl(var(--brand-ink))",
           soft: "var(--brand-soft)",
         },
-        "on-brand": "hsl(var(--ink))",
+        // Blanc sur orange (3,1:1) : boutons en 16 px gras, jamais du petit texte. Décision du fondateur, 28 déc. 2026.
+        "on-brand": "#FFFFFF",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

@@ -1,6 +1,6 @@
 ---
 title: Vue d'ensemble du produit
-description: Ce qu'est BrandId, pour qui, comment il fonctionne et où il en est.
+description: Ce qu'est BrandID, pour qui, comment il fonctionne et où il en est.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 0.2
@@ -13,7 +13,7 @@ related: [executive-summary.md, ../03-product/mvp-scope.md, ../03-product/featur
 
 ## En une phrase
 
-BrandId est une plateforme de brand books en ligne : l'agence crée la charte, son client la valide en ligne, puis elle est publiée par lien et tenue à jour. `DECIDED`
+BrandID est une plateforme de brand books en ligne : l'agence crée la charte, son client la valide en ligne, puis elle est publiée par lien et tenue à jour. `DECIDED`
 
 ## Pour qui
 
@@ -60,4 +60,4 @@ L'agence peut refacturer la licence dans son devis de charte graphique. C'est l'
 
 ## Signature
 
-Le produit et ses contenus sont signés « BrandId ». Gali Studio SARL, société mère et siège social de la marque, en est l'éditeur, encaisse les licences et reste le premier client. Les mentions légales du site sont celles de la SARL : c'est la seule exception à la signature « BrandId ». `DECIDED`
+Le produit et ses contenus sont signés « BrandID ». Gali Studio SARL, société mère et siège social de la marque, en est l'éditeur, encaisse les licences et reste le premier client. Les mentions légales du site sont celles de la SARL : c'est la seule exception à la signature « BrandID ». `DECIDED`
