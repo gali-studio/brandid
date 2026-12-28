@@ -65,3 +65,6 @@ export function readableOn(hex: string | null | undefined): string {
   const white = getContrastRatio(hex!, "#FFFFFF");
   return white >= 4.5 || white >= getContrastRatio(hex!, "#1A1A18") ? "#FFFFFF" : "#1A1A18";
 }
+
+/** Couleur de marque utilisable en aplat, encre à défaut. */
+export const safeBrandColor = (hex: string | null | undefined): string => (/^#[0-9A-Fa-f]{6}$/.test(hex ?? "") ? hex! : "#1A1A18");

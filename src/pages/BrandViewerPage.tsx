@@ -368,6 +368,7 @@ const BrandViewerPage = () => {
           chapters={chapters}
           primaryColor={bb.primary_color}
           projectName={bb.name}
+          description={bb.description}
           onClose={() => setPresenting(false)}
         />
       )}

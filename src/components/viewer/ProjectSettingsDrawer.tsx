@@ -4,7 +4,7 @@ import { Copy, ExternalLink, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ensurePublishLicence, isLicenceError, toastLicenceRequired } from "@/lib/licence";
-import { fetchPublication, savePublication, toDateInput, validateOptions, type PublicationLink } from "@/lib/publication";
+import { fetchPublication, savePublication, toDateInput, validateOptions, type PublicationLayout, type PublicationLink } from "@/lib/publication";
 import { Switch } from "@/components/ui/switch";
 import TagInput from "@/components/ui/TagInput";
 import { track } from "@/lib/analytics";
@@ -20,6 +20,31 @@ interface ProjectSettingsDrawerProps {
 
 const fieldClass =
   "w-full rounded-full bg-muted px-4 py-2.5 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary/40";
+
+const LAYOUTS: { id: PublicationLayout; label: string; hint: string }[] = [
+  { id: "document", label: "Document", hint: "Une page à parcourir et à consulter." },
+  { id: "planches", label: "Planches", hint: "Une section par écran, pour présenter." },
+];
+
+const LayoutThumb = ({ id }: { id: PublicationLayout }) => (
+  <svg viewBox="0 0 120 72" className="w-full rounded-lg bg-muted" aria-hidden>
+    {id === "document" ? (
+      <>
+        <rect x="8" y="8" width="24" height="56" rx="3" fill="#fff" />
+        <rect x="38" y="8" width="74" height="20" rx="3" fill="#1A1A18" />
+        <rect x="38" y="32" width="74" height="15" rx="3" fill="#fff" />
+        <rect x="38" y="51" width="74" height="13" rx="3" fill="#fff" />
+      </>
+    ) : (
+      <>
+        <rect x="8" y="8" width="20" height="56" rx="3" fill="#1A1A18" />
+        <rect x="31" y="8" width="81" height="56" rx="3" fill="#fff" />
+        <rect x="38" y="30" width="22" height="7" rx="1.5" fill="#1A1A18" />
+        <rect x="68" y="18" width="37" height="36" rx="2.5" fill="#FF6600" />
+      </>
+    )}
+  </svg>
+);
 
 /** Panneau « Publier » : lien public, protection et expiration. */
 const ProjectSettingsDrawer = ({
@@ -37,12 +62,14 @@ const ProjectSettingsDrawer = ({
   const [usePassword, setUsePassword] = useState(false);
   const [password, setPassword] = useState("");
   const [expiresOn, setExpiresOn] = useState("");
+  const [layout, setLayout] = useState<PublicationLayout>("document");
 
   const apply = useCallback((next: PublicationLink | null) => {
     setLink(next);
     setUsePassword(!!next?.protected);
     setPassword("");
     setExpiresOn(toDateInput(next?.expiresAt ?? null));
+    setLayout(next?.layout ?? "document");
   }, []);
 
   const load = useCallback(async () => {
@@ -69,7 +96,7 @@ const ProjectSettingsDrawer = ({
   const publicUrl = link ? `${window.location.origin}/p/${link.token}` : null;
   const expired = !!link?.expiresAt && new Date(link.expiresAt) <= new Date();
   const changed =
-    usePassword !== !!link?.protected || password !== "" || expiresOn !== toDateInput(link?.expiresAt ?? null);
+    layout !== (link?.layout ?? "document") || usePassword !== !!link?.protected || password !== "" || expiresOn !== toDateInput(link?.expiresAt ?? null);
 
   const copy = async (url: string, message: string) => {
     try {
@@ -81,7 +108,7 @@ const ProjectSettingsDrawer = ({
   };
 
   const save = async () => {
-    const options = { usePassword, password, expiresOn };
+    const options = { usePassword, password, expiresOn, layout };
     const invalid = validateOptions(options, link);
     if (invalid) return void toast.error(invalid);
     setSaving(true);
@@ -186,6 +213,28 @@ const ProjectSettingsDrawer = ({
                   nécessaire pour le consulter.
                 </p>
               )}
+
+              <fieldset className="space-y-3">
+                <legend className="text-sm font-semibold text-foreground">Présentation du brand book</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {LAYOUTS.map((l) => (
+                    <label
+                      key={l.id}
+                      className={`cursor-pointer rounded-2xl border-2 p-3 focus-within:ring-2 focus-within:ring-ink ${layout === l.id ? "border-ink" : "border-line hover:border-line-strong"}`}
+                    >
+                      <input type="radio" name="publish-layout" value={l.id} checked={layout === l.id} onChange={() => setLayout(l.id)} className="sr-only" />
+                      <LayoutThumb id={l.id} />
+                      <span className="mt-2.5 block text-sm font-semibold text-foreground">{l.label}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{l.hint}</span>
+                    </label>
+                  ))}
+                </div>
+                {isPublished && publicUrl && !expired && layout !== link?.layout && (
+                  <a href={`${publicUrl}?rendu=${layout}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1.5 text-small font-medium text-brand-ink hover:underline">
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden /> Voir ce rendu avant d'enregistrer
+                  </a>
+                )}
+              </fieldset>
 
               <section className="space-y-4">
                 <h3 className="text-sm font-semibold text-foreground">Accès au lien</h3>

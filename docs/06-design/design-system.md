@@ -95,6 +95,9 @@ Quatre polices, un rôle chacune. Le choix est du fondateur ; la répartition pa
 | Page publique | `public/PageHero`, `public/FinalCta`, `shared/PublicNavbar`, `shared/Footer` |
 | État pour un lecteur (lien expiré, protégé) | `public/PublicMessage` |
 | Bloc vu par le client | `viewer/ReadOnlyBlock` |
+| Rendu « Planches » (une section par écran) et présentation | `viewer/PlanchesView`, `viewer/PlancheBlock` |
+
+Le brand book publié a deux rendus, choisis dans « Publier » : Document (par défaut) et Planches. Même contenu, mêmes droits. `PlancheBlock` agrandit les couleurs, la typographie, les images et le texte ; les autres blocs passent par `ReadOnlyBlock`.
 
 Un nouveau type de bloc se livre en quatre points : éditeur, `ReadOnlyBlock`, règle « vide » dans `lib/blocks.ts`, contenu d'exemple dans `blocks.test.tsx`. Le test échoue s'il en manque un.
 

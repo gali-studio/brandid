@@ -4,11 +4,16 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 
+/** « document » : une page continue. « planches » : une section par écran. */
+export type PublicationLayout = "document" | "planches";
+export const toLayout = (value: unknown): PublicationLayout => (value === "planches" ? "planches" : "document");
+
 export interface PublicationLink {
   id: string;
   token: string;
   protected: boolean;
   expiresAt: string | null;
+  layout: PublicationLayout;
 }
 
 export interface PublicationOptions {
@@ -17,6 +22,7 @@ export interface PublicationOptions {
   password: string;
   /** Date au format AAAA-MM-JJ, ou chaîne vide pour un lien sans expiration. */
   expiresOn: string;
+  layout?: PublicationLayout;
 }
 
 /** Le lien reste valable jusqu'à la fin du jour choisi, heure locale. */
@@ -40,6 +46,7 @@ export function validateOptions(options: PublicationOptions, current: Publicatio
 export function publicationChanges(options: PublicationOptions, passwordHash?: string) {
   return {
     expires_at: endOfDay(options.expiresOn),
+    ...(options.layout ? { layout: options.layout } : {}),
     ...(!options.usePassword ? { password_hash: null } : passwordHash ? { password_hash: passwordHash } : {}),
   };
 }
@@ -49,14 +56,15 @@ const toLink = (row: any): PublicationLink => ({
   token: row.token,
   protected: !!row.password_hash,
   expiresAt: row.expires_at,
+  layout: toLayout(row.layout),
 });
 
-const COLUMNS = "id, token, password_hash, expires_at";
+const COLUMNS = "id, token, password_hash, expires_at, layout";
 
 export async function fetchPublication(brandBookId: string): Promise<PublicationLink | null> {
   const { data, error } = await supabase
     .from("publication_configs")
-    .select(COLUMNS)
+    .select(COLUMNS as any)
     .eq("brand_book_id", brandBookId)
     .is("revoked_at" as any, null)
     .order("created_at", { ascending: false })
@@ -83,8 +91,8 @@ export async function savePublication(brandBookId: string, options: PublicationO
   const changes = publicationChanges(options, hash);
   const table = supabase.from("publication_configs");
   const { data, error } = current
-    ? await table.update(changes as any).eq("id", current.id).select(COLUMNS).single()
-    : await table.insert({ brand_book_id: brandBookId, scope: "full", selected_ids: [], ...changes } as any).select(COLUMNS).single();
+    ? await table.update(changes as any).eq("id", current.id).select(COLUMNS as any).single()
+    : await table.insert({ brand_book_id: brandBookId, scope: "full", selected_ids: [], ...changes } as any).select(COLUMNS as any).single();
   if (error) throw error;
   return toLink(data);
 }

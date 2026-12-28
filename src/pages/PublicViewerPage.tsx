@@ -5,9 +5,11 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { List } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import PlanchesView from "@/components/viewer/PlanchesView";
+import { toLayout, type PublicationLayout } from "@/lib/publication";
 import Logo from "@/components/brand/Logo";
 import PublicMessage from "@/components/public/PublicMessage";
-import { readableOn } from "@/lib/color-utils";
+import { readableOn, safeBrandColor } from "@/lib/color-utils";
 import { isBlockEmpty } from "@/lib/blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +29,7 @@ interface PublicationConfig {
   password_hash: string | null;
   expires_at: string | null;
   link_name: string | null;
+  layout: PublicationLayout;
 }
 
 const sectionHasContent = (s: Section) =>
@@ -96,6 +99,7 @@ const PublicViewerPage = () => {
       password_hash: cfg.protected ? "__protected__" : null,
       expires_at: cfg.expires_at,
       link_name: cfg.link_name,
+      layout: toLayout(cfg.layout),
     });
     setBrandBook(res.brand_book);
 
@@ -296,7 +300,7 @@ const PublicViewerPage = () => {
     );
   }
 
-  const brandColor = /^#[0-9A-Fa-f]{6}$/.test(bb.primary_color ?? "") ? bb.primary_color : "#1A1A18";
+  const brandColor = safeBrandColor(bb.primary_color);
   const onBrand = readableOn(brandColor);
 
   const navigation = (
@@ -331,6 +335,23 @@ const PublicViewerPage = () => {
       Créé avec <Logo to={null} size="sm" className="text-small" />
     </a>
   );
+
+  // ?rendu= montre l'autre rendu sans changer le réglage : utilisé par l'aperçu du panneau « Publier ».
+  const layout = toLayout(new URLSearchParams(window.location.search).get("rendu") ?? config.layout);
+  if (layout === "planches") {
+    return (
+      <PlanchesView
+        name={bb.name}
+        description={bb.description}
+        color={brandColor}
+        chapters={visible}
+        hash
+        actions={<ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />}
+        signature={signature}
+        fallback={(s) => <LegacyContent section={s} />}
+      />
+    );
+  }
 
   return (
     <div className="viewer-themed flex h-[100dvh] flex-col overflow-hidden">
