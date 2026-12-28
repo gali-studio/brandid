@@ -24,9 +24,9 @@ Net par offre : 35 000 → 34 475 ; 150 000 → 147 750 ; 360 000 → 354 600 F,
 
 | Point | Constat | À faire |
 | --- | --- | --- |
-| Plafond | Niveau 1 : 200 000 F par mois. Vérification d'identité en échec, aucun document fourni | Refaire la vérification (4 M F par mois), puis déclarer l'activité (250 M F) avant le lancement |
+| Plafond | Niveau 1 : 200 000 F par mois. Vérification d'identité en échec, aucun document fourni | En cours (Gauthier) : refaire la vérification (4 M F par mois), puis déclarer l'activité (250 M F) avant le lancement |
 | Titulaire | « Gali Studio », sans forme juridique visible ; documents de la SARL non déposés | Rattacher la SARL au niveau « Déclaration de l'activité » |
-| Partage | Compte commun avec Scoptiva : un seul magasin, « Gali Studio », et des liens de paiement Scoptiva actifs | Créer deux magasins : BrandID et BrandID test |
+| Partage | Compte commun avec Scoptiva, dont les liens de paiement sont sur le magasin « Gali Studio » | Fait le 28 déc. : magasins « BrandID » et « BrandID test » créés (Services, Telecommunication, faute d'activité « logiciel ») |
 | Logo | Un seul logo d'entreprise, affiché aux clients sur la page des liens de paiement ; ce n'est pas celui de BrandID | Demander à Jèko un logo par magasin, sinon mettre celui de Gali Studio |
 | Webhook | Une URL par magasin | Un magasin dédié évite tout conflit avec Scoptiva |
 
