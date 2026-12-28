@@ -8,6 +8,7 @@ import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import SearchableSelect from "@/components/ui/SearchableSelect";
+import TemplateIllustration from "@/components/brand/TemplateIllustration";
 import { TEMPLATES } from "@/data/templates";
 import { INDUSTRIES } from "@/data/industries";
 import { COUNTRIES } from "@/data/countries";
@@ -534,12 +535,15 @@ const BrandWizardPage = () => {
                       onClick={() => {
                         setSelectedTemplate(t.id);
                       }}
-                      className={`text-left bg-inset rounded-xl p-5 cursor-pointer border-2 transition-all ${
+                      className={`flex flex-col overflow-hidden text-left bg-inset rounded-xl cursor-pointer border-2 transition-all ${
                         selected
                           ? "border-brand bg-brand-soft"
                           : "border-transparent hover:border-brand/30"
                       }`}
+                      aria-pressed={selected}
                     >
+                      <TemplateIllustration id={t.id} eager sizes="(min-width: 640px) 320px, 92vw" />
+                      <div className="w-full p-4">
                       <div className="flex justify-between items-start mb-2 gap-2">
                         <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                           {t.name}
@@ -562,9 +566,10 @@ const BrandWizardPage = () => {
                         ))}
                         {t.chapters.length > 3 && (
                           <span className="text-xs text-ink-faint self-center">
-                            +{t.chapters.length - 3} autres
+                            +{t.chapters.length - 3} {t.chapters.length - 3 > 1 ? "autres" : "autre"}
                           </span>
                         )}
+                      </div>
                       </div>
                     </button>
                   );
@@ -764,7 +769,7 @@ const BrandWizardPage = () => {
             </button>
           )}
 
-          <span className="text-xs text-ink-faint">
+          <span className="hidden whitespace-nowrap text-xs text-ink-faint sm:inline">
             Étape {step + 1} sur {STEPS.length}
           </span>
 
@@ -772,10 +777,10 @@ const BrandWizardPage = () => {
             <button
               onClick={() => setStep(step + 1)}
               disabled={!canContinue}
-              className={`bg-brand text-on-brand rounded-full px-8 py-2.5 text-sm font-semibold transition-all duration-150 ${
+              className={`min-h-11 whitespace-nowrap bg-brand text-on-brand rounded-full px-8 text-sm font-semibold transition-all duration-150 ${
                 !canContinue
                   ? "opacity-40 cursor-not-allowed"
-                  : "hover:from-[#FF7A1A] hover:to-[#FF9A1A] active:scale-[0.97] active:shadow-none"
+                  : "hover:bg-brand-hover active:scale-[0.97]"
               }`}
             >
               Continuer →

@@ -75,8 +75,12 @@ describe("identité et plan", () => {
     expect(moveItem([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
     expect(moveItem([1, 2, 3], 2, 3)).toEqual([1, 2, 3]);
   });
-  it("garde quatre modèles distincts", () => {
+  it("garde quatre modèles illustrés, du plus simple au plus complet", () => {
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(4);
+    const files = readdirSync("public/images/modeles");
+    for (const t of TEMPLATES) expect(files).toEqual(expect.arrayContaining([`${t.id}.webp`, `${t.id}-576.webp`]));
+    const sizes = TEMPLATES.map((t) => t.chapters.length);
+    expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
   });
   it("choisit un texte lisible sur toute couleur de marque", () => {
     for (const hex of ["#FF6600", "#256644", "#EC4899", "#FFFFFF", "#000000", "#FACC15"]) {

@@ -91,6 +91,7 @@ Quatre polices, un rôle chacune. Le choix est du fondateur ; la répartition pa
 | Dialogue (feuille en bas sur téléphone) | `ui/dialog` |
 | Logo | `brand/Logo` |
 | Identité d'une marque | `brand/BrandIdentityForm` |
+| Illustration d'un modèle | `brand/TemplateIllustration`, fichiers `public/images/modeles/<id>.webp` et `<id>-576.webp` |
 | Page publique | `public/PageHero`, `public/FinalCta`, `shared/PublicNavbar`, `shared/Footer` |
 | État pour un lecteur (lien expiré, protégé) | `public/PublicMessage` |
 | Bloc vu par le client | `viewer/ReadOnlyBlock` |
