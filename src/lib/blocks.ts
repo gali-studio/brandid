@@ -1,3 +1,54 @@
+/** Nom affiché de chaque type de bloc : jamais le nom technique à l'écran. */
+export const BLOCK_LABELS: Record<string, string> = {
+  text: "Texte",
+  heading: "Titre",
+  image: "Image",
+  video: "Vidéo",
+  audio: "Audio",
+  file: "Fichier",
+  code: "Code",
+  color_swatch: "Couleurs",
+  colors_pro: "Couleurs",
+  tokens: "Tokens",
+  dodont: "À faire / à éviter",
+  component_card: "Composant",
+  pattern_card: "Pattern",
+  icon_library: "Icônes",
+  elevation: "Élévation",
+  accessibility: "Accessibilité",
+  illustrations: "Illustrations",
+  spacing: "Espacement",
+  typography: "Typographie",
+  link: "Lien",
+  divider: "Séparateur",
+};
+
+/** Statuts de section, de chapitre et de marque, tels que l'historique les enregistre. */
+const STATUS_LABELS: Record<string, string> = {
+  pending: "À relire",
+  in_review: "À relire",
+  review: "À relire",
+  approved: "Validée",
+  rejected: "Modification demandée",
+  needs_changes: "Modification demandée",
+  nouveau: "Nouveau",
+  beta: "Bêta",
+  stable: "Stable",
+  en_revision: "En révision",
+  deprecie: "Déprécié",
+  a_corriger: "À corriger",
+  draft: "Brouillon",
+  published: "Publié",
+  archived: "Archivé",
+};
+export const statusLabel = (value: string) => STATUS_LABELS[value] ?? value;
+
+/** Sujet d'une ligne d'historique : « bloc Texte » ou le titre de l'élément. */
+export function changeSubject(entry: { entity_type?: string | null; entity_label: string | null }): string | null {
+  if (!entry.entity_label) return null;
+  return entry.entity_type === "block" ? `bloc ${BLOCK_LABELS[entry.entity_label] ?? "de contenu"}` : entry.entity_label;
+}
+
 /** Un bloc sans contenu saisi n'est jamais montré au client ni au lecteur. */
 export function isBlockEmpty(block: { block_type: string; content: any }): boolean {
   const c = block.content ?? {};

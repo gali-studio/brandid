@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
+import { changeSubject, statusLabel } from "@/lib/blocks";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -540,9 +541,9 @@ const BrandSettingsPage = () => {
                           <div className="flex-1 min-w-0">
                             <p className="text-sm text-foreground">
                               <span className="font-semibold">{LABELS[entry.action] ?? entry.action}</span>
-                              {entry.entity_label ? <> · <span className="text-muted-foreground">{entry.entity_label}</span></> : null}
+                              {entry.entity_label ? <> · <span className="text-muted-foreground">{changeSubject(entry)}</span></> : null}
                               {meta.from && meta.to ? (
-                                <span className="text-xs text-muted-foreground"> ({meta.from} → {meta.to})</span>
+                                <span className="text-xs text-muted-foreground"> ({statusLabel(meta.from)} → {statusLabel(meta.to)})</span>
                               ) : null}
                             </p>
                             <p className="text-xs text-muted-foreground mt-0.5">
