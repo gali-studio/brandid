@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   addChapter, addSection, deleteItem, moveItem, renameItem, saveChapterCount, saveOrder,
 } from "@/lib/structure";
-import { getChapterIcon, type ChapterWithSections } from "@/components/viewer/SectionContent";
+import { type ChapterWithSections } from "@/components/viewer/SectionContent";
 
 interface StructureDialogProps {
   open: boolean;
@@ -102,7 +102,7 @@ const StructureDialog = ({ open, onOpenChange, brandBookId, chapters, onChange }
     const next = [
       ...chapters,
       {
-        id: created.chapter.id, title, sort_order: order, icon: getChapterIcon(title), status: "stable" as const,
+        id: created.chapter.id, title, sort_order: order, status: "stable" as const,
         sections: created.section ? [{ ...created.section, comments_count: 0 }] : [],
       },
     ];
@@ -137,7 +137,7 @@ const StructureDialog = ({ open, onOpenChange, brandBookId, chapters, onChange }
                 index={i}
                 total={chapters.length}
                 onRename={(title) =>
-                  apply(patch(ch.id, (c) => ({ ...c, title, icon: getChapterIcon(title) })), () => renameItem("chapters", ch.id, title))}
+                  apply(patch(ch.id, (c) => ({ ...c, title })), () => renameItem("chapters", ch.id, title))}
                 onMove={(to) => {
                   const next = moveItem(chapters, i, to).map((c, sort_order) => ({ ...c, sort_order }));
                   apply(next, () => saveOrder("chapters", next.map((c) => c.id)));

@@ -456,14 +456,14 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved }: SectionBlock
               onDragOver={handleDragOver}
               onDragEnd={() => { setDragId(null); setDragHandle(null); }}
               onDrop={() => handleDrop(block.id)}
-              className={`group relative rounded-xl bg-card p-3 shadow-card md:pb-12 transition-all ${widthClass(block.width)} ${
+              className={`group relative rounded-xl border border-line bg-card p-4 md:pb-12 transition-all ${widthClass(block.width)} ${
                 dragId === block.id ? "opacity-50" : ""
               } ${isHighlighted ? "ring-2 ring-brand/30" : ""}`}
             >
               {/* Block type chip — Titan Pro (P3) */}
               {canEdit && (
-                <div className="inline-flex items-center gap-1.5 bg-white border border-line rounded-full px-3 py-1.5 mb-3 shadow-card">
-                  <ChipIcon size={12} style={{ color: config.color }} strokeWidth={2.5} />
+                <div className="mb-3 inline-flex min-h-8 items-center gap-1.5">
+                  <ChipIcon size={14} className="text-ink-faint" strokeWidth={1.75} />
                   <span className="text-xs font-medium text-ink-soft">
                     {chipLabel}
                   </span>

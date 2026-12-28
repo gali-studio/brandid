@@ -14,7 +14,7 @@ import ReviewLinksDialog from "@/components/viewer/ReviewLinksDialog";
 import StructureDialog from "@/components/viewer/StructureDialog";
 import ProjectSettingsDrawer from "@/components/viewer/ProjectSettingsDrawer";
 import PresentationMode from "@/components/viewer/PresentationMode";
-import { ChapterHeader, SectionBlock, getChapterIcon } from "@/components/viewer/SectionContent";
+import { ChapterHeader, SectionBlock } from "@/components/viewer/SectionContent";
 import type { ChapterWithSections, SectionData } from "@/components/viewer/SectionContent";
 import type { ValidationStatus } from "@/components/viewer/SectionStatusBadge";
 import { useViewerTheme } from "@/hooks/useViewerTheme";
@@ -83,7 +83,6 @@ const BrandViewerPage = () => {
         id: ch.id,
         title: ch.title,
         sort_order: ch.sort_order,
-        icon: getChapterIcon(ch.title),
         status: (ch.status as any) || "stable",
         sections: sectionsMap[ch.id] || [],
       })));
@@ -104,7 +103,6 @@ const BrandViewerPage = () => {
   const sidebarChapters = useMemo(() => chapters.map((ch) => ({
     id: ch.id,
     title: ch.title,
-    icon: ch.icon,
     sections: ch.sections.map((s) => ({
       id: s.id,
       title: s.title,
@@ -221,14 +219,6 @@ const BrandViewerPage = () => {
           </button>
         </div>
       )}
-
-      {/* Progress bar */}
-      <div className="h-[2px] bg-black/[0.06]">
-        <div
-          className="h-full bg-brand transition-all duration-500"
-          style={{ width: allSections.length > 0 ? `${(approvedCount / allSections.length) * 100}%` : "0%" }}
-        />
-      </div>
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <ViewerSidebar
