@@ -23,7 +23,7 @@ const BlogArticlePage = () => {
   const article = slug ? getArticleBySlug(slug) : undefined;
 
   usePageMeta({
-    title: article ? `${article.title} · BrandId` : "Article — BrandId",
+    title: article ? `${article.title} · BrandID` : "Article — BrandID",
     description: article?.description || "",
     robots: "index, follow",
   });
@@ -59,7 +59,7 @@ const BlogArticlePage = () => {
             </p>
             <div className="flex items-center gap-3 mb-8">
               <div className="w-9 h-9 rounded-full bg-ink flex items-center justify-center text-xs font-bold text-white">B</div>
-              <span className="text-sm font-semibold text-foreground">BrandId</span>
+              <span className="text-sm font-semibold text-foreground">BrandID</span>
               <span className="text-sm text-muted-foreground">· {article.date}</span>
             </div>
 
@@ -89,7 +89,7 @@ const BlogArticlePage = () => {
             <div className="flex items-center gap-3 py-5 my-8 bg-inset rounded-2xl px-5 max-w-3xl mx-auto">
               <div className="w-11 h-11 rounded-full bg-ink flex items-center justify-center text-sm font-bold text-white shrink-0">B</div>
               <div>
-                <div className="text-sm font-semibold text-foreground">BrandId</div>
+                <div className="text-sm font-semibold text-foreground">BrandID</div>
                 <div className="text-xs text-muted-foreground mt-0.5">La plateforme brand book pour agences · brandid.online</div>
               </div>
             </div>

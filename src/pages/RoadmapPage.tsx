@@ -16,19 +16,19 @@ const STAGES = [
   },
   {
     title: "En cours",
-    dot: "bg-brand",
+    dot: "bg-ink",
     items: [{ name: "Licence par marque en F CFA", desc: "Création gratuite, licence annuelle payée à la publication, par mobile money ou par carte." }],
   },
 ];
 
 const RoadmapPage = () => {
-  usePageMeta({ title: "Feuille de route · BrandId", description: "Ce qui est disponible et ce qui est en cours sur BrandId.", robots: "index, follow" });
+  usePageMeta({ title: "Feuille de route · BrandID", description: "Ce qui est disponible et ce qui est en cours sur BrandID.", robots: "index, follow" });
 
   return (
     <div className="titan-page">
       <PublicNavbar />
       <main>
-        <PageHero title="Où en est BrandId" lead="Le produit est en bêta. Nous n'annonçons que ce qui est livré ou réellement en chantier." />
+        <PageHero title="Où en est BrandID" lead="Le produit est en bêta. Nous n'annonçons que ce qui est livré ou réellement en chantier." />
         <div className="titan-container grid gap-4 lg:grid-cols-[2fr_1fr]">
           {STAGES.map((s) => (
             <section key={s.title} className="titan-card">

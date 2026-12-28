@@ -1,6 +1,6 @@
 ---
 title: Gouvernance de la documentation
-description: Règles de rédaction, de statut, de fiabilité et de mise à jour de la documentation BrandId.
+description: Règles de rédaction, de statut, de fiabilité et de mise à jour de la documentation BrandID.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 0.1
@@ -13,7 +13,7 @@ related: [DOCUMENTATION_INDEX.md, FOUNDER_DECISIONS.md]
 
 ## 1. Rôle du dossier `docs/`
 
-`docs/` est la source de vérité versionnée du produit BrandId. Il vit dans le dépôt `gali-studio/brandid`, à côté du code, et se met à jour par pull request comme le code.
+`docs/` est la source de vérité versionnée du produit BrandID. Il vit dans le dépôt `gali-studio/brandid`, à côté du code, et se met à jour par pull request comme le code.
 
 Le Project claude.ai « BRANDID » (`WORKSTREAMS/BRANDID/`) reste l'espace de travail : analyses, handovers, brouillons. Une information stabilisée y naît puis rejoint `docs/`.
 
@@ -68,7 +68,7 @@ related: [chemins relatifs]
 - Français, phrases courtes, présent de l'indicatif.
 - Liens relatifs entre documents (`../03-product/mvp-scope.md`).
 - Une idée par section ; tableaux pour les comparaisons et les statuts.
-- Contenus signés « BrandId », jamais « Gali Studio ».
+- Contenus signés « BrandID », jamais « Gali Studio ».
 - Fonctionnalités interdites de communication (CDN Links, analytics, API, intégrations, nombre d'utilisateurs, note client) : on peut les documenter en interne comme hors périmètre, jamais les présenter comme une promesse.
 
 ## 6. Mise à jour

@@ -5,13 +5,13 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { changelog } from "@/data/changelog";
 
 const ChangelogPage = () => {
-  usePageMeta({ title: "Nouveautés · BrandId", description: "Les nouveautés et corrections de BrandId.", robots: "index, follow" });
+  usePageMeta({ title: "Nouveautés · BrandID", description: "Les nouveautés et corrections de BrandID.", robots: "index, follow" });
 
   return (
     <div className="titan-page">
       <PublicNavbar />
       <main>
-        <PageHero title="Nouveautés" lead="Ce qui a changé dans BrandId, du plus récent au plus ancien." />
+        <PageHero title="Nouveautés" lead="Ce qui a changé dans BrandID, du plus récent au plus ancien." />
         <div className="titan-container space-y-4">
           {changelog.map((v) => (
             <article key={v.title} className="titan-card grid gap-4 lg:grid-cols-[1fr_2fr]">

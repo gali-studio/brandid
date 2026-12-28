@@ -1,6 +1,6 @@
 ---
 title: Parcours utilisateur
-description: Les quatre parcours de BrandId et leurs règles.
+description: Les quatre parcours de BrandID et leurs règles.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 1.0
@@ -27,17 +27,19 @@ Accueil, puis « Créer un brand book », inscription, première marque. Les pag
 | 4. Corriger | Notifications, commentaires, éditeur | |
 | 5. Publier | Panneau « Publier » | Publier |
 
+Prise en main : le tableau de bord affiche quatre « Premiers pas », cochés d'après ce qui existe en base, jusqu'à ce que tout soit fait ou masqué. Une visite de cinq à six bulles s'ouvre à la première venue sur le tableau de bord, puis dans l'éditeur. Le bouton « ? » la rejoue.
+
 Règles : aucune étape ne s'ajoute à ce parcours sans décision. Tout ce qui est demandé à la création se modifie ensuite dans « Identité et paramètres ». Sur téléphone, Chapitres, Revue et Publier restent sous le pouce.
 
 ## 3. Valider (client, sans compte)
 
-Lien personnel, puis valider, demander une modification ou commenter, section par section. Seules les sections remplies apparaissent et comptent dans l'avancement. Chaque réponse crée une notification pour l'agence ; un dernier avis signale que tout est validé. Si l'agence modifie une section validée, elle repasse « À relire » ; la déplacer ou changer sa largeur ne compte pas.
+Lien personnel, une section à la fois, les actions fixées en bas de l'écran. « Valider » ouvre la prochaine section à relire ; « Demander une modification » exige une explication ; un écran de fin résume les décisions. Seules les sections remplies apparaissent et comptent dans l'avancement. Chaque réponse crée une notification pour l'agence ; un dernier avis signale que tout est validé. Si l'agence modifie une section validée, elle repasse « À relire » ; la déplacer ou changer sa largeur ne compte pas.
 
 ## 4. Consulter (lecteur, sans compte)
 
-Lien public, couverture à la couleur de la marque, sommaire, sections remplies. Aucun statut interne n'est montré. « Créé avec BrandId » renvoie vers le site.
+Lien public, couverture à la couleur de la marque, sommaire, sections remplies. Aucun statut interne n'est montré. « Powered by BrandID » renvoie vers le site.
 
-## 5. Administrer (équipe BrandId)
+## 5. Administrer (équipe BrandID)
 
 Page `/admin`, visible des seuls administrateurs (table `platform_admins`). Elle liste les marques, leur agence, leur avancement et leur accès, et permet d'accorder, prolonger ou terminer un accès bêta. Elle n'affiche jamais le contenu d'un brand book. Une licence payée ne peut pas y être modifiée. Chaque action est tracée dans `admin_actions`, et le serveur revérifie le droit à chaque appel.
 

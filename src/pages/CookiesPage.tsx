@@ -6,17 +6,17 @@ const STORED = [
   { what: "Session de connexion", why: "Vous garder connecté à votre compte", until: "Jusqu'à la déconnexion" },
   { what: "Accès à un brand book protégé", why: "Ne pas redemander le mot de passe à chaque page", until: "Jusqu'à la fermeture de l'onglet" },
   { what: "Thème clair ou sombre", why: "Retenir votre choix d'affichage", until: "Jusqu'à ce que vous l'effaciez" },
-  { what: "Langue", why: "Afficher BrandId dans la bonne langue", until: "Jusqu'à ce que vous l'effaciez" },
+  { what: "Langue", why: "Afficher BrandID dans la bonne langue", until: "Jusqu'à ce que vous l'effaciez" },
   { what: "Messages déjà lus", why: "Ne pas réafficher l'accueil ni l'information donnée aux relecteurs", until: "Jusqu'à ce que vous l'effaciez" },
 ];
 
 const CookiesPage = () => {
-  usePageMeta({ title: "Cookies · BrandId", description: "Ce que BrandId enregistre dans votre navigateur, et pourquoi.", robots: "index, follow" });
+  usePageMeta({ title: "Cookies · BrandID", description: "Ce que BrandID enregistre dans votre navigateur, et pourquoi.", robots: "index, follow" });
 
   return (
     <LegalDocument title="Cookies" version="28 décembre 2026">
       <p className="text-body text-ink">
-        BrandId n'utilise aucun cookie publicitaire. Le site enregistre dans votre navigateur ce qu'il lui faut pour fonctionner, rien de plus.
+        BrandID n'utilise aucun cookie publicitaire. Le site enregistre dans votre navigateur ce qu'il lui faut pour fonctionner, rien de plus.
       </p>
       <LegalSection title="Ce que nous enregistrons">
         <dl className="divide-y divide-line border-y border-line">

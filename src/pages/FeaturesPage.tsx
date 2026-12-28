@@ -38,8 +38,8 @@ const GROUPS = [
 
 const FeaturesPage = () => {
   usePageMeta({
-    title: "Fonctionnalités · BrandId",
-    description: "Créer, faire valider et publier un brand book en ligne : ce que BrandId permet aujourd'hui.",
+    title: "Fonctionnalités · BrandID",
+    description: "Créer, faire valider et publier un brand book en ligne : ce que BrandID permet aujourd'hui.",
     robots: "index, follow",
   });
 
@@ -47,7 +47,7 @@ const FeaturesPage = () => {
     <div className="titan-page">
       <PublicNavbar />
       <main>
-        <PageHero title="Ce que vous pouvez faire dès aujourd'hui" lead="BrandId suit le chemin réel d'une livraison : construire la charte, obtenir l'accord du client, partager la version finale.">
+        <PageHero title="Ce que vous pouvez faire dès aujourd'hui" lead="BrandID suit le chemin réel d'une livraison : construire la charte, obtenir l'accord du client, partager la version finale.">
           <Link to="/templates" className="titan-cta-ghost">Voir les modèles</Link>
         </PageHero>
         <div className="titan-container space-y-4">

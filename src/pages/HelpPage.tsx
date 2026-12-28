@@ -29,7 +29,7 @@ const GROUPS = [
     title: "Publier et payer",
     faqs: [
       { q: "Comment publier ?", a: "Dans l'éditeur, « Publier » crée le lien public. Vous pouvez ajouter un mot de passe et une date de fin. Le lien reste le même quand vous modifiez le contenu." },
-      { q: "Combien coûte BrandId ?", a: "La création est gratuite. Une licence annuelle par marque est demandée à la publication. Les prix, en F CFA et tout compris, seront communiqués au lancement. Pendant la bêta, l'accès à la publication se fait sur invitation : écrivez à contact@brandid.online." },
+      { q: "Combien coûte BrandID ?", a: "La création est gratuite. Une licence annuelle par marque est demandée à la publication. Les prix, en F CFA et tout compris, seront communiqués au lancement. Pendant la bêta, l'accès à la publication se fait sur invitation : écrivez à contact@brandid.online." },
       { q: "Quels moyens de paiement seront acceptés ?", a: "Le paiement en ligne ouvrira au lancement, en F CFA, par mobile money et par carte bancaire." },
     ],
   },
@@ -42,7 +42,7 @@ const GROUPS = [
 ];
 
 const HelpPage = () => {
-  usePageMeta({ title: "Aide · BrandId", description: "Réponses aux questions fréquentes sur la création, la validation et la publication d'un brand book.", robots: "index, follow" });
+  usePageMeta({ title: "Aide · BrandID", description: "Réponses aux questions fréquentes sur la création, la validation et la publication d'un brand book.", robots: "index, follow" });
   const [search, setSearch] = useState("");
   const q = search.trim().toLowerCase();
   const groups = GROUPS.map((g) => ({ ...g, faqs: g.faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q)) })).filter((g) => g.faqs.length);

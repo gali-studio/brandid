@@ -27,7 +27,7 @@ brandid.online est édité par **GALI STUDIO SARL**, société à responsabilit�
 - Contact : product@brandid.online
 - Téléphone : +225 07 87 85 73 40
 
-BrandId est une marque de GALI STUDIO SARL. [Dépôt de la marque auprès de l'OAPI : à confirmer.]
+BrandID est une marque de GALI STUDIO SARL. [Dépôt de la marque auprès de l'OAPI : à confirmer.]
 
 ### Directeur de la publication
 
@@ -42,7 +42,7 @@ Gauthier Ekoue-Bla, gérant de GALI STUDIO SARL.
 
 ### Propriété intellectuelle
 
-La marque BrandId, le site et ses éléments (textes, interfaces, logos, code) sont la propriété de GALI STUDIO SARL. Toute reproduction sans autorisation écrite est interdite.
+La marque BrandID, le site et ses éléments (textes, interfaces, logos, code) sont la propriété de GALI STUDIO SARL. Toute reproduction sans autorisation écrite est interdite.
 
 Les contenus publiés par les utilisateurs dans leurs brand books (logos, chartes, fichiers) restent la propriété de leurs auteurs ou de leurs clients. [Portée exacte à aligner sur les CGU.]
 
@@ -61,8 +61,8 @@ Les présentes mentions sont régies par le droit ivoirien. [Juridiction compét
 | Adresse complète et téléphone du siège | `DECIDED` (fournis le 8 nov.) |
 | Hébergeurs et région | `DECIDED` (déclarés le 8 nov.) ; raison sociale et adresse des hébergeurs `TO_VALIDATE` |
 | Transfert de données hors de Côte d'Ivoire (hébergement en Europe) à mentionner dans la politique de confidentialité | `TO_VALIDATE` (juriste, ARTCI) |
-| Dépôt de la marque BrandId à l'OAPI | `TO_VALIDATE` |
+| Dépôt de la marque BrandID à l'OAPI | `TO_VALIDATE` |
 | Formalités ARTCI | `TO_VALIDATE` |
 | Relecture par un juriste | `TO_VALIDATE` |
 
-La signature « BrandId » reste la règle pour tous les contenus ; les mentions légales sont la seule page qui nomme Gali Studio SARL, parce que la loi l'exige. `DECIDED`
+La signature « BrandID » reste la règle pour tous les contenus ; les mentions légales sont la seule page qui nomme Gali Studio SARL, parce que la loi l'exige. `DECIDED`

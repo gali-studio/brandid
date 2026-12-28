@@ -8,7 +8,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { blogArticles } from "@/data/blogArticles";
 
 const BlogPage = () => {
-  usePageMeta({ title: "Blog · BrandId", description: "Mieux livrer une identité de marque pour les agences créatives.", robots: "index, follow" });
+  usePageMeta({ title: "Blog · BrandID", description: "Mieux livrer une identité de marque pour les agences créatives.", robots: "index, follow" });
 
   return (
     <div className="min-h-screen bg-page">

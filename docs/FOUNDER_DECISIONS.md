@@ -23,17 +23,17 @@ Seul Gauthier valide. Une décision prise ici est reportée dans tous les docume
 | D6-7 | Bêta fermée puis lancement après deux gates : sécurité et préventes | 8 nov. 2026 |
 | ~~D8~~ | ~~Prix affichés HT, TVA 18 % sur facture~~ — archivée, remplacée par D17 | 8 nov. 2026 |
 | D10 | Ne jamais annoncer CDN Links, analytics, API, intégrations, nombre d'utilisateurs, note client | Avant le 8 nov. 2026 |
-| D11 | Contenus signés « BrandId » | Avant le 8 nov. 2026 |
+| D11 | Contenus signés « BrandID » | Avant le 8 nov. 2026 |
 | D12 | Capacité option B : GitHub d'abord, Lovable pour le reste, Gauthier PO | 8 nov. 2026 |
 | D13 | Contacts : product@brandid.online, contact@brandid.online | 8 nov. 2026 |
 | T1 | Pile Vite + React + TypeScript + Lovable Cloud, pas de réécriture | Avant le 8 nov. 2026 |
 | T2-T4 | Accès sans compte par fonctions serveur ; licence modifiée par le serveur seul ; réviseur par jeton | 8 nov. 2026 |
 | T10 | Police d'interface Geist | 8 nov. 2026 |
 | D3 | Grille : 35 000 FCFA (1 marque), 150 000 FCFA (5 marques), 360 000 FCFA (15 marques), par an, TTC | 8 nov. 2026 (décision 1, précisée par D17) |
-| D14 | Gali Studio SARL, société mère de BrandId, édite le produit et encaisse les licences | 8 nov. 2026 (décision 2) |
+| D14 | Gali Studio SARL, société mère de BrandID, édite le produit et encaisse les licences | 8 nov. 2026 (décision 2) |
 | D15 | Le montant encaissé est le montant de la grille (35 000 FCFA pour une licence), sans TVA en sus | 8 nov. 2026 (décision 3) |
 | D17 | Gali Studio SARL absorbe la TVA : prix affiché = prix payé, présenté TTC ; la mention « HT » disparaît du site | 8 nov. 2026 |
-| D18 | Mentions légales de BrandId = celles de Gali Studio SARL, siège social de la marque | 8 nov. 2026 |
+| D18 | Mentions légales de BrandID = celles de Gali Studio SARL, siège social de la marque | 8 nov. 2026 |
 | D16 | Fonctionnalités codées hors MVP (CDN Links, analytics, Performance, invitations d'éditeurs) masquées, code et tables conservés | 8 nov. 2026 (décision 5) |
 | D19 | Mode présentation gardé au MVP | 8 nov. 2026 (P1) |
 | D20 | Comparaison de versions d'assets masquée au MVP, code conservé | 8 nov. 2026 (P2) |
@@ -69,7 +69,7 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 
 ### 2. Entité qui encaisse et qui édite — **décidé (D14)**
 
-- **Question** : BrandId est-il édité et encaissé par Gali Studio SARL ? Le compte CinetPay est-il à son nom ?
+- **Question** : BrandID est-il édité et encaissé par Gali Studio SARL ? Le compte CinetPay est-il à son nom ?
 - **Éléments** : le compte CinetPay vu le 8 nov. porte le nom « Ekoue-Bla » ; les mentions légales ne nomment pas l'éditeur.
 - **Recommandation** : tout au nom de Gali Studio SARL ; mentions légales validées par un juriste.
 
@@ -113,7 +113,7 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 
 ### 10. Capacité réelle
 
-- **Question** : Gauthier peut-il tenir environ 2 jours par semaine sur BrandId de décembre à février ?
+- **Question** : Gauthier peut-il tenir environ 2 jours par semaine sur BrandID de décembre à février ?
 - **Éléments** : l'option B le suppose ; la restructuration du studio reste prioritaire.
 - **Recommandation** : bloquer deux jours fixes par semaine ; si ce n'est pas tenable, décaler la bêta plutôt que réduire le gate de sécurité.
 
@@ -127,4 +127,6 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2026-11-08 | P1 (garder la présentation), P2 (masquer la comparaison de versions), P3 (1 marque = 1 brand book) | `DECIDED` |
 | 2026-11-09 | Décision 9 : suivi des lecteurs coupé au MVP (D22) | `DECIDED` |
 | 2026-12-28 | Orange #FF5E1F (T21) ; design system 2.0, système et écrans clés (T22) ; « Fichiers » au lieu de « Assets » ; couleur proposée par défaut #1A1A18 ; Brand Score retiré de la page des fichiers | `DECIDED` |
-| — | Décisions 4, 6, 7, 8, 10 et P4 (étiquettes) | En attente |
+| 2026-12-28 | Nom « BrandID » partout ; signature « Powered by BrandID » ; blanc sur orange ; un seul bouton orange par écran ; revue une section à la fois ; premiers pas et visite guidée ; Brand Score retiré de l'assistant | `DECIDED` |
+| 2026-12-28 | Décision 4 : Afrique francophone. 6 : licence bêta gratuite jusqu'au 2 mars 2027, sans remise. 7 : 15 jours de grâce, puis page d'expiration, contenu conservé. 8 : l'agence paie et refacture. 10 : 5 jours par semaine de janvier à mars | `DECIDED` |
+| — | P4 (étiquettes) | En attente |

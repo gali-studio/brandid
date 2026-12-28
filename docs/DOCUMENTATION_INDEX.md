@@ -1,6 +1,6 @@
 ---
 title: Index de la documentation
-description: Carte de tous les documents BrandId, leur statut et l'ordre de lecture conseillé.
+description: Carte de tous les documents BrandID, leur statut et l'ordre de lecture conseillé.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 0.1
@@ -26,12 +26,12 @@ Règles de rédaction et étiquettes de fiabilité : [`DOCUMENTATION_GOVERNANCE.
 | [Gouvernance](DOCUMENTATION_GOVERNANCE.md) | Règles de la documentation | IN_REVIEW |
 | [Décisions du fondateur](FOUNDER_DECISIONS.md) | Décisions prises et à prendre | IN_REVIEW |
 | **01 — Stratégie** | | |
-| [Vision et mission](01-strategy/vision-and-mission.md) | Pourquoi BrandId existe | DRAFT |
+| [Vision et mission](01-strategy/vision-and-mission.md) | Pourquoi BrandID existe | DRAFT |
 | [Positionnement](01-strategy/product-positioning.md) | Cible, catégorie, message | DRAFT |
 | [Proposition de valeur](01-strategy/value-proposition.md) | Gains par rôle, hypothèses de bêta | DRAFT |
 | [Analyse concurrentielle](01-strategy/competitive-analysis.md) | Brandpad, Corebook, Frontify, Zeroheight, substituts | IN_REVIEW |
 | **02 — Direction** | | |
-| [Résumé exécutif](02-executive/executive-summary.md) | BrandId en une page | IN_REVIEW |
+| [Résumé exécutif](02-executive/executive-summary.md) | BrandID en une page | IN_REVIEW |
 | [Vue d'ensemble](02-executive/product-overview.md) | Produit, rôles, modèle, pile, état | IN_REVIEW |
 | **03 — Produit** | | |
 | [Périmètre du MVP](03-product/mvp-scope.md) | Exigences, critères, exclusions, gates | IN_REVIEW |

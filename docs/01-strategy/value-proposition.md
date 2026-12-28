@@ -1,6 +1,6 @@
 ---
 title: Proposition de valeur
-description: Ce que chaque rôle gagne avec BrandId, les douleurs adressées et les hypothèses à tester en bêta.
+description: Ce que chaque rôle gagne avec BrandID, les douleurs adressées et les hypothèses à tester en bêta.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: DRAFT
 version: 0.2
@@ -13,7 +13,7 @@ related: [product-positioning.md, competitive-analysis.md, ../03-product/mvp-sco
 
 ## Le créateur (client payeur)
 
-| Tâche | Douleur actuelle | Ce que BrandId apporte | Fiabilité |
+| Tâche | Douleur actuelle | Ce que BrandID apporte | Fiabilité |
 | --- | --- | --- | --- |
 | Livrer une charte | Mise en page PDF longue, fichiers sources envoyés à part | Modèles de chapitres, fichiers téléchargeables au même endroit | `ASSUMPTION` (douleur) |
 | Faire valider | Allers-retours par email ou WhatsApp, validations orales | Lien de revue, commentaires et validation par section, tracés | `ASSUMPTION` (douleur) |
@@ -31,7 +31,7 @@ related: [product-positioning.md, competitive-analysis.md, ../03-product/mvp-sco
 - Trouve la bonne version du logo, les codes couleur et les polices au même endroit. `PROPOSED`
 - Accède par lien, avec mot de passe si la marque le souhaite. `DECIDED`
 
-## Ce que BrandId ne promet pas
+## Ce que BrandID ne promet pas
 
 Pas de gain de temps chiffré, pas de hausse de chiffre d'affaires, pas de statistiques de consultation. Aucun chiffre de ce type ne sera publié avant des mesures réelles en bêta. `DECIDED`
 

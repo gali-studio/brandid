@@ -73,7 +73,7 @@ const SectionStatusBadge = ({ sectionId, status: raw, onStatusChange }: SectionS
   };
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} data-tour="statut">
       <button
         onClick={() => setOpen(!open)}
         className={cn("inline-flex items-center gap-1.5 rounded-full min-h-9 px-3 py-1 text-xs font-medium transition-colors md:min-h-0", config.bg, config.text)}

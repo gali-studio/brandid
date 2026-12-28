@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo, type CSSProperties } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -317,7 +317,7 @@ const PublicViewerPage = () => {
                   aria-current={activeSection === s.id ? "true" : undefined}
                   className={cn(
                     "flex min-h-11 w-full items-center rounded-md px-3 text-left text-small transition-colors md:min-h-8",
-                    activeSection === s.id ? "bg-inset font-semibold text-ink" : "text-ink-soft hover:bg-inset hover:text-ink",
+                    activeSection === s.id ? "relative bg-inset font-semibold text-ink before:absolute before:left-0 before:h-5 before:w-0.5 before:bg-[var(--marque)]" : "text-ink-soft hover:bg-inset hover:text-ink",
                   )}
                 >
                   {s.title}
@@ -332,7 +332,7 @@ const PublicViewerPage = () => {
 
   const signature = (
     <a href="/" className="inline-flex min-h-11 items-center gap-1.5 text-xs text-ink-faint hover:text-ink">
-      Créé avec <Logo to={null} size="sm" className="text-small" />
+      Powered by <Logo to={null} size="sm" className="text-small" />
     </a>
   );
 
@@ -354,8 +354,8 @@ const PublicViewerPage = () => {
   }
 
   return (
-    <div className="print-flow viewer-themed flex h-[100dvh] flex-col overflow-hidden">
-      <header className="no-print flex h-14 shrink-0 items-center gap-3 px-4 md:px-6">
+    <div className="print-flow viewer-themed flex h-[100dvh] flex-col overflow-hidden" style={{ "--marque": brandColor } as CSSProperties}>
+      <header className="no-print viewer-card flex h-14 shrink-0 items-center gap-3 border-b border-line px-4 md:px-6">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-small font-bold" style={{ background: brandColor, color: onBrand }} aria-hidden>
           {bb.name.charAt(0)}
         </span>
@@ -365,24 +365,25 @@ const PublicViewerPage = () => {
 
       <div className="print-flow flex min-h-0 flex-1">
         {visible.length > 0 && (
-          <aside className="no-print viewer-card border border-line mb-3 ml-3 hidden w-[260px] shrink-0 flex-col rounded-card md:flex">
+          <aside className="no-print viewer-card hidden w-[264px] shrink-0 flex-col border-r border-line md:flex">
             <div className="flex-1 overflow-y-auto px-3 py-5">{navigation}</div>
             <div className="px-6 pb-3">{signature}</div>
           </aside>
         )}
 
-        <main id="public-content" className="print-flow relative flex-1 space-y-3 overflow-y-auto px-3 pb-24 md:pb-3">
-          <section className="flex min-h-[220px] flex-col justify-end rounded-card p-6 md:min-h-[320px] md:p-10" style={{ background: brandColor, color: onBrand }}>
-            <h1 className="max-w-3xl break-words text-4xl font-bold leading-none md:text-6xl">{bb.name}</h1>
+        <main id="public-content" className="print-flow relative flex-1 overflow-y-auto pb-24 md:pb-10">
+          <section className="flex min-h-[260px] flex-col justify-end p-6 md:min-h-[380px] md:p-12" style={{ background: brandColor, color: onBrand }}>
+            <h1 className="max-w-3xl break-words text-4xl font-semibold leading-none tracking-[-0.03em] md:text-7xl">{bb.name}</h1>
             {bb.description && <p className="mt-4 max-w-xl text-base">{bb.description}</p>}
           </section>
 
           {visible.map((ch) => (
-            <div key={ch.id} className="space-y-3">
-              <h2 className="px-6 pb-1 pt-8 text-object font-bold md:px-10">{ch.title}</h2>
+            <div key={ch.id} className="mx-auto max-w-5xl px-4 pt-12 md:px-12 md:pt-16">
+              <h2 className="mb-5 text-object font-semibold">{ch.title}</h2>
+              <div className="viewer-card overflow-hidden rounded-card border border-line">
               {ch.sections.map((s) => (
-                <section key={s.id} data-sid={s.id} data-stitle={s.title} className="print-whole viewer-card border border-line scroll-mt-3 rounded-card p-5 md:p-10">
-                  <h3 className="text-heading font-bold">{s.title}</h3>
+                <section key={s.id} data-sid={s.id} data-stitle={s.title} className="print-whole scroll-mt-3 border-t border-line p-5 first:border-t-0 md:p-10">
+                  <h3 className="text-heading font-semibold">{s.title}</h3>
                   <div className="mt-6 space-y-6">
                     {s.blocks.length > 0
                       ? s.blocks.map((block) => <ReadOnlyBlock key={block.id} block={block} />)
@@ -390,11 +391,12 @@ const PublicViewerPage = () => {
                   </div>
                 </section>
               ))}
+              </div>
             </div>
           ))}
 
           {visible.length === 0 && (
-            <p className="viewer-card border border-line rounded-card px-6 py-16 text-center text-sm text-ink-soft">
+            <p className="viewer-card m-4 border border-line rounded-card px-6 py-16 text-center text-sm text-ink-soft">
               L'agence prépare encore ce brand book. Revenez bientôt.
             </p>
           )}

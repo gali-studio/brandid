@@ -3,7 +3,7 @@ import Footer from "@/components/shared/Footer";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 const PrivacyPage = () => {
-  usePageMeta({ title: "Confidentialité · BrandId", description: "Politique de confidentialité de BrandId.", robots: "index, follow" });
+  usePageMeta({ title: "Confidentialité · BrandID", description: "Politique de confidentialité de BrandID.", robots: "index, follow" });
 
   return (
     <div className="min-h-screen bg-page">
@@ -17,7 +17,7 @@ const PrivacyPage = () => {
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">
             <LegalSection title="En bref">
               <List items={[
-                "Nous collectons ce qu'il faut pour faire fonctionner BrandId, rien pour la publicité.",
+                "Nous collectons ce qu'il faut pour faire fonctionner BrandID, rien pour la publicité.",
                 "Nous ne vendons pas vos données.",
                 "Vos données sont hébergées en Europe, donc hors de Côte d'Ivoire et de l'espace CEDEAO.",
                 <>Pour consulter, corriger ou effacer vos données, écrivez à <Mail />.</>,
@@ -25,7 +25,7 @@ const PrivacyPage = () => {
             </LegalSection>
 
             <LegalSection title="1. Qui est responsable de vos données">
-              <p><strong>GSS</strong>, qui édite BrandId. Contact : <Mail />. L'identité complète du responsable vous est communiquée sur demande à cette adresse.</p>
+              <p><strong>GSS</strong>, qui édite BrandID. Contact : <Mail />. L'identité complète du responsable vous est communiquée sur demande à cette adresse.</p>
               <p>Quand une agence dépose dans un brand book des données sur d'autres personnes, ou invite un client à relire, c'est elle qui décide de cet usage. Nous traitons alors ces données pour son compte.</p>
               <p>Cette politique applique la loi ivoirienne n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel.</p>
             </LegalSection>
@@ -89,7 +89,7 @@ const PrivacyPage = () => {
                 "Chaque agence n'accède qu'à ses propres marques. Cette séparation est contrôlée dans la base de données et testée automatiquement.",
                 "Les liens de revue sont personnels, valables 30 jours et désactivables à tout moment.",
               ]} />
-              <p><strong>À savoir :</strong> toute personne qui possède l'adresse exacte d'un fichier déposé dans BrandId peut l'ouvrir, même si le brand book est protégé par un mot de passe. N'y déposez pas de document confidentiel.</p>
+              <p><strong>À savoir :</strong> toute personne qui possède l'adresse exacte d'un fichier déposé dans BrandID peut l'ouvrir, même si le brand book est protégé par un mot de passe. N'y déposez pas de document confidentiel.</p>
             </LegalSection>
 
             <LegalSection title="7. Vos droits">
@@ -105,7 +105,7 @@ const PrivacyPage = () => {
             </LegalSection>
 
             <LegalSection title="8. Cookies et mémoire du navigateur">
-              <p>BrandId enregistre dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion, la langue, le thème d'affichage, les messages déjà lus et l'accès à un brand book protégé. Aucun cookie publicitaire. Le détail figure sur la page <a href="/cookies" className="text-brand-ink hover:underline">Cookies</a>.</p>
+              <p>BrandID enregistre dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion, la langue, le thème d'affichage, les messages déjà lus et l'accès à un brand book protégé. Aucun cookie publicitaire. Le détail figure sur la page <a href="/cookies" className="text-brand-ink hover:underline">Cookies</a>.</p>
             </LegalSection>
 
             <LegalSection title="9. Changements">

@@ -6,7 +6,8 @@ import KpiCard from "@/components/dashboard/KpiCard";
 import ActivityChart from "@/components/charts/ActivityChart";
 import RecentProjectsTable from "@/components/dashboard/RecentProjectsTable";
 import RecentActivity from "@/components/dashboard/RecentActivity";
-import OnboardingModal from "@/components/OnboardingModal";
+import FirstSteps from "@/components/onboarding/FirstSteps";
+import GuidedTour from "@/components/onboarding/GuidedTour";
 
 interface BB {
   id: string;
@@ -25,18 +26,11 @@ const DashboardPage = () => {
   usePageMeta({ title: "Mes marques", robots: "noindex, nofollow" });
   const { user, workspace } = useUser();
   const [projects, setProjects] = useState<BB[]>([]);
-  const [showOnboarding, setShowOnboarding] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [sectionsByProject, setSectionsByProject] = useState<Record<string, { done: number; total: number }>>({});
   const [activeReviews, setActiveReviews] = useState(0);
-
-  useEffect(() => {
-    if (!user) return;
-    const done = localStorage.getItem("brandid_onboarding_done");
-    if (done) return;
-    const createdAt = new Date(user.created_at || 0).getTime();
-    if (Date.now() - createdAt < 120000) setShowOnboarding(true);
-  }, [user]);
+  /** null tant que le compte n'est pas connu : les premiers pas ne clignotent pas. */
+  const [counts, setCounts] = useState<{ blocks: number; reviews: number } | null>(null);
 
   const fetchAll = useCallback(async () => {
     if (!workspace) return;
@@ -49,9 +43,12 @@ const DashboardPage = () => {
     setProjects(bbs ?? []);
     setLoaded(true);
     const ids = (bbs ?? []).map((b) => b.id);
-    if (ids.length === 0) return;
+    if (ids.length === 0) {
+      setCounts({ blocks: 0, reviews: 0 });
+      return;
+    }
 
-    const [{ data: sections }, { count: reviews }] = await Promise.all([
+    const [{ data: sections }, { count: reviews }, { count: allReviews }, { count: blocks }] = await Promise.all([
       supabase.from("sections").select("validation_status, chapters!inner(brand_book_id)").in("chapters.brand_book_id", ids),
       (supabase as any)
         .from("review_links")
@@ -60,7 +57,13 @@ const DashboardPage = () => {
         .is("revoked_at", null)
         .is("completed_at", null)
         .gt("expires_at", new Date().toISOString()),
+      (supabase as any).from("review_links").select("id", { count: "exact", head: true }).in("brand_book_id", ids),
+      (supabase as any)
+        .from("section_blocks")
+        .select("id, sections!inner(chapters!inner(brand_book_id))", { count: "exact", head: true })
+        .in("sections.chapters.brand_book_id", ids),
     ]);
+    setCounts({ blocks: blocks ?? 0, reviews: allReviews ?? 0 });
 
     const byProject: Record<string, { done: number; total: number }> = {};
     ((sections ?? []) as any[]).forEach((row) => {
@@ -98,13 +101,20 @@ const DashboardPage = () => {
         </p>
       </div>
 
-      <div className="cells mb-4 grid-cols-3">
+      {counts && (
+        <FirstSteps
+          state={{ brands: projects.length, blocks: counts.blocks, reviews: counts.reviews, published: projects.filter((p) => p.status === "published").length }}
+          slug={activeProjects[0]?.slug}
+        />
+      )}
+
+      {projects.length > 0 && <div className="cells mb-4 grid-cols-3">
         <KpiCard label={activeProjects.length > 1 ? "marques actives" : "marque active"} value={activeProjects.length} />
         <KpiCard label="sections validées" value={`${totals.done}/${totals.total}`} />
         <KpiCard label={activeReviews > 1 ? "revues client en cours" : "revue client en cours"} value={activeReviews} />
-      </div>
+      </div>}
 
-      <div className="mb-4">
+      <div className="mb-4" data-tour="liste-marques">
         <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} />
       </div>
 
@@ -117,7 +127,7 @@ const DashboardPage = () => {
         </div>
       )}
 
-      <OnboardingModal open={showOnboarding} onClose={() => setShowOnboarding(false)} />
+      <GuidedTour id="tableau" ready={loaded} />
     </div>
   );
 };

@@ -281,18 +281,14 @@ const BrandSettingsPage = () => {
             <h1 className="text-2xl font-bold tracking-tight text-ink mb-6">Paramètres de {brandBook.name}</h1>
 
             {/* Tabs */}
-            <div role="tablist" aria-label="Paramètres" className="mb-6 flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1 sm:w-fit">
+            <div role="tablist" aria-label="Paramètres" className="mb-6 flex max-w-full gap-6 overflow-x-auto border-b border-line">
               {TABS.map((t) => (
                 <button
                   key={t.key}
                   role="tab"
                   aria-selected={tab === t.key}
                   onClick={() => setTab(t.key)}
-                  className={`min-h-11 shrink-0 whitespace-nowrap px-4 text-sm font-medium rounded-full md:min-h-9 md:px-5 transition-colors ${
-                    tab === t.key
-                      ? "bg-ink text-white"
-                      : "text-ink-soft hover:text-ink"
-                  }`}
+                  className="tab-line"
                 >
                   {t.label}
                 </button>
@@ -317,7 +313,7 @@ const BrandSettingsPage = () => {
             {FEATURES.editorInvites && tab === "members" && (
               <div className="space-y-6">
                 {/* Invite form */}
-                <div className="bg-surface-container-lowest rounded-xl p-1 shadow-card">
+                <div className="rounded-card border border-line bg-white p-1">
                   <div className="flex items-center gap-3 p-3">
                     <Input
                       type="email"
@@ -337,7 +333,7 @@ const BrandSettingsPage = () => {
                     <Button
                       onClick={handleInvite}
                       disabled={inviting}
-                      className="bg-brand text-on-brand px-5 h-11 rounded-full gap-2"
+                      variant="black" className="h-11 gap-2 px-5"
                     >
                       <Mail className="h-4 w-4" /> Inviter
                     </Button>
@@ -437,7 +433,7 @@ const BrandSettingsPage = () => {
             {/* PUBLICATION */}
             {tab === "publication" && (
               <div className="space-y-4">
-                <div className="bg-surface-container-lowest rounded-xl p-6 shadow-card">
+                <div className="rounded-card border border-line bg-white p-6">
                   <h3 className="text-sm font-semibold text-foreground mb-2">Statut</h3>
                   <p className="text-xs text-muted-foreground mb-4">
                     Statut actuel :{" "}
@@ -459,7 +455,7 @@ const BrandSettingsPage = () => {
                 </div>
 
                 {FEATURES.readerTracking && (
-                <div className="bg-surface-container-lowest rounded-xl p-6 shadow-card">
+                <div className="rounded-card border border-line bg-white p-6">
                   <h3 className="text-sm font-semibold text-foreground mb-3">Statistiques</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -495,7 +491,7 @@ const BrandSettingsPage = () => {
                 {loadingChangelog ? (
                   <p className="text-sm text-ink-faint px-2 py-8 text-center">Chargement…</p>
                 ) : changelog.length === 0 ? (
-                  <div className="bg-surface-container-lowest rounded-xl p-8 text-center shadow-card">
+                  <div className="rounded-card border border-line bg-white p-8 text-center">
                     <Clock className="h-8 w-8 mx-auto text-ink-faint mb-2" />
                     <p className="text-sm text-muted-foreground">Aucune action enregistrée pour l'instant.</p>
                     <p className="text-xs text-ink-faint mt-1">

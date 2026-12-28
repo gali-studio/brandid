@@ -1,6 +1,6 @@
 ---
 title: Périmètre du MVP
-description: Ce que contient le MVP de BrandId, ce qui en est exclu, les critères d'acceptation et les conditions de lancement.
+description: Ce que contient le MVP de BrandID, ce qui en est exclu, les critères d'acceptation et les conditions de lancement.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 0.2

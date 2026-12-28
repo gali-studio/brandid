@@ -50,7 +50,7 @@ const BrandIdentityForm = ({ brandBookId, initial, onSaved }: Props) => {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-6 rounded-card bg-white p-6 md:p-8">
+    <form onSubmit={submit} className="space-y-6 rounded-card border border-line bg-white p-6 md:p-8">
       <div>
         <h2 className="text-lg font-bold text-ink">Identité de la marque</h2>
         <p className="mt-1 text-small text-ink-soft">
@@ -84,7 +84,7 @@ const BrandIdentityForm = ({ brandBookId, initial, onSaved }: Props) => {
         {!validColor && <p className="mt-1.5 text-small text-danger">Format attendu : #1A1A18.</p>}
       </div>
       <div className="flex gap-3">
-        <Button type="submit" disabled={!dirty || busy}>{busy ? "Enregistrement…" : "Enregistrer"}</Button>
+        <Button type="submit" variant="black" disabled={!dirty || busy}>{busy ? "Enregistrement…" : "Enregistrer"}</Button>
         {dirty && !busy && <Button type="button" variant="outline" onClick={() => setForm(saved)}>Annuler</Button>}
       </div>
     </form>

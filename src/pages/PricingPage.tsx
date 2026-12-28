@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { Check } from "lucide-react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import PublicNavbar from "@/components/shared/PublicNavbar";
 import PageHero from "@/components/public/PageHero";
@@ -10,7 +11,7 @@ const PricingPage = () => {
   const navigate = useNavigate();
 
   usePageMeta({
-    title: "Tarifs · BrandId",
+    title: "Tarifs · BrandID",
     description:
       "Création gratuite, licence de publication annuelle par marque en F CFA. Tarifs communiqués au lancement.",
     robots: "index, follow",
@@ -52,16 +53,16 @@ const PricingPage = () => {
 
       {/* Modèle */}
       <section className="titan-container">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="cells md:grid-cols-2">
           {steps.map((s, i) => (
-            <div key={s.title} className={i === 1 ? "titan-card-dark flex flex-col" : "titan-card flex flex-col"}>
-              <h2 className={`mb-1 text-base font-semibold ${i === 1 ? "text-white/80" : "text-ink-soft"}`}>{s.title}</h2>
-              <div className={`text-4xl font-bold tracking-[-0.02em] ${i === 1 ? "" : "text-ink"}`}>{s.price}</div>
-              <p className={`text-sm mt-2 mb-8 ${i === 1 ? "text-white/70" : "text-ink-soft"}`}>{s.desc}</p>
+            <div key={s.title} className="flex flex-col p-6 md:p-10">
+              <h2 className="mb-1 text-base font-semibold text-ink-soft">{s.title}</h2>
+              <div className="text-object font-semibold tracking-[-0.02em] text-ink">{s.price}</div>
+              <p className="text-sm mt-2 mb-8 text-ink-soft">{s.desc}</p>
               <div className="flex flex-col gap-3 mb-8">
                 {s.items.map((f) => (
-                  <div key={f} className={`flex items-center gap-3 text-sm ${i === 1 ? "text-white" : "text-ink"}`}>
-                    <span className={i === 1 ? "text-[#FFA94D]" : "text-brand-ink"}>✓</span>
+                  <div key={f} className="flex items-center gap-3 text-sm text-ink">
+                    <Check className="h-4 w-4 shrink-0 text-success" aria-hidden />
                     {f}
                   </div>
                 ))}

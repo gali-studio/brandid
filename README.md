@@ -1,4 +1,4 @@
-# BrandId
+# BrandID
 
 Plateforme de brand books en ligne pour agences, studios et freelances : créer la charte, la faire valider par le client, la publier par lien, la renouveler chaque année.
 
