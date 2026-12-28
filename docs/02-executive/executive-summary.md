@@ -22,7 +22,7 @@ BrandID transforme la charte graphique livrée par une agence en brand book en l
 | Prix | Prix affiché = prix payé (TTC) ; TVA absorbée par Gali Studio SARL | `DECIDED` |
 | Grille | 35 000 FCFA / marque / an ; 150 000 (5 marques) ; 360 000 (15 marques) | `DECIDED` |
 | Éditeur et encaissement | Gali Studio SARL, société mère et siège social de la marque | `DECIDED` |
-| Compte de paiement | Aucun compte Jèko professionnel au nom de la SARL à ce jour | `CONFIRMED` (bloquant pour le paiement en ligne) |
+| Compte de paiement | Compte Jèko ouvert (déclaré par le fondateur le 28 déc.) ; titulaire et niveau de vérification à contrôler | `TO_VALIDATE` |
 | Paiement | Jèko (Wave, Orange Money, MTN, Moov, Djamo ; cartes à confirmer), Côte d'Ivoire, checkout avec redirection | Jèko `DECIDED` ; intégration `PROPOSED` |
 | Données en production (8 nov. 2026) | 2 comptes, 1 brand book publié | `CONFIRMED` |
 | Capacité | Sans développeur dédié : GitHub d'abord, Lovable pour le reste ; Gauthier PO | `DECIDED` |
@@ -43,4 +43,4 @@ BrandID transforme la charte graphique livrée par une agence en brand book en l
 
 ## Ce qui est attendu du fondateur
 
-Quatre des dix décisions sont prises le 8 novembre : grille, Gali Studio SARL comme éditeur et encaisseur, TVA absorbée, fonctionnalités hors MVP masquées. Restent six décisions et deux actions urgentes : ouvrir le compte Jèko professionnel de la SARL, confirmer l'assujettissement à la TVA avec le comptable. Détail : [`FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md).
+Quatre des dix décisions sont prises le 8 novembre : grille, Gali Studio SARL comme éditeur et encaisseur, TVA absorbée, fonctionnalités hors MVP masquées. Restent six décisions et deux actions urgentes : contrôler le titulaire et le niveau du compte Jèko, confirmer l'assujettissement à la TVA avec le comptable. Détail : [`FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md).
