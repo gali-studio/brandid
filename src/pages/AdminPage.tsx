@@ -6,7 +6,7 @@ import { useUser } from "@/hooks/useUser";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/lib/utils";
-import { accessState, endBeta, grantBeta, listBrands, type AccessState, type AdminBrand } from "@/lib/admin";
+import { accessState, endBeta, grantBeta, listBrands, recordPayment, type AccessState, type AdminBrand } from "@/lib/admin";
 import NotFound from "@/pages/NotFound";
 
 const ACCESS: Record<AccessState, { label: string; dot: string }> = {
@@ -36,6 +36,8 @@ const AdminPage = () => {
   const [granting, setGranting] = useState<AdminBrand | null>(null);
   const [ending, setEnding] = useState<AdminBrand | null>(null);
   const [months, setMonths] = useState(3);
+  const [paying, setPaying] = useState<AdminBrand | null>(null);
+  const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -67,6 +69,17 @@ const AdminPage = () => {
     if (res.error) return void toast.error(res.error);
     toast.success(`${granting.name} peut publier jusqu'au ${day(res.end!)}`);
     setGranting(null);
+    load();
+  };
+  const pay = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!paying) return;
+    setBusy(true);
+    const res = await recordPayment(paying.brand_book_id, reference);
+    setBusy(false);
+    if (res.error) return void toast.error(res.error);
+    toast.success(`Licence de ${paying.name} active jusqu'au ${day(res.end!)}`);
+    setPaying(null);
     load();
   };
   const end = async () => {
@@ -125,7 +138,7 @@ const AdminPage = () => {
           const state = accessState(b);
           const running = state === "beta" || state === "soon";
           return (
-            <li key={b.brand_book_id} className="grid gap-4 rounded-xl bg-white border border-line p-4 md:grid-cols-[1.3fr_1fr_230px] md:items-center md:p-5">
+            <li key={b.brand_book_id} className="grid gap-4 rounded-xl bg-white border border-line p-4 md:grid-cols-[1.3fr_1fr_auto] md:items-center md:p-5">
               <div className="min-w-0">
                 <p className="truncate text-base font-semibold text-ink">{b.name}</p>
                 <p className="truncate text-small text-ink-soft">{b.workspace_name}{b.owner_email ? ` · ${b.owner_email}` : ""}</p>
@@ -141,16 +154,17 @@ const AdminPage = () => {
                   <p className="mt-0.5 text-small text-ink-soft">{state === "ended" ? "Depuis le" : "Jusqu'au"} {day(b.licence_end)}</p>
                 )}
               </div>
-              {state !== "paid" && (
-                <div className="flex flex-wrap gap-2 md:justify-end">
+              <div className="flex flex-wrap gap-2 md:justify-end">
+                <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={() => { setReference(""); setPaying(b); }}>Paiement reçu</Button>
+                {state !== "paid" && (
                   <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={() => { setMonths(3); setGranting(b); }}>
                     {running ? "Prolonger" : "Accorder l'accès"}
                   </Button>
+                )}
                   {running && (
                     <Button variant="destructive" size="sm" className="h-11 md:h-9" onClick={() => setEnding(b)}>Mettre fin</Button>
                   )}
-                </div>
-              )}
+              </div>
             </li>
           );
         })}
@@ -192,6 +206,24 @@ const AdminPage = () => {
             )}
           </fieldset>
           <Button onClick={grant} disabled={busy} className="h-12">{busy ? "Enregistrement…" : "Accorder l'accès"}</Button>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!paying} onOpenChange={(o) => !o && setPaying(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Paiement reçu pour {paying?.name}</DialogTitle>
+            <DialogDescription>
+              Pour un client qui a réglé 35 000 F CFA sur facture. La licence est prolongée d'un an à partir de son échéance, ou d'aujourd'hui si elle est passée.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={pay} className="space-y-4">
+            <div>
+              <label htmlFor="payment-reference" className="mb-1.5 block text-small font-medium text-ink">Numéro de la facture Zoho Books</label>
+              <input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} required minLength={3} maxLength={60} placeholder="INV-000123" className="input-pill w-full" />
+            </div>
+            <Button type="submit" disabled={busy} className="h-12 w-full">{busy ? "Enregistrement…" : "Activer la licence pour un an"}</Button>
+          </form>
         </DialogContent>
       </Dialog>
 

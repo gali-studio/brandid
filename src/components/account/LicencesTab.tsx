@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { useBrandNav } from "@/hooks/useBrandNav";
-import { BETA_ACCESS_MAILTO, licenceState, RENEW_MAILTO, type Licence } from "@/lib/licence";
+import { BETA_ACCESS_MAILTO, licenceState, renewHref, type Licence } from "@/lib/licence";
 
 const longDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
@@ -31,7 +31,7 @@ const LicencesTab = ({ workspaceId }: { workspaceId?: string }) => {
                   <p className="truncate text-sm font-medium text-ink">{b.name}</p>
                   <p className="text-small text-ink-soft">{text}</p>
                 </div>
-                {renew && <a href={RENEW_MAILTO(b.name)} className="action-link">Renouveler</a>}
+                {renew && <a href={renewHref(b)} className="action-link">Renouveler</a>}
               </li>
             );
           })}

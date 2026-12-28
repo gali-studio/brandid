@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Copy, ExternalLink, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { RENEW_MAILTO, ensurePublishLicence, fetchLicences, isLicenceError, licenceState, shortDate, toastLicenceRequired } from "@/lib/licence";
+import { renewHref, ensurePublishLicence, fetchLicences, isLicenceError, licenceState, shortDate, toastLicenceRequired } from "@/lib/licence";
 import { fetchPublication, savePublication, toDateInput, validateOptions, type PublicationLayout, type PublicationLink } from "@/lib/publication";
 import { Switch } from "@/components/ui/switch";
 import TagInput from "@/components/ui/TagInput";
@@ -14,6 +14,7 @@ interface ProjectSettingsDrawerProps {
   onClose: () => void;
   brandBookId: string;
   brandName: string;
+  brandSlug: string;
   currentStatus: string;
   onStatusChange: (status: string) => void;
   initialTags?: string[];
@@ -53,6 +54,7 @@ const ProjectSettingsDrawer = ({
   onClose,
   brandBookId,
   brandName,
+  brandSlug,
   currentStatus,
   onStatusChange,
   initialTags = [],
@@ -118,7 +120,7 @@ const ProjectSettingsDrawer = ({
     if (invalid) return void toast.error(invalid);
     setSaving(true);
     try {
-      if (!(await ensurePublishLicence(brandBookId))) return;
+      if (!(await ensurePublishLicence(brandBookId, brandSlug))) return;
       const next = await savePublication(brandBookId, options);
       if (!isPublished) {
         const { error } = await supabase
@@ -140,7 +142,7 @@ const ProjectSettingsDrawer = ({
       if (isPublished && link) toast.success("Réglages du lien enregistrés");
       else await copy(`${window.location.origin}/p/${next.token}`, isPublished ? "Nouveau lien créé et copié" : "Brand book publié, lien copié");
     } catch (e: any) {
-      if (isLicenceError(e)) toastLicenceRequired();
+      if (isLicenceError(e)) toastLicenceRequired(brandSlug);
       else toast.error(e?.message ?? "Publication impossible. Réessayez.");
     } finally {
       setSaving(false);
@@ -195,7 +197,7 @@ const ProjectSettingsDrawer = ({
                       ? "Vos lecteurs voient une page d'expiration avec le nom de votre agence et son email de contact, s'il est renseigné. Le contenu est conservé."
                       : `Sans renouvellement, le lien sera coupé le ${shortDate(licence.cutoff)}. Vos lecteurs ne voient aucun avertissement d'ici là.`}
                   </p>
-                  <a href={RENEW_MAILTO(brandName)} className="action-link mt-1">Renouveler la licence</a>
+                  <a href={renewHref({ name: brandName, slug: brandSlug })} className="action-link mt-1">Renouveler la licence</a>
                 </section>
               )}
               {isPublished && publicUrl ? (

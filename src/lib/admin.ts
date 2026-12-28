@@ -40,6 +40,15 @@ export async function grantBeta(id: string, months: number): Promise<{ end?: str
   return { end: data.period_end };
 }
 
+/** Paiement reçu hors ligne (client hors Côte d'Ivoire, facture Zoho Books) : un an de licence. */
+export async function recordPayment(id: string, reference: string): Promise<{ end?: string; error?: string }> {
+  const { data, error } = await rpc("admin_record_payment", { p_brand_book_id: id, p_reference: reference });
+  if (data?.error === "duplicate") return { error: "Cette référence a déjà servi. La licence n'a pas été prolongée." };
+  if (data?.error === "reference") return { error: "Indiquez le numéro de la facture (3 à 60 caractères)." };
+  if (error || !data?.ok) return { error: "Paiement non enregistré. Réessayez." };
+  return { end: data.period_end };
+}
+
 export async function endBeta(id: string): Promise<boolean> {
   const { data, error } = await rpc("admin_end_beta", { p_brand_book_id: id });
   return !error && data?.ok === true;

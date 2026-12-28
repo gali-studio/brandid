@@ -658,11 +658,18 @@ export type Database = {
       payments: {
         Row: {
           amount_xof: number
+          brand_book_id: string | null
+          checked_at: string | null
           created_at: string
+          created_by: string | null
+          failure_reason: string | null
           id: string
+          is_test: boolean
           licence_id: string | null
+          method: string | null
           provider: string
-          provider_transaction_id: string
+          provider_transaction_id: string | null
+          settled_at: string | null
           raw: Json | null
           status: string
           workspace_id: string

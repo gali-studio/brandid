@@ -10,6 +10,8 @@ export const FEATURES = {
   editorInvites: false,
   assetVersionCompare: false,
   legacyBilling: false,
+  /** T24 : paiement en ligne par Jèko. À ouvrir au lancement (gates passés, compte Jèko vérifié, JEKO_MODE=live). */
+  payment: false,
   /** D22 : suivi des visites des lecteurs (access_sessions, session_section_views, jeton localStorage) coupé au MVP. */
   readerTracking: false,
 } as const;
