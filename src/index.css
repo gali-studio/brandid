@@ -432,6 +432,10 @@ html[data-surface="brandbook"],
 }
 
 /* Animations */
+@keyframes apercu-avance {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
