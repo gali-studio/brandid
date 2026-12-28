@@ -120,6 +120,11 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
     ["move_to_dlq", { source_queue: "security_test", dlq_name: "security_test", message_id: -1, payload: {} }],
     ["grant_beta_licence", { p_brand_book_id: "00000000-0000-0000-0000-000000000000", p_months: 1 }],
     ["has_publish_licence", { p_brand_book_id: "00000000-0000-0000-0000-000000000000" }],
+    ["activate_licence", { p_brand_book_id: "00000000-0000-0000-0000-000000000000", p_duration: "1 year" }],
+    ["payment_create", { p_user: "00000000-0000-0000-0000-000000000000", p_brand_book_id: "00000000-0000-0000-0000-000000000000", p_method: "wave", p_test: true }],
+    ["payment_settle", { p_id: "00000000-0000-0000-0000-000000000000", p_success: true }],
+    ["payments_claim", {}],
+    ["admin_record_payment", { p_brand_book_id: "00000000-0000-0000-0000-000000000000", p_reference: "test" }],
     ["get_brand_book_by_publication_token", { p_token: "x" }],
     ["get_public_brand_book", { p_share_token: "x" }],
   ])("ne peut pas exécuter %s", async (fn, args) => {

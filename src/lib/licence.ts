@@ -1,5 +1,7 @@
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { FEATURES } from "@/config/features";
+import { licencePath } from "@/lib/payment";
 
 /** Lot 1.3 : la publication exige une licence bêta ou active non échue (vérifiée aussi par le serveur). */
 export const BETA_ACCESS_MAILTO =
@@ -16,7 +18,11 @@ export function isLicenceError(error: { message?: string } | null | undefined): 
   return !!error?.message?.includes("LICENCE_REQUIRED");
 }
 
-export function toastLicenceRequired() {
+/** Où l'agence renouvelle : la page de paiement si elle est ouverte, sinon un email. */
+export const renewHref = (b: { name: string; slug: string }) => (FEATURES.payment ? licencePath(b.slug) : RENEW_MAILTO(b.name));
+
+export function toastLicenceRequired(slug: string) {
+  if (FEATURES.payment) return void window.location.assign(licencePath(slug));
   toast.error("Licence requise pour publier ce brand book.", {
     description: "Pendant la bêta, l'accès est attribué sur demande.",
     action: {
@@ -29,9 +35,9 @@ export function toastLicenceRequired() {
 }
 
 /** À appeler avant toute publication : renvoie false et informe l'utilisateur si la licence manque. */
-export async function ensurePublishLicence(brandBookId: string): Promise<boolean> {
+export async function ensurePublishLicence(brandBookId: string, slug: string): Promise<boolean> {
   if (await hasPublishLicence(brandBookId)) return true;
-  toastLicenceRequired();
+  toastLicenceRequired(slug);
   return false;
 }
 

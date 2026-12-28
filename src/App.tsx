@@ -30,6 +30,7 @@ import ReviewPage from "./pages/ReviewPage";
 import SettingsPage from "./pages/SettingsPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import AdminPage from "./pages/AdminPage";
+import LicencePage from "./pages/LicencePage";
 import PricingPage from "./pages/PricingPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AcceptInvitePage from "./pages/AcceptInvitePage";
@@ -127,6 +128,7 @@ const App = () => (
                 <Route path="/dashboard/performance" element={FEATURES.performance ? <Protected><PerformancePage /></Protected> : <Navigate to="/dashboard" replace />} />
                 <Route path="/brand/new" element={<ProtectedFocus><BrandWizardPage /></ProtectedFocus>} />
                 <Route path="/brand/:slug" element={<ProtectedFocus><BrandViewerPage /></ProtectedFocus>} />
+                <Route path="/brand/:slug/licence" element={<ProtectedFocus><LicencePage /></ProtectedFocus>} />
                 <Route path="/brand/:slug/assets" element={<ProtectedFocus><BrandAssetsPage /></ProtectedFocus>} />
                 <Route path="/brand/:slug/analytics" element={FEATURES.analytics ? <Protected><BrandAnalyticsPage /></Protected> : <Navigate to="/dashboard" replace />} />
                 <Route path="/brand/:slug/cdn-links" element={FEATURES.cdnLinks ? <Protected><BrandCdnLinksPage /></Protected> : <Navigate to="/dashboard" replace />} />

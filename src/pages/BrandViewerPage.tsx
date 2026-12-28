@@ -287,6 +287,7 @@ const BrandViewerPage = () => {
           onClose={() => setShowPublish(false)}
           brandBookId={bb.id}
           brandName={bb.name}
+          brandSlug={bb.slug}
           currentStatus={bb.status}
           onStatusChange={(s) => setBrandBook({ ...bb, status: s })}
           initialTags={Array.isArray((bb as any).tags) ? (bb as any).tags : []}

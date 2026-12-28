@@ -132,6 +132,19 @@ describe.skipIf(!RUN)("Sécurité — deux comptes connectés", () => {
     expect([401, 403, 404]).toContain(status);
   });
 
+  it("B ne peut ni activer une licence, ni clore un paiement, ni se faire passer pour un administrateur (PR-12)", async () => {
+    const bb = bBrandBookIds[0] ?? "00000000-0000-0000-0000-000000000000";
+    const nul = "00000000-0000-0000-0000-000000000000";
+    const calls = await Promise.all([
+      b.post("rpc/activate_licence", { p_brand_book_id: bb, p_duration: "1 year" }),
+      b.post("rpc/payment_settle", { p_id: nul, p_success: true }),
+      b.post("rpc/payment_create", { p_user: nul, p_brand_book_id: bb, p_method: "wave", p_test: false }),
+      b.post("rpc/admin_record_payment", { p_brand_book_id: bb, p_reference: "test-refuse" }),
+      b.post("payments", { workspace_id: bWorkspaceId, amount_xof: 0, status: "accepted" }),
+    ]);
+    for (const { status } of calls) expect([401, 403, 404]).toContain(status);
+  });
+
   it("B ne peut pas exécuter grant_beta_licence", async () => {
     const { status } = await b.post("rpc/grant_beta_licence", {
       p_brand_book_id: bBrandBookIds[0] ?? "00000000-0000-0000-0000-000000000000",

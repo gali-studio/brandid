@@ -1,6 +1,6 @@
 # Paiement en ligne : Jèko (remplace CinetPay)
 
-Décision T24, Gauthier, 28 déc. 2026 : `DECIDED`. Intégration décrite ici : `PROPOSED`. Rien n'est codé. Faits lus dans la documentation Jèko le 28 déc. 2026.
+Décision T24, Gauthier, 28 déc. 2026 : `DECIDED`. Intégration codée dans la PR-12, **masquée et non déployée**. Faits lus dans la documentation Jèko le 28 déc. 2026.
 
 ## Résumé
 
@@ -40,33 +40,46 @@ Le plafond s'affiche pour le compte entier : les ventes Scoptiva semblent donc l
 
 ## Architecture
 
-| Élément | Rôle |
+Une seule Edge Function, `supabase/functions/jeko`, pour limiter les déploiements Lovable.
+
+| Entrée | Rôle |
 | --- | --- |
-| `licence-checkout` (authentifiée) | Vérifie la propriété de la marque ; lit le prix côté serveur ; crée `payments` en `pending` ; `POST /partner_api/payment_requests` avec l'id du paiement comme `reference` ; renvoie `redirectUrl` |
-| `jeko-webhook` (publique) | Vérifie `Jeko-Signature` (HMAC-SHA256 du corps brut, comparaison à temps constant) ; ne traite que `TRANSACTION_COMPLETED` de type `payment` ; passe la main à la vérification |
-| Vérification commune | `GET /partner_api/payment_requests/{id}` ; contrôle statut `success`, montant, devise, magasin ; active la licence une seule fois |
-| Rapprochement planifié | Interroge Jèko pour chaque paiement `pending` : au retour du client, puis à intervalles réguliers ; abandon après 48 h. Statut `error` : motif `FAILED` ou `EXPIRED` |
-| Secrets Lovable | `JEKO_API_KEY`, `JEKO_API_KEY_ID`, `JEKO_STORE_ID`, `JEKO_WEBHOOK_SECRET` |
+| `POST /jeko` `{action: "create"}` (session) | `payment_create` vérifie la propriété de la marque et fixe le prix en base ; Jèko reçoit l'id du paiement comme `reference` ; l'URL n'est renvoyée qu'une fois l'identifiant Jèko enregistré |
+| `POST /jeko` `{action: "status"}` (session) | Page de retour : relit Jèko, puis la base |
+| `POST /jeko/webhook` (signé) | Vérifie `Jeko-Signature`, puis relit l'état chez Jèko. Le webhook seul n'active jamais rien |
+| `POST /jeko/reconcile` (tâche planifiée, 5 min) | Vérifie les paiements en attente, abandonne après 48 h. Sans secret : `payments_claim` réserve et espace chaque vérification |
+
+Activation : `payment_settle` → `activate_licence`, une seule fois par paiement, un an à partir de l'échéance en cours. Un paiement réussi après un abandon est honoré. Montant, magasin ou référence différents : le paiement reste en attente avec `failure_reason = mismatch_…`, à contrôler à la main.
+
+Paiement manuel (option A) : page `/admin`, bouton « Paiement reçu », numéro de facture Zoho Books unique, action tracée.
 
 ## Règles propres à Jèko
 
 1. **Montants en centimes.** `amountCents` = montant en F × 100 : 35 000 F s'envoie 3 500 000. Un test unitaire verrouille cette conversion.
 2. **Le webhook ne suffit pas.** Trois tentatives en 3 secondes environ, puis plus rien ; un échec n'envoie aucun webhook. Le rapprochement planifié est obligatoire.
 3. **Pas de sandbox.** Un magasin Jèko dédié aux tests et de vrais petits paiements ; ses clés restent distinctes de celles du magasin de vente. Remplace les « clés sandbox » de D24.
-4. **Unité du webhook non documentée.** Le montant se contrôle sur la réponse de l'API, vérifiée au premier paiement réel.
+4. **Montant contrôlé sur la réponse de l'API**, en centimes selon la documentation ; à confirmer au premier paiement réel.
 5. **Données du payeur.** Le webhook contient un nom et un numéro de téléphone : ne pas les enregistrer dans `payments.raw`.
 6. **Pas de remboursement documenté pour ce parcours.** Traitement à la main, puis suspension de la licence.
 7. Une seule URL de webhook par magasin.
 
-## Migration à prévoir
+## Mise en service
 
-`payments.provider` vaut `cinetpay` par défaut. La table est vide au 28 déc. : passer le défaut à `jeko` dans la migration du lot paiement, avec un identifiant de demande Jèko unique.
+1. Exécuter `20261228070000_pr_12_paiement_jeko.sql` en production, sur accord de Gauthier ; fusionner et publier.
+2. Déployer la fonction `jeko` par Lovable (crédits).
+3. Dans Jèko, magasin « BrandID test » : créer la clé API et le webhook `https://takvvhskdswnjpljtnim.supabase.co/functions/v1/jeko/webhook`. Saisir les quatre secrets dans Lovable, sans `JEKO_MODE`.
+4. **Essai réel** : `/brand/<marque>/licence` avec un compte administrateur. Mode test : 100 F, un jour de licence, administrateurs seulement. Essayer un succès, un refus, et une fermeture de page avant le retour.
+5. Lancement, une fois les gates passés et le compte Jèko vérifié : secrets du magasin « BrandID », `JEKO_MODE=live`, `FEATURES.payment = true`, prix sur `/pricing`, CGU, aide, confidentialité (Jèko et Julaya).
 
-## Arbitrage ouvert : clients hors Côte d'Ivoire (D39)
+Secrets : `JEKO_API_KEY`, `JEKO_API_KEY_ID`, `JEKO_STORE_ID`, `JEKO_WEBHOOK_SECRET`, `JEKO_MODE`.
+
+Non couvert : packs Studio et Agence (D26), remboursement, reçu automatique, rappels d'échéance par email.
+
+## Clients hors Côte d'Ivoire (D39) : option A retenue le 28 déc. (`DECIDED`)
 
 | Option | Avantage | Limite |
 | --- | --- | --- |
-| **A. Jèko en Côte d'Ivoire ; ailleurs, facture Zoho Books et paiement manuel** (recommandée) | Lancement du 2 mars tenable, un seul agrégateur | Activation à la main hors Côte d'Ivoire |
+| **A. Jèko en Côte d'Ivoire ; ailleurs, facture Zoho Books et paiement manuel** (retenue) | Lancement du 2 mars tenable, un seul agrégateur | Activation à la main hors Côte d'Ivoire |
 | B. Second agrégateur multi-pays dès le lancement | Paiement en ligne partout | Deux intégrations, deux comptes, calendrier menacé |
 | C. Limiter la vente à la Côte d'Ivoire | Le plus simple | Revient sur D39 |
 
