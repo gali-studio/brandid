@@ -25,7 +25,7 @@ const PrivacyPage = () => {
             </LegalSection>
 
             <LegalSection title="1. Qui est responsable de vos données">
-              <p><strong>GALI STUDIO SARL</strong>, qui édite BrandId. Siège : Riviera Palmeraie, rue Ministre, lot 385, îlot 45, Cocody, Abidjan, Côte d'Ivoire. RCCM : CI-ABJ-03-2022-B12-06857. Contact : <Mail />.</p>
+              <p><strong>GSS</strong>, qui édite BrandId. Contact : <Mail />. L'identité complète du responsable vous est communiquée sur demande à cette adresse.</p>
               <p>Quand une agence dépose dans un brand book des données sur d'autres personnes, ou invite un client à relire, c'est elle qui décide de cet usage. Nous traitons alors ces données pour son compte.</p>
               <p>Cette politique applique la loi ivoirienne n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel.</p>
             </LegalSection>
@@ -59,7 +59,7 @@ const PrivacyPage = () => {
             <LegalSection title="3. Qui y a accès">
               <List items={[
                 "Vous, et les personnes à qui vous envoyez un lien.",
-                "L'équipe de GALI STUDIO SARL, seulement pour l'assistance, la sécurité et la gestion des accès.",
+                "L'équipe de GSS, seulement pour l'assistance, la sécurité et la gestion des accès.",
                 <><strong>Lovable</strong> : hébergement de l'application, base de données, fichiers, connexion et envoi des emails, avec ses propres prestataires techniques.</>,
                 <><strong>Google</strong> : si vous vous connectez avec Google, ou si un brand book affiche une police Google Fonts ou une vidéo YouTube.</>,
                 <><strong>Vimeo</strong> : si un brand book contient une vidéo Vimeo.</>,
@@ -105,7 +105,7 @@ const PrivacyPage = () => {
             </LegalSection>
 
             <LegalSection title="8. Cookies et mémoire du navigateur">
-              <p>BrandId enregistre dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion, la langue, le thème d'affichage, les messages déjà lus et l'accès à un brand book protégé. Aucun cookie publicitaire.</p>
+              <p>BrandId enregistre dans votre navigateur ce qui est nécessaire à son fonctionnement : votre session de connexion, la langue, le thème d'affichage, les messages déjà lus et l'accès à un brand book protégé. Aucun cookie publicitaire. Le détail figure sur la page <a href="/cookies" className="text-brand-ink hover:underline">Cookies</a>.</p>
             </LegalSection>
 
             <LegalSection title="9. Changements">
@@ -127,7 +127,7 @@ const PrivacyPage = () => {
 };
 
 const Mail = () => (
-  <a href="mailto:product@brandid.online" className="text-brand-ink hover:underline">product@brandid.online</a>
+  <a href="mailto:legal@brandid.online" className="text-brand-ink hover:underline">legal@brandid.online</a>
 );
 
 const List = ({ items }: { items: React.ReactNode[] }) => (

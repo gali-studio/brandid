@@ -11,7 +11,7 @@ const CguPage = () => {
       <section className="titan-container pt-8 md:pt-12 mb-16">
         <div className="titan-card max-w-3xl mx-auto">
           <span className="titan-eyebrow">Documentation légale</span>
-          <h1 className="titan-h1 mt-3 mb-3">Conditions Générales d'Utilisation</h1>
+          <h1 className="titan-h1 mt-3 mb-3">Conditions d'utilisation</h1>
           <p className="titan-lead mb-10">Version du 28 décembre 2026</p>
 
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">

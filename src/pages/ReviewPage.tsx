@@ -271,7 +271,7 @@ const ReviewPage = () => {
             <div className="flex-1 space-y-2 text-sm text-foreground">
               <p>
                 Votre nom, votre email, vos commentaires et vos validations servent à cette revue et sont transmis à
-                l'agence qui vous a invité. Ils sont hébergés en Europe par BrandId (GALI STUDIO SARL). Vous pouvez les
+                l'agence qui vous a invité. Ils sont hébergés en Europe par BrandId (GSS). Vous pouvez les
                 consulter, les corriger ou les faire effacer (loi ivoirienne n° 2013-450).{" "}
                 <a href="/confidentialite" target="_blank" rel="noopener" className="font-medium text-brand-ink underline">
                   Politique de confidentialité
