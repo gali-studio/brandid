@@ -272,7 +272,7 @@ const ReviewPage = () => {
               <p>
                 Votre nom, vos commentaires et vos validations sont transmis à l'agence qui a préparé ce brand book.
                 Ils sont traités conformément à la loi ivoirienne n° 2013-450 relative à la protection des données à
-                caractère personnel. Pour toute demande : product@brandid.online.
+                caractère personnel. Pour toute demande : legal@brandid.online.
               </p>
             </div>
             <button
