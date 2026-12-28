@@ -3,7 +3,7 @@ import Footer from "@/components/shared/Footer";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 const CguPage = () => {
-  usePageMeta({ title: "CGU · BrandId", description: "Conditions Générales d'Utilisation de BrandId.", robots: "index, follow" });
+  usePageMeta({ title: "CGU · BrandId", description: "Conditions d'utilisation", robots: "index, follow" });
 
   return (
     <div className="min-h-screen bg-page">
@@ -43,13 +43,13 @@ const CguPage = () => {
               <p>Les présentes CGU sont régies par le droit applicable au siège de l'éditeur.</p>
             </LegalSection>
             <LegalSection title="8. Contact">
-              <p>Pour toute question : <a href="mailto:product@brandid.online" className="text-brand-ink hover:underline">product@brandid.online</a></p>
+              <p>Pour toute question : <a href="mailto:legal@brandid.online" className="text-brand-ink hover:underline">legal@brandid.online</a></p>
             </LegalSection>
           </div>
 
           <div className="bg-inset rounded-2xl p-6 mt-12">
             <h3 className="text-base font-bold text-ink mb-2">Des questions sur ces conditions ?</h3>
-            <a href="mailto:product@brandid.online" className="text-brand-ink font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
+            <a href="mailto:legal@brandid.online" className="text-brand-ink font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
               Contactez-nous →
             </a>
           </div>

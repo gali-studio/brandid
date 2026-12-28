@@ -115,7 +115,7 @@ const PrivacyPage = () => {
 
           <div className="bg-inset rounded-2xl p-6 mt-12">
             <h3 className="text-base font-bold text-ink mb-2">Des questions sur vos données ?</h3>
-            <a href="mailto:product@brandid.online" className="text-brand-ink font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
+            <a href="mailto:legal@brandid.online" className="text-brand-ink font-semibold text-sm flex items-center gap-2 hover:gap-4 transition-all">
               Contactez-nous →
             </a>
           </div>
