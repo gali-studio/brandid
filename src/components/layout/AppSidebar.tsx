@@ -1,14 +1,12 @@
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Archive, BadgeCheck, BookOpen, Building, CalendarClock, ChevronsUpDown, KeyRound, LogOut, Send, Settings, Shield, User, type LucideIcon } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Archive, BadgeCheck, BookOpen, CalendarClock, Search, Send, type LucideIcon } from "lucide-react";
 import Logo from "@/components/brand/Logo";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useBrandNav } from "@/hooks/useBrandNav";
 import { BRAND_VIEWS, toView, viewCounts, viewPath, type BrandView } from "@/lib/brandViews";
-import { menuBox, menuItem } from "./menuStyles";
+import AccountMenu from "./AccountMenu";
+import BellLink from "./BellLink";
+import HelpMenu from "./HelpMenu";
 import { cn } from "@/lib/utils";
 
 const VIEW_ICON: Record<BrandView, LucideIcon> = {
@@ -20,14 +18,16 @@ const VIEW_ICON: Record<BrandView, LucideIcon> = {
 };
 
 const RECENT = 5;
-const groupLabel = "mb-1 mt-5 px-3 text-label font-semibold uppercase tracking-[0.1em] text-ink-faint";
+/** Raccourci affiché selon le clavier réel. */
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
+export const openSearch = () => window.dispatchEvent(new CustomEvent("brandid:open-cmdk"));
 
 const NavRow = ({ to, active, icon, label, count }: { to: string; active: boolean; icon: React.ReactNode; label: string; count?: number }) => (
   <Link
     to={to}
     aria-current={active ? "page" : undefined}
     className={cn(
-      "relative flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition-colors md:min-h-10",
+      "relative flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors md:min-h-9",
       active
         ? "bg-inset font-semibold text-ink before:absolute before:left-0 before:h-5 before:w-0.5 before:rounded-full before:bg-brand"
         : "text-ink-soft hover:bg-line-soft hover:text-ink",
@@ -39,14 +39,11 @@ const NavRow = ({ to, active, icon, label, count }: { to: string; active: boolea
   </Link>
 );
 
-/** Menu principal. Une destination n'y figure qu'une fois : l'aide et les notifications sont dans l'en-tête. */
+/** Menu principal : l'agence, la recherche, les marques, l'aide. Une destination n'y figure qu'une fois. */
 const AppSidebar = () => {
-  const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const { user, workspace } = useUser();
-  const isAdmin = useIsAdmin(user?.id);
+  const { workspace } = useUser();
   const { brands, reviewing, licences } = useBrandNav(workspace?.id);
-  const [accountOpen, setAccountOpen] = useState(false);
 
   const counts = viewCounts(brands, { reviewing, licences });
   const current = pathname === "/dashboard" ? toView(new URLSearchParams(search).get("vue")) : null;
@@ -54,30 +51,33 @@ const AppSidebar = () => {
   const views = BRAND_VIEWS.filter((v) => v.id === "toutes" || counts[v.id] > 0 || current === v.id);
   const recent = brands.filter((b) => b.status !== "archived").slice(0, RECENT);
 
-  const fullName = (user?.user_metadata?.full_name as string) || user?.email?.split("@")[0] || "Utilisateur";
-
-  const signOut = async () => {
-    await supabase.auth.signOut();
-    navigate("/login");
-  };
-
   return (
     <aside className="flex h-full w-full flex-col bg-white">
-      <div className="px-5 pb-2 pt-5">
-        <Logo to="/dashboard" />
-        <p className="mt-0.5 truncate text-xs text-ink-faint">{workspace?.name ?? "Espace de travail"}</p>
+      <div className="flex items-center gap-1 px-2 pb-2 pt-3 max-md:pr-14">
+        <AccountMenu />
+        <div className="hidden md:block"><BellLink /></div>
+      </div>
+      <div className="px-3 pb-3">
+        <button
+          type="button"
+          onClick={openSearch}
+          data-tour="recherche"
+          className="flex min-h-11 w-full items-center gap-3 rounded-lg bg-inset px-3 text-sm text-ink-soft transition-colors hover:text-ink md:min-h-9"
+        >
+          <Search size={16} aria-hidden />
+          <span className="flex-1 text-left">Rechercher</span>
+          <kbd className="hidden text-xs text-ink-faint md:inline">{SHORTCUT}</kbd>
+        </button>
       </div>
 
-      <nav aria-label="Menu principal" className="flex-1 overflow-y-auto px-3 pb-2">
-        <p className={groupLabel}>Marques</p>
+      <nav aria-label="Menu principal" className="flex-1 overflow-y-auto border-t border-line px-3 py-3">
         {views.map((v) => {
           const Icon = VIEW_ICON[v.id];
           return <NavRow key={v.id} to={viewPath(v.id)} active={current === v.id} icon={<Icon size={16} aria-hidden />} label={v.label} count={brands.length ? counts[v.id] : undefined} />;
         })}
-
         {recent.length > 0 && (
           <>
-            <p className={groupLabel}>Récentes</p>
+            <p className="mb-1 mt-4 border-t border-line px-3 pt-4 text-xs font-semibold text-ink-soft">Récentes</p>
             {recent.map((b) => (
               <NavRow
                 key={b.id}
@@ -89,38 +89,11 @@ const AppSidebar = () => {
             ))}
           </>
         )}
-
-        {isAdmin && (
-          <>
-            <p className={groupLabel}>Administration</p>
-            <NavRow to="/admin" active={pathname === "/admin"} icon={<KeyRound size={16} aria-hidden />} label="Accès bêta" />
-          </>
-        )}
       </nav>
 
-      <div className="border-t border-line px-3 py-2">
-        <NavRow to="/settings" active={pathname === "/settings"} icon={<Settings size={16} aria-hidden />} label="Paramètres" />
-        <DropdownMenu open={accountOpen} onOpenChange={setAccountOpen}>
-          <DropdownMenuTrigger
-            aria-label={`Compte de ${fullName}`}
-            className="mt-1 flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-left transition-colors hover:bg-line-soft data-[state=open]:bg-inset"
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white" aria-hidden>
-              {fullName.charAt(0).toUpperCase()}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{fullName}</span>
-            <ChevronsUpDown size={14} className="shrink-0 text-ink-faint" aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className={menuBox}>
-            <DropdownMenuLabel className="max-w-64 break-all px-3 text-xs font-normal text-ink-soft">{user?.email}</DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-line" />
-            <DropdownMenuItem className={menuItem} onSelect={() => navigate("/settings?tab=account")}><User size={16} aria-hidden /> Mon compte</DropdownMenuItem>
-            <DropdownMenuItem className={menuItem} onSelect={() => navigate("/settings?tab=workspace")}><Building size={16} aria-hidden /> Espace de travail</DropdownMenuItem>
-            <DropdownMenuItem className={menuItem} onSelect={() => navigate("/settings?tab=security")}><Shield size={16} aria-hidden /> Sécurité</DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-line" />
-            <DropdownMenuItem className={menuItem} onSelect={signOut}><LogOut size={16} aria-hidden /> Se déconnecter</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      <div className="flex items-center justify-between border-t border-line py-2 pl-5 pr-2">
+        <Logo to="/dashboard" />
+        <HelpMenu />
       </div>
     </aside>
   );

@@ -13,7 +13,7 @@ const HelpMenu = () => {
       <DropdownMenuTrigger
         aria-label="Aide"
         data-tour="menu-aide"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-white data-[state=open]:bg-white md:h-9 md:w-9"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-inset hover:text-ink data-[state=open]:bg-inset md:h-9 md:w-9"
       >
         <CircleHelp size={18} aria-hidden />
       </DropdownMenuTrigger>

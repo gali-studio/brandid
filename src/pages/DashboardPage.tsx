@@ -1,11 +1,14 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { fetchLicences, type Licence } from "@/lib/licence";
 import { fetchReviewing } from "@/hooks/useBrandNav";
-import { inView, toView, viewPath } from "@/lib/brandViews";
+import { readPrefs, savePrefs } from "@/lib/brandList";
+import BrandListTools from "@/components/dashboard/BrandListTools";
+import { BRAND_VIEWS, inView, toView, viewPath } from "@/lib/brandViews";
 import KpiCard from "@/components/dashboard/KpiCard";
 import ActivityChart from "@/components/charts/ActivityChart";
 import RecentProjectsTable from "@/components/dashboard/RecentProjectsTable";
@@ -28,7 +31,8 @@ interface BB {
 
 const DashboardPage = () => {
   usePageMeta({ title: "Mes marques", robots: "noindex, nofollow" });
-  const { user, workspace } = useUser();
+  const { workspace } = useUser();
+  const [prefs, setPrefs] = useState(readPrefs);
   const [searchParams] = useSearchParams();
   const view = toView(searchParams.get("vue"));
   const [projects, setProjects] = useState<BB[]>([]);
@@ -93,15 +97,14 @@ const DashboardPage = () => {
     { done: 0, total: 0 },
   );
 
-  const firstName = (user?.user_metadata?.full_name as string)?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "";
-
   return (
     <div className="flex flex-col">
-      <div className="mb-6">
-        <h1 className="text-object font-semibold text-ink">Mes marques</h1>
-        <p className="mt-1 text-sm text-ink-soft">
-          {firstName ? `Bonjour ${firstName}. ` : ""}Ouvrez une marque pour la compléter, l'envoyer en revue ou la publier.
-        </p>
+      <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
+        <h1 className="mr-auto text-object font-semibold text-ink">{BRAND_VIEWS.find((v) => v.id === view)!.label}</h1>
+        {projects.length > 0 && <BrandListTools prefs={prefs} onChange={(next) => { setPrefs(next); savePrefs(next); }} />}
+        <Link to="/brand/new" data-tour="nouvelle-marque" className="hidden h-10 items-center gap-2 rounded-full bg-brand px-5 text-base font-bold text-on-brand transition-colors hover:bg-brand-hover md:flex">
+          <Plus size={16} aria-hidden /> Nouvelle marque
+        </Link>
       </div>
 
       {counts && (
@@ -111,15 +114,15 @@ const DashboardPage = () => {
         />
       )}
 
+      <div className="mb-4" data-tour="liste-marques">
+        <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} licences={licences} reviewing={reviewing} view={view} prefs={prefs} />
+      </div>
+
       {projects.length > 0 && <div className="cells mb-4 grid-cols-3">
         <KpiCard label={activeProjects.length > 1 ? "marques actives" : "marque active"} value={activeProjects.length} />
         <KpiCard label="sections validées" value={`${totals.done}/${totals.total}`} />
         <KpiCard label={inReview > 1 ? "marques en revue client" : "marque en revue client"} value={inReview} to={inReview ? viewPath("revue") : undefined} />
       </div>}
-
-      <div className="mb-4" data-tour="liste-marques">
-        <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} licences={licences} reviewing={reviewing} view={view} />
-      </div>
 
       {projects.length > 0 && (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, BookOpen, BookText, Building, LifeBuoy, LogOut, Plus, Shield, User } from "lucide-react";
+import { Bell, BookOpen, BookText, Building, LifeBuoy, LogOut, Plus, Shield, Ticket, User } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { supabase } from "@/integrations/supabase/client";
@@ -62,11 +62,12 @@ const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () => void 
               <CommandItem onSelect={signOut} className={item}><LogOut size={16} className={icon} aria-hidden /> Se déconnecter</CommandItem>
             </CommandGroup>
             <CommandGroup heading="Aller à">
-              <CommandItem onSelect={() => go("/dashboard")} className={item}><BookOpen size={16} className={icon} aria-hidden /> Toutes les marques</CommandItem>
+              <CommandItem onSelect={() => go("/dashboard")} className={item}><BookOpen size={16} className={icon} aria-hidden /> Mes marques</CommandItem>
               <CommandItem onSelect={() => go("/notifications")} className={item}><Bell size={16} className={icon} aria-hidden /> Notifications</CommandItem>
-              <CommandItem value="Paramètres Mon compte" onSelect={() => go("/settings?tab=account")} className={item}><User size={16} className={icon} aria-hidden /> Mon compte</CommandItem>
-              <CommandItem value="Paramètres Espace de travail" onSelect={() => go("/settings?tab=workspace")} className={item}><Building size={16} className={icon} aria-hidden /> Espace de travail</CommandItem>
-              <CommandItem value="Paramètres Sécurité mot de passe" onSelect={() => go("/settings?tab=security")} className={item}><Shield size={16} className={icon} aria-hidden /> Sécurité</CommandItem>
+              <CommandItem value="Paramètres Mon compte" onSelect={() => go("/dashboard?parametres=compte")} className={item}><User size={16} className={icon} aria-hidden /> Mon compte</CommandItem>
+              <CommandItem value="Paramètres Mon agence" onSelect={() => go("/dashboard?parametres=agence")} className={item}><Building size={16} className={icon} aria-hidden /> Mon agence</CommandItem>
+              <CommandItem value="Paramètres Licences" onSelect={() => go("/dashboard?parametres=licences")} className={item}><Ticket size={16} className={icon} aria-hidden /> Licences</CommandItem>
+              <CommandItem value="Paramètres Sécurité mot de passe" onSelect={() => go("/dashboard?parametres=securite")} className={item}><Shield size={16} className={icon} aria-hidden /> Sécurité</CommandItem>
               <CommandItem onSelect={() => openTab("/aide")} className={item}><LifeBuoy size={16} className={icon} aria-hidden /> Centre d'aide</CommandItem>
               <CommandItem onSelect={() => openTab("/documentation")} className={item}><BookText size={16} className={icon} aria-hidden /> Documentation</CommandItem>
             </CommandGroup>

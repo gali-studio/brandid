@@ -4,7 +4,7 @@ import { licenceState, type Licence } from "@/lib/licence";
 export type BrandView = "toutes" | "revue" | "publiees" | "renouveler" | "archives";
 
 export const BRAND_VIEWS: { id: BrandView; label: string; empty: string }[] = [
-  { id: "toutes", label: "Toutes les marques", empty: "Toutes vos marques sont archivées." },
+  { id: "toutes", label: "Mes marques", empty: "Toutes vos marques sont archivées." },
   { id: "revue", label: "En revue client", empty: "Aucune revue en cours. Ouvrez une marque puis « Envoyer en revue »." },
   { id: "publiees", label: "Publiées", empty: "Aucune marque publiée pour l'instant." },
   { id: "renouveler", label: "À renouveler", empty: "Aucune licence à renouveler." },

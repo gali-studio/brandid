@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
 import BrandMenu from "./BrandMenu";
 import { BRAND_VIEWS, inView, viewPath, type BrandView } from "@/lib/brandViews";
+import BrandCard from "./BrandCard";
+import { sortBrands, type ListPrefs } from "@/lib/brandList";
 import { INDUSTRIES } from "@/data/industries";
 import { licenceState, shortDate, type Licence } from "@/lib/licence";
 
@@ -25,6 +27,7 @@ interface Props {
   licences?: Record<string, Licence>;
   reviewing?: Set<string>;
   view?: BrandView;
+  prefs?: ListPrefs;
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
@@ -67,10 +70,10 @@ const nextStep = (status: string, done: number, total: number): string => {
 const COLS = "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-3 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_150px_90px_100px_190px_36px]";
 
 /** Liste complète des marques, seul point d'accès à chaque brand book. */
-const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, licences = {}, reviewing = new Set(), view = "toutes" }: Props) => {
+const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, licences = {}, reviewing = new Set(), view = "toutes", prefs = { sort: "recentes", layout: "liste" } }: Props) => {
   const navigate = useNavigate();
   const current = BRAND_VIEWS.find((v) => v.id === view)!;
-  const items = projects.filter((p) => inView(p, view, { reviewing, licences }));
+  const items = sortBrands(projects.filter((p) => inView(p, view, { reviewing, licences })), prefs.sort, totalSectionsByProject);
 
   if (loading) {
     return <div className="h-40 animate-pulse rounded-xl bg-white" aria-label="Chargement des marques" />;
@@ -94,16 +97,38 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
     );
   }
 
+  /** Statut, adresse et prochaine étape : les mêmes en liste et en grille. */
+  const describe = (p: ProjectRow) => {
+    const sec = totalSectionsByProject[p.id] ?? { done: 0, total: 0 };
+    const due = renewal(p, licences[p.id]);
+    return {
+      sec,
+      status: due ?? STATUS[p.status] ?? STATUS.draft,
+      step: due?.step ?? nextStep(p.status, sec.done, sec.total),
+      to: `/brand/${p.slug}${p.status === "archived" ? "/settings" : due ? "?publier=1" : ""}`,
+    };
+  };
+
+  if (items.length === 0) {
+    return (
+      <div className="rounded-card border border-line bg-white px-6 py-10 text-center">
+        <p className="text-sm text-ink-soft">{current.empty}</p>
+        {view !== "toutes" && <Link to={viewPath("toutes")} className="action-link mt-2">Voir toutes les marques</Link>}
+      </div>
+    );
+  }
+
+  if (prefs.layout === "grille") {
+    return (
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {items.map((p) => <BrandCard key={p.id} brand={p} {...describe(p)} edited={relTime(p.updated_at)} />)}
+      </ul>
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-card border border-line bg-white">
-      <div className="flex min-h-14 items-center justify-between px-4 sm:px-6">
-        <h2 className="text-sm font-semibold text-ink">
-          {current.label} ({items.length})
-        </h2>
-        {view !== "toutes" && <Link to={viewPath("toutes")} className="action-link">Toutes les marques</Link>}
-      </div>
-
-      <div className={`${COLS} hidden border-t border-line py-2 text-xs text-ink-faint lg:grid`}>
+      <div className={`${COLS} hidden py-2 text-xs text-ink-faint lg:grid`}>
         <div>Marque</div>
         <div>Sections validées</div>
         <div>Statut</div>
@@ -112,20 +137,12 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
         <span className="sr-only">Actions</span>
       </div>
 
-      {items.length === 0 && (
-        <p className="px-6 py-8 text-center text-sm text-ink-soft">
-          {current.empty}
-        </p>
-      )}
-
-      {items.map((p) => {
-        const sec = totalSectionsByProject[p.id] ?? { done: 0, total: 0 };
-        const due = renewal(p, licences[p.id]);
-        const status = due ?? STATUS[p.status] ?? STATUS.draft;
+      {items.map((p, i) => {
+        const { sec, status, step, to } = describe(p);
         const sector = INDUSTRIES.find((x) => x.value === p.sector)?.label ?? p.sector;
         return (
           // Toute la ligne ouvre la marque ; le menu reste au-dessus du lien étendu.
-          <div key={p.id} className={`${COLS} group relative border-t border-line py-4 transition-colors hover:bg-page`}>
+          <div key={p.id} className={`${COLS} group relative border-line py-4 transition-colors hover:bg-page ${i === 0 ? "lg:border-t" : "border-t"}`}>
             <div className="flex min-w-0 items-center gap-3">
               <div
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold"
@@ -135,7 +152,7 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
               </div>
               <div className="min-w-0">
                 <Link
-                  to={`/brand/${p.slug}${p.status === "archived" ? "/settings" : due ? "?publier=1" : ""}`}
+                  to={to}
                   className="block truncate text-sm font-medium text-ink after:absolute after:inset-0 after:content-['']"
                 >
                   {p.name}
@@ -154,7 +171,7 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
             </div>
             <div className="hidden text-xs text-ink-soft lg:block">{relTime(p.updated_at)}</div>
             <div className="order-4 col-span-2 flex items-center gap-1.5 justify-self-end text-small font-semibold text-ink group-hover:underline lg:order-none lg:col-span-1 lg:justify-self-start">
-              {due?.step ?? nextStep(p.status, sec.done, sec.total)} <ArrowRight size={14} aria-hidden />
+              {step} <ArrowRight size={14} aria-hidden />
             </div>
             <div className="order-2 -mr-2 flex justify-self-end lg:order-none lg:mr-0"><BrandMenu brand={p} /></div>
           </div>
