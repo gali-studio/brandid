@@ -99,6 +99,8 @@ Quatre polices, un rôle chacune. Le choix est du fondateur ; la répartition pa
 
 Le brand book publié a deux rendus, choisis dans « Publier » : Document (par défaut) et Planches. Même contenu, mêmes droits. `PlancheBlock` agrandit les couleurs, la typographie, les images et le texte ; les autres blocs passent par `ReadOnlyBlock`.
 
+Impression et PDF : une seule règle, à la fin de `src/index.css`. `print-flow` libère une zone défilante, `no-print` retire un outil, `print-whole` garde un bloc entier. L'export PDF de l'éditeur imprime les Planches, jamais l'écran d'édition. Toute zone défilante porte `relative`, sinon un texte `sr-only` allonge la page.
+
 Un nouveau type de bloc se livre en quatre points : éditeur, `ReadOnlyBlock`, règle « vide » dans `lib/blocks.ts`, contenu d'exemple dans `blocks.test.tsx`. Le test échoue s'il en manque un.
 
 ## 6. Accessibilité

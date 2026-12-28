@@ -34,7 +34,7 @@ const BrandViewerPage = () => {
   const [showPublish, setShowPublish] = useState(searchParams.get("publier") === "1");
   const [showReview, setShowReview] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
-  const [presenting, setPresenting] = useState(false);
+  const [presenting, setPresenting] = useState<false | "screen" | "print">(false);
   const [showStructure, setShowStructure] = useState(false);
   const [chaptersOpen, setChaptersOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -181,7 +181,7 @@ const BrandViewerPage = () => {
   const bb = brandBook as any;
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-page">
+    <div className="print-flow flex h-[100dvh] flex-col overflow-hidden bg-page">
       <ViewerTopBar
         slug={slug!}
         brandBookId={bb.id}
@@ -196,7 +196,8 @@ const BrandViewerPage = () => {
         onTogglePublish={handleTogglePublish}
         onSendReview={() => setShowReview(true)}
         onEditStructure={() => setShowStructure(true)}
-        onPresent={() => setPresenting(true)}
+        onPresent={() => setPresenting("screen")}
+        onPrint={() => setPresenting("print")}
         viewerTheme={viewerTheme}
         onViewerThemeChange={setViewerTheme}
       />
@@ -246,7 +247,7 @@ const BrandViewerPage = () => {
         />
 
         {/* Main content */}
-        <main ref={contentRef} className="flex-1 overflow-y-auto viewer-themed">
+        <main ref={contentRef} className="relative flex-1 overflow-y-auto viewer-themed">
           {chapters.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center">
               <p className="text-base font-semibold text-ink">Ce brand book n'a pas encore de chapitre.</p>
@@ -361,6 +362,7 @@ const BrandViewerPage = () => {
       )}
       {presenting && (
         <PresentationMode
+          print={presenting === "print"}
           chapters={chapters}
           primaryColor={bb.primary_color}
           projectName={bb.name}

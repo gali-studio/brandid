@@ -33,6 +33,7 @@ interface ViewerTopBarProps {
   showPublish: boolean;
   onTogglePublish: () => void;
   onPresent: () => void;
+  onPrint: () => void;
   onSendReview?: () => void;
   onEditStructure?: () => void;
   viewerTheme?: ViewerTheme;
@@ -44,12 +45,12 @@ const safeName = (n: string) =>
 
 const ViewerTopBar = ({
   slug, brandBookId, projectName, primaryColor, approvedCount, totalSections,
-  commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent, onSendReview, onEditStructure,
+  commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent, onPrint, onSendReview, onEditStructure,
   viewerTheme, onViewerThemeChange,
 }: ViewerTopBarProps) => {
   const navigate = useNavigate();
   const pct = totalSections > 0 ? Math.round((approvedCount / totalSections) * 100) : 0;
-  const [exporting, setExporting] = useState<null | "css" | "json" | "pdf">(null);
+  const [exporting, setExporting] = useState<null | "css" | "json">(null);
 
   const handleExportCSS = async () => {
     if (!brandBookId) return;
@@ -99,17 +100,8 @@ const ViewerTopBar = ({
     }
   };
 
-  const handleExportPDF = () => {
-    setExporting("pdf");
-    // Give the browser a tick to dismiss the dropdown before opening print dialog
-    setTimeout(() => {
-      window.print();
-      setExporting(null);
-    }, 150);
-  };
-
   return (
-    <header className="z-30 h-[56px] shrink-0 bg-page no-print" data-print-hide="true">
+    <header className="z-30 h-[56px] shrink-0 bg-page no-print">
       <div className="flex h-full items-center gap-2 px-2 md:gap-4 md:px-4">
         <button
           onClick={() => navigate("/dashboard")}
@@ -192,7 +184,7 @@ const ViewerTopBar = ({
               )}
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="text-label uppercase tracking-wider text-muted-foreground">Exporter</DropdownMenuLabel>
-              <DropdownMenuItem onClick={handleExportPDF} disabled={exporting === "pdf"}>
+              <DropdownMenuItem onClick={onPrint}>
                 <Printer className="mr-2 h-3.5 w-3.5" /> PDF (imprimer)
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleExportCSS} disabled={!brandBookId || exporting === "css"}>

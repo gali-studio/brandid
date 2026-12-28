@@ -125,8 +125,10 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
   const arrow = "flex h-11 w-11 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-30";
 
   return (
-    <div className="brandbook-voice viewer-themed flex h-[100dvh] flex-col overflow-hidden md:flex-row">
-      <aside className="hidden w-60 shrink-0 flex-col bg-night text-white md:flex">
+    <div className="print-flow brandbook-voice viewer-themed flex h-[100dvh] flex-col overflow-hidden md:flex-row">
+      {/* Impression et PDF : une planche par page, en paysage. */}
+      <style>{"@page{size:A4 landscape;margin:0}"}</style>
+      <aside className="no-print hidden w-60 shrink-0 flex-col bg-night text-white md:flex">
         <div className="flex min-h-14 items-center gap-2 pl-5 pr-2">
           <p className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</p>
           {actions}
@@ -141,12 +143,12 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
         </div>
       </aside>
 
-      <header className="flex h-14 shrink-0 items-center gap-2 bg-night pl-4 pr-2 text-white md:hidden">
+      <header className="no-print flex h-14 shrink-0 items-center gap-2 bg-night pl-4 pr-2 text-white md:hidden">
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</p>
         {actions}
       </header>
 
-      <main ref={box} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none md:snap-y md:snap-proximity">
+      <main ref={box} tabIndex={-1} className="print-flow relative min-h-0 flex-1 overflow-y-auto outline-none md:snap-y md:snap-proximity">
         <section data-planche={0} className="flex min-h-[62dvh] flex-col justify-end p-6 md:min-h-[100dvh] md:snap-start md:p-14 lg:p-20" style={{ background: color, color: ink }}>
           <h1 className="max-w-[14ch] break-words text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] md:text-7xl lg:text-8xl">{name}</h1>
           {description && <p className="mt-6 max-w-xl text-lg">{description}</p>}
@@ -175,14 +177,14 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
           );
         })}
         {plates.length === 0 && <p className="viewer-card px-6 py-24 text-center text-sm text-ink-soft">Ce brand book est en préparation. Revenez bientôt.</p>}
-        {signature && <div className="flex justify-center pb-24 pt-4 md:pb-4">{signature}</div>}
+        {signature && <div className="no-print flex justify-center pb-24 pt-4 md:pb-4">{signature}</div>}
       </main>
 
       {plates.length > 0 && (
         <button
           type="button"
           onClick={() => setMenu(true)}
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-night px-6 text-sm font-semibold text-white shadow-float md:hidden"
+          className="no-print fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-night px-6 text-sm font-semibold text-white shadow-float md:hidden"
         >
           <List className="h-4 w-4" aria-hidden /> Sommaire
         </button>
