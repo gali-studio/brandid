@@ -10,6 +10,7 @@ import { TEMPLATES } from "@/data/templates";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
+import { safeRedirect, withRedirect } from "@/lib/redirect";
 import { surfaceFor } from "@/lib/surface";
 import { accessState, type AdminBrand } from "@/lib/admin";
 import { statusConfig, toStatus } from "@/components/viewer/SectionStatusBadge";
@@ -131,5 +132,14 @@ describe("statuts de section", () => {
     expect(statusConfig[toStatus("rejected")].label).toBe("Modification demandée");
     expect(toStatus("needs_changes")).toBe("rejected");
     expect(toStatus("inconnu")).toBe("pending");
+  });
+});
+
+describe("retour après connexion", () => {
+  it("garde la page demandée et refuse toute adresse externe", () => {
+    expect(safeRedirect("/brand/new?template=minimal")).toBe("/brand/new?template=minimal");
+    for (const bad of ["https://evil.test", "//evil.test", "/\\evil.test", "/login", "", null]) expect(safeRedirect(bad)).toBeNull();
+    expect(withRedirect("/login", "/admin")).toBe("/login?redirect=%2Fadmin");
+    expect(withRedirect("/login", null)).toBe("/login");
   });
 });

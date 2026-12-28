@@ -1,5 +1,6 @@
 import { useState, useEffect, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { safeRedirect, withRedirect } from "@/lib/redirect";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
@@ -17,7 +18,7 @@ const LoginPage = () => {
   const t = useT("auth");
   usePageMeta({ title: t("login_title"), robots: "noindex, nofollow" });
   const [searchParams] = useSearchParams();
-  const redirect = searchParams.get("redirect");
+  const redirect = safeRedirect(searchParams.get("redirect"));
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -161,7 +162,7 @@ const LoginPage = () => {
       ) : (
         <p className="mt-6 text-center text-xs text-ink-faint">
           {t("no_account")}{" "}
-          <Link to="/register" className="font-medium text-brand-ink hover:underline">
+          <Link to={withRedirect("/register", redirect)} className="font-medium text-brand-ink hover:underline">
             {t("signup")}
           </Link>
         </p>
