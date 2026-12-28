@@ -90,7 +90,7 @@ const CommandPalette = ({ open, onClose }: CommandPaletteProps) => {
         items: [
           {
             icon: Upload,
-            label: "Importer des assets",
+            label: "Ajouter des fichiers",
             onSelect: () => go(activeBrand ? `/brand/${activeBrand.slug}/assets` : "/dashboard"),
           },
           ...(activeBrand?.share_token

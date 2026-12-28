@@ -40,7 +40,7 @@ const LayoutThumb = ({ id }: { id: PublicationLayout }) => (
         <rect x="8" y="8" width="20" height="56" rx="3" fill="#1A1A18" />
         <rect x="31" y="8" width="81" height="56" rx="3" fill="#fff" />
         <rect x="38" y="30" width="22" height="7" rx="1.5" fill="#1A1A18" />
-        <rect x="68" y="18" width="37" height="36" rx="2.5" fill="#FF6600" />
+        <rect x="68" y="18" width="37" height="36" rx="2.5" fill="#FF5E1F" />
       </>
     )}
   </svg>

@@ -132,7 +132,7 @@ const NotificationsPage = () => {
       {loading ? (
         <div className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="bg-white rounded-xl p-5 flex items-start gap-4">
+            <div key={i} className="bg-white rounded-xl border border-line p-5 flex items-start gap-4">
               <div className="skeleton w-10 h-10 rounded-xl" />
               <div className="flex-1 space-y-2">
                 <div className="skeleton h-3 w-3/4" />
@@ -142,7 +142,7 @@ const NotificationsPage = () => {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-xl p-12 text-center">
+        <div className="bg-white rounded-xl border border-line p-12 text-center">
           <Bell size={32} className="text-ink-faint mx-auto mb-3" />
           <p className="text-sm font-medium text-ink">Aucune notification</p>
           <p className="text-xs text-ink-faint mt-1">
@@ -157,7 +157,7 @@ const NotificationsPage = () => {
             return (
               <div
                 key={n.id}
-                className={`bg-white rounded-xl p-5 flex items-start gap-4 transition-all ${
+                className={`bg-white rounded-xl border border-line p-5 flex items-start gap-4 transition-all ${
                   !n.read ? "border-l-2 border-brand" : ""
                 }`}
               >

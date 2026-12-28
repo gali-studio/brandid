@@ -100,14 +100,14 @@ describe("design system", () => {
   const sources = files("src").filter((f) => !f.includes("/test/")).map((f) => [f, readFileSync(f, "utf8")] as const);
 
   it("n'écrit pas les couleurs de l'interface à la main", () => {
-    const banned = /(?:text|bg|border|ring)-\[(?:#(?:1A1A18|6B6967|9E9A97|FF6600|F5F4F2|EDEDEC|16A34A|DC2626)|rgba\(0,0,0)/i;
+    const banned = /(?:text|bg|border|ring)-\[(?:#(?:1A1A18|6B6967|9E9A97|FF6600|FF5E1F|F5F4F2|EDEDEC|16A34A|DC2626)|rgba\(0,0,0)/i;
     expect(sources.filter(([, s]) => banned.test(s)).map(([f]) => f)).toEqual([]);
   });
   it("ne descend pas sous 12 px (11 px pour les surtitres en capitales)", () => {
     expect(sources.filter(([, s]) => /text-\[(?:[0-9]|10|11)(?:\.\d+)?px\]/.test(s)).map(([f]) => f)).toEqual([]);
   });
   it("tient les contrastes de texte annoncés", () => {
-    const pairs = [["#1A1A18", "#FF6600"], ["#575553", "#EDEDEC"], ["#6B6967", "#EDEDEC"], ["#AE4000", "#EDEDEC"], ["#AE4000", "#FFF0E6"]];
+    const pairs = [["#1A1A18", "#FF5E1F"], ["#1A1A18", "#FF7038"], ["#575553", "#FAF9F7"], ["#6B6967", "#F4F2EF"], ["#C23600", "#FAF9F7"], ["#C23600", "#FFEFE9"]];
     for (const [a, b] of pairs) expect(getContrastRatio(a, b)).toBeGreaterThanOrEqual(4.5);
   });
 });

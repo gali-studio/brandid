@@ -7,7 +7,7 @@ export type TokenLayer = "reference" | "semantic" | "component";
 
 export interface Token {
   name: string;        // ex: color.orange.500 or button.background.default
-  value: string;       // hex (#FF6600) OR reference like {color.orange.500}
+  value: string;       // hex (#FF5E1F) OR reference like {color.orange.500}
 }
 
 export interface TokenContent {
@@ -27,7 +27,7 @@ interface TokenBlockProps {
 const DEFAULT_CONTENT: TokenContent = {
   layers: {
     reference: [
-      { name: "color.orange.500", value: "#FF6600" },
+      { name: "color.orange.500", value: "#FF5E1F" },
       { name: "color.gray.50", value: "#F7F6F4" },
       { name: "color.gray.900", value: "#0A0909" },
     ],
@@ -145,7 +145,7 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
 
   const addToken = (layer: TokenLayer) => {
     const next: Token = layer === "reference"
-      ? { name: `color.new.${safe.layers.reference.length + 1}`, value: "#FF6600" }
+      ? { name: `color.new.${safe.layers.reference.length + 1}`, value: "#FF5E1F" }
       : { name: `${layer}.new.${safe.layers[layer].length + 1}`, value: "{color.orange.500}" };
     onChange({ layers: { ...safe.layers, [layer]: [...safe.layers[layer], next] } });
     setEditing({ layer, idx: safe.layers[layer].length });

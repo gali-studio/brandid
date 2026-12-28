@@ -233,8 +233,8 @@ const WorkspaceAnalyticsPage = () => {
             <AreaChart data={chartData} margin={{ top: 5, right: 5, bottom: 0, left: -20 }}>
               <defs>
                 <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#FF6600" stopOpacity={0.15} />
-                  <stop offset="95%" stopColor="#FF6600" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#FF5E1F" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="#FF5E1F" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
@@ -248,7 +248,7 @@ const WorkspaceAnalyticsPage = () => {
                   fontSize: "12px",
                 }}
               />
-              <Area type="monotone" dataKey="views" stroke="#FF6600" strokeWidth={2} fill="url(#colorViews)" name="Vues" />
+              <Area type="monotone" dataKey="views" stroke="#FF5E1F" strokeWidth={2} fill="url(#colorViews)" name="Vues" />
             </AreaChart>
           </ResponsiveContainer>
         </div>

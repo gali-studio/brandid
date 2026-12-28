@@ -24,7 +24,7 @@ const STYLE_OPTIONS = ["Flat", "Isométrique", "3D", "Hand-drawn"];
 export default function IllustrationsBlock({ blockId, brandBookId, content, canEdit, onChange }: IllustrationsBlockProps) {
   const items: Illustration[] = content.items ?? [];
   const style: string = content.style ?? "Flat";
-  const palette: string[] = content.palette ?? ["#FF6600", "#111010", "#EDEDEC"];
+  const palette: string[] = content.palette ?? ["#FF5E1F", "#111010", "#EDEDEC"];
   const rules: string = content.rules ?? "Garder un style cohérent sur toutes les illustrations. Privilégier les compositions épurées et les couleurs de la marque.";
   const [editing, setEditing] = useState(false);
   const [uploading, setUploading] = useState(false);

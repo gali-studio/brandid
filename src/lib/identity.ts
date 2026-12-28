@@ -11,7 +11,7 @@ export interface BrandIdentity {
 
 export function validateIdentity(v: BrandIdentity): string | null {
   if (!v.name) return "Donnez un nom à la marque.";
-  if (!/^#[0-9A-Fa-f]{6}$/.test(v.primary_color)) return "La couleur doit être au format #FF6600.";
+  if (!/^#[0-9A-Fa-f]{6}$/.test(v.primary_color)) return "La couleur doit être au format #1A1A18.";
   return null;
 }
 

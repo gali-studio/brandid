@@ -74,7 +74,7 @@ function CopyChip({ label, value, onCopy, copied }: { label: string; value: stri
 const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
   const safe = useMemo(() => normalize(content), [content]);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [pickerHex, setPickerHex] = useState("#FF6600");
+  const [pickerHex, setPickerHex] = useState("#FF5E1F");
 
   const handleCopy = async (key: string, value: string, label: string) => {
     await navigator.clipboard.writeText(value);

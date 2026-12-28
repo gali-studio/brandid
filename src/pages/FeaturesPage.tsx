@@ -13,7 +13,7 @@ const GROUPS = [
     items: [
       { name: "Quatre modèles", desc: "De 4 à 12 chapitres, avec leurs sections déjà nommées. Vous renommez, ajoutez ou retirez ce que vous voulez." },
       { name: "Des blocs pour chaque sujet", desc: "Texte, image, vidéo, couleurs, typographie, à faire et à éviter, tokens, espacement, élévation, accessibilité, icônes, illustrations." },
-      { name: "Bibliothèque d'assets", desc: "Logos, images et documents rangés par marque, exportables en ZIP." },
+      { name: "Bibliothèque de fichiers", desc: "Logos, images et documents rangés par marque, exportables en ZIP." },
       { name: "Mode présentation", desc: "Parcourez le brand book en plein écran, face au client." },
     ],
   },

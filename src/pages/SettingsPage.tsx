@@ -281,7 +281,7 @@ const SettingsPage = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6">
         {/* Sidebar tabs */}
-        <aside className="flex h-fit gap-1 overflow-x-auto rounded-xl bg-white p-2 md:sticky md:top-20 md:block md:p-3">
+        <aside className="flex h-fit gap-1 overflow-x-auto rounded-xl bg-white border border-line p-2 md:sticky md:top-20 md:block md:p-3">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -308,7 +308,7 @@ const SettingsPage = () => {
           {/* ACCOUNT */}
           {activeTab === "account" && (
             <>
-              <div className="bg-white rounded-xl p-6">
+              <div className="bg-white rounded-xl border border-line p-6">
                 <h2 className="font-semibold text-ink mb-6">Informations personnelles</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -329,7 +329,7 @@ const SettingsPage = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleChangeEmail} className="rounded-xl bg-white p-6">
+              <form onSubmit={handleChangeEmail} className="rounded-xl bg-white border border-line p-6">
                 <h2 className="font-semibold text-ink">Adresse email</h2>
                 <p className="mt-1 text-small text-ink-soft">Adresse actuelle : {user?.email}</p>
                 <div className="mt-4 max-w-md">
@@ -343,7 +343,7 @@ const SettingsPage = () => {
 
           {/* WORKSPACE */}
           {activeTab === "workspace" && (
-            <div className="bg-white rounded-xl p-6">
+            <div className="bg-white rounded-xl border border-line p-6">
               <h2 className="font-semibold text-ink mb-6">Espace de travail</h2>
               <div className="space-y-4 max-w-md">
                 <div>
@@ -360,7 +360,7 @@ const SettingsPage = () => {
           {/* MEMBERS */}
           {FEATURES.editorInvites && activeTab === "members" && (
             <>
-              <div className="bg-white rounded-xl p-6">
+              <div className="bg-white rounded-xl border border-line p-6">
                 <h2 className="font-semibold text-ink mb-4">Inviter un membre</h2>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <Input
@@ -385,7 +385,7 @@ const SettingsPage = () => {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl p-6">
+              <div className="bg-white rounded-xl border border-line p-6">
                 <h2 className="font-semibold text-ink mb-4">Membres ({members.length})</h2>
                 {loadingMembers ? (
                   <div className="text-sm text-ink-faint">Chargement…</div>
@@ -427,7 +427,7 @@ const SettingsPage = () => {
           {/* BILLING */}
           {FEATURES.legacyBilling && activeTab === "billing" && (
             <>
-              <div className="bg-white rounded-xl p-6">
+              <div className="bg-white rounded-xl border border-line p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <div className="text-xs uppercase tracking-wide text-ink-faint mb-1">Plan actuel</div>
@@ -451,7 +451,7 @@ const SettingsPage = () => {
                     <div
                       key={p.id}
                       className={cn(
-                        "bg-white rounded-xl p-5",
+                        "bg-white rounded-xl border border-line p-5",
                         isCurrent && "ring-1 ring-brand",
                       )}
                     >
@@ -485,7 +485,7 @@ const SettingsPage = () => {
                 })}
               </div>
 
-              <div className="bg-white rounded-xl p-6">
+              <div className="bg-white rounded-xl border border-line p-6">
                 <h2 className="font-semibold text-ink mb-2">Historique de facturation</h2>
                 <p className="text-sm text-ink-faint">Aucun paiement enregistré pour le moment.</p>
               </div>
@@ -495,7 +495,7 @@ const SettingsPage = () => {
           {/* SECURITY */}
           {activeTab === "security" && (
             <>
-              <div className="bg-white rounded-xl p-6">
+              <div className="bg-white rounded-xl border border-line p-6">
                 <h2 className="font-semibold text-ink mb-6">Changer mon mot de passe</h2>
                 <div className="space-y-4 max-w-md">
                   <div>
@@ -518,7 +518,7 @@ const SettingsPage = () => {
                 </button>
               </div>
 
-              <div className="bg-white rounded-xl p-6">
+              <div className="bg-white rounded-xl border border-line p-6">
                 <h2 className="font-semibold text-ink mb-2">Session</h2>
                 <p className="text-xs text-ink-faint mb-4">
                   Déconnecte tous les appareils où votre compte est ouvert.

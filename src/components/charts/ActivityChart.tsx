@@ -105,8 +105,8 @@ const ActivityChart = ({ workspaceId }: Props) => {
           <AreaChart data={chartData} margin={{ top: 5, right: 5, bottom: 0, left: -20 }}>
             <defs>
               <linearGradient id="colorBlocks" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#FF6600" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#FF6600" stopOpacity={0} />
+                <stop offset="5%" stopColor="#FF5E1F" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#FF5E1F" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="colorValid" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#16a34a" stopOpacity={0.12} />
@@ -124,7 +124,7 @@ const ActivityChart = ({ workspaceId }: Props) => {
                 fontSize: "12px",
               }}
             />
-            <Area type="monotone" dataKey="blocks" stroke="#FF6600" strokeWidth={2} fill="url(#colorBlocks)" name="Contenus ajoutés" />
+            <Area type="monotone" dataKey="blocks" stroke="#FF5E1F" strokeWidth={2} fill="url(#colorBlocks)" name="Contenus ajoutés" />
             <Area type="monotone" dataKey="validations" stroke="#16a34a" strokeWidth={2} fill="url(#colorValid)" name="Validations" />
           </AreaChart>
         </ResponsiveContainer>
