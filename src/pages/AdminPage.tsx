@@ -115,7 +115,7 @@ const AdminPage = () => {
       </div>
 
       {failed && (
-        <div className="rounded-xl bg-white p-6 text-sm text-ink-soft">
+        <div className="rounded-xl bg-white border border-line p-6 text-sm text-ink-soft">
           La liste n'a pas pu être chargée. <button type="button" onClick={load} className="font-medium text-brand-ink hover:underline">Réessayer</button>
         </div>
       )}
@@ -125,7 +125,7 @@ const AdminPage = () => {
           const state = accessState(b);
           const running = state === "beta" || state === "soon";
           return (
-            <li key={b.brand_book_id} className="grid gap-4 rounded-xl bg-white p-4 md:grid-cols-[1.3fr_1fr_230px] md:items-center md:p-5">
+            <li key={b.brand_book_id} className="grid gap-4 rounded-xl bg-white border border-line p-4 md:grid-cols-[1.3fr_1fr_230px] md:items-center md:p-5">
               <div className="min-w-0">
                 <p className="truncate text-base font-semibold text-ink">{b.name}</p>
                 <p className="truncate text-small text-ink-soft">{b.workspace_name}{b.owner_email ? ` · ${b.owner_email}` : ""}</p>
@@ -156,7 +156,7 @@ const AdminPage = () => {
         })}
       </ul>
       {brands && shown.length === 0 && (
-        <p className="rounded-xl bg-white px-6 py-12 text-center text-sm text-ink-soft">
+        <p className="rounded-xl bg-white border border-line px-6 py-12 text-center text-sm text-ink-soft">
           {brands.length === 0 ? "Aucune marque pour l'instant." : "Aucune marque ne correspond à ce filtre."}
         </p>
       )}

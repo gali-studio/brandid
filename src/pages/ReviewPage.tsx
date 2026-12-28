@@ -258,7 +258,7 @@ const ReviewPage = () => {
         </div>
         <div className="h-1 w-full bg-muted" aria-hidden>
           <div
-            className="h-1 bg-primary transition-all"
+            className="h-1 bg-success transition-all"
             style={{ width: `${progress.total ? (progress.approved / progress.total) * 100 : 0}%` }}
           />
         </div>

@@ -111,16 +111,16 @@ export default {
         info: "hsl(var(--info))",
       },
       borderRadius: {
-        // 6 (repères), 10 (étiquettes), 16 (cartes internes), 28 (cartes), pilule
+        // 6 (repères), 10 (étiquettes), 12 (éléments internes), 16 (cartes), pilule
         DEFAULT: "6px",
         sm: "6px",
         md: "10px",
         lg: "10px",
-        xl: "16px",
-        "2xl": "16px",
-        "3xl": "28px",
-        card: "28px",
-        panel: "16px",
+        xl: "12px",
+        "2xl": "12px",
+        "3xl": "16px",
+        card: "16px",
+        panel: "12px",
         pill: "999px",
       },
       keyframes: {

@@ -24,7 +24,7 @@ const PricingPage = () => {
       items: [
         "Brouillons illimités",
         "Modèles de brand book",
-        "Bibliothèque d'assets",
+        "Bibliothèque de fichiers",
         "Revue et validation par votre client",
       ],
     },

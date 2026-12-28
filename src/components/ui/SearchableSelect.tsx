@@ -28,7 +28,7 @@ const highlight = (text: string, query: string): ReactNode => {
       {text.slice(0, idx)}
       <mark
         style={{
-          background: "rgba(255,102,0,0.15)",
+          background: "rgba(255,94,31,0.15)",
           color: "inherit",
           borderRadius: 2,
           padding: "0 2px",

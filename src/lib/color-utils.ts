@@ -55,7 +55,7 @@ export function generateTints(hex: string): { step: number; hex: string }[] {
 
 /** Default 8-color qualitative palette safe for color-blindness. */
 export const DATAVIZ_PALETTE = [
-  "#FF6600", "#3B82F6", "#10B981", "#F59E0B",
+  "#FF5E1F", "#3B82F6", "#10B981", "#F59E0B",
   "#8B5CF6", "#EC4899", "#06B6D4", "#EF4444",
 ];
 

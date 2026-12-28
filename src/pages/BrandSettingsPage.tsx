@@ -307,7 +307,7 @@ const BrandSettingsPage = () => {
                   description: brandBook.description ?? "",
                   sector: brandBook.sector ?? "",
                   country: brandBook.country ?? "",
-                  primary_color: brandBook.primary_color ?? "#FF6600",
+                  primary_color: brandBook.primary_color ?? "#1A1A18",
                 }}
                 onSaved={(next) => setBrandBook((curr: any) => ({ ...curr, ...next }))}
               />

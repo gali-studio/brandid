@@ -126,7 +126,7 @@ function getSelectionState() {
 const TextFormatToolbar = ({
   editorRef,
   defaultFont = "Geist",
-  accentColor = "#FF6600",
+  accentColor = "#FF5E1F",
 }: TextFormatToolbarProps) => {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);

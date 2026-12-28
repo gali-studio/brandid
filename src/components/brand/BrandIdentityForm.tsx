@@ -78,10 +78,10 @@ const BrandIdentityForm = ({ brandBookId, initial, onSaved }: Props) => {
       <div>
         <label htmlFor={`${id}-c`} className={label}>Couleur principale</label>
         <div className="flex items-center gap-3">
-          <input type="color" aria-label="Choisir la couleur" value={validColor ? form.primary_color : "#FF6600"} onChange={(e) => set({ primary_color: e.target.value.toUpperCase() })} className="h-12 w-14 cursor-pointer rounded-xl border border-line bg-white p-1" />
+          <input type="color" aria-label="Choisir la couleur" value={validColor ? form.primary_color : "#1A1A18"} onChange={(e) => set({ primary_color: e.target.value.toUpperCase() })} className="h-12 w-14 cursor-pointer rounded-xl border border-line bg-white p-1" />
           <input id={`${id}-c`} value={form.primary_color} maxLength={7} spellCheck={false} onChange={(e) => set({ primary_color: e.target.value })} aria-invalid={!validColor} className={`h-12 max-w-[10rem] font-mono ${field}`} />
         </div>
-        {!validColor && <p className="mt-1.5 text-small text-danger">Format attendu : #FF6600.</p>}
+        {!validColor && <p className="mt-1.5 text-small text-danger">Format attendu : #1A1A18.</p>}
       </div>
       <div className="flex gap-3">
         <Button type="submit" disabled={!dirty || busy}>{busy ? "Enregistrement…" : "Enregistrer"}</Button>

@@ -44,7 +44,7 @@ export async function downloadBrandPack(brandBookId: string, brandName: string):
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${(brandName || "brand-book").replace(/[\\/:*?"<>|]+/g, "-")} - assets.zip`;
+    link.download = `${(brandName || "brand-book").replace(/[\\/:*?"<>|]+/g, "-")} - fichiers.zip`;
     document.body.appendChild(link);
     link.click();
     link.remove();

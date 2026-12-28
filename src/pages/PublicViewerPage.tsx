@@ -365,7 +365,7 @@ const PublicViewerPage = () => {
 
       <div className="print-flow flex min-h-0 flex-1">
         {visible.length > 0 && (
-          <aside className="no-print viewer-card mb-3 ml-3 hidden w-[260px] shrink-0 flex-col rounded-card md:flex">
+          <aside className="no-print viewer-card border border-line mb-3 ml-3 hidden w-[260px] shrink-0 flex-col rounded-card md:flex">
             <div className="flex-1 overflow-y-auto px-3 py-5">{navigation}</div>
             <div className="px-6 pb-3">{signature}</div>
           </aside>
@@ -381,7 +381,7 @@ const PublicViewerPage = () => {
             <div key={ch.id} className="space-y-3">
               <h2 className="px-6 pb-1 pt-8 text-object font-bold md:px-10">{ch.title}</h2>
               {ch.sections.map((s) => (
-                <section key={s.id} data-sid={s.id} data-stitle={s.title} className="print-whole viewer-card scroll-mt-3 rounded-card p-5 md:p-10">
+                <section key={s.id} data-sid={s.id} data-stitle={s.title} className="print-whole viewer-card border border-line scroll-mt-3 rounded-card p-5 md:p-10">
                   <h3 className="text-heading font-bold">{s.title}</h3>
                   <div className="mt-6 space-y-6">
                     {s.blocks.length > 0
@@ -394,7 +394,7 @@ const PublicViewerPage = () => {
           ))}
 
           {visible.length === 0 && (
-            <p className="viewer-card rounded-card px-6 py-16 text-center text-sm text-ink-soft">
+            <p className="viewer-card border border-line rounded-card px-6 py-16 text-center text-sm text-ink-soft">
               L'agence prépare encore ce brand book. Revenez bientôt.
             </p>
           )}

@@ -17,25 +17,25 @@
 
     /* ── Jetons BrandId (source : docs/06-design/design-system.md) ──
        Contrastes vérifiés : tout texte ≥ 4,5:1 sur la page, les cartes et les champs. */
-    --page: 60 3% 93%;           /* #EDEDEC */
-    --inset: 40 13% 95%;         /* #F5F4F2 */
+    --page: 40 23% 97%;          /* #FAF9F7 */
+    --inset: 36 19% 95%;         /* #F4F2EF */
     --night: 60 3% 11%;          /* #1E1E1C */
     --ink: 60 4% 10%;            /* #1A1A18 texte principal, texte sur orange */
     --ink-soft: 30 2% 33%;       /* #575553 texte secondaire */
     --ink-faint: 30 2% 41%;      /* #6B6967 légendes, aide */
-    --brand: 24 100% 50%;        /* #FF6600 fond d'action, repères */
-    --brand-hover: 24 100% 45%;  /* #E55A00 survol */
-    --brand-ink: 22 100% 34%;    /* #AE4000 orange lisible en texte */
-    --brand-soft: rgba(255,102,0,0.10);
-    --line-soft: rgba(0,0,0,0.04);
-    --line: rgba(0,0,0,0.08);
+    --brand: 17 100% 56%;        /* #FF5E1F fond d'action, repères */
+    --brand-hover: 17 100% 61%;  /* #FF7038 survol : plus clair, l'encre reste lisible (6,3:1) */
+    --brand-ink: 17 100% 38%;    /* #C23600 orange lisible en texte */
+    --brand-soft: rgba(255,94,31,0.10);
+    --line-soft: rgba(26,26,24,0.04);
+    --line: rgba(26,26,24,0.10);
     --line-strong: rgba(0,0,0,0.18);
 
     /* ── Raw palette (hex reference) ── */
-    --page-bg:        #EDEDEC;
+    --page-bg:        #FAF9F7;
     --card-bg:        #FFFFFF;
     --card-dark:      #1E1E1C;
-    --card-inner:     #F5F4F2;
+    --card-inner:     #F4F2EF;
 
     --text-primary:   #1A1A18;
     --text-secondary: #575553;
@@ -43,21 +43,21 @@
     --text-on-dark:   #FFFFFF;
     --text-on-dark-muted: rgba(255,255,255,0.55);
 
-    --orange:         #FF6600;
-    --orange-hover:   #E55A00;
+    --orange:         #FF5E1F;
+    --orange-hover:   #FF7038;
 
     --border:         rgba(0,0,0,0.06);
     --border-medium:  rgba(0,0,0,0.10);
     --border-strong:  rgba(0,0,0,0.16);
 
     --r-pill:    999px;
-    --r-card:    28px;
-    --r-card-sm: 16px;
+    --r-card:    16px;
+    --r-card-sm: 12px;
     --r-tag:     10px;
     --section-pad: clamp(20px, 4vw, 40px);
 
     /* ── Tailwind semantic tokens (HSL) — remapped to Titan Pro ── */
-    --background: 60 5% 92%;            /* #EDEDEC page bg */
+    --background: 40 23% 97%;           /* #FAF9F7 page bg */
     --foreground: 40 6% 10%;            /* #1A1A18 */
 
     --card: 0 0% 100%;                  /* #FFFFFF floating cards */
@@ -66,9 +66,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 40 6% 10%;
 
-    --primary: 24 100% 50%;             /* #FF6600 */
-    --primary-container: 24 100% 50%;
-    --primary-deep: 21 100% 45%;        /* #E55A00 hover */
+    --primary: 17 100% 56%;             /* #FF5E1F */
+    --primary-container: 17 100% 56%;
+    --primary-deep: 17 100% 61%;        /* #FF7038 hover */
     --primary-foreground: 60 4% 10%;      /* encre sur orange : 6:1 (le blanc ferait 2,9:1) */
 
     --secondary: 40 7% 90%;             /* fond neutre */
@@ -84,14 +84,14 @@
     --destructive-foreground: 0 0% 100%;
 
     /* Bordures très fines (rgba via custom utility) */
-    --border: 0 0% 0%;                  /* used with /6 opacity */
+    --border: 36 11% 89%;               /* #E7E4E0 filet opaque : border-border ne sort plus en noir */
     --input: 30 5% 96%;
-    --ring: 24 100% 50%;
+    --ring: 17 100% 38%;
 
-    --radius: 1rem;
+    --radius: 0.75rem;
 
     /* Surfaces étendues — alias compatibility */
-    --surface: 60 5% 92%;
+    --surface: 40 23% 97%;
     --surface-container-low: 30 5% 96%;
     --surface-container: 30 5% 94%;
     --surface-container-high: 30 4% 90%;
@@ -110,12 +110,12 @@
     /* Sidebar — blanche flottante */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 40 6% 10%;
-    --sidebar-primary: 24 100% 50%;
+    --sidebar-primary: 17 100% 56%;
     --sidebar-primary-foreground: 60 4% 10%;
     --sidebar-accent: 30 5% 96%;        /* #F5F4F2 active */
     --sidebar-accent-foreground: 40 6% 10%;
     --sidebar-border: 0 0% 0%;
-    --sidebar-ring: 24 100% 50%;
+    --sidebar-ring: 17 100% 38%;
   }
 }
 
@@ -145,7 +145,7 @@ html[data-surface="brandbook"],
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-title);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.02em;
   }
 
@@ -162,7 +162,7 @@ html[data-surface="brandbook"],
   .card {
     background: var(--card-bg);
     border-radius: var(--r-card);
-    border: none;
+    border: 1px solid var(--line);
     padding: var(--section-pad);
   }
   .card-inner {
@@ -289,7 +289,7 @@ html[data-surface="brandbook"],
   .badge-orange {
     display: inline-flex;
     align-items: center;
-    background: rgba(255,102,0,0.1);
+    background: rgba(255,94,31,0.1);
     color: hsl(var(--brand-ink));
     border-radius: var(--r-pill);
     font-size: 12px;
@@ -365,7 +365,7 @@ html[data-surface="brandbook"],
    The viewer wrapper uses .viewer-themed to opt-in.
    ============================================ */
 :root {
-  --viewer-surface: 60 5% 92%;            /* default = page bg */
+  --viewer-surface: 40 23% 97%;            /* default = page bg */
   --viewer-text: 40 6% 10%;
   --viewer-card: 0 0% 100%;
   --viewer-border: 0 0% 0%;               /* used with /6 opacity */
@@ -381,7 +381,7 @@ html[data-surface="brandbook"],
 
 /* Light preview override (explicit) */
 [data-viewer-theme="light"] {
-  --viewer-surface: 60 3% 93%;            /* #EDEDEC */
+  --viewer-surface: 40 23% 97%;           /* #FAF9F7 */
   --viewer-text: 36 13% 9%;               /* #1A1814 */
   --viewer-card: 0 0% 100%;               /* #FFFFFF */
   --viewer-border: 36 13% 9%;             /* used with /8 opacity */
@@ -404,7 +404,7 @@ html[data-surface="brandbook"],
   --ink: 40 10% 95%;
   --ink-soft: 40 5% 78%;
   --ink-faint: 40 4% 66%;
-  --brand-ink: 26 100% 62%;
+  --brand-ink: 17 100% 68%;
   --line: rgba(255,255,255,0.12);
   --line-soft: rgba(255,255,255,0.06);
   --line-strong: rgba(255,255,255,0.28);
@@ -457,8 +457,8 @@ html[data-surface="brandbook"],
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 0 0 hsl(24 100% 50% / 0.3); }
-  50% { box-shadow: 0 0 20px 4px hsl(24 100% 50% / 0.15); }
+  0%, 100% { box-shadow: 0 0 0 0 hsl(17 100% 56% / 0.3); }
+  50% { box-shadow: 0 0 20px 4px hsl(17 100% 56% / 0.15); }
 }
 
 @keyframes slideInLeft {
@@ -483,7 +483,7 @@ html[data-surface="brandbook"],
 /* Legal content styles */
 .legal-content li::before {
   content: "— ";
-  color: #ff6600;
+  color: hsl(var(--brand));
 }
 
 /* Micro-interactions */
@@ -607,7 +607,34 @@ html[data-surface="brandbook"],
     @apply max-w-7xl mx-auto px-6 md:px-10;
   }
   .titan-card {
-    @apply bg-white rounded-card p-8 md:p-10;
+    @apply bg-white rounded-card border border-line p-8 md:p-10;
+  }
+  /* Grille jointive : des cellules qui partagent leurs filets, au lieu de cartes qui flottent. */
+  .cells {
+    @apply grid gap-px overflow-hidden rounded-card border border-line bg-white;
+  }
+  .cells > * {
+    @apply min-w-0 bg-white;
+    box-shadow: 0 0 0 1px hsl(var(--border));
+  }
+  /* Ligne d'information : type, date, format. */
+  .meta {
+    @apply text-small text-ink-faint;
+  }
+  /* Action d'une ligne ou d'une cellule : texte et flèche, 44 px au doigt. */
+  .action-link {
+    @apply inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 hover:underline md:min-h-8;
+  }
+  /* Onglets soulignés : l'un des rares emplois de l'orange hors de l'action. */
+  .tab-line {
+    @apply relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-sm font-medium text-ink-soft hover:text-ink;
+  }
+  .tab-line[aria-selected="true"], .tab-line[aria-current="page"], .tab-line[aria-pressed="true"] {
+    @apply text-ink;
+  }
+  .tab-line[aria-selected="true"]::after, .tab-line[aria-current="page"]::after, .tab-line[aria-pressed="true"]::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-0.5 bg-brand;
   }
   .titan-card-muted {
     @apply bg-inset rounded-card p-8 md:p-10;
@@ -630,11 +657,11 @@ html[data-surface="brandbook"],
     @apply inline-flex items-center justify-center gap-1.5 bg-ink text-white rounded-full px-7 py-3 text-sm font-semibold hover:opacity-85 active:scale-[0.97] transition-all;
   }
   .titan-h1 {
-    @apply text-[40px] md:text-[56px] lg:text-[64px] font-bold leading-none tracking-[-0.03em] text-ink;
+    @apply text-[40px] md:text-[56px] lg:text-[64px] font-semibold leading-none tracking-[-0.035em] text-ink;
     font-family: var(--font-signature);
   }
   .titan-h2 {
-    @apply text-[1.75rem] leading-tight md:text-4xl font-bold tracking-tight text-ink;
+    @apply text-[1.75rem] leading-tight md:text-4xl font-semibold tracking-[-0.025em] text-ink;
     font-family: var(--font-signature);
   }
   .titan-eyebrow {
@@ -678,7 +705,7 @@ html[data-surface="brandbook"],
 
 /* Skeleton loader */
 .skeleton {
-  background: linear-gradient(90deg, #F5F4F2 25%, #EDEDEC 50%, #F5F4F2 75%);
+  background: linear-gradient(90deg, #F4F2EF 25%, #FAF9F7 50%, #F4F2EF 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: 8px;

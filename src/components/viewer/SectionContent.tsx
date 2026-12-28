@@ -39,7 +39,7 @@ const chapterIcons: Record<string, string> = {
 
 // Stable color per chapter title
 const CHAPTER_COLORS = [
-  "#FF6600", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
+  "#FF5E1F", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
   "#EF4444", "#3B82F6", "#EC4899", "#84CC16", "#E8A838",
   "#14B8A6", "#F97316", "#A855F7", "#22C55E", "#0EA5E9",
 ];

@@ -12,7 +12,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   ArrowLeft, Download, Link2, BarChart3, Upload, Copy,
-  Check, AlertTriangle, TrendingUp, CalendarIcon, RefreshCw, GitCompare,
+  Check, AlertTriangle, CalendarIcon, RefreshCw, GitCompare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns/format";
@@ -20,9 +20,8 @@ import { fr } from "date-fns/locale";
 import RenewalModal from "@/components/dashboard/RenewalModal";
 import VersionSlider from "@/components/viewer/VersionSlider";
 import { FEATURES } from "@/config/features";
-import { INDUSTRIES } from "@/data/industries";
-import { COUNTRIES } from "@/data/countries";
 import { downloadBrandPack } from "@/lib/brandPack";
+import { downloadAsset } from "@/lib/downloadAsset";
 
 interface Asset {
   id: string;
@@ -37,15 +36,16 @@ interface Asset {
   created_at: string;
 }
 
-const tabs = ["Tous", "Logos", "Bannières", "Guides", "Templates"];
+const tabs = ["Tous", "Logos", "Bannières", "Guides", "Modèles"];
+const TYPE_LABEL: Record<string, string> = { logo: "Logo", banner: "Bannière", guide: "Guide", template: "Modèle" };
 const typeMap: Record<string, string> = {
-  Logos: "logo", Bannières: "banner", Guides: "guide", Templates: "template",
+  Logos: "logo", Bannières: "banner", Guides: "guide", Modèles: "template",
 };
 
 function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes < 1024) return `${bytes} o`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} Ko`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} Mo`;
 }
 
 function daysUntil(date: string) {
@@ -53,7 +53,7 @@ function daysUntil(date: string) {
 }
 
 const BrandAssetsPage = () => {
-  usePageMeta({ title: "Assets", robots: "noindex, nofollow" });
+  usePageMeta({ title: "Fichiers", robots: "noindex, nofollow" });
   const { slug } = useParams();
   const navigate = useNavigate();
   const { workspace } = useUser();
@@ -156,11 +156,10 @@ const BrandAssetsPage = () => {
     Logos: assets.filter((a) => a.type === "logo").length,
     Bannières: assets.filter((a) => a.type === "banner").length,
     Guides: assets.filter((a) => a.type === "guide").length,
-    Templates: assets.filter((a) => a.type === "template").length,
+    Modèles: assets.filter((a) => a.type === "template").length,
   };
 
   const bb = brandBook as any;
-  const scoreColor = bb?.score >= 80 ? "text-success" : bb?.score >= 50 ? "text-warning" : "text-danger";
 
   if (loading) {
     return (
@@ -182,13 +181,13 @@ const BrandAssetsPage = () => {
   return (
     <div className="flex h-screen flex-col bg-page overflow-hidden">
       {/* Header */}
-      <header className="sticky top-0 z-[100] flex h-[56px] items-center justify-between bg-page px-4">
+      <header className="sticky top-0 z-[100] flex h-[56px] shrink-0 items-center justify-between border-b border-line bg-white px-4">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate(`/brand/${slug}`)} className="flex items-center gap-1 text-sm text-ink-soft hover:text-ink transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" /> {bb.name}
           </button>
           <div className="h-5 w-px bg-black/10" />
-          <h1 className="text-sm font-semibold text-ink">Assets</h1>
+          <span className="text-sm font-semibold text-ink">Fichiers</span>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -200,17 +199,17 @@ const BrandAssetsPage = () => {
               setPackLoading(true);
               try {
                 const { added, failed } = await downloadBrandPack(brandBook.id, brandBook.name);
-                if (added === 0) toast.info("Aucun asset à exporter");
-                else if (failed > 0) toast.warning(`${added} fichier(s) exporté(s), ${failed} en échec`);
+                if (added === 0) toast.info("Aucun fichier à télécharger");
+                else if (failed > 0) toast.warning(`${added} fichier(s) téléchargé(s), ${failed} en échec`);
               } catch {
-                toast.error("Export impossible");
+                toast.error("Téléchargement impossible");
               } finally {
                 setPackLoading(false);
               }
             }}
             className="gap-1 text-sm text-ink-soft"
           >
-            <Download className="h-3.5 w-3.5" /> {packLoading ? "Préparation…" : "Export ZIP"}
+            <Download className="h-3.5 w-3.5" /> {packLoading ? "Préparation…" : "Tout télécharger"}
           </Button>
           {FEATURES.cdnLinks && (
             <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/cdn-links`)} className="gap-1 text-sm text-ink-soft">
@@ -226,67 +225,29 @@ const BrandAssetsPage = () => {
       </header>
 
       <main className="flex-1 overflow-y-auto px-6 py-6 max-w-5xl mx-auto w-full">
-        {/* Brand Header Card */}
-        <div className="rounded-2xl bg-white p-5 mb-4 animate-slideUp">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl text-base font-bold" style={{ backgroundColor: bb.primary_color, color: readableOn(bb.primary_color) }}>
-                {bb.name.charAt(0)}
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-ink">{bb.name}</p>
-                <div className="flex gap-1.5 mt-0.5">
-                  {bb.sector && <span className="text-xs rounded-full bg-inset px-2 py-0.5 text-ink-soft">{INDUSTRIES.find((x) => x.value === bb.sector)?.label ?? bb.sector}</span>}
-                  {bb.country && <span className="text-xs rounded-full bg-inset px-2 py-0.5 text-ink-soft">{COUNTRIES.find((x) => x.value === bb.country)?.label ?? bb.country}</span>}
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <p className="text-2xl font-bold text-brand-ink" style={{ letterSpacing: "-0.02em" }}>{bb.score}%</p>
-                <p className="text-xs text-ink-faint">Brand Score</p>
-              </div>
-              {FEATURES.analytics && (
-                <Button variant="ghost" size="sm" onClick={() => navigate(`/brand/${slug}/analytics`)} className="gap-1 text-sm text-ink-soft">
-                  <TrendingUp className="h-3.5 w-3.5" /> Analytics
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
+        <h1 className="text-object font-semibold text-ink">Fichiers de {bb.name}</h1>
+        <p className="mt-1 text-sm text-ink-soft">Logos, bannières et guides, prêts à télécharger.</p>
 
-        {/* Drop zone */}
+        {/* Dépôt : une ligne, pour laisser la place aux fichiers */}
         <div
           {...getRootProps()}
           className={cn(
-            "rounded-2xl border-2 border-dashed p-12 mb-4 text-center cursor-pointer transition-all",
-            isDragActive
-              ? "border-brand/30 bg-white"
-              : "border-line-strong bg-transparent hover:bg-white hover:border-brand/30"
+            "mt-6 flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border border-dashed px-5 py-3 transition-colors",
+            isDragActive ? "border-brand bg-brand-soft" : "border-line-strong hover:bg-white",
           )}
         >
           <input {...getInputProps()} />
-          <Upload className={cn("h-8 w-8 mx-auto mb-2", isDragActive ? "text-brand-ink" : "text-ink-faint")} />
-          <p className="text-sm font-medium text-ink-soft mb-1">
-            {isDragActive ? "Déposez les fichiers ici" : "Glissez vos fichiers ici ou cliquez pour les choisir"}
+          <Upload className="h-5 w-5 shrink-0 text-ink-soft" aria-hidden />
+          <p className="text-sm font-semibold text-ink">
+            {isDragActive ? "Déposez les fichiers ici" : "Ajouter des fichiers"}
+            <span className="block text-small font-normal text-ink-soft sm:ml-2 sm:inline">Glissez-les ici ou cliquez. PNG, JPG, SVG, WebP ou PDF.</span>
           </p>
-          <p className="text-xs text-ink-faint">PNG, JPG, SVG, WebP ou PDF</p>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-2 mb-5 flex-wrap">
+        <div className="mb-5 mt-6 flex gap-6 overflow-x-auto border-b border-line">
           {tabs.map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={cn(
-                "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                activeTab === tab
-                  ? "bg-ink text-white"
-                  : "bg-white text-ink-soft hover:text-ink"
-              )}
-            >
-              {tab} ({counts[tab]})
+            <button key={tab} type="button" aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)} className="tab-line">
+              {tab} <span className="ml-1.5 text-ink-faint">{counts[tab]}</span>
             </button>
           ))}
         </div>
@@ -295,32 +256,26 @@ const BrandAssetsPage = () => {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <Upload className="h-10 w-10 text-ink-faint mb-3" />
-            <p className="text-sm font-medium text-foreground mb-1">Aucun asset</p>
+            <p className="text-sm font-medium text-foreground mb-1">Aucun fichier</p>
             <p className="text-xs text-muted-foreground">Déposez votre premier fichier ci-dessus</p>
           </div>
         ) : (
-          <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}>
+          <div className="cells grid-cols-2 lg:grid-cols-3">
             {filtered.map((asset) => {
               const expiring = asset.expires_at && daysUntil(asset.expires_at) <= 7 && daysUntil(asset.expires_at) > 0;
               const expired = asset.expires_at && daysUntil(asset.expires_at) <= 0;
 
               return (
-                <div
-                  key={asset.id}
-                  className={cn(
-                    "group rounded-xl border bg-card overflow-hidden transition-all animate-slideUp",
-                    expiring ? "border-warning" : expired ? "border-destructive" : "border-border hover:border-primary/30"
-                  )}
-                >
+                <article key={asset.id} className="flex flex-col">
                   {/* Preview */}
-                  <div className="relative h-[140px] flex items-center justify-center overflow-hidden" style={{ background: `linear-gradient(135deg, ${bb.primary_color}08, ${bb.primary_color}15)` }}>
+                  <div className="relative flex h-36 items-center justify-center overflow-hidden border-b border-line bg-inset sm:h-48">
                     {asset.file_url && ["png", "jpg", "jpeg", "svg", "webp", "gif"].includes(asset.format.toLowerCase()) ? (
                       <img
                         src={asset.file_url}
                         alt={asset.name}
                         loading="lazy"
                         decoding="async"
-                        className="max-h-full max-w-full object-contain p-3"
+                        className="max-h-full max-w-full object-contain p-6"
                         onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
                       />
                     ) : (
@@ -346,51 +301,34 @@ const BrandAssetsPage = () => {
                       </>
                     )}
 
-                    {/* Hover overlay */}
-                    <div className="absolute inset-0 flex items-center justify-center gap-2 bg-foreground/60 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                      <button
-                        onClick={() => toast.info(`⬇ ${asset.name}.${asset.format} téléchargé`)}
-                        className="flex h-8 items-center gap-1 rounded-lg bg-card px-3 text-xs font-medium text-foreground hover:bg-card/90 transition-colors"
-                      >
-                        <Download className="h-3 w-3" /> Télécharger
-                      </button>
-                      {FEATURES.cdnLinks && (
-                      <button
-                        onClick={() => handleCopy(asset)}
-                        className="flex h-8 items-center gap-1 rounded-lg bg-card px-3 text-xs font-medium text-foreground hover:bg-card/90 transition-colors"
-                      >
-                        {copiedId === asset.id ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
-                        Copier lien
-                      </button>
-                      )}
-                      {FEATURES.assetVersionCompare && (
-                      <button
-                        onClick={() => setCompareAsset(asset)}
-                        className="flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-                      >
-                        <GitCompare className="h-3 w-3" /> Comparer
-                      </button>
-                      )}
-                    </div>
                   </div>
 
                   {/* Footer */}
-                  <div className="px-3 py-2.5">
-                    <p className="text-xs font-semibold text-foreground truncate">{asset.name}</p>
-                    <div className="flex items-center gap-1.5 mt-1">
-                      <span className="rounded bg-secondary px-1.5 py-0.5 text-label font-medium text-muted-foreground uppercase">
-                        {asset.format}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{formatSize(asset.size_bytes)}</span>
-                      {asset.hits > 0 && (
-                        <span className="text-xs text-muted-foreground">{asset.hits} vues</span>
+                  <div className="flex flex-1 flex-col p-4 sm:p-5">
+                    <p className="meta">{TYPE_LABEL[asset.type] ?? "Fichier"} · {asset.format.toUpperCase()} · {formatSize(asset.size_bytes)}</p>
+                    <h2 className="mt-0.5 truncate text-base font-semibold text-ink">{asset.name}</h2>
+                    <div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2">
+                      <button
+                        type="button"
+                        className="action-link"
+                        aria-label={`Télécharger ${asset.name}`}
+                        onClick={() => downloadAsset(asset).catch(() => toast.error(`${asset.name} : téléchargement impossible`))}
+                      >
+                        Télécharger <Download className="h-4 w-4" aria-hidden />
+                      </button>
+                      {FEATURES.cdnLinks && (
+                        <button type="button" className="action-link" onClick={() => handleCopy(asset)}>
+                          {copiedId === asset.id ? <Check className="h-4 w-4 text-success" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />} Copier le lien
+                        </button>
                       )}
-                    </div>
-                    {/* Expiration row */}
-                    <div className="flex items-center gap-1 mt-1.5">
+                      {FEATURES.assetVersionCompare && (
+                        <button type="button" className="action-link" onClick={() => setCompareAsset(asset)}>
+                          <GitCompare className="h-4 w-4" aria-hidden /> Comparer
+                        </button>
+                      )}
                       {asset.expires_at && !expired ? (
                         <span className="inline-flex items-center gap-0.5 rounded-full bg-info/15 px-1.5 py-0.5 text-xs font-medium text-info">
-                          📅 Expire le {format(new Date(asset.expires_at), "dd MMM yyyy", { locale: fr })}
+                          Expire le {format(new Date(asset.expires_at), "dd MMM yyyy", { locale: fr })}
                         </span>
                       ) : null}
                       {expired && (
@@ -407,9 +345,11 @@ const BrandAssetsPage = () => {
                         <PopoverTrigger asChild>
                           <button
                             onClick={(e) => e.stopPropagation()}
-                            className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
+                            aria-label={`Date de fin de ${asset.name}`}
+                            title="Définir une date de fin"
+                            className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-inset hover:text-ink md:h-8 md:w-8"
                           >
-                            <CalendarIcon className="h-3 w-3" />
+                            <CalendarIcon className="h-4 w-4" />
                           </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
@@ -428,7 +368,7 @@ const BrandAssetsPage = () => {
                       </Popover>
                     </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>

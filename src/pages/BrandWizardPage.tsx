@@ -27,7 +27,7 @@ const STEPS: { id: StepId; label: string }[] = [
 
 
 const CHAPTER_COLORS = [
-  "#FF6600", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
+  "#FF5E1F", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
   "#EF4444", "#3B82F6", "#EC4899", "#84CC16", "#E8A838",
   "#14B8A6", "#F97316", "#A855F7", "#22C55E", "#0EA5E9",
   "#FB7185", "#6366F1",
@@ -55,7 +55,7 @@ const BrandWizardPage = () => {
   const [name, setName] = useState("");
   const [country, setCountry] = useState("");
   const [sector, setSector] = useState("");
-  const [color, setColor] = useState("#FF6600");
+  const [color, setColor] = useState("#1A1A18");
 
   // Étape 2 — pas de template sélectionné par défaut (l'aperçu reste en mode placeholder)
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(() => {
@@ -242,7 +242,7 @@ const BrandWizardPage = () => {
   if (!userLoading && !workspace) {
     return (
       <div className="flex h-screen items-center justify-center bg-page">
-        <div className="rounded-card bg-white p-8 text-center max-w-sm">
+        <div className="rounded-card bg-white border border-line p-8 text-center max-w-sm">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand-ink text-2xl">⚠️</div>
           <h2 className="text-lg font-bold text-ink mb-1">Workspace introuvable</h2>
           <p className="text-sm text-ink-soft mb-4">Votre espace de travail n'a pas pu être chargé.</p>
@@ -329,7 +329,7 @@ const BrandWizardPage = () => {
   const PreviewCard = () => {
     const showChapters = !!template;
     return (
-      <div className="bg-white rounded-card p-6 sticky top-6">
+      <div className="bg-white rounded-card border border-line p-6 sticky top-6">
         <p className="text-label uppercase tracking-[0.1em] text-ink-faint mb-4">Aperçu</p>
 
         <div className="bg-inset rounded-xl p-5">
@@ -407,7 +407,7 @@ const BrandWizardPage = () => {
         {/* ÉTAPE 1 — Identité */}
         {current === "identity" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
-            <div className="bg-white rounded-card p-8">
+            <div className="bg-white rounded-card border border-line p-8">
               <h2 className="text-xl font-bold text-ink mb-1">Identité de la marque</h2>
               <p className="text-sm text-ink-faint mb-8">
                 Seul le nom est obligatoire.
@@ -481,7 +481,7 @@ const BrandWizardPage = () => {
                   />
                   <div className="flex flex-wrap gap-1.5 basis-full sm:basis-0 sm:flex-1">
                     {[
-                      "#FF6600", "#1A1A18", "#E11D48", "#F59E0B",
+                      "#1A1A18", "#FF5E1F", "#E11D48", "#F59E0B",
                       "#16A34A", "#06B6D4", "#3B82F6", "#8B5CF6",
                       "#EC4899", "#A33E00",
                     ].map((preset) => {
@@ -518,7 +518,7 @@ const BrandWizardPage = () => {
         {/* ÉTAPE 2 — Template */}
         {current === "template" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
-            <div className="bg-white rounded-card p-8">
+            <div className="bg-white rounded-card border border-line p-8">
               <h2 className="text-xl font-bold text-ink mb-1">
                 Choisissez votre point de départ
               </h2>
@@ -584,7 +584,7 @@ const BrandWizardPage = () => {
         {/* ÉTAPE 3 — Membres */}
         {current === "members" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
-            <div className="bg-white rounded-card p-8">
+            <div className="bg-white rounded-card border border-line p-8">
               <h2 className="text-xl font-bold text-ink mb-1">Invitez votre équipe</h2>
               <p className="text-sm text-ink-faint mb-8">
                 Optionnel — vous pouvez inviter après la création.
@@ -702,7 +702,7 @@ const BrandWizardPage = () => {
         {/* ÉTAPE 4 — Révision */}
         {current === "review" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start animate-scaleIn">
-            <div className="bg-white rounded-card p-8">
+            <div className="bg-white rounded-card border border-line p-8">
               <h2 className="text-xl font-bold text-ink mb-1">Prêt à créer ?</h2>
               <p className="text-sm text-ink-faint mb-8">
                 Vérifiez avant de lancer la création.
@@ -751,7 +751,7 @@ const BrandWizardPage = () => {
       </main>
 
       {/* Barre sticky bas */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[rgba(237,237,236,0.9)] backdrop-blur-sm border-t border-line py-4 z-40">
+      <div className="fixed bottom-0 left-0 right-0 bg-page/90 backdrop-blur-sm border-t border-line py-4 z-40">
         <div className="max-w-5xl mx-auto px-8 flex justify-between items-center">
           {step === 0 ? (
             <button

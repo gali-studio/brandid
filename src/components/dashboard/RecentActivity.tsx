@@ -19,7 +19,7 @@ interface Entry {
 
 // Clés = actions écrites par logChange().
 const ACTION_STYLE: Record<string, { bg: string; color: string; icon: LucideIcon; verb: string }> = {
-  create: { bg: "rgba(255,102,0,0.1)", color: "#FF6600", icon: Plus, verb: "a ajouté" },
+  create: { bg: "rgba(255,94,31,0.1)", color: "#FF5E1F", icon: Plus, verb: "a ajouté" },
   update: { bg: "rgba(59,130,246,0.1)", color: "#2563eb", icon: Pencil, verb: "a modifié" },
   status_changed: { bg: "rgba(59,130,246,0.1)", color: "#2563eb", icon: Pencil, verb: "a changé le statut de" },
   approved: { bg: "rgba(22,163,74,0.1)", color: "#16a34a", icon: Check, verb: "a validé" },

@@ -63,7 +63,7 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
         </p>
         <button
           onClick={() => navigate("/brand/new")}
-          className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-[#E55A00]"
+          className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-hover"
         >
           Nouvelle marque
         </button>
@@ -111,7 +111,7 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {} }:
             <div className="flex min-w-0 items-center gap-3">
               <div
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
-                style={{ background: p.primary_color || "#FF6600", color: readableOn(p.primary_color || "#FF6600") }}
+                style={{ background: p.primary_color || "#FF5E1F", color: readableOn(p.primary_color || "#FF5E1F") }}
               >
                 {p.name.charAt(0).toUpperCase()}
               </div>

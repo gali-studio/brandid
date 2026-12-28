@@ -126,4 +126,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2026-11-08 | TVA absorbée (D17) ; D8 archivée ; mentions légales = Gali Studio SARL (D18) ; pas encore de compte CinetPay professionnel | `DECIDED` |
 | 2026-11-08 | P1 (garder la présentation), P2 (masquer la comparaison de versions), P3 (1 marque = 1 brand book) | `DECIDED` |
 | 2026-11-09 | Décision 9 : suivi des lecteurs coupé au MVP (D22) | `DECIDED` |
+| 2026-12-28 | Orange #FF5E1F (T21) ; design system 2.0, système et écrans clés (T22) ; « Fichiers » au lieu de « Assets » ; couleur proposée par défaut #1A1A18 ; Brand Score retiré de la page des fichiers | `DECIDED` |
 | — | Décisions 4, 6, 7, 8, 10 et P4 (étiquettes) | En attente |
