@@ -39,7 +39,7 @@ Seul Gauthier valide. Une décision prise ici est reportée dans tous les docume
 | D20 | Comparaison de versions d'assets masquée au MVP, code conservé | 8 nov. 2026 (P2) |
 | D22 | Suivi des visites des lecteurs coupé au MVP (drapeau `readerTracking`) ; données existantes conservées | 9 nov. 2026 (décision 9) |
 | D21 | Unité de licence : 1 marque = 1 brand book au MVP (vente « par marque », contrôle par brand book) | 8 nov. 2026 (P3) |
-| D23 | Bêta fermée du 26 janv. au 6 févr. 2027 ; lancement payant le 2 mars 2027 si les deux gates sont passés et le compte CinetPay ouvert, sinon le 16 mars | 26 déc. 2026 |
+| D23 | Bêta fermée du 26 janv. au 6 févr. 2027 ; lancement payant le 2 mars 2027 si les deux gates sont passés et le compte de paiement ouvert (Jèko depuis le 28 déc.), sinon le 16 mars | 26 déc. 2026 |
 | D24 | Pas d'environnement de staging séparé avant le premier client payant ou 10 agences actives | 26 déc. 2026 |
 | D25 | Mesure : PostHog seul (événements produit et erreurs) + Search Console ; GA4, GTM et Meta Pixel inactifs ; lecteurs non suivis (D22) | 26 déc. 2026 |
 | D26 | Packs Studio et Agence = licences à attribuer dans l'année | 26 déc. 2026 |
@@ -55,7 +55,7 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 
 | Décision | Conséquence | Statut |
 | --- | --- | --- |
-| 2 | Aucun compte CinetPay professionnel au nom de Gali Studio SARL : à ouvrir avant la phase 4 (12 janv. 2027). D'ici là, une prévente se facture par Zoho Books et se paie hors plateforme | `TO_VALIDATE` (bloquant pour le paiement en ligne) |
+| 2 | Aucun compte Jèko professionnel au nom de Gali Studio SARL : à ouvrir avant la phase 4 (12 janv. 2027). D'ici là, une prévente se facture par Zoho Books et se paie hors plateforme | `TO_VALIDATE` (bloquant pour le paiement en ligne) |
 | 2 | Mentions légales : reprendre l'identité de Gali Studio SARL (D18) ; brouillon complet dans [`07-legal/mentions-legales.md`](07-legal/mentions-legales.md) (adresse, téléphone, hébergement fournis le 8 nov.) ; relecture par un juriste à faire | `PROPOSED` |
 | 3 | TVA absorbée (D17) : si Gali Studio SARL est assujettie, une licence à 35 000 FCFA TTC rapporte ≈ 29 661 FCFA HT (TVA ≈ 5 339 FCFA). Le comptable confirme l'assujettissement et la ventilation sur facture | `TO_VALIDATE` |
 | 3 | Retirer « HT » des pages Accueil, Tarifs et Aide (pull request GitHub) | `PROPOSED` |
@@ -130,4 +130,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2026-12-28 | Nom « BrandID » partout ; signature « Powered by BrandID » ; blanc sur orange ; un seul bouton orange par écran ; revue une section à la fois ; premiers pas et visite guidée ; Brand Score retiré de l'assistant | `DECIDED` |
 | 2026-12-28 | Décision 4 : Afrique francophone. 6 : licence bêta gratuite jusqu'au 2 mars 2027, sans remise. 7 : 15 jours de grâce, puis page d'expiration, contenu conservé. 8 : l'agence paie et refacture. 10 : 5 jours par semaine de janvier à mars | `DECIDED` |
 | 2026-12-28 | D37 confirmée : « Demander une modification » exige une explication. D41 : migration `pr_11` exécutée en production. Accès bêta de fin février prolongé au 2 mars 2027 | `DECIDED` |
+| 2026-12-28 | T24 : Jèko remplace CinetPay pour le paiement en ligne. Jèko ne couvre que la Côte d'Ivoire : traitement des clients d'autres pays à arbitrer (D39). Voir `05-business/paiement-jeko.md` | `DECIDED` |
 | — | P4 (étiquettes) | En attente |

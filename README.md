@@ -29,6 +29,6 @@ bun run test
 
 1. **GitHub d'abord.** Les changements de code passent par une branche et une pull request sur `main`. La branche `main` se synchronise avec Lovable.
 2. **Lovable pour le reste.** Migrations, Edge Functions, secrets, Knowledge et publication se font dans Lovable, par des prompts courts.
-3. **Aucun secret dans le code.** Les clés (CinetPay notamment) vont dans les secrets Lovable.
+3. **Aucun secret dans le code.** Les clés (Jèko notamment) vont dans les secrets Lovable.
 4. **Sécurité serveur.** Aucun accès anonyme direct aux tables ; tout contenu partagé passe par des fonctions serveur. Chaque correctif de sécurité arrive avec un test d'accès.
 5. **Communication.** Ne jamais annoncer CDN Links, analytics, API, intégrations, nombre d'utilisateurs ou note client.

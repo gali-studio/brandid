@@ -44,7 +44,7 @@ Gali Studio et 5 à 10 agences pilotes en bêta fermée, puis ouverture payante.
 | Exigence | Statut code | Critère d'acceptation |
 | --- | --- | --- |
 | Licence obligatoire | À construire | Sans licence active ou bêta, la publication est refusée par le serveur |
-| Paiement CinetPay | À construire | Le montant prélevé est le prix de la grille, TTC, sur le compte marchand de Gali Studio SARL (à ouvrir) ; une licence n'est activée qu'après vérification serveur du paiement, jamais sur le retour navigateur |
+| Paiement Jèko | À construire | Le montant prélevé est le prix de la grille, TTC, sur le compte marchand de Gali Studio SARL (à ouvrir) ; une licence n'est activée qu'après vérification serveur du paiement, jamais sur le retour navigateur |
 | Lien public par fonction serveur | À corriger | Le lien fonctionne en navigation privée ; aucune table n'est lisible anonymement |
 | Mot de passe optionnel | Existe | Mot de passe haché ; tentatives limitées |
 | Téléchargement et export PDF | Existe | Le lecteur télécharge les fichiers publiés ; l'export PDF s'imprime proprement |
@@ -90,7 +90,7 @@ Principe des gates `DECIDED` ; dates `PROPOSED`.
 | Revenu encaissé | 500 000 FCFA | Fin avril 2027 |
 | Paiements en mobile money | > 70 % | Fin avril 2027 |
 
-Cibles `PROPOSED`. La mesure se fait en base et dans le back-office CinetPay, sans module d'analytics produit.
+Cibles `PROPOSED`. La mesure se fait en base et dans le back-office Jèko, sans module d'analytics produit.
 
 ## Séquence
 
@@ -100,7 +100,7 @@ Cibles `PROPOSED`. La mesure se fait en base et dans le back-office CinetPay, sa
 | 1. Sécurité | 23 nov. → 11 déc. 2026 | Accès serveur, tables de licences, tests d'accès, intégration continue |
 | 2. Parcours cœur | 14 déc. 2026 → 9 janv. 2027 | Assistant fiable, revue client par lien, licence bêta, emails de revue et de validation |
 | 3. Bêta fermée | 12 → 23 janv. 2027 | Pilotes, corrections, lancement des préventes auprès de 10 agences |
-| 4. Monétisation | 12 janv. → 20 févr. 2027 | CinetPay (test puis production), webhook vérifié, renouvellement, rappel J-30, facture TTC (ventilation HT / TVA selon le comptable) |
+| 4. Monétisation | 12 janv. → 20 févr. 2027 | Jèko (magasin de test puis magasin de vente), webhook vérifié et rapprochement planifié, renouvellement, rappel J-30, facture TTC (ventilation HT / TVA selon le comptable) |
 | 5. Lancement | 2 mars 2027 | Ouverture publique |
 
 Dates `PROPOSED` (plan 90 jours). Pause prévue du 21 décembre au 4 janvier. La relance J-30 est proposée ; le calendrier complet des relances reste à décider.

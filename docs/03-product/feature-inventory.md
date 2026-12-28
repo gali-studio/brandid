@@ -64,7 +64,7 @@ related: [mvp-scope.md, ../02-executive/product-overview.md, ../FOUNDER_DECISION
 | Mode présentation | Présent | `PresentationMode.tsx` | Garder (`DECIDED`, D19) |
 | Image de partage (Open Graph) | Fonction serveur | `og-image` | Garder |
 | Licence de publication | Absente | — | **Construire** (lot 1.3) |
-| Paiement CinetPay | Absent | — | **Construire** (phase 2) |
+| Paiement Jèko | Absent | — | **Construire** (phase 2) |
 | Page « lien expiré » | Absente | — | **Construire** |
 
 ## 5. Renouveler

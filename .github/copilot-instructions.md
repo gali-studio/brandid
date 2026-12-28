@@ -62,7 +62,7 @@ Do not claim that tests, builds, migrations or deployments succeeded unless they
 
 - Subscription plans, entitlements and quotas must be enforced by trusted server-side logic.
 - Users must not be able to grant themselves a plan or modify their subscription status through client requests.
-- For CinetPay integration, start with PayIn (payment collection) unless a documented requirement justifies otherwise.
+- For Jèko integration (it replaces CinetPay, see docs/05-business/paiement-jeko.md), start with PayIn (payment collection) unless a documented requirement justifies otherwise.
 - Create transactions server-side with unique references.
 - Verify payment status, amount, currency and transaction reference through a trusted server-side verification flow.
 - Process webhooks idempotently and protect against duplicate, forged or out-of-order events.
