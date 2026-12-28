@@ -127,7 +127,7 @@ const ReviewLinksDialog = ({ open, onOpenChange, brandBookId, brandName }: Revie
               <label htmlFor="reviewer-email" className="text-xs font-medium text-muted-foreground">Email du client</label>
               <input id="reviewer-email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} className="input-pill w-full" />
               <p className="text-xs text-muted-foreground">
-                Un nouveau lien pour le même email désactive le précédent.
+                Un nouveau lien pour le même email désactive le précédent. Prévenez votre client que son nom et son email servent à sa revue.
               </p>
             </div>
             <button type="submit" className="btn-primary flex items-center gap-1.5 text-sm" disabled={busy || !name.trim() || !email.trim()}>

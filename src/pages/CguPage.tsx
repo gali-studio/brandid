@@ -12,7 +12,7 @@ const CguPage = () => {
         <div className="titan-card max-w-3xl mx-auto">
           <span className="titan-eyebrow">Documentation légale</span>
           <h1 className="titan-h1 mt-3 mb-3">Conditions d'utilisation</h1>
-          <p className="titan-lead mb-10">Dernière mise à jour : 18 mars 2026</p>
+          <p className="titan-lead mb-10">Version du 28 décembre 2026</p>
 
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">
             <LegalSection title="1. Présentation du service">
@@ -33,7 +33,8 @@ const CguPage = () => {
               <p>Les contenus que vous créez dans BrandId restent votre propriété exclusive. La plateforme BrandId est la propriété exclusive de son éditeur.</p>
             </LegalSection>
             <LegalSection title="5. Conditions financières">
-              <p>Les paiements s'effectuent en euros par carte bancaire via un prestataire sécurisé. L'abonnement est mensuel, sans engagement. Annulable à tout moment depuis vos paramètres.</p>
+              <p>La création d'un brand book est gratuite. Sa publication demande une licence annuelle par marque, dont le prix est affiché en francs CFA, tout compris.</p>
+              <p>Pendant la bêta, l'accès à la publication est accordé sur invitation, sans paiement. Aucun paiement en ligne n'est proposé à ce jour. Les conditions de paiement et de renouvellement seront ajoutées ici avant l'ouverture des ventes.</p>
             </LegalSection>
             <LegalSection title="6. Limitation de responsabilité">
               <p>BrandId est fourni "en l'état". L'Éditeur ne saurait être tenu responsable des dommages indirects résultant de l'utilisation du service.</p>
