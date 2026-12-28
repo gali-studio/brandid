@@ -18,7 +18,14 @@ describe("catalogue", () => {
     }
     for (const f of FAMILIES) expect(CHAPTERS.some((c) => c.family === f.id)).toBe(true);
   });
-  it("annonce le bon nombre de chapitres sur le site", () => expect([CHAPTERS.length, BRAND_TYPES.length]).toEqual([24, 8]));
+  it("annonce le bon nombre de chapitres sur le site", () => expect([CHAPTERS.length, BRAND_TYPES.length]).toEqual([37, 8]));
+  it("propose chaque chapitre de métier à son métier, et à lui seul", () => {
+    for (const c of CHAPTERS.filter((x) => x.only)) {
+      const users = BRAND_TYPES.filter((b) => b.chapters.includes(c.title)).map((b) => b.id);
+      expect(users.sort(), c.title).toEqual([...c.only!].sort());
+    }
+  });
+  it("recommande un seul modèle : Essentiel", () => expect(TEMPLATES.filter((t) => t.recommended).map((t) => t.id)).toEqual(["essential"]));
   it("rattache chaque secteur à un type", () => {
     for (const i of INDUSTRIES) expect(BRAND_TYPES.some((b) => b.id === typeForSector(i.value)), i.value).toBe(true);
     expect(typeForSector("")).toBeNull();
@@ -34,7 +41,7 @@ describe("plan proposé", () => {
     for (const t of TEMPLATES) expect(Object.keys(composePlan(t.id, null)).sort()).toEqual([...t.chapters].sort());
   });
   it("change avec le métier et grandit avec le modèle", () => {
-    expect(Object.keys(composePlan("startup", "saas"))).toContain("Textes d'interface");
+    expect(Object.keys(composePlan("startup", "saas"))).toEqual(expect.arrayContaining(["Design system", "Textes d'interface"]));
     expect(Object.keys(composePlan("startup", "distribution"))).toContain("Points de vente");
     expect(Object.keys(composePlan("complete", "saas"))).not.toContain("Papeterie");
     for (const b of BRAND_TYPES) {

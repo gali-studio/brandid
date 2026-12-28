@@ -18,9 +18,13 @@ const MANY = 60;
 /** Choix des chapitres et des sections avant la création, par famille. */
 const PlanConfigurator = ({ plan, type, onChange }: Props) => {
   const [open, setOpen] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
   const [custom, setCustom] = useState("");
   const own = Object.keys(plan).filter((t) => !CHAPTERS.some((c) => c.title === t));
   const { sections } = planSize(plan);
+  // Un chapitre déjà coché reste toujours visible, même s'il vient d'un autre métier.
+  const shown = CHAPTERS.filter((c) => all || !c.only || plan[c.title] || (type && c.only.includes(type)));
+  const hidden = CHAPTERS.length - shown.length;
 
   const addOwn = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +40,7 @@ const PlanConfigurator = ({ plan, type, onChange }: Props) => {
         <section key={family.id} aria-labelledby={`famille-${family.id}`}>
           <h3 id={`famille-${family.id}`} className="mb-2 text-sm font-semibold text-ink">{family.label}</h3>
           <ul className="overflow-hidden rounded-xl border border-line">
-            {CHAPTERS.filter((c) => c.family === family.id).map((c) => {
+            {shown.filter((c) => c.family === family.id).map((c) => {
               const chosen = plan[c.title];
               const expanded = open === c.title;
               const id = `chapitre-${CHAPTERS.indexOf(c)}`;
@@ -81,6 +85,12 @@ const PlanConfigurator = ({ plan, type, onChange }: Props) => {
           </ul>
         </section>
       ))}
+
+      {(hidden > 0 || all) && (
+        <button type="button" onClick={() => setAll((v) => !v)} className="action-link">
+          {all ? "Masquer les chapitres des autres métiers" : `Voir ${hidden} chapitres d'autres métiers`}
+        </button>
+      )}
 
       <section aria-labelledby="chapitres-perso">
         <h3 id="chapitres-perso" className="mb-2 text-sm font-semibold text-ink">Vos propres chapitres</h3>
