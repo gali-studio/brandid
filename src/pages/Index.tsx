@@ -45,7 +45,7 @@ const Index = () => {
     <div className="titan-page">
       <PublicNavbar />
       <main>
-        <section className="titan-container grid items-center gap-12 pb-16 pt-10 md:pb-24 md:pt-16 lg:grid-cols-[1.05fr_1fr]">
+        <section className="titan-container grid items-center gap-12 [&>*]:min-w-0 pb-16 pt-10 md:pb-24 md:pt-16 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <h1 className="titan-h1">
               Votre brand book.
