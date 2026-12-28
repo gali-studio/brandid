@@ -14,11 +14,23 @@ Jèko encaisse en ligne en Côte d'Ivoire par Wave, Orange Money, MTN, Moov et D
 | Frais | 1,5 % en ligne, sans abonnement ; paiement échoué non facturé | Licence à 35 000 F : 525 F de frais, 34 475 F net |
 | Reversement | Virement bancaire 1 000 F fixe ; Mobile Money 1,5 % | Regrouper les virements vers la banque |
 | Plafond | 2 000 000 F par transaction ; plafond mensuel selon la vérification (200 000 F, 4 M F, 250 M F) | Suffisant pour les trois offres |
-| Carte bancaire | Annoncée ; 1,5 % locale et 2,5 % internationale selon les conditions. **Absente des valeurs `paymentMethod` de l'API** | `TO_VALIDATE` avec Jèko avant de promettre la carte |
+| Carte bancaire | Annoncée sur le site, mais **absente du compte** : en ligne et par lien, le tableau de bord ne liste que Wave, Orange Money, Moov, Djamo et MTN, à 1,5 % (`OBSERVED`, 28 déc.) | Ne pas proposer la carte au lancement |
 | Agrément | Jèko opère pour le compte de Julaya, établissement de paiement agréé BCEAO | À citer comme sous-traitants dans la politique de confidentialité au lancement |
-| Compte SARL | RCCM, DFE, RIB, justificatif de domicile, PV de nomination du gérant ; pièces des associés si plusieurs | Compte ouvert, déclaré par Gauthier le 28 déc. Titulaire affiché et niveau de vérification : `TO_VALIDATE` |
+| Compte SARL | RCCM, DFE, RIB, justificatif de domicile, PV de nomination du gérant ; pièces des associés si plusieurs | Compte ouvert, voir « État du compte » |
 
 Net par offre : 35 000 → 34 475 ; 150 000 → 147 750 ; 360 000 → 354 600 F, avant virement et TEE.
+
+## État du compte (`OBSERVED`, tableau de bord, 28 déc. 2026)
+
+| Point | Constat | À faire |
+| --- | --- | --- |
+| Plafond | Niveau 1 : 200 000 F par mois. Vérification d'identité en échec, aucun document fourni | Refaire la vérification (4 M F par mois), puis déclarer l'activité (250 M F) avant le lancement |
+| Titulaire | « Gali Studio », sans forme juridique visible ; documents de la SARL non déposés | Rattacher la SARL au niveau « Déclaration de l'activité » |
+| Partage | Compte commun avec Scoptiva : un seul magasin, « Gali Studio », et des liens de paiement Scoptiva actifs | Créer deux magasins : BrandID et BrandID test |
+| Logo | Un seul logo d'entreprise, affiché aux clients sur la page des liens de paiement ; ce n'est pas celui de BrandID | Demander à Jèko un logo par magasin, sinon mettre celui de Gali Studio |
+| Webhook | Une URL par magasin | Un magasin dédié évite tout conflit avec Scoptiva |
+
+Le plafond s'affiche pour le compte entier : les ventes Scoptiva semblent donc le consommer aussi (`TO_VALIDATE`).
 
 ## Parcours
 
@@ -33,7 +45,7 @@ Net par offre : 35 000 → 34 475 ; 150 000 → 147 750 ; 360 000 → 354 600 F,
 | `licence-checkout` (authentifiée) | Vérifie la propriété de la marque ; lit le prix côté serveur ; crée `payments` en `pending` ; `POST /partner_api/payment_requests` avec l'id du paiement comme `reference` ; renvoie `redirectUrl` |
 | `jeko-webhook` (publique) | Vérifie `Jeko-Signature` (HMAC-SHA256 du corps brut, comparaison à temps constant) ; ne traite que `TRANSACTION_COMPLETED` de type `payment` ; passe la main à la vérification |
 | Vérification commune | `GET /partner_api/payment_requests/{id}` ; contrôle statut `success`, montant, devise, magasin ; active la licence une seule fois |
-| Rapprochement planifié | Interroge Jèko pour chaque paiement `pending` : au retour du client, puis à intervalles réguliers ; abandon après 48 h |
+| Rapprochement planifié | Interroge Jèko pour chaque paiement `pending` : au retour du client, puis à intervalles réguliers ; abandon après 48 h. Statut `error` : motif `FAILED` ou `EXPIRED` |
 | Secrets Lovable | `JEKO_API_KEY`, `JEKO_API_KEY_ID`, `JEKO_STORE_ID`, `JEKO_WEBHOOK_SECRET` |
 
 ## Règles propres à Jèko
@@ -63,10 +75,11 @@ Passer de A à B quand au moins 5 licences sont vendues hors Côte d'Ivoire (`PR
 ## À demander à Jèko
 
 1. Un payeur avec un numéro Mobile Money d'un autre pays UEMOA peut-il payer ?
-2. La carte Visa ou Mastercard est-elle disponible par l'API, et sur quel `paymentMethod` ?
+2. La carte Visa ou Mastercard peut-elle être activée en ligne sur le compte ?
 3. Date d'ouverture d'autres pays.
 4. Procédure de remboursement d'un paiement en ligne.
-5. Niveau de vérification actuel du compte et plafond mensuel appliqué.
+5. Le logo affiché au client peut-il être propre à chaque magasin ?
+6. Le plafond mensuel est-il commun à tous les magasins ?
 
 ## Sources
 
