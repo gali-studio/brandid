@@ -2,7 +2,7 @@ import { readableOn } from "@/lib/color-utils";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, BarChart3, Diamond, MessageCircle, Play, ExternalLink,
+  ArrowLeft, BarChart3, FolderOpen, MessageCircle, Play, ExternalLink,
   Settings, Search, FileCode, FileJson, Printer, Send, MoreHorizontal, Moon, Sun, ListTree,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -101,7 +101,7 @@ const ViewerTopBar = ({
   };
 
   return (
-    <header className="z-30 h-[56px] shrink-0 bg-page no-print">
+    <header className="z-30 h-[56px] shrink-0 border-b border-line bg-white no-print">
       <div className="flex h-full items-center gap-2 px-2 md:gap-4 md:px-4">
         <button
           onClick={() => navigate("/dashboard")}
@@ -118,8 +118,8 @@ const ViewerTopBar = ({
           </div>
           <h1 className="truncate text-sm font-semibold text-ink">{projectName}</h1>
           <div className="hidden shrink-0 items-center gap-2 lg:flex" title="Sections validées">
-            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-black/[0.08]">
-              <div className="h-full rounded-full bg-brand transition-all duration-500" style={{ width: `${pct}%` }} />
+            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-line">
+              <div className="h-full rounded-full bg-success transition-all duration-500" style={{ width: `${pct}%` }} />
             </div>
             <span className="text-xs text-ink-soft">{approvedCount}/{totalSections} validées</span>
           </div>
@@ -139,7 +139,7 @@ const ViewerTopBar = ({
             aria-label={commentCount > 0 ? `Commentaires, ${commentCount} à traiter` : "Commentaires"}
             title="Commentaires"
             aria-pressed={showComments}
-            className={`relative flex h-11 w-11 items-center md:h-9 md:w-9 justify-center rounded-full transition-colors ${showComments ? "bg-brand text-on-brand" : "text-ink-soft hover:bg-black/[0.05]"}`}
+            className={`relative flex h-11 w-11 items-center md:h-9 md:w-9 justify-center rounded-full transition-colors ${showComments ? "bg-ink text-white" : "text-ink-soft hover:bg-black/[0.05]"}`}
           >
             <MessageCircle className="h-4 w-4" />
             {commentCount > 0 && (
@@ -169,7 +169,7 @@ const ViewerTopBar = ({
                 <Play className="mr-2 h-3.5 w-3.5" /> Présenter
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => navigate(`/brand/${slug}/assets`)}>
-                <Diamond className="mr-2 h-3.5 w-3.5" /> Assets
+                <FolderOpen className="mr-2 h-3.5 w-3.5" /> Fichiers
               </DropdownMenuItem>
               {FEATURES.analytics && (
                 <DropdownMenuItem onClick={() => navigate(`/brand/${slug}/analytics`)}>

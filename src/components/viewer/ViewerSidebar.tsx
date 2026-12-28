@@ -1,8 +1,9 @@
 import { readableOn } from "@/lib/color-utils";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { ChevronDown, ChevronRight, Diamond, Download, ListTree, Pencil } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Circle, FolderOpen, Download, ListTree, Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
+import ChapterIcon from "./ChapterIcon";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { sectorLabel } from "@/lib/identity";
@@ -18,7 +19,6 @@ interface Section {
 interface Chapter {
   id: string;
   title: string;
-  icon: string;
   sections: Section[];
 }
 
@@ -96,7 +96,7 @@ const ViewerSidebar = ({
   return (
     <aside className={cn(
       "flex flex-col bg-white overflow-y-auto",
-      variant === "desktop" ? "hidden md:flex w-[260px] shrink-0 m-3 rounded-2xl max-h-[calc(100dvh-80px)]" : "flex w-full h-full"
+      variant === "desktop" ? "hidden md:flex w-[264px] shrink-0 border-r border-line" : "flex w-full h-full"
     )}>
       {/* Header */}
       <div className="p-4 rounded-t-2xl">
@@ -183,7 +183,7 @@ const ViewerSidebar = ({
               className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-black/[0.03] transition-colors"
             >
               <div className="flex items-center gap-2">
-                <span className="text-sm">{ch.icon}</span>
+                <ChapterIcon title={ch.title} className="h-4 w-4 text-ink-soft" />
                 {ch.title}
               </div>
               {expanded[ch.id] !== false ? <ChevronDown className="h-3 w-3 text-ink-faint" /> : <ChevronRight className="h-3 w-3 text-ink-faint" />}
@@ -198,23 +198,18 @@ const ViewerSidebar = ({
                       key={sec.id}
                       onClick={() => onSectionClick(sec.id)}
                       className={cn(
-                        "relative flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-small transition-colors md:min-h-0 md:text-xs",
+                        "relative flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-small transition-colors md:min-h-8",
                         active
-                          ? "bg-brand-soft font-medium text-brand-ink rounded-r-xl before:absolute before:left-0 before:w-[3px] before:h-5 before:bg-brand before:rounded-r-full"
+                          ? "bg-inset font-semibold text-ink rounded-md before:absolute before:left-0 before:h-5 before:w-0.5 before:rounded-full before:bg-brand"
                           : "text-ink-soft hover:text-ink hover:bg-black/[0.03] rounded-xl"
                       )}
                     >
-                      <div
-                        className="h-[5px] w-[5px] rounded-full shrink-0"
-                        style={{
-                          backgroundColor: sec.approved
-                            ? "hsl(var(--success))"
-                            : "rgba(0,0,0,0.15)",
-                        }}
-                      />
+                      {sec.approved
+                        ? <Check className="h-3.5 w-3.5 shrink-0 text-success" aria-label="Validée" />
+                        : <Circle className="h-3.5 w-3.5 shrink-0 text-line-strong" aria-label="À relire" />}
                       <span className="flex-1 text-left truncate">{sec.title}</span>
                       {sec.comments > 0 && (
-                        <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand/15 px-1 text-xs font-bold text-brand-ink">
+                        <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-ink px-1 text-xs font-semibold text-white">
                           {sec.comments}
                         </span>
                       )}
@@ -229,7 +224,7 @@ const ViewerSidebar = ({
           <button
             type="button"
             onClick={onEditStructure}
-            className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-small font-medium text-brand-ink transition-colors hover:bg-line-soft md:min-h-9"
+            className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-small font-medium text-ink-soft transition-colors hover:bg-line-soft hover:text-ink md:min-h-9"
           >
             <ListTree className="h-4 w-4" aria-hidden /> Modifier le plan
           </button>
@@ -242,7 +237,7 @@ const ViewerSidebar = ({
           onClick={() => navigate(`/brand/${slug}/assets`)}
           className="flex w-full items-center gap-2 px-3 py-2 text-xs text-ink-faint hover:text-ink transition-colors"
         >
-          <Diamond className="h-3.5 w-3.5" /> Voir les assets
+          <FolderOpen className="h-3.5 w-3.5" /> Fichiers de la marque
         </button>
         {brandBookId && (
           <button
@@ -250,7 +245,7 @@ const ViewerSidebar = ({
               setPackLoading(true);
               try {
                 const { added, failed } = await downloadBrandPack(brandBookId, projectName);
-                if (added === 0) toast.info("Aucun asset à télécharger");
+                if (added === 0) toast.info("Aucun fichier à télécharger");
                 else if (failed > 0) toast.warning(`${added} fichier(s) téléchargé(s), ${failed} en échec`);
               } catch {
                 toast.error("Téléchargement impossible");

@@ -1,9 +1,10 @@
 import SectionStatusBadge, { type ValidationStatus, statusConfig, toStatus } from "./SectionStatusBadge";
 import ChapterStatusBadge, { type ChapterStatus } from "./ChapterStatusBadge";
 import SectionBlockEditor from "./SectionBlockEditor";
-import SectionDivider from "./SectionDivider";
+import ChapterIcon from "./ChapterIcon";
 import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface SectionData {
   id: string;
@@ -19,7 +20,6 @@ interface ChapterWithSections {
   id: string;
   title: string;
   sort_order: number;
-  icon: string;
   status?: ChapterStatus;
   sections: SectionData[];
 }
@@ -30,29 +30,6 @@ interface ChapterHeaderProps {
   onChapterStatusChange?: (chapterId: string, next: ChapterStatus) => void;
 }
 
-const chapterIcons: Record<string, string> = {
-  "Identité": "🎯", "Logo": "◈", "Couleurs": "🎨", "Typographie": "Aa",
-  "Iconographie": "✦", "Photographie": "📷", "Mise en page": "▦",
-  "Papeterie": "✉", "Digital": "💻", "Réseaux sociaux": "📱",
-  "Ton de voix": "🗣", "Applications": "🔧",
-};
-
-// Stable color per chapter title
-const CHAPTER_COLORS = [
-  "#FF5E1F", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B",
-  "#EF4444", "#3B82F6", "#EC4899", "#84CC16", "#E8A838",
-  "#14B8A6", "#F97316", "#A855F7", "#22C55E", "#0EA5E9",
-];
-function colorFor(title: string) {
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) | 0;
-  return CHAPTER_COLORS[Math.abs(hash) % CHAPTER_COLORS.length];
-}
-
-export function getChapterIcon(title: string) {
-  return chapterIcons[title] || "📄";
-}
-
 export const ChapterHeader = ({ chapter, canEdit = true, onChapterStatusChange }: ChapterHeaderProps) => {
   const approved = chapter.sections.filter((s) => s.validation_status === "approved").length;
   const total = chapter.sections.length;
@@ -61,8 +38,8 @@ export const ChapterHeader = ({ chapter, canEdit = true, onChapterStatusChange }
   return (
     <div className="px-4 pb-4 pt-6 md:px-12 md:pb-7 md:pt-10">
       <div className="mb-3 flex flex-wrap items-center gap-2.5">
-        <span className="text-lg">{chapter.icon}</span>
-        <h2 className="text-object font-bold text-foreground" style={{ letterSpacing: "-0.02em" }}>
+        <ChapterIcon title={chapter.title} className="h-6 w-6 text-foreground" />
+        <h2 className="text-object font-semibold text-foreground">
           {chapter.title}
         </h2>
         <ChapterStatusBadge
@@ -106,24 +83,13 @@ export const SectionBlock = ({
   section, chapterLabel, primaryColor, projectName,
   canEdit = true, onStatusChange, onOpenComments, isFirstInChapter = false,
 }: SectionBlockProps) => {
-  const dotColor = colorFor(chapterLabel);
   return (
     <>
-      {!isFirstInChapter && <SectionDivider chapter={{ name: chapterLabel, color: dotColor }} />}
-      <section data-sid={section.id} className="scroll-mt-4 px-4 py-6 md:px-12 md:py-10">
-        {/* Header with category chip (P4) */}
-        <div className="mb-6">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-line-soft px-2.5 py-1 mb-2">
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: dotColor }}
-            />
-            <span className="text-label font-semibold uppercase tracking-wider text-ink-soft">
-              {chapterLabel}
-            </span>
-          </div>
+      <section data-sid={section.id} className={cn("mx-4 scroll-mt-4 py-6 md:mx-12 md:py-10", !isFirstInChapter && "border-t border-line")}>
+        <div className="mb-5">
+          <p className="meta">{chapterLabel}</p>
           <div className="flex items-center gap-3 flex-wrap">
-            <h3 className="text-heading font-bold text-foreground" style={{ letterSpacing: "-0.01em" }}>
+            <h3 className="text-heading font-semibold text-foreground">
               {section.title}
             </h3>
             <SectionStatusBadge
