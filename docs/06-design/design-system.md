@@ -3,15 +3,15 @@ title: Design system BrandId
 description: Référence unique de l'interface : jetons, texte, formes, composants, accessibilité, gouvernance.
 owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
-version: 1.0
+version: 1.1
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 related: [parcours.md, ../03-product/audit-ux.md]
 ---
 
-# Design system BrandId 1.0
+# Design system BrandId 1.1
 
-Référence unique. En cas d'écart entre ce document et le code, on corrige l'un des deux dans la même pull request. Les pratiques viennent de Yema (design system de Scoptiva) ; l'orange, Outfit et Geist restent ceux de BrandId.
+Référence unique. En cas d'écart entre ce document et le code, on corrige l'un des deux dans la même pull request. Les pratiques viennent de Yema (design system de Scoptiva) ; l'orange et le logo en Outfit restent ceux de BrandId ; les polices sont celles choisies par le fondateur le 27 décembre 2026.
 
 ## 1. Cinq règles
 
@@ -49,7 +49,20 @@ Dans la page publique, le thème sombre redéfinit les jetons sous `[data-viewer
 
 ## 3. Texte
 
-Logo en **Outfit**, par le composant `Logo` uniquement. Interface en **Geist**.
+Quatre polices, un rôle chacune. Le choix est du fondateur ; la répartition par surface est sa mise en application.
+
+| Police | Positionnement | Où |
+| --- | --- | --- |
+| **Syne** | Signature créative | Grands titres du site (`titan-h1`, `titan-h2`), nulle part ailleurs |
+| **Onest** | Produit premium | Texte du site, titres de l'application |
+| **Funnel Sans** | Interface technique | Tout le reste de l'application : menus, champs, tableaux, boutons |
+| **Google Sans Flex** | Identité évolutive | Brand book publié, revue client, mode présentation |
+
+- La surface est posée sur `<html data-surface>` par `src/lib/surface.ts`. Un composant n'écrit jamais un nom de police : il hérite, ou utilise `font-title` et `font-logo`.
+- Jamais plus de deux polices sur un écran, logo à part.
+- Polices servies par le site (`@fontsource-variable`), sans appel à Google. Le navigateur ne charge que celles de la page.
+- Logo en **Outfit**, par le composant `Logo` uniquement.
+- Les polices des marques clientes se chargent à la demande (`src/lib/fonts.ts`).
 
 | Classe | Taille | Usage |
 | --- | --- | --- |
@@ -61,7 +74,7 @@ Logo en **Outfit**, par le composant `Logo` uniquement. Interface en **Geist**.
 | `text-lg` | 18 px | Titre de carte |
 | `text-heading` | 22 px | Titre de section |
 | `text-object` | 28 px | Titre de chapitre |
-| `titan-h1` | 36 à 64 px | Titre d'une page publique |
+| `titan-h1` | 34 à 56 px | Titre d'une page publique |
 
 ## 4. Formes
 
@@ -96,8 +109,9 @@ Français, vouvoiement, phrases courtes. Un bouton dit ce qu'il fait, et garde c
 
 - Ce fichier fait foi. Le Project claude.ai et la Knowledge de Lovable n'en portent qu'un résumé.
 - Tout écart se justifie dans la pull request, puis s'ajoute à l'historique.
-- Icônes : `lucide-react`, déjà partout. La migration vers Remixicon (décision T9) n'est pas engagée ; elle reste à confirmer.
+- Icônes : `lucide-react` uniquement (décision du 27 décembre 2026, remplace Remixicon).
 
 | Version | Date | Changement |
 | --- | --- | --- |
+| 1.1 | 2026-12-28 | Onest, Funnel Sans, Syne et Google Sans Flex remplacent Geist ; Lucide confirmé ; statuts de section communs à l'agence et au client |
 | 1.0 | 2026-12-27 | Première version. Jetons nommés, contrastes corrigés, échelle de texte, une action pleine par écran, garde-fous automatiques |

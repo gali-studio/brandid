@@ -9,7 +9,7 @@ const PALETTE = [
 
 const BrandBookPreview = () => (
   <figure>
-    <div className="overflow-hidden rounded-card bg-white shadow-float" aria-hidden>
+    <div className="brandbook-voice overflow-hidden rounded-card bg-white shadow-float" aria-hidden>
       <div className="flex items-center gap-3 bg-inset px-4 py-3">
         <span className="h-6 w-6 rounded-md" style={{ background: PALETTE[0].hex }} />
         <span className="text-small font-semibold text-ink">Maison Exemple</span>

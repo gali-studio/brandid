@@ -10,6 +10,9 @@ import { TEMPLATES } from "@/data/templates";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
+import { surfaceFor } from "@/lib/surface";
+import { accessState, type AdminBrand } from "@/lib/admin";
+import { statusConfig, toStatus } from "@/components/viewer/SectionStatusBadge";
 import { ReadOnlyBlock } from "@/components/viewer/ReadOnlyBlock";
 
 /** Un contenu rempli par type proposé dans l'éditeur. */
@@ -99,5 +102,34 @@ describe("design system", () => {
   it("tient les contrastes de texte annoncés", () => {
     const pairs = [["#1A1A18", "#FF6600"], ["#575553", "#EDEDEC"], ["#6B6967", "#EDEDEC"], ["#AE4000", "#EDEDEC"], ["#AE4000", "#FFF0E6"]];
     for (const [a, b] of pairs) expect(getContrastRatio(a, b)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("polices par surface", () => {
+  it("attribue chaque page à une seule voix", () => {
+    expect(["/", "/pricing", "/login", "/brandit"].map(surfaceFor)).toEqual(["site", "site", "site", "site"]);
+    expect(["/dashboard", "/brand/x/settings", "/admin", "/settings"].map(surfaceFor)).toEqual(["app", "app", "app", "app"]);
+    expect(["/p/abc", "/r/abc"].map(surfaceFor)).toEqual(["brandbook", "brandbook"]);
+  });
+});
+
+describe("accès bêta", () => {
+  const now = Date.parse("2027-01-10T00:00:00Z");
+  const state = (licence_status: AdminBrand["licence_status"], licence_end: string | null) => accessState({ licence_status, licence_end }, now);
+  it("lit l'état d'une licence", () => {
+    expect(state(null, null)).toBe("none");
+    expect(state("beta", "2027-03-02T00:00:00Z")).toBe("beta");
+    expect(state("beta", "2027-01-20T00:00:00Z")).toBe("soon");
+    expect(state("beta", "2027-01-09T00:00:00Z")).toBe("ended");
+    expect(state("active", "2027-12-01T00:00:00Z")).toBe("paid");
+    expect(state("expired", "2027-12-01T00:00:00Z")).toBe("ended");
+  });
+});
+
+describe("statuts de section", () => {
+  it("montre à l'agence la modification demandée par le client", () => {
+    expect(statusConfig[toStatus("rejected")].label).toBe("Modification demandée");
+    expect(toStatus("needs_changes")).toBe("rejected");
+    expect(toStatus("inconnu")).toBe("pending");
   });
 });

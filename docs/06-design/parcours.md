@@ -5,7 +5,7 @@ owner: Gali Studio — Gauthier Ekoue-Bla (Product Owner)
 status: IN_REVIEW
 version: 1.0
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 related: [design-system.md, ../03-product/audit-ux.md]
 ---
 
@@ -31,7 +31,7 @@ Règles : aucune étape ne s'ajoute à ce parcours sans décision. Tout ce qui e
 
 ## 3. Valider (client, sans compte)
 
-Lien personnel, puis valider, demander une modification ou commenter, section par section. Seules les sections remplies apparaissent et comptent dans l'avancement. Chaque réponse crée une notification pour l'agence ; un dernier avis signale que tout est validé.
+Lien personnel, puis valider, demander une modification ou commenter, section par section. Seules les sections remplies apparaissent et comptent dans l'avancement. Chaque réponse crée une notification pour l'agence ; un dernier avis signale que tout est validé. Si l'agence modifie une section validée, elle repasse « À relire » ; la déplacer ou changer sa largeur ne compte pas.
 
 ## 4. Consulter (lecteur, sans compte)
 
@@ -39,4 +39,6 @@ Lien public, couverture à la couleur de la marque, sommaire, sections remplies.
 
 ## 5. Administrer (équipe BrandId)
 
-Aucune page n'existe. L'accès bêta s'accorde par la fonction serveur `admin-grant-beta`, réservée aux emails de `ADMIN_EMAILS`. Page proposée avant la bêta : liste des marques, licence, date de fin, bouton « Accorder l'accès bêta », sans jamais afficher le contenu des brand books. Statut : PROPOSED.
+Page `/admin`, visible des seuls administrateurs (table `platform_admins`). Elle liste les marques, leur agence, leur avancement et leur accès, et permet d'accorder, prolonger ou terminer un accès bêta. Elle n'affiche jamais le contenu d'un brand book. Une licence payée ne peut pas y être modifiée. Chaque action est tracée dans `admin_actions`, et le serveur revérifie le droit à chaque appel.
+
+Ajouter un administrateur se fait en base, volontairement : `insert into public.platform_admins (user_id) values ('…')`.

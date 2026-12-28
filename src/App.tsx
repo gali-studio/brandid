@@ -11,6 +11,7 @@ import { ToastProvider } from "@/contexts/ToastContext";
 import { ModalProvider } from "@/contexts/ModalContext";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import CommandPalette from "@/components/CommandPalette";
+import SurfaceSync from "@/components/shared/SurfaceSync";
 import ScrollToTop from "@/components/shared/ScrollToTop";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
@@ -27,6 +28,7 @@ import PublicViewerPage from "./pages/PublicViewerPage";
 import ReviewPage from "./pages/ReviewPage";
 import SettingsPage from "./pages/SettingsPage";
 import NotificationsPage from "./pages/NotificationsPage";
+import AdminPage from "./pages/AdminPage";
 import PricingPage from "./pages/PricingPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AcceptInvitePage from "./pages/AcceptInvitePage";
@@ -87,6 +89,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <SurfaceSync />
               <ScrollToTop />
               <TrackingScripts />
               <AnalyticsTracker />
@@ -123,6 +126,7 @@ const App = () => (
                 <Route path="/brand/:slug/cdn-links" element={FEATURES.cdnLinks ? <Protected><BrandCdnLinksPage /></Protected> : <Navigate to="/dashboard" replace />} />
                 <Route path="/brand/:slug/settings" element={<Protected><BrandSettingsPage /></Protected>} />
                 <Route path="/notifications" element={<Protected><NotificationsPage /></Protected>} />
+                <Route path="/admin" element={<Protected><AdminPage /></Protected>} />
                 <Route path="/settings" element={<Protected><SettingsPage /></Protected>} />
                 <Route path="/account/settings" element={<Navigate to="/settings" replace />} />
                 {/* Anciennes adresses */}

@@ -43,6 +43,8 @@ interface Block {
 interface SectionBlockEditorProps {
   sectionId: string;
   canEdit: boolean;
+  /** Appelé après une modification de contenu enregistrée en base. */
+  onContentSaved?: () => void;
 }
 
 const BLOCK_TYPES = [
@@ -133,7 +135,9 @@ function formatBytes(bytes: number) {
 // ═══════════════════════════════════════════════════════════════
 // MAIN COMPONENT
 // ═══════════════════════════════════════════════════════════════
-const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => {
+const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved }: SectionBlockEditorProps) => {
+  const savedRef = useRef(onContentSaved);
+  savedRef.current = onContentSaved;
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [loading, setLoading] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
@@ -188,7 +192,10 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
       .eq("id", blockId);
     setSaveStatus(error ? "error" : "saved");
     if (error) toast.error("Bloc non enregistré. Vérifiez votre connexion.");
-    else setTimeout(() => setSaveStatus((s) => (s === "saved" ? "idle" : s)), 2000);
+    else {
+      savedRef.current?.();
+      setTimeout(() => setSaveStatus((s) => (s === "saved" ? "idle" : s)), 2000);
+    }
   }, []);
 
   const saveBlock = useCallback((blockId: string, content: any) => {
@@ -252,6 +259,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
       return;
     }
     setConfirmDelete(null);
+    if (block && Object.keys(block.content ?? {}).length > 0) savedRef.current?.();
     setBlocks(prev => prev.filter(b => b.id !== blockId));
     // Audit log (best-effort)
     try {
@@ -307,6 +315,7 @@ const SectionBlockEditor = ({ sectionId, canEdit }: SectionBlockEditorProps) => 
       );
       return [...shifted, newBlock].sort((a, b) => a.position - b.position);
     });
+    if (Object.keys(newBlock.content ?? {}).length > 0) savedRef.current?.();
     setHighlightedId(newBlock.id);
     setTimeout(() => setHighlightedId(null), 1500);
     toast.success("Bloc dupliqué ✓");
@@ -685,9 +694,14 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   const ref = useRef<HTMLDivElement>(null);
   // Le HTML n'est posé qu'une fois : le réécrire à chaque enregistrement déplacerait le curseur.
   const initialHtml = useRef(sanitizeHtml(block.content?.html));
+  const lastHtml = useRef<string | null>(null);
+  useEffect(() => {
+    lastHtml.current = ref.current?.innerHTML ?? null;
+  }, []);
 
   const handleBlur = () => {
-    if (!ref.current) return;
+    if (!ref.current || ref.current.innerHTML === lastHtml.current) return;
+    lastHtml.current = ref.current.innerHTML;
     onSave(block.id, {
       ...block.content,
       html: ref.current.innerHTML,
@@ -702,13 +716,7 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
     }
     if (e.key === "s" && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
-      if (ref.current) {
-        onSave(block.id, {
-          ...block.content,
-          html: ref.current.innerHTML,
-          text: ref.current.innerText,
-        });
-      }
+      handleBlur();
     }
   };
 
@@ -759,9 +767,15 @@ function HeadingBlock({ block, canEdit, onSave }: { block: Block; canEdit: boole
   const [level, setLevel] = useState<"h2" | "h3">(block.content?.level || "h2");
   const ref = useRef<HTMLDivElement>(null);
   const initialHtml = useRef(sanitizeHtml(block.content?.html));
+  const lastHtml = useRef<string | null>(null);
+  useEffect(() => {
+    lastHtml.current = ref.current?.innerHTML ?? null;
+  }, []);
 
   const handleBlur = () => {
-    if (ref.current) onSave(block.id, { html: ref.current.innerHTML, level });
+    if (!ref.current || ref.current.innerHTML === lastHtml.current) return;
+    lastHtml.current = ref.current.innerHTML;
+    onSave(block.id, { html: ref.current.innerHTML, level });
   };
 
   const toggleLevel = () => {

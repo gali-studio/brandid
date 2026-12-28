@@ -19,6 +19,8 @@ export const changelog: ChangelogEntry[] = [
       "Éditeur utilisable sur téléphone.",
       "Nouveaux blocs : typographie, lien, espacement.",
       "Page publique repensée : seules les sections remplies apparaissent.",
+      "Une section validée puis modifiée repasse à relire, pour que votre client revoie le changement.",
+      "Correction : une modification demandée par le client apparaît clairement dans l'éditeur.",
       "Correction : les blocs couleurs, tokens, icônes, illustrations et « à faire, à éviter » s'affichent chez le client.",
       "Correction : le mode présentation montre le contenu réel des sections.",
     ],

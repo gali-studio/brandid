@@ -4,7 +4,11 @@
 
 @layer base {
   :root {
-    --font-sans: 'Geist', 'Inter', system-ui, sans-serif;
+    /* ── Polices par surface (attribut data-surface, src/lib/surface.ts) ──
+       Site : Syne pour la signature, Onest pour le texte. */
+    --font-sans: 'Onest Variable', system-ui, sans-serif;
+    --font-title: 'Onest Variable', system-ui, sans-serif;
+    --font-signature: 'Syne Variable', 'Onest Variable', sans-serif;
 
     /* ============================================
        TITAN PRO — designsystems.surf inspired
@@ -115,6 +119,18 @@
   }
 }
 
+/* Application : Funnel Sans pour l'interface, Onest pour les titres. */
+html[data-surface="app"] {
+  --font-sans: 'Funnel Sans Variable', system-ui, sans-serif;
+}
+/* Brand book publié, revue et présentation : Google Sans Flex. */
+html[data-surface="brandbook"],
+.brandbook-voice {
+  --font-sans: 'Google Sans Flex Variable', system-ui, sans-serif;
+  --font-title: 'Google Sans Flex Variable', system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+
 @layer base {
   * {
     border-color: rgba(0, 0, 0, 0.06);
@@ -128,7 +144,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-sans);
+    font-family: var(--font-title);
     font-weight: 700;
     letter-spacing: -0.02em;
   }
@@ -610,10 +626,12 @@
     @apply inline-flex items-center justify-center gap-1.5 bg-ink text-white rounded-full px-7 py-3 text-sm font-semibold hover:opacity-85 active:scale-[0.97] transition-all;
   }
   .titan-h1 {
-    @apply text-[36px] md:text-[56px] lg:text-[64px] font-bold leading-[0.95] tracking-[-0.03em] text-ink;
+    @apply text-[34px] md:text-[48px] lg:text-[56px] font-bold leading-[1.02] tracking-[-0.03em] text-ink;
+    font-family: var(--font-signature);
   }
   .titan-h2 {
-    @apply text-3xl md:text-4xl font-bold tracking-tight text-ink;
+    @apply text-[1.75rem] leading-tight md:text-4xl font-bold tracking-tight text-ink;
+    font-family: var(--font-signature);
   }
   .titan-eyebrow {
     @apply inline-block bg-brand-soft text-brand-ink rounded-full px-3 py-1 text-xs font-medium;
