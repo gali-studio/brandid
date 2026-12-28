@@ -52,7 +52,8 @@ const BrandWizardPage = () => {
   const [searchParams] = useSearchParams();
   const [step, setStep] = useState(0);
   const current = STEPS[step].id;
-  useEffect(() => window.scrollTo(0, 0), [step]);
+  // Accolades voulues : depuis Chrome 159, scrollTo renvoie une promesse, que React prendrait pour un nettoyage.
+  useEffect(() => { window.scrollTo(0, 0); }, [step]);
   const goTo = (id: StepId) => setStep(STEPS.findIndex((x) => x.id === id));
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [creating, setCreating] = useState(false);

@@ -25,3 +25,9 @@ describe("Navigation", () => {
     expect(broken).toEqual([]);
   });
 });
+
+it("un effet ne renvoie jamais la valeur d'un appel", () => {
+  // `useEffect(() => window.scrollTo(0, 0))` a planté l'assistant dans Chrome 159 : l'appel y renvoie une promesse.
+  const risky = files("src").filter((f) => /use(?:Layout)?Effect\(\(\) => (?!\{)/.test(readFileSync(f, "utf8")));
+  expect(risky).toEqual([]);
+});
