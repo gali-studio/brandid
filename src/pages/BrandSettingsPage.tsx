@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
 import { changeSubject, statusLabel } from "@/lib/blocks";
 import { fetchPublicLink } from "@/lib/publicLink";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,7 +49,9 @@ const BrandSettingsPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { subscription } = useUser();
-  const [tab, setTab] = useState<Tab>("identity");
+  // « Restaurer », depuis la liste des marques, ouvre directement le bon onglet.
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(searchParams.get("onglet") === "archiver" ? "danger" : "identity");
 
   const [brandBook, setBrandBook] = useState<any>(null);
   const [publicLink, setPublicLink] = useState<string | null>(null);
