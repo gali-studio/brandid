@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, Copy, ExternalLink, FileCode, FileJson, Folder, Moon, Play, Printer, Settings, Sun } from "lucide-react";
 import { toast } from "sonner";
@@ -6,7 +6,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { menuBox, menuItem } from "@/components/layout/menuStyles";
 import type { ViewerTheme } from "@/hooks/useViewerTheme";
 import { readableOn } from "@/lib/color-utils";
-import { downloadFile, fetchBrandBookTokens, generateCSS, generateStyleDictionaryJSON } from "@/lib/exportTokens";
+import { downloadFile, exportCount, fetchBrandBookTokens, generateCSS, generateStyleDictionaryJSON } from "@/lib/exportTokens";
 import { fetchPublicLink } from "@/lib/publicLink";
 
 interface Props {
@@ -21,15 +21,20 @@ const fileName = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").
 
 /** Le nom de la marque ouvre tout ce qui la concerne ; la barre ne garde que les gestes du parcours. */
 const BrandTitleMenu = ({ brand, theme, onThemeChange, onPresent, onPrint }: Props) => {
-  const [link, setLink] = useState<string | null>(null);
+  const [link, setLink] = useState<string | null | undefined>(undefined);
+  const [exportable, setExportable] = useState(false);
   const base = `/brand/${brand.slug}`;
 
-  // Lien lu à l'ouverture : la copie part alors directement du clic, ce que Safari exige.
-  const onOpenChange = (open: boolean) => {
-    if (!open) return;
+  // Lu au montage puis à chaque ouverture : la copie part ainsi directement du clic, ce que Safari exige.
+  const refresh = useCallback(() => {
     if (brand.published) void fetchPublicLink(brand.id).then(setLink);
     else setLink(null);
-  };
+    fetchBrandBookTokens(brand.id).then((t) => setExportable(exportCount(t) > 0), () => setExportable(false));
+  }, [brand.id, brand.published]);
+  useEffect(refresh, [refresh]);
+  const onOpenChange = (open: boolean) => open && refresh();
+
+  const state = !brand.published ? "Brouillon, non publié" : link === undefined ? null : link ? "En ligne" : "Lien public inactif";
 
   const copy = () =>
     navigator.clipboard.writeText(link!).then(
@@ -40,12 +45,11 @@ const BrandTitleMenu = ({ brand, theme, onThemeChange, onPresent, onPrint }: Pro
   const exportTokens = async (format: "css" | "json") => {
     try {
       const tokens = await fetchBrandBookTokens(brand.id);
-      const { reference, semantic, component } = tokens.layers;
-      const total = reference.length + semantic.length + component.length;
-      if (total === 0) return void toast.info("Aucun token dans ce brand book. Ajoutez un bloc « Tokens ».");
+      const total = exportCount(tokens);
+      if (total === 0) return void toast.info("Rien à exporter. Ajoutez un bloc « Couleurs » ou « Tokens ».");
       if (format === "css") downloadFile(`${fileName(brand.name)}-tokens.css`, "text/css", generateCSS(tokens));
       else downloadFile(`${fileName(brand.name)}-tokens.json`, "application/json", generateStyleDictionaryJSON(tokens));
-      toast.success(`${total} token${total > 1 ? "s" : ""} exporté${total > 1 ? "s" : ""}`);
+      toast.success(`${total} valeur${total > 1 ? "s" : ""} exportée${total > 1 ? "s" : ""}`);
     } catch {
       toast.error("Export impossible. Réessayez.");
     }
@@ -66,6 +70,11 @@ const BrandTitleMenu = ({ brand, theme, onThemeChange, onPresent, onPrint }: Pro
         </DropdownMenuTrigger>
       </h1>
       <DropdownMenuContent align="start" className={menuBox}>
+        {state && (
+          <p className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-ink-soft">
+            <span className={`h-2 w-2 rounded-full ${link ? "bg-success" : "bg-line-strong"}`} aria-hidden /> {state}
+          </p>
+        )}
         {link && (
           <>
             <DropdownMenuItem className={menuItem} onSelect={copy}><Copy size={16} aria-hidden /> Copier le lien public</DropdownMenuItem>
@@ -76,8 +85,12 @@ const BrandTitleMenu = ({ brand, theme, onThemeChange, onPresent, onPrint }: Pro
         <DropdownMenuItem asChild className={menuItem}><Link to={`${base}/assets`}><Folder size={16} aria-hidden /> Fichiers</Link></DropdownMenuItem>
         <DropdownMenuItem asChild className={menuItem}><Link to={`${base}/settings`}><Settings size={16} aria-hidden /> Identité et paramètres</Link></DropdownMenuItem>
         <DropdownMenuItem className={menuItem} onSelect={onPrint}><Printer size={16} aria-hidden /> Télécharger en PDF</DropdownMenuItem>
-        <DropdownMenuItem className={menuItem} onSelect={() => void exportTokens("css")}><FileCode size={16} aria-hidden /> Variables CSS</DropdownMenuItem>
-        <DropdownMenuItem className={menuItem} onSelect={() => void exportTokens("json")}><FileJson size={16} aria-hidden /> Tokens JSON</DropdownMenuItem>
+        {exportable && (
+          <>
+            <DropdownMenuItem className={menuItem} onSelect={() => void exportTokens("css")}><FileCode size={16} aria-hidden /> Variables CSS</DropdownMenuItem>
+            <DropdownMenuItem className={menuItem} onSelect={() => void exportTokens("json")}><FileJson size={16} aria-hidden /> Tokens JSON</DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator className="bg-line" />
         <DropdownMenuItem className={`${menuItem} md:hidden`} onSelect={onPresent}><Play size={16} aria-hidden /> Présenter</DropdownMenuItem>
         <DropdownMenuItem className={menuItem} onSelect={() => onThemeChange(dark ? "light" : "dark")}>
