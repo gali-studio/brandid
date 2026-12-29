@@ -13,7 +13,7 @@ const STEPS = [
   {
     id: "plan",
     title: "Ajustez le plan",
-    body: ["« Modifier le plan » vous laisse renommer, déplacer, ajouter ou supprimer des chapitres et des sections.", "Retirez ce qui ne sert pas à votre client : un plan court est plus facile à valider."],
+    body: ["« Modifier », en haut du plan, vous laisse renommer, déplacer, ajouter ou supprimer des chapitres et des sections.", "Retirez ce qui ne sert pas à votre client : un plan court est plus facile à valider."],
   },
   {
     id: "blocs",

@@ -196,7 +196,6 @@ const BrandViewerPage = () => {
         showPublish={showPublish}
         onTogglePublish={handleTogglePublish}
         onSendReview={() => setShowReview(true)}
-        onEditStructure={() => setShowStructure(true)}
         onPresent={() => setPresenting("screen")}
         onPrint={() => setPresenting("print")}
         viewerTheme={viewerTheme}

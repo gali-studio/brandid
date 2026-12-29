@@ -23,7 +23,6 @@ interface ViewerTopBarProps {
   onPresent: () => void;
   onPrint: () => void;
   onSendReview: () => void;
-  onEditStructure: () => void;
   viewerTheme: ViewerTheme;
   onViewerThemeChange: (theme: ViewerTheme) => void;
 }
@@ -33,7 +32,7 @@ const tool = "relative flex h-11 w-11 shrink-0 items-center justify-center round
 /** À gauche, la marque et son menu. À droite, les outils, puis les deux gestes du parcours. */
 const ViewerTopBar = ({
   slug, brandBookId, projectName, primaryColor, published, approvedCount, totalSections,
-  commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent, onPrint, onSendReview, onEditStructure,
+  commentCount, showComments, onToggleComments, showPublish, onTogglePublish, onPresent, onPrint, onSendReview,
   viewerTheme, onViewerThemeChange,
 }: ViewerTopBarProps) => {
   const pct = totalSections > 0 ? Math.round((approvedCount / totalSections) * 100) : 0;
@@ -49,7 +48,6 @@ const ViewerTopBar = ({
           brand={{ id: brandBookId, slug, name: projectName, color: primaryColor, published }}
           theme={viewerTheme}
           onThemeChange={onViewerThemeChange}
-          onEditStructure={onEditStructure}
           onPresent={onPresent}
           onPrint={onPrint}
         />

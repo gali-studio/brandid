@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, Copy, ExternalLink, FileCode, FileJson, Folder, ListTree, Moon, Play, Printer, Settings, Sun } from "lucide-react";
+import { ChevronDown, Copy, ExternalLink, FileCode, FileJson, Folder, Moon, Play, Printer, Settings, Sun } from "lucide-react";
 import { toast } from "sonner";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { menuBox, menuItem } from "@/components/layout/menuStyles";
 import type { ViewerTheme } from "@/hooks/useViewerTheme";
 import { readableOn } from "@/lib/color-utils";
@@ -13,7 +13,6 @@ interface Props {
   brand: { id: string; slug: string; name: string; color: string; published: boolean };
   theme: ViewerTheme;
   onThemeChange: (theme: ViewerTheme) => void;
-  onEditStructure: () => void;
   onPresent: () => void;
   onPrint: () => void;
 }
@@ -21,7 +20,7 @@ interface Props {
 const fileName = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tokens";
 
 /** Le nom de la marque ouvre tout ce qui la concerne ; la barre ne garde que les gestes du parcours. */
-const BrandTitleMenu = ({ brand, theme, onThemeChange, onEditStructure, onPresent, onPrint }: Props) => {
+const BrandTitleMenu = ({ brand, theme, onThemeChange, onPresent, onPrint }: Props) => {
   const [link, setLink] = useState<string | null>(null);
   const base = `/brand/${brand.slug}`;
 
@@ -67,25 +66,23 @@ const BrandTitleMenu = ({ brand, theme, onThemeChange, onEditStructure, onPresen
         </DropdownMenuTrigger>
       </h1>
       <DropdownMenuContent align="start" className={menuBox}>
-        <DropdownMenuItem asChild className={menuItem}><Link to={`${base}/settings`}><Settings size={16} aria-hidden /> Identité et paramètres</Link></DropdownMenuItem>
+        {link && (
+          <>
+            <DropdownMenuItem className={menuItem} onSelect={copy}><Copy size={16} aria-hidden /> Copier le lien public</DropdownMenuItem>
+            <DropdownMenuItem asChild className={menuItem}><a href={link} target="_blank" rel="noopener"><ExternalLink size={16} aria-hidden /> Voir en ligne</a></DropdownMenuItem>
+            <DropdownMenuSeparator className="bg-line" />
+          </>
+        )}
         <DropdownMenuItem asChild className={menuItem}><Link to={`${base}/assets`}><Folder size={16} aria-hidden /> Fichiers</Link></DropdownMenuItem>
-        <DropdownMenuItem className={menuItem} onSelect={onEditStructure}><ListTree size={16} aria-hidden /> Modifier le plan</DropdownMenuItem>
+        <DropdownMenuItem asChild className={menuItem}><Link to={`${base}/settings`}><Settings size={16} aria-hidden /> Identité et paramètres</Link></DropdownMenuItem>
+        <DropdownMenuItem className={menuItem} onSelect={onPrint}><Printer size={16} aria-hidden /> Télécharger en PDF</DropdownMenuItem>
+        <DropdownMenuItem className={menuItem} onSelect={() => void exportTokens("css")}><FileCode size={16} aria-hidden /> Variables CSS</DropdownMenuItem>
+        <DropdownMenuItem className={menuItem} onSelect={() => void exportTokens("json")}><FileJson size={16} aria-hidden /> Tokens JSON</DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-line" />
         <DropdownMenuItem className={`${menuItem} md:hidden`} onSelect={onPresent}><Play size={16} aria-hidden /> Présenter</DropdownMenuItem>
         <DropdownMenuItem className={menuItem} onSelect={() => onThemeChange(dark ? "light" : "dark")}>
           {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />} {dark ? "Aperçu en mode clair" : "Aperçu en mode sombre"}
         </DropdownMenuItem>
-        {link && (
-          <>
-            <DropdownMenuSeparator className="bg-line" />
-            <DropdownMenuItem className={menuItem} onSelect={copy}><Copy size={16} aria-hidden /> Copier le lien public</DropdownMenuItem>
-            <DropdownMenuItem asChild className={menuItem}><a href={link} target="_blank" rel="noopener"><ExternalLink size={16} aria-hidden /> Voir en ligne</a></DropdownMenuItem>
-          </>
-        )}
-        <DropdownMenuSeparator className="bg-line" />
-        <DropdownMenuLabel className="px-3 pb-1 pt-2 text-xs font-semibold text-ink-soft">Exporter</DropdownMenuLabel>
-        <DropdownMenuItem className={menuItem} onSelect={onPrint}><Printer size={16} aria-hidden /> PDF</DropdownMenuItem>
-        <DropdownMenuItem className={menuItem} onSelect={() => void exportTokens("css")}><FileCode size={16} aria-hidden /> Variables CSS</DropdownMenuItem>
-        <DropdownMenuItem className={menuItem} onSelect={() => void exportTokens("json")}><FileJson size={16} aria-hidden /> Tokens JSON</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
