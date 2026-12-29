@@ -12,7 +12,7 @@ const PrivacyPage = () => {
         <div className="titan-card max-w-3xl mx-auto">
           <span className="titan-eyebrow">Documentation légale</span>
           <h1 className="titan-h1 mt-3 mb-3">Politique de Confidentialité</h1>
-          <p className="titan-lead mb-10">Version du 28 décembre 2026</p>
+          <p className="titan-lead mb-10">Version du 29 décembre 2026</p>
 
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">
             <LegalSection title="En bref">
@@ -50,7 +50,7 @@ const PrivacyPage = () => {
               ]} />
               <h3 className="pt-2 font-semibold text-ink">Toute visite du site</h3>
               <List items={[
-                "Notre hébergeur produit des statistiques de visite : pages vues, provenance, pays, type d'appareil et durée.",
+                "Notre hébergeur produit des statistiques de trafic, par exemple le nombre de requêtes et les pays d'origine.",
                 "Il traite aussi les données techniques nécessaires à l'affichage et à la sécurité, dont l'adresse IP.",
               ]} />
               <p>Le nom et l'email sont indispensables pour ouvrir un compte ou envoyer une revue. Le reste dépend de ce que vous déposez. N'ajoutez pas de données sensibles (santé, opinions, origine) dans un brand book.</p>
@@ -60,7 +60,9 @@ const PrivacyPage = () => {
               <List items={[
                 "Vous, et les personnes à qui vous envoyez un lien.",
                 "L'équipe de GSS, seulement pour l'assistance, la sécurité et la gestion des accès.",
-                <><strong>Lovable</strong> : hébergement de l'application, base de données, fichiers, connexion et envoi des emails, avec ses propres prestataires techniques.</>,
+                <><strong>Cloudflare</strong> : hébergement et protection de l'application web.</>,
+                <><strong>Supabase</strong> : base de données, fichiers et connexion, avec ses propres prestataires techniques.</>,
+                <><strong>Resend</strong> : envoi des emails du service.</>,
                 <><strong>Google</strong> : si vous vous connectez avec Google, ou si un brand book affiche une police Google Fonts ou une vidéo YouTube.</>,
                 <><strong>Vimeo</strong> : si un brand book contient une vidéo Vimeo.</>,
                 "Les autorités, lorsque la loi nous y oblige.",
