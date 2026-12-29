@@ -61,7 +61,7 @@ const ViewerTopBar = ({
         </div>
       </div>
 
-      <div className="hidden md:block"><HelpMenu /></div>
+      <HelpMenu />
       <Tip label="Rechercher">
         <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("brandid:open-cmdk"))} aria-label="Rechercher" className={tool}><Search className="h-4 w-4" aria-hidden /></button>
       </Tip>

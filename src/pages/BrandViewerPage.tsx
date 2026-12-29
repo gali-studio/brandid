@@ -326,7 +326,7 @@ const BrandViewerPage = () => {
       </nav>
 
       <Sheet open={chaptersOpen} onOpenChange={setChaptersOpen}>
-        <SheetContent side="bottom" className="h-[80dvh] overflow-hidden rounded-t-3xl border-line p-0 pt-2 md:hidden">
+        <SheetContent side="bottom" className="h-[80dvh] overflow-hidden rounded-t-3xl border-line p-0 md:hidden">
           <SheetTitle className="sr-only">Plan du brand book</SheetTitle>
           <SheetDescription className="sr-only">Choisissez une section pour y aller</SheetDescription>
           <div className="h-full pr-0 [&_aside>div:first-child]:pr-14">
