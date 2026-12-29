@@ -22,6 +22,7 @@ import VersionSlider from "@/components/viewer/VersionSlider";
 import { FEATURES } from "@/config/features";
 import { downloadBrandPack } from "@/lib/brandPack";
 import { downloadAsset } from "@/lib/downloadAsset";
+import { ASSET_TYPES, guessAssetType, isLightArtwork } from "@/lib/assetType";
 
 interface Asset {
   id: string;
@@ -36,11 +37,7 @@ interface Asset {
   created_at: string;
 }
 
-const tabs = ["Tous", "Logos", "Bannières", "Guides", "Modèles"];
-const TYPE_LABEL: Record<string, string> = { logo: "Logo", banner: "Bannière", guide: "Guide", template: "Modèle" };
-const typeMap: Record<string, string> = {
-  Logos: "logo", Bannières: "banner", Guides: "guide", Modèles: "template",
-};
+const tabs = ["Tous", ...ASSET_TYPES.map((t) => t.tab)];
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} o`;
@@ -97,7 +94,7 @@ const BrandAssetsPage = () => {
 
     for (const file of acceptedFiles) {
       const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-      const type = ext === "svg" || ext === "png" || ext === "jpg" || ext === "jpeg" ? "logo" : "guide";
+      const type = guessAssetType(file.name);
 
       // 1. Upload binary to Storage
       const path = await userAssetPath(`${workspace.id}/${bb.id}/${Date.now()}-${file.name}`);
@@ -147,16 +144,18 @@ const BrandAssetsPage = () => {
     setTimeout(() => setCopiedId(null), 1500);
   };
 
-  const filtered = activeTab === "Tous"
-    ? assets
-    : assets.filter((a) => a.type === typeMap[activeTab]);
+  const typeOfTab = ASSET_TYPES.find((t) => t.tab === activeTab)?.value;
+  const filtered = typeOfTab ? assets.filter((a) => a.type === typeOfTab) : assets;
+  const counts: Record<string, number> = { Tous: assets.length };
+  for (const t of ASSET_TYPES) counts[t.tab] = assets.filter((a) => a.type === t.value).length;
 
-  const counts: Record<string, number> = {
-    Tous: assets.length,
-    Logos: assets.filter((a) => a.type === "logo").length,
-    Bannières: assets.filter((a) => a.type === "banner").length,
-    Guides: assets.filter((a) => a.type === "guide").length,
-    Modèles: assets.filter((a) => a.type === "template").length,
+  const changeType = async (asset: Asset, type: string) => {
+    setAssets((prev) => prev.map((a) => (a.id === asset.id ? { ...a, type } : a)));
+    const { error } = await supabase.from("assets").update({ type } as any).eq("id", asset.id);
+    if (error) {
+      setAssets((prev) => prev.map((a) => (a.id === asset.id ? { ...a, type: asset.type } : a)));
+      toast.error("Type non enregistré. Réessayez.");
+    }
   };
 
   const bb = brandBook as any;
@@ -226,7 +225,7 @@ const BrandAssetsPage = () => {
 
       <main className="flex-1 overflow-y-auto px-6 py-6 max-w-5xl mx-auto w-full">
         <h1 className="text-object font-semibold text-ink">Fichiers de {bb.name}</h1>
-        <p className="mt-1 text-sm text-ink-soft">Logos, bannières et guides, prêts à télécharger.</p>
+        <p className="mt-1 text-sm text-ink-soft">Logos, visuels et guides, prêts à télécharger.</p>
 
         {/* Dépôt : une ligne, pour laisser la place aux fichiers */}
         <div
@@ -268,7 +267,7 @@ const BrandAssetsPage = () => {
               return (
                 <article key={asset.id} className="flex flex-col">
                   {/* Preview */}
-                  <div className="relative flex h-36 items-center justify-center overflow-hidden border-b border-line bg-inset sm:h-48">
+                  <div className={cn("relative flex h-36 items-center justify-center overflow-hidden border-b border-line sm:h-48", isLightArtwork(asset.name) ? "bg-night" : "bg-inset")}>
                     {asset.file_url && ["png", "jpg", "jpeg", "svg", "webp", "gif"].includes(asset.format.toLowerCase()) ? (
                       <img
                         src={asset.file_url}
@@ -305,7 +304,17 @@ const BrandAssetsPage = () => {
 
                   {/* Footer */}
                   <div className="flex flex-1 flex-col p-4 sm:p-5">
-                    <p className="meta">{TYPE_LABEL[asset.type] ?? "Fichier"} · {asset.format.toUpperCase()} · {formatSize(asset.size_bytes)}</p>
+                    <div className="meta flex items-center gap-1">
+                      <select
+                        value={asset.type}
+                        onChange={(e) => void changeType(asset, e.target.value)}
+                        aria-label={`Type de ${asset.name}`}
+                        className="-ml-1 min-h-11 cursor-pointer rounded-md bg-transparent px-1 hover:bg-inset md:min-h-7"
+                      >
+                        {ASSET_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                      </select>
+                      <span>· {asset.format.toUpperCase()} · {formatSize(asset.size_bytes)}</span>
+                    </div>
                     <h2 className="mt-0.5 truncate text-base font-semibold text-ink">{asset.name}</h2>
                     <div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2">
                       <button

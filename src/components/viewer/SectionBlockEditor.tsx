@@ -734,7 +734,7 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   if (!canEdit) {
     return (
       <div
-        className="prose prose-sm max-w-none text-sm leading-[1.7] text-foreground"
+        className="rich text-sm leading-[1.7] text-foreground"
         style={{ fontFamily: block.content?.fontFamily }}
         dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.content?.html) }}
       />
@@ -753,7 +753,7 @@ function TextBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
         aria-multiline="true"
         aria-label="Texte du bloc"
         data-placeholder="Commencez à écrire…"
-        className="empty:before:text-ink-faint min-h-[60px] rounded-lg p-2 text-sm leading-relaxed text-ink outline-none transition-colors focus:bg-line-soft empty:before:content-[attr(data-placeholder)]"
+        className="rich empty:before:text-ink-faint min-h-[60px] rounded-lg p-2 text-sm leading-relaxed text-ink outline-none transition-colors focus:bg-line-soft empty:before:content-[attr(data-placeholder)]"
         style={{ fontFamily: block.content?.fontFamily }}
         dangerouslySetInnerHTML={{ __html: initialHtml.current }}
       />
