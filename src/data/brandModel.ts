@@ -54,6 +54,13 @@ export const CHAPTERS: ChapterDef[] = [
     o("Hiérarchie des offres", "text", "Quelle offre porte le nom principal, lesquelles l'accompagnent."),
   ] },
 
+  { title: "Messages clés", family: "strategie", sections: [
+    s("Pitch court et long", "text", "La marque en une phrase, puis en un paragraphe, prêts à copier."),
+    s("Messages par cible", "text", "Pour chaque public : le message principal et ce qu'on attend de lui."),
+    s("Preuves", "text", "Les faits vérifiables qui soutiennent chaque message, avec leur source."),
+    s("Texte de présentation type", "text", "Le paragraphe officiel à placer au bas d'un communiqué ou d'un dossier."),
+  ] },
+
   { title: "Offres et méthode", family: "strategie", only: ["studio"], sections: [
     s("Services", "text", "Chaque service en une phrase : pour qui, pour quel résultat."),
     s("Étapes de travail", "image", "La méthode en schéma, du brief à la livraison."),
@@ -123,6 +130,13 @@ export const CHAPTERS: ChapterDef[] = [
     o("Rendus 3D", "image", "Lumière, matériaux et angles de vue."),
   ] },
 
+  { title: "Vidéo", family: "medias", sections: [
+    s("Tournage et cadrage", "dodont", "Plans, lumière et son : ce qu'on recherche, ce qu'on évite."),
+    s("Habillage et titres", "image", "Ouverture, bandeaux de nom, titres et écran de fin."),
+    s("Sous-titres", "text", "Police, taille, position et contraste, lisibles sur téléphone."),
+    s("Miniatures", "image", "Le gabarit de l'image d'aperçu et la longueur du titre."),
+  ] },
+
   { title: "Pochettes et sorties", family: "medias", only: ["culture"], sections: [
     s("Pochettes", "image", "Album, single, projet : la composition commune et ce qui varie."),
     s("Formats des plateformes", "text", "Dimensions et contraintes de chaque plateforme d'écoute et de vidéo."),
@@ -162,6 +176,12 @@ export const CHAPTERS: ChapterDef[] = [
     s("Fiche produit", "file", "Le modèle : photo, caractéristiques, références."),
     s("Catalogue", "file", "La couverture, les gammes et les codes couleur."),
     o("Normes et certifications", "text", "Les labels détenus et leurs règles d'affichage."),
+  ] },
+  { title: "Publicité et affichage", family: "terrain", sections: [
+    s("Gabarits d'annonces", "image", "Presse et web : place du logo, du message et de l'appel à l'action."),
+    s("Affiches et panneaux", "image", "Formats d'affichage, taille des textes et distance de lecture."),
+    s("Écrans numériques", "image", "Formats animés ou fixes, durée et lisibilité sans le son."),
+    s("Signature de fin", "image", "Logo, baseline et contacts qui closent chaque annonce."),
   ] },
   { title: "Produit et packaging", family: "terrain", sections: [
     s("Gabarits d'emballage", "image", "Les faces, l'emplacement du logo et des informations."),
@@ -220,6 +240,12 @@ export const CHAPTERS: ChapterDef[] = [
     s("Checklist avant publication", "text", "Les points à contrôler avant toute diffusion."),
     o("Versions et mises à jour", "text", "L'historique des versions et la fréquence de révision."),
     o("Questions fréquentes", "text", "Les cas limites et leur réponse."),
+  ] },
+  { title: "Usage de l'IA", family: "gouvernance", sections: [
+    s("Usages autorisés et interdits", "dodont", "Ce que l'IA peut produire pour la marque, et ce qu'elle ne produit jamais."),
+    s("Consignes prêtes à copier", "text", "Des consignes types qui reprennent le ton, les couleurs et les interdits."),
+    s("Images de référence", "image", "Les visuels à fournir à l'outil pour rester dans le style de la marque."),
+    s("Relecture humaine", "text", "Qui vérifie, quoi contrôler et avant quelle diffusion."),
   ] },
   { title: "Protocole et partenaires", family: "gouvernance", only: ["institution"], sections: [
     s("Ordre des logos officiels", "image", "Emblèmes, tutelles et partenaires : ordre, taille, espacement."),

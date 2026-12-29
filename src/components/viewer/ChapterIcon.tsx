@@ -1,5 +1,5 @@
 import {
-  AppWindow, AudioLines, Component, Disc3, FileSpreadsheet, Handshake, HardHat, Landmark, Mails, Newspaper, Presentation, Route, ScrollText, Shirt, Smartphone, Blocks, BookMarked, Box, Clapperboard, FolderOpen, GitFork, ShieldCheck, SquarePen, Store, Tags, Users, Brush, Camera, FileText, LayoutGrid, Mail, MessageSquareText, Palette, Shapes, Share2, Stamp, Target, Type, type LucideIcon,
+  AppWindow, AudioLines, Bot, Megaphone, Quote, Video, Component, Disc3, FileSpreadsheet, Handshake, HardHat, Landmark, Mails, Newspaper, Presentation, Route, ScrollText, Shirt, Smartphone, Blocks, BookMarked, Box, Clapperboard, FolderOpen, GitFork, ShieldCheck, SquarePen, Store, Tags, Users, Brush, Camera, FileText, LayoutGrid, Mail, MessageSquareText, Palette, Shapes, Share2, Stamp, Target, Type, type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -10,6 +10,7 @@ const ICONS: Record<string, LucideIcon> = {
   "Gouvernance": ShieldCheck, "Ressources et contact": BookMarked,
   "Offres et méthode": Route, "Design system": Component, "Pochettes et sorties": Disc3, "Fiches de store": Smartphone, "Emails et notifications": Mails, "Études de cas": Presentation,
   "Propositions commerciales": Handshake, "Scène et merchandising": Shirt, "Sites et sécurité": HardHat, "Fiches techniques": FileSpreadsheet,
+  "Messages clés": Quote, "Vidéo": Video, "Publicité et affichage": Megaphone, "Usage de l'IA": Bot,
   "Protocole et partenaires": Landmark, "Documents officiels": ScrollText, "Kit presse et crédits": Newspaper,
 };
 
