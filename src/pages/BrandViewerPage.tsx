@@ -150,12 +150,6 @@ const BrandViewerPage = () => {
     );
   };
 
-  const handleChapterStatusChange = (chapterId: string, next: any) => {
-    setChapters((prev) =>
-      prev.map((ch) => (ch.id === chapterId ? { ...ch, status: next } : ch))
-    );
-  };
-
   const handleToggleComments = () => { setShowComments(!showComments); setCommentsOnly(null); setShowPublish(false); };
   const handleTogglePublish = () => { setShowPublish(!showPublish); setShowComments(false); };
 
@@ -241,11 +235,7 @@ const BrandViewerPage = () => {
           ) : (
             chapters.map((ch) => (
               <div key={ch.id}>
-                <ChapterHeader
-                  chapter={ch}
-                  canEdit={true}
-                  onChapterStatusChange={handleChapterStatusChange}
-                />
+                <ChapterHeader chapter={ch} />
                 {ch.sections.map((sec, idx) => (
                   <SectionBlock
                     key={sec.id}
