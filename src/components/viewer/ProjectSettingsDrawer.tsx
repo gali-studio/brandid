@@ -6,7 +6,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { renewHref, ensurePublishLicence, fetchLicences, isLicenceError, licenceState, shortDate, toastLicenceRequired } from "@/lib/licence";
 import { fetchPublication, savePublication, toDateInput, validateOptions, type PublicationLayout, type PublicationLink } from "@/lib/publication";
 import { Switch } from "@/components/ui/switch";
-import TagInput from "@/components/ui/TagInput";
 import { track } from "@/lib/analytics";
 
 interface ProjectSettingsDrawerProps {
@@ -17,7 +16,6 @@ interface ProjectSettingsDrawerProps {
   brandSlug: string;
   currentStatus: string;
   onStatusChange: (status: string) => void;
-  initialTags?: string[];
 }
 
 const fieldClass =
@@ -57,7 +55,6 @@ const ProjectSettingsDrawer = ({
   brandSlug,
   currentStatus,
   onStatusChange,
-  initialTags = [],
 }: ProjectSettingsDrawerProps) => {
   const isPublished = currentStatus === "published";
   const [link, setLink] = useState<PublicationLink | null>(null);
@@ -215,7 +212,7 @@ const ProjectSettingsDrawer = ({
                     <button
                       type="button"
                       onClick={() => copy(publicUrl, "Lien copié")}
-                      className="flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-xs font-semibold text-background hover:opacity-85"
+                      className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-foreground hover:opacity-85"
                     >
                       <Copy className="h-3.5 w-3.5" aria-hidden /> Copier le lien
                     </button>
@@ -223,7 +220,7 @@ const ProjectSettingsDrawer = ({
                       href={publicUrl}
                       target="_blank"
                       rel="noopener"
-                      className="flex items-center gap-1.5 rounded-full bg-card px-4 py-2 text-xs font-semibold text-foreground hover:opacity-85"
+                      className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-foreground hover:opacity-85"
                     >
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden /> Ouvrir
                     </a>
@@ -300,11 +297,6 @@ const ProjectSettingsDrawer = ({
               </button>
             </>
           )}
-
-          <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">Mots-clés</h3>
-            <TagInput brandBookId={brandBookId} initialTags={initialTags} />
-          </section>
         </div>
       </aside>
     </>,
