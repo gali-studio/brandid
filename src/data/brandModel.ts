@@ -17,6 +17,8 @@ export interface SectionDef {
   title: string;
   /** Ce que l'on y met, montré tant que la section est vide. */
   hint: string;
+  /** Réponse type d'une marque fictive, montrée sur demande dans l'éditeur. Jamais enregistrée. */
+  example?: string;
   /** Bloc proposé pour commencer. */
   block: "text" | "image" | "colors_pro" | "typography" | "dodont" | "accessibility" | "tokens" | "icon_library" | "illustrations" | "spacing" | "video" | "file" | "link";
   /** Proposée, mais décochée au départ : on ne crée pas de sections que personne ne remplira. */
@@ -33,15 +35,21 @@ export interface ChapterDef {
 
 const s = (title: string, block: SectionDef["block"], hint: string): SectionDef => ({ title, block, hint });
 const o = (title: string, block: SectionDef["block"], hint: string): SectionDef => ({ title, block, hint, optional: true });
+const ex = (def: SectionDef, example: string): SectionDef => ({ ...def, example });
 
 /** Dans l'ordre d'un brand book : pourquoi, à quoi ça ressemble, comment ça vit, qui décide. */
 export const CHAPTERS: ChapterDef[] = [
   { title: "Identité", family: "strategie", sections: [
-    s("Vision & Mission", "text", "Pourquoi la marque existe et ce qu'elle veut changer, en deux phrases."),
-    s("Valeurs", "text", "Trois à cinq valeurs, chacune avec un comportement concret."),
-    s("Positionnement", "text", "Pour qui, face à qui, et la différence en une phrase."),
-    o("Histoire et origine", "text", "Contexte de création, dates clés, anecdote fondatrice."),
-    o("Promesse et baseline", "text", "La promesse, la baseline officielle et quand l'associer au logo."),
+    ex(s("Vision & Mission", "text", "La vision : ce qui doit changer. La mission : ce que la marque fait pour cela."),
+      "Vision : que chaque commerce de quartier soit trouvable. Mission : lui donner une présence en ligne en une journée."),
+    ex(s("Valeurs", "text", "Trois à cinq valeurs, chacune avec un geste observable."),
+      "Franchise : nous annonçons un retard avant que le client le demande."),
+    ex(s("Positionnement", "text", "Pour qui, quel besoin, quelle différence, face à qui."),
+      "Pour les petits commerces, la vitrine en ligne prête en un jour, là où une agence demande un mois."),
+    ex(o("Histoire et origine", "text", "Le déclic, puis deux ou trois dates."),
+      "2024 : une commerçante perd ses commandes dans ses messages. 2025 : première version."),
+    ex(o("Promesse et baseline", "text", "La promesse, la baseline exacte, et quand l'associer au logo."),
+      "Baseline : « Ouvert même fermé. » Avec le logo sur les affiches, jamais sur l'icône."),
   ] },
   { title: "Cibles", family: "strategie", sections: [
     s("Personas", "text", "Deux ou trois profils : qui ils sont, ce qu'ils cherchent."),
