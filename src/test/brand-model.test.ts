@@ -30,8 +30,8 @@ describe("catalogue", () => {
     for (const i of INDUSTRIES) expect(BRAND_TYPES.some((b) => b.id === typeForSector(i.value)), i.value).toBe(true);
     expect(typeForSector("")).toBeNull();
   });
-  it("illustre chaque section d'Identité par un exemple", () => {
-    for (const s of CHAPTERS.find((c) => c.title === "Identité")!.sections) expect(s.example, s.title).toBeTruthy();
+  it("illustre chaque section d'Identité et de Cibles par un exemple", () => {
+    for (const s of CHAPTERS.filter((c) => ["Identité", "Cibles"].includes(c.title)).flatMap((c) => c.sections)) expect(s.example, s.title).toBeTruthy();
   });
   it("illustre chaque section d'Architecture de marque par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Architecture de marque")!.sections) expect(s.example, s.title).toBeTruthy();
