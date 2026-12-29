@@ -30,6 +30,9 @@ describe("catalogue", () => {
     for (const i of INDUSTRIES) expect(BRAND_TYPES.some((b) => b.id === typeForSector(i.value)), i.value).toBe(true);
     expect(typeForSector("")).toBeNull();
   });
+  it("illustre chaque section d'Identité par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Identité")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
   it("donne un conseil par section, rien pour un titre inventé", () => {
     expect(sectionGuide("Mode clair et mode sombre")?.block).toBe("colors_pro");
     expect(sectionGuide("Ma section")).toBeUndefined();

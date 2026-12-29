@@ -554,6 +554,13 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
         </div>
       )}
 
+      {canEdit && blocks.length === 0 && guide?.example && (
+        <details className="mb-3">
+          <summary className="action-link cursor-pointer">Voir un exemple</summary>
+          <p className="border-l-2 border-line pl-3 text-small text-ink-soft">{guide.example}</p>
+        </details>
+      )}
+
       {/* Add block button */}
       {canEdit && (
         <div className="relative">
