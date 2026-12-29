@@ -105,7 +105,7 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
       sec,
       status: due ?? STATUS[p.status] ?? STATUS.draft,
       step: due?.step ?? nextStep(p.status, sec.done, sec.total),
-      to: `/brand/${p.slug}${p.status === "archived" ? "/settings" : due ? "?publier=1" : ""}`,
+      to: `/brand/${p.slug}${p.status === "archived" ? "/settings?onglet=archiver" : due ? "?publier=1" : ""}`,
     };
   };
 

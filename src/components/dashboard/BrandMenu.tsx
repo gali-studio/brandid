@@ -33,21 +33,21 @@ const BrandMenu = ({ brand }: { brand: { id: string; name: string; slug: string;
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={menuBox}>
         {brand.status === "archived" ? (
-          <DropdownMenuItem className={menuItem} onSelect={() => navigate(`${base}/settings`)}><RotateCcw size={16} aria-hidden /> Restaurer</DropdownMenuItem>
+          <DropdownMenuItem className={menuItem} onSelect={() => navigate(`${base}/settings?onglet=archiver`)}><RotateCcw size={16} aria-hidden /> Restaurer</DropdownMenuItem>
         ) : (
           <>
-            <DropdownMenuItem className={menuItem} onSelect={() => navigate(base)}><Pencil size={16} aria-hidden /> Modifier</DropdownMenuItem>
-            <DropdownMenuItem className={menuItem} onSelect={() => navigate(`${base}?revue=1`)}><Send size={16} aria-hidden /> Envoyer en revue</DropdownMenuItem>
-            <DropdownMenuItem className={menuItem} onSelect={() => navigate(`${base}?publier=1`)}><Upload size={16} aria-hidden /> {brand.status === "published" ? "Réglages de publication" : "Publier"}</DropdownMenuItem>
             {link && (
               <>
-                <DropdownMenuSeparator className="bg-line" />
                 <DropdownMenuItem className={menuItem} onSelect={copy}><Copy size={16} aria-hidden /> Copier le lien public</DropdownMenuItem>
                 <DropdownMenuItem asChild className={menuItem}>
                   <a href={link} target="_blank" rel="noopener"><ExternalLink size={16} aria-hidden /> Voir en ligne</a>
                 </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-line" />
               </>
             )}
+            <DropdownMenuItem className={menuItem} onSelect={() => navigate(base)}><Pencil size={16} aria-hidden /> Ouvrir l'éditeur</DropdownMenuItem>
+            <DropdownMenuItem className={menuItem} onSelect={() => navigate(`${base}?revue=1`)}><Send size={16} aria-hidden /> Envoyer en revue</DropdownMenuItem>
+            <DropdownMenuItem className={menuItem} onSelect={() => navigate(`${base}?publier=1`)}><Upload size={16} aria-hidden /> {brand.status === "published" ? "Réglages de publication" : "Publier"}</DropdownMenuItem>
             <DropdownMenuSeparator className="bg-line" />
             <DropdownMenuItem className={menuItem} onSelect={() => navigate(`${base}/assets`)}><Folder size={16} aria-hidden /> Fichiers</DropdownMenuItem>
             <DropdownMenuItem className={menuItem} onSelect={() => navigate(`${base}/settings`)}><Settings size={16} aria-hidden /> Identité et paramètres</DropdownMenuItem>
