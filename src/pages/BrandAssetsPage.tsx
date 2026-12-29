@@ -9,13 +9,14 @@ import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { menuBox, menuItem } from "@/components/layout/menuStyles";
-import { ASSET_ACCEPT, ASSET_FORMATS, MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, rejectionMessage } from "@/lib/uploadRules";
+import { ASSET_ACCEPT, ASSET_FORMATS, MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, assetStoragePath, rejectionMessage } from "@/lib/uploadRules";
 import {
   ArrowLeft, Download, Link2, BarChart3, Upload, Copy,
-  Check, AlertTriangle, CalendarIcon, RefreshCw, GitCompare, MoreHorizontal, Pencil,
+  Check, AlertTriangle, CalendarIcon, RefreshCw, GitCompare, MoreHorizontal, Pencil, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns/format";
@@ -65,7 +66,8 @@ const BrandAssetsPage = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ asset: Asset; mode: "name" | "date" } | null>(null);
   const editingRef = useRef(false);
-  editingRef.current = !!editing;
+  const [deleting, setDeleting] = useState<Asset | null>(null);
+  editingRef.current = !!editing || !!deleting;
   const [newName, setNewName] = useState("");
   const [renewAsset, setRenewAsset] = useState<Asset | null>(null);
   const [compareAsset, setCompareAsset] = useState<Asset | null>(null);
@@ -186,6 +188,22 @@ const BrandAssetsPage = () => {
     toast.success("Date d'expiration mise à jour ✓");
     setEditing(null);
     fetchData();
+  };
+
+  // La ligne d'abord : un fichier ne doit jamais rester listé sans contenu derrière lui.
+  const remove = async (asset: Asset) => {
+    const { data, error } = await supabase.from("assets").delete().eq("id", asset.id).select("id");
+    if (error || !data?.length) { toast.error(`${asset.name} : suppression impossible. Réessayez.`); return; }
+    setAssets((prev) => prev.filter((a) => a.id !== asset.id));
+    const path = assetStoragePath(asset.file_url);
+    if (path) {
+      const { data: removed, error: storageError } = await supabase.storage.from("assets").remove([path]);
+      if (storageError || !removed?.length) {
+        toast.warning(`${asset.name} est retiré de la liste, mais son adresse directe reste accessible.`);
+        return;
+      }
+    }
+    toast.success(`${asset.name} supprimé`);
   };
 
   const bb = brandBook as any;
@@ -378,6 +396,8 @@ const BrandAssetsPage = () => {
                               <DropdownMenuRadioItem key={t.value} value={t.value} className={`${menuItem} pl-8`}>{t.tab}</DropdownMenuRadioItem>
                             ))}
                           </DropdownMenuRadioGroup>
+                          <DropdownMenuSeparator className="bg-line" />
+                          <DropdownMenuItem className={`${menuItem} text-danger focus:text-danger`} onSelect={() => setDeleting(asset)}><Trash2 size={16} aria-hidden /> Supprimer</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -418,6 +438,23 @@ const BrandAssetsPage = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!deleting} onOpenChange={(open) => { if (!open) setDeleting(null); }}>
+        <AlertDialogContent className="max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer « {deleting?.name} » ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Le fichier est effacé définitivement, et les liens qui pointent vers lui cesseront de fonctionner.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Garder</AlertDialogCancel>
+            <AlertDialogAction className="bg-danger text-white hover:bg-danger/90" onClick={() => { if (deleting) void remove(deleting); }}>
+              Supprimer le fichier
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <RenewalModal
         open={!!renewAsset}

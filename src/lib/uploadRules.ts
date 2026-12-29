@@ -19,3 +19,9 @@ export function rejectionMessage(fileName: string, code: string): string {
   if (code === "file-invalid-type") return `${fileName} : format non accepté (${ASSET_FORMATS})`;
   return `${fileName} : envoi impossible`;
 }
+
+/** Chemin, dans le bucket « assets », d'un fichier désigné par son adresse publique. */
+export function assetStoragePath(fileUrl: string | null): string | null {
+  const path = fileUrl?.split("/storage/v1/object/public/assets/")[1]?.split("?")[0];
+  return path ? decodeURIComponent(path) : null;
+}
