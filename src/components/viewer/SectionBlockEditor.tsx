@@ -4,7 +4,7 @@ import { userAssetPath } from "@/lib/storagePath";
 import { toast } from "sonner";
 import {
   Type, Heading, ImageIcon, Video, Music, Paperclip,
-  Code, Palette, Minus, GripVertical, Trash2, Copy, Check, ArrowUp, ArrowDown,
+  Code, Palette, Minus, GripVertical, MoreHorizontal, Trash2, Copy, Check, ArrowUp, ArrowDown,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
   Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks,
   Component, LayoutGrid, Shapes, Box, Eye, ImagePlus,
@@ -25,6 +25,8 @@ import SpacingBlock from "@/components/blocks/SpacingBlock";
 import { BLOCK_LABELS, isBlockEmpty } from "@/lib/blocks";
 import type { SectionDef } from "@/data/brandModel";
 import BlockPicker from "@/components/blocks/BlockPicker";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { menuBox, menuItem } from "@/components/layout/menuStyles";
 import TextFormatToolbar from "@/components/blocks/TextFormatToolbar";
 import { sanitizeHtml } from "@/lib/sanitize";
 
@@ -71,8 +73,7 @@ const BLOCK_TYPES = [
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
-const BLOCK_ACTION =
-  "h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink-soft shadow-card transition-colors hover:text-ink md:h-8 md:w-8";
+const WIDTHS: [BlockWidth, string][] = [["full", "Pleine largeur"], ["half", "Demi-largeur"], ["third", "Un tiers"]];
 
 // Blocs qui affichent un exemple tant que rien n'est saisi : le client ne voit pas cet exemple.
 const HAS_SAMPLE = ["tokens", "elevation", "accessibility"];
@@ -364,7 +365,7 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
     }
   };
 
-  // Glisser-déposer à la souris ; les flèches servent au clavier et au tactile.
+  // Glisser-déposer à la souris ; le menu du bloc sert au clavier et au tactile.
   const handleDragStart = (id: string) => setDragId(id);
   const handleDragOver = (e: React.DragEvent) => e.preventDefault();
   const handleDrop = (targetId: string) => {
@@ -459,7 +460,7 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
               onDragOver={handleDragOver}
               onDragEnd={() => { setDragId(null); setDragHandle(null); }}
               onDrop={() => handleDrop(block.id)}
-              className={`group relative rounded-xl border border-line bg-card p-4 md:pb-12 transition-all ${widthClass(block.width)} ${
+              className={`group relative rounded-xl border border-line bg-card p-4 transition-all ${widthClass(block.width)} ${
                 dragId === block.id ? "opacity-50" : ""
               } ${isHighlighted ? "ring-2 ring-brand/30" : ""}`}
             >
@@ -473,36 +474,14 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
                 </div>
               )}
 
-              {/* Width pills — bottom-left, hover-only (P5) */}
               {canEdit && (
-                <div className="reveal absolute bottom-2.5 left-2.5 z-10 hidden md:block">
-                  <div className="flex bg-white border border-line rounded-full p-0.5 gap-0.5 shadow-card">
-                    {(["full", "half", "third"] as const).map(w => (
-                      <button
-                        key={w}
-                        onClick={() => resizeBlock(block.id, w, block.height ?? 1)}
-                        title={w === "full" ? "Pleine largeur" : w === "half" ? "Demi largeur" : "Tiers"}
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium transition-all ${
-                          (block.width ?? "full") === w
-                            ? "bg-ink text-white"
-                            : "text-ink-faint hover:text-ink"
-                        }`}
-                      >
-                        {w === "full" ? "1/1" : w === "half" ? "1/2" : "1/3"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {canEdit && (
-                <div className="reveal absolute right-2 top-2 z-10 flex items-center gap-1">
+                <div className="absolute right-2 top-2 z-10 flex items-center gap-1">
                   {confirmDelete === block.id ? (
                     <>
-                      <button onClick={() => setConfirmDelete(null)} className="h-10 rounded-full border border-line bg-white px-4 text-small font-medium text-ink md:h-8">
+                      <button autoFocus onClick={() => setConfirmDelete(null)} className="h-11 rounded-full border border-line bg-white px-4 text-small font-medium text-ink md:h-8">
                         Garder
                       </button>
-                      <button onClick={() => deleteBlock(block.id)} className="h-10 rounded-full bg-danger px-4 text-small font-semibold text-white md:h-8">
+                      <button onClick={() => deleteBlock(block.id)} className="h-11 rounded-full bg-danger px-4 text-small font-semibold text-white md:h-8">
                         Supprimer le bloc
                       </button>
                     </>
@@ -512,26 +491,35 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
                         onMouseDown={() => setDragHandle(block.id)}
                         onMouseUp={() => setDragHandle(null)}
                         title="Glisser pour déplacer"
-                        className={`${BLOCK_ACTION} hidden cursor-grab active:cursor-grabbing md:flex`}
+                        className="reveal hidden h-8 w-8 cursor-grab items-center justify-center rounded-full text-ink-faint hover:bg-inset hover:text-ink active:cursor-grabbing md:flex"
                       >
-                        <GripVertical size={15} aria-hidden />
+                        <GripVertical size={16} aria-hidden />
                       </span>
-                      {index > 0 && (
-                        <button onClick={() => reorder(index, index - 1)} title="Monter" aria-label="Monter le bloc" className={`${BLOCK_ACTION} flex`}>
-                          <ArrowUp size={15} aria-hidden />
-                        </button>
-                      )}
-                      {index < blocks.length - 1 && (
-                        <button onClick={() => reorder(index, index + 1)} title="Descendre" aria-label="Descendre le bloc" className={`${BLOCK_ACTION} flex`}>
-                          <ArrowDown size={15} aria-hidden />
-                        </button>
-                      )}
-                      <button onClick={() => duplicateBlock(block)} title="Dupliquer" aria-label="Dupliquer le bloc" className={`${BLOCK_ACTION} flex`}>
-                        <Copy size={15} aria-hidden />
-                      </button>
-                      <button onClick={() => setConfirmDelete(block.id)} title="Supprimer" aria-label="Supprimer le bloc" className={`${BLOCK_ACTION} flex hover:text-danger`}>
-                        <Trash2 size={15} aria-hidden />
-                      </button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger aria-label="Actions du bloc" className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-inset hover:text-ink md:h-8 md:w-8">
+                          <MoreHorizontal size={18} aria-hidden />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className={menuBox}>
+                          {index > 0 && (
+                            <DropdownMenuItem className={menuItem} onSelect={() => reorder(index, index - 1)}><ArrowUp size={16} aria-hidden /> Monter</DropdownMenuItem>
+                          )}
+                          {index < blocks.length - 1 && (
+                            <DropdownMenuItem className={menuItem} onSelect={() => reorder(index, index + 1)}><ArrowDown size={16} aria-hidden /> Descendre</DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem className={menuItem} onSelect={() => duplicateBlock(block)}><Copy size={16} aria-hidden /> Dupliquer</DropdownMenuItem>
+                          {/* La largeur n'a d'effet qu'à partir de la tablette. */}
+                          <div className="hidden md:block">
+                            <DropdownMenuSeparator className="bg-line" />
+                            <DropdownMenuRadioGroup value={block.width ?? "full"} onValueChange={(w) => resizeBlock(block.id, w as BlockWidth, block.height ?? 1)}>
+                              {WIDTHS.map(([value, label]) => (
+                                <DropdownMenuRadioItem key={value} value={value} className={`${menuItem} pl-8`}>{label}</DropdownMenuRadioItem>
+                              ))}
+                            </DropdownMenuRadioGroup>
+                          </div>
+                          <DropdownMenuSeparator className="bg-line" />
+                          <DropdownMenuItem className={`${menuItem} text-danger focus:text-danger`} onSelect={() => setConfirmDelete(block.id)}><Trash2 size={16} aria-hidden /> Supprimer</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </>
                   )}
                 </div>
@@ -581,6 +569,7 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
             onClose={() => setShowMenu(false)}
             onSelect={(type) => addBlock(type)}
             anchorRef={addBtnRef}
+            suggested={guide?.block}
           />
         </div>
       )}
