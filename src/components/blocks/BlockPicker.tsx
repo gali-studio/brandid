@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   AlignLeft, Accessibility, Brush, Component, Heading, Image, Layers, Link as LinkIcon,
-  ListChecks, Paperclip, Palette, Shapes, StretchHorizontal, Type, Video, X, type LucideIcon,
+  ListChecks, Paperclip, Palette, Shapes, StretchHorizontal, Type, UserRound, Video, X, type LucideIcon,
 } from "lucide-react";
 
 // ─── Types ─────────────────────────────────────────────────────
@@ -30,6 +30,7 @@ const CONTENT: BlockItem[] = [
   { type: "colors_pro", label: "Couleurs", icon: Palette },
   { type: "typography", label: "Typographie", icon: Type },
   { type: "dodont", label: "À faire / à éviter", icon: ListChecks },
+  { type: "persona", label: "Persona", icon: UserRound },
   { type: "tokens", label: "Tokens", icon: Component },
 ];
 
