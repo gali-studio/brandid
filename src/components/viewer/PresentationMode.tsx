@@ -80,6 +80,18 @@ const PresentationMode = ({ chapters, primaryColor, projectName, description, pr
     else document.documentElement.requestFullscreen?.().catch(() => {});
   }, []);
 
+  // Le focus reste dans la présentation : sinon le clavier agit sur la page cachée, menu compris.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const keep = (e: FocusEvent) => {
+      const target = e.target as Element;
+      if (!root.current?.contains(target) && !target.closest?.('[role="dialog"], [role="menu"]')) root.current?.focus();
+    };
+    document.addEventListener("focusin", keep);
+    root.current?.focus();
+    return () => document.removeEventListener("focusin", keep);
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || document.querySelector('[role="dialog"][data-state="open"]')) return;
@@ -102,7 +114,7 @@ const PresentationMode = ({ chapters, primaryColor, projectName, description, pr
   );
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Présentation de ${projectName}`} className="print-overlay fixed inset-0 z-[60] bg-page">
+    <div ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Présentation de ${projectName}`} className="print-overlay fixed inset-0 z-[60] bg-page outline-none">
       {blocks === null ? (
         <p className="p-10 text-center text-sm text-ink-soft">Préparation de la présentation…</p>
       ) : plates.length === 0 ? (
