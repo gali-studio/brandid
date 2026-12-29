@@ -1,3 +1,4 @@
+import { filledPersonas } from "@/lib/persona";
 /** Nom affiché de chaque type de bloc : jamais le nom technique à l'écran. */
 export const BLOCK_LABELS: Record<string, string> = {
   text: "Texte",
@@ -17,6 +18,7 @@ export const BLOCK_LABELS: Record<string, string> = {
   elevation: "Élévation",
   accessibility: "Accessibilité",
   illustrations: "Illustrations",
+  persona: "Persona",
   spacing: "Espacement",
   typography: "Typographie",
   link: "Lien",
@@ -78,6 +80,8 @@ export function isBlockEmpty(block: { block_type: string; content: any }): boole
       return !(c.icons?.length > 0);
     case "illustrations":
       return !(c.items?.length > 0);
+    case "persona":
+      return filledPersonas(c).length === 0;
     default:
       return Object.keys(c).length === 0;
   }

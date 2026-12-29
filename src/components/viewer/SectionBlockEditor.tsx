@@ -8,7 +8,7 @@ import {
   Code, Palette, Minus, GripVertical, MoreHorizontal, Trash2, Copy, Check, ArrowUp, ArrowDown,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
   Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks,
-  Component, LayoutGrid, Shapes, Box, Eye, ImagePlus,
+  Component, LayoutGrid, Shapes, Box, Eye, ImagePlus, UserRound,
   FileText, Type as TypeIcon, Grid3X3, Layers as Layers2, Maximize2,
 } from "lucide-react";
 import TokenBlock from "@/components/blocks/TokenBlock";
@@ -23,6 +23,7 @@ import IllustrationsBlock from "@/components/blocks/IllustrationsBlock";
 import TypographyBlock from "@/components/blocks/TypographyBlock";
 import LinkBlock from "@/components/blocks/LinkBlock";
 import SpacingBlock from "@/components/blocks/SpacingBlock";
+import PersonaBlock from "@/components/blocks/PersonaBlock";
 import { BLOCK_LABELS, isBlockEmpty } from "@/lib/blocks";
 import type { SectionDef } from "@/data/brandModel";
 import BlockPicker from "@/components/blocks/BlockPicker";
@@ -71,6 +72,7 @@ const BLOCK_TYPES = [
   { type: "elevation", label: "Élévation", icon: <Box className="h-4 w-4" /> },
   { type: "accessibility", label: "Accessibilité", icon: <Eye className="h-4 w-4" /> },
   { type: "illustrations", label: "Illustrations", icon: <ImagePlus className="h-4 w-4" /> },
+  { type: "persona", label: "Persona", icon: <UserRound className="h-4 w-4" /> },
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
@@ -406,6 +408,7 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
     elevation: { label: "Élévation", icon: Layers2, color: "#6366F1" },
     accessibility: { label: "Accessibilité", icon: Eye, color: "#10B981" },
     illustrations: { label: "Illustrations", icon: ImagePlus, color: "#EC4899" },
+    persona: { label: "Persona", icon: UserRound, color: "#EC4899" },
     spacing: { label: "Espacement", icon: Maximize2, color: "#6B6967" },
     typography: { label: "Typographie", icon: TypeIcon, color: "#1A1A18" },
     link: { label: "Lien", icon: LinkIcon, color: "#0891B2" },
@@ -669,6 +672,8 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
           onChange={(next) => onSave(block.id, next)}
         />
       );
+    case "persona":
+      return <PersonaBlock blockId={block.id} content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
     case "illustrations":
       return (
         <IllustrationsBlock

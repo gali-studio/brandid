@@ -17,6 +17,7 @@ import AccessibilityBlock from "@/components/blocks/AccessibilityBlock";
 import TypographyBlock from "@/components/blocks/TypographyBlock";
 import LinkBlock from "@/components/blocks/LinkBlock";
 import SpacingBlock from "@/components/blocks/SpacingBlock";
+import PersonaBlock from "@/components/blocks/PersonaBlock";
 import { isBlockEmpty, safeEmbedUrl } from "@/lib/blocks";
 import { sanitizeHtml } from "@/lib/sanitize";
 
@@ -239,6 +240,8 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
       return <IconLibraryBlock blockId={block.id} brandBookId={null} content={c} canEdit={false} onChange={noop} />;
     case "illustrations":
       return <IllustrationsBlock blockId={block.id} brandBookId={null} content={c} canEdit={false} onChange={noop} />;
+    case "persona":
+      return <PersonaBlock blockId={block.id} content={c} canEdit={false} onChange={noop} />;
     case "elevation":
       return <ElevationBlock blockId={block.id} content={c} canEdit={false} onChange={noop} />;
     case "accessibility":

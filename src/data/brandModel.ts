@@ -20,7 +20,7 @@ export interface SectionDef {
   /** Réponse type d'une marque fictive, montrée sur demande dans l'éditeur. Jamais enregistrée. */
   example?: string;
   /** Bloc proposé pour commencer. */
-  block: "text" | "image" | "colors_pro" | "typography" | "dodont" | "accessibility" | "tokens" | "icon_library" | "illustrations" | "spacing" | "video" | "file" | "link";
+  block: "text" | "image" | "colors_pro" | "typography" | "dodont" | "accessibility" | "tokens" | "icon_library" | "illustrations" | "spacing" | "video" | "file" | "link" | "persona";
   /** Proposée, mais décochée au départ : on ne crée pas de sections que personne ne remplira. */
   optional?: boolean;
 }
@@ -52,9 +52,12 @@ export const CHAPTERS: ChapterDef[] = [
       "Baseline : « Ouvert même fermé. » Avec le logo sur les affiches, jamais sur l'icône."),
   ] },
   { title: "Cibles", family: "strategie", sections: [
-    s("Personas", "text", "Deux ou trois profils : qui ils sont, ce qu'ils cherchent."),
-    s("Besoins et irritants", "text", "Ce qui les pousse à agir, ce qui les freine."),
-    o("Usages", "text", "Où, quand et comment ils rencontrent la marque."),
+    ex(s("Personas", "persona", "Deux ou trois profils : qui, leur situation, ce qu'ils cherchent."),
+      "Awa, 34 ans, tient une boutique de tissus. Elle vend par message et veut que ses clientes voient les nouveautés sans la rappeler."),
+    ex(s("Besoins et irritants", "text", "Pour chaque profil : ce qui le pousse à agir, ce qui le retient, et la réponse de la marque."),
+      "Elle veut vendre après la fermeture. Elle craint un outil compliqué. Réponse : une vitrine remplie depuis son téléphone."),
+    ex(o("Usages", "text", "Les moments de contact : où, quand, sur quel appareil."),
+      "Le soir, sur téléphone, depuis un lien partagé sur WhatsApp."),
   ] },
   { title: "Architecture de marque", family: "strategie", sections: [
     s("Marques filles et gammes", "image", "Le schéma des marques, gammes et sous-produits."),
