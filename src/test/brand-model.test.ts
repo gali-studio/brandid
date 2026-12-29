@@ -18,7 +18,7 @@ describe("catalogue", () => {
     }
     for (const f of FAMILIES) expect(CHAPTERS.some((c) => c.family === f.id)).toBe(true);
   });
-  it("annonce le bon nombre de chapitres sur le site", () => expect([CHAPTERS.length, BRAND_TYPES.length]).toEqual([37, 8]));
+  it("annonce le bon nombre de chapitres sur le site", () => expect([CHAPTERS.length, BRAND_TYPES.length]).toEqual([41, 8]));
   it("propose chaque chapitre de métier à son métier, et à lui seul", () => {
     for (const c of CHAPTERS.filter((x) => x.only)) {
       const users = BRAND_TYPES.filter((b) => b.chapters.includes(c.title)).map((b) => b.id);

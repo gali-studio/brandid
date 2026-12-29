@@ -132,4 +132,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2026-12-28 | D37 confirmée : « Demander une modification » exige une explication. D41 : migration `pr_11` exécutée en production. Accès bêta de fin février prolongé au 2 mars 2027 | `DECIDED` |
 | 2026-12-28 | T24 : Jèko remplace CinetPay pour le paiement en ligne. Jèko ne couvre que la Côte d'Ivoire : traitement des clients d'autres pays à arbitrer (D39). Voir `05-business/paiement-jeko.md` | `DECIDED` |
 | 2026-12-28 | D39, option A : hors Côte d'Ivoire, facture Zoho Books et paiement manuel, licence activée par l'administrateur | `DECIDED` |
+| 2026-12-29 | Modèle de brand book : quatre chapitres ajoutés (Messages clés, Publicité et affichage, Usage de l'IA, Vidéo), inclus dans le modèle Complet | `DECIDED` |
 | — | P4 (étiquettes) | En attente |
