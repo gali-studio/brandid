@@ -1,6 +1,6 @@
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { readableOn } from "@/lib/color-utils";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDropzone } from "react-dropzone";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,10 +9,13 @@ import { useUser } from "@/hooks/useUser";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { menuBox, menuItem } from "@/components/layout/menuStyles";
+import { ASSET_ACCEPT, ASSET_FORMATS, MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, rejectionMessage } from "@/lib/uploadRules";
 import {
   ArrowLeft, Download, Link2, BarChart3, Upload, Copy,
-  Check, AlertTriangle, CalendarIcon, RefreshCw, GitCompare,
+  Check, AlertTriangle, CalendarIcon, RefreshCw, GitCompare, MoreHorizontal, Pencil,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns/format";
@@ -60,6 +63,10 @@ const BrandAssetsPage = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("Tous");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ asset: Asset; mode: "name" | "date" } | null>(null);
+  const editingRef = useRef(false);
+  editingRef.current = !!editing;
+  const [newName, setNewName] = useState("");
   const [renewAsset, setRenewAsset] = useState<Asset | null>(null);
   const [compareAsset, setCompareAsset] = useState<Asset | null>(null);
   const [packLoading, setPackLoading] = useState(false);
@@ -133,7 +140,9 @@ const BrandAssetsPage = () => {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: { "image/*": [".png", ".jpg", ".jpeg", ".svg", ".webp"], "application/pdf": [".pdf"] },
+    accept: ASSET_ACCEPT,
+    maxSize: MAX_UPLOAD_BYTES,
+    onDropRejected: (rejected) => rejected.forEach(({ file, errors }) => toast.error(rejectionMessage(file.name, errors[0]?.code))),
   });
 
   const handleCopy = async (asset: Asset) => {
@@ -156,6 +165,27 @@ const BrandAssetsPage = () => {
       setAssets((prev) => prev.map((a) => (a.id === asset.id ? { ...a, type: asset.type } : a)));
       toast.error("Type non enregistré. Réessayez.");
     }
+  };
+
+  const openRename = (asset: Asset) => { setNewName(asset.name); setEditing({ asset, mode: "name" }); };
+
+  const rename = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = newName.trim();
+    if (!editing || !name) return;
+    const { error } = await supabase.from("assets").update({ name }).eq("id", editing.asset.id);
+    if (error) { toast.error("Nom non enregistré. Réessayez."); return; }
+    setAssets((prev) => prev.map((a) => (a.id === editing.asset.id ? { ...a, name } : a)));
+    setEditing(null);
+  };
+
+  const setEndDate = async (date: Date | undefined) => {
+    if (!date || !editing) return;
+    const { error } = await supabase.from("assets").update({ expires_at: date.toISOString() }).eq("id", editing.asset.id);
+    if (error) { toast.error("Date non enregistrée. Réessayez."); return; }
+    toast.success("Date d'expiration mise à jour ✓");
+    setEditing(null);
+    fetchData();
   };
 
   const bb = brandBook as any;
@@ -239,7 +269,7 @@ const BrandAssetsPage = () => {
           <Upload className="h-5 w-5 shrink-0 text-ink-soft" aria-hidden />
           <p className="text-sm font-semibold text-ink">
             {isDragActive ? "Déposez les fichiers ici" : "Ajouter des fichiers"}
-            <span className="block text-small font-normal text-ink-soft sm:ml-2 sm:inline">Glissez-les ici ou cliquez. PNG, JPG, SVG, WebP ou PDF.</span>
+            <span className="block text-small font-normal text-ink-soft sm:ml-2 sm:inline">Glissez-les ici ou cliquez. {ASSET_FORMATS}. {MAX_UPLOAD_MB} Mo maximum par fichier.</span>
           </p>
         </div>
 
@@ -304,19 +334,12 @@ const BrandAssetsPage = () => {
 
                   {/* Footer */}
                   <div className="flex flex-1 flex-col p-4 sm:p-5">
-                    <div className="meta flex items-center gap-1">
-                      <select
-                        value={asset.type}
-                        onChange={(e) => void changeType(asset, e.target.value)}
-                        aria-label={`Type de ${asset.name}`}
-                        className="-ml-1 min-h-11 cursor-pointer rounded-md bg-transparent px-1 hover:bg-inset md:min-h-7"
-                      >
-                        {ASSET_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-                      </select>
-                      <span>· {asset.format.toUpperCase()} · {formatSize(asset.size_bytes)}</span>
-                    </div>
+                    <p className="meta">{ASSET_TYPES.find((t) => t.value === asset.type)?.label} · {asset.format.toUpperCase()} · {formatSize(asset.size_bytes)}</p>
                     <h2 className="mt-0.5 truncate text-base font-semibold text-ink">{asset.name}</h2>
-                    <div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2">
+                    {asset.expires_at && !expired && (
+                      <p className="mt-1 text-xs text-ink-soft">Expire le {format(new Date(asset.expires_at), "dd MMM yyyy", { locale: fr })}</p>
+                    )}
+                    <div className="mt-auto flex flex-wrap items-center gap-x-1 pt-2">
                       <button
                         type="button"
                         className="action-link"
@@ -335,46 +358,28 @@ const BrandAssetsPage = () => {
                           <GitCompare className="h-4 w-4" aria-hidden /> Comparer
                         </button>
                       )}
-                      {asset.expires_at && !expired ? (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-info/15 px-1.5 py-0.5 text-xs font-medium text-info">
-                          Expire le {format(new Date(asset.expires_at), "dd MMM yyyy", { locale: fr })}
-                        </span>
-                      ) : null}
                       {expired && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setRenewAsset(asset); }}
-                          className="h-5 px-1.5 gap-0.5 text-xs text-brand-ink hover:text-primary/80"
-                        >
-                          <RefreshCw className="h-2.5 w-2.5" /> Renouveler
-                        </Button>
+                        <button type="button" className="action-link" onClick={() => setRenewAsset(asset)}>
+                          <RefreshCw className="h-4 w-4" aria-hidden /> Renouveler
+                        </button>
                       )}
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <button
-                            onClick={(e) => e.stopPropagation()}
-                            aria-label={`Date de fin de ${asset.name}`}
-                            title="Définir une date de fin"
-                            className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-inset hover:text-ink md:h-8 md:w-8"
-                          >
-                            <CalendarIcon className="h-4 w-4" />
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={asset.expires_at ? new Date(asset.expires_at) : undefined}
-                            onSelect={async (date) => {
-                              if (!date) return;
-                              await supabase.from("assets").update({ expires_at: date.toISOString() } as any).eq("id", asset.id);
-                              toast.success("Date d'expiration mise à jour ✓");
-                              fetchData();
-                            }}
-                            className="p-3 pointer-events-auto"
-                          />
-                        </PopoverContent>
-                      </Popover>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger aria-label={`Actions de ${asset.name}`} className="-mr-2 ml-auto flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-inset hover:text-ink md:h-8 md:w-8">
+                          <MoreHorizontal size={18} aria-hidden />
+                        </DropdownMenuTrigger>
+                        {/* La fenêtre ouverte depuis le menu garde le focus. */}
+                        <DropdownMenuContent align="end" className={menuBox} onCloseAutoFocus={(e) => { if (editingRef.current) e.preventDefault(); }}>
+                          <DropdownMenuItem className={menuItem} onSelect={() => openRename(asset)}><Pencil size={16} aria-hidden /> Renommer</DropdownMenuItem>
+                          <DropdownMenuItem className={menuItem} onSelect={() => setEditing({ asset, mode: "date" })}><CalendarIcon size={16} aria-hidden /> Date de fin</DropdownMenuItem>
+                          <DropdownMenuSeparator className="bg-line" />
+                          <DropdownMenuLabel className="px-3 text-xs font-semibold text-ink-soft">Ranger dans</DropdownMenuLabel>
+                          <DropdownMenuRadioGroup value={asset.type} onValueChange={(type) => void changeType(asset, type)}>
+                            {ASSET_TYPES.map((t) => (
+                              <DropdownMenuRadioItem key={t.value} value={t.value} className={`${menuItem} pl-8`}>{t.tab}</DropdownMenuRadioItem>
+                            ))}
+                          </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   </div>
                 </article>
@@ -383,6 +388,36 @@ const BrandAssetsPage = () => {
           </div>
         )}
       </main>
+
+      <Dialog open={!!editing} onOpenChange={(open) => { if (!open) setEditing(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{editing?.mode === "date" ? "Date de fin" : "Renommer le fichier"}</DialogTitle>
+            <DialogDescription className="truncate">{editing?.asset.name}</DialogDescription>
+          </DialogHeader>
+          {editing?.mode === "name" && (
+            <form onSubmit={rename} className="flex flex-col gap-4">
+              <input
+                autoFocus
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                aria-label="Nom du fichier"
+                maxLength={120}
+                className="min-h-11 rounded-xl border border-line-strong bg-white px-3 text-base text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+              />
+              <button type="submit" disabled={!newName.trim()} className="btn-black self-end disabled:opacity-50">Enregistrer</button>
+            </form>
+          )}
+          {editing?.mode === "date" && (
+            <Calendar
+              mode="single"
+              selected={editing.asset.expires_at ? new Date(editing.asset.expires_at) : undefined}
+              onSelect={(date) => void setEndDate(date)}
+              className="pointer-events-auto mx-auto p-0"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <RenewalModal
         open={!!renewAsset}

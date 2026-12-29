@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { userAssetPath } from "@/lib/storagePath";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from "@/lib/uploadRules";
 import { toast } from "sonner";
 import {
   Type, Heading, ImageIcon, Video, Music, Paperclip,
@@ -966,7 +967,7 @@ function VideoBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean
   };
 
   const handleUpload = async (file: File) => {
-    if (file.size > 500 * 1024 * 1024) { toast.error("Vidéo trop lourde (max 500 Mo)"); return; }
+    if (file.size > MAX_UPLOAD_BYTES) { toast.error(`Vidéo trop lourde (max ${MAX_UPLOAD_MB} Mo)`); return; }
     setUploading(true);
     try {
       const path = `blocks/${block.section_id}/${block.id}-${file.name}`;
@@ -1098,7 +1099,7 @@ function FileBlock({ block, canEdit, onSave }: { block: Block; canEdit: boolean;
   const ext = fileName.split(".").pop()?.toLowerCase() || "";
 
   const handleUpload = async (file: File) => {
-    if (file.size > 200 * 1024 * 1024) { toast.error("Fichier trop lourd (max 200 Mo)"); return; }
+    if (file.size > MAX_UPLOAD_BYTES) { toast.error(`Fichier trop lourd (max ${MAX_UPLOAD_MB} Mo)`); return; }
     setUploading(true);
     try {
       const path = `blocks/${block.section_id}/${block.id}-${file.name}`;
