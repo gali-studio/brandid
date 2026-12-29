@@ -22,7 +22,7 @@ Accueil, puis « Créer un brand book », inscription, première marque. Les pag
 | Étape | Écran | Action pleine |
 | --- | --- | --- |
 | 1. Créer | Mes marques, puis assistant en 3 étapes | Nouvelle marque |
-| 2. Remplir | Éditeur, « Modifier le plan », blocs | Ajouter un bloc (secondaire) |
+| 2. Remplir | Éditeur, « Modifier » en haut du plan, blocs | Ajouter un bloc (secondaire) |
 | 3. Faire valider | « Envoyer en revue » | Créer le lien de revue |
 | 4. Corriger | Notifications, commentaires, éditeur | |
 | 5. Publier | Panneau « Publier » | Publier |

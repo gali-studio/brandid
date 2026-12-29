@@ -150,12 +150,6 @@ const BrandViewerPage = () => {
     );
   };
 
-  const handleChapterStatusChange = (chapterId: string, next: any) => {
-    setChapters((prev) =>
-      prev.map((ch) => (ch.id === chapterId ? { ...ch, status: next } : ch))
-    );
-  };
-
   const handleToggleComments = () => { setShowComments(!showComments); setCommentsOnly(null); setShowPublish(false); };
   const handleTogglePublish = () => { setShowPublish(!showPublish); setShowComments(false); };
 
@@ -196,7 +190,6 @@ const BrandViewerPage = () => {
         showPublish={showPublish}
         onTogglePublish={handleTogglePublish}
         onSendReview={() => setShowReview(true)}
-        onEditStructure={() => setShowStructure(true)}
         onPresent={() => setPresenting("screen")}
         onPrint={() => setPresenting("print")}
         viewerTheme={viewerTheme}
@@ -241,11 +234,7 @@ const BrandViewerPage = () => {
           ) : (
             chapters.map((ch) => (
               <div key={ch.id}>
-                <ChapterHeader
-                  chapter={ch}
-                  canEdit={true}
-                  onChapterStatusChange={handleChapterStatusChange}
-                />
+                <ChapterHeader chapter={ch} />
                 {ch.sections.map((sec, idx) => (
                   <SectionBlock
                     key={sec.id}
@@ -290,7 +279,6 @@ const BrandViewerPage = () => {
           brandSlug={bb.slug}
           currentStatus={bb.status}
           onStatusChange={(s) => setBrandBook({ ...bb, status: s })}
-          initialTags={Array.isArray((bb as any).tags) ? (bb as any).tags : []}
         />
       </div>
 
@@ -326,7 +314,7 @@ const BrandViewerPage = () => {
       </nav>
 
       <Sheet open={chaptersOpen} onOpenChange={setChaptersOpen}>
-        <SheetContent side="bottom" className="h-[80dvh] overflow-hidden rounded-t-3xl border-line p-0 pt-2 md:hidden">
+        <SheetContent side="bottom" className="h-[80dvh] overflow-hidden rounded-t-3xl border-line p-0 md:hidden">
           <SheetTitle className="sr-only">Plan du brand book</SheetTitle>
           <SheetDescription className="sr-only">Choisissez une section pour y aller</SheetDescription>
           <div className="h-full pr-0 [&_aside>div:first-child]:pr-14">

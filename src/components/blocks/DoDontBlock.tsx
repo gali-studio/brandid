@@ -75,7 +75,7 @@ const SidePanel = ({
       </div>
 
       {(canEdit || side.image_url) && <div
-        className="relative aspect-video bg-night rounded-lg overflow-hidden mb-3 group"
+        className={`relative rounded-lg overflow-hidden mb-3 group ${side.image_url ? "aspect-video bg-night" : "h-16 border border-dashed border-line-strong"}`}
         onClick={() => canEdit && fileRef.current?.click()}
         role={canEdit ? "button" : undefined}
       >
@@ -86,10 +86,10 @@ const SidePanel = ({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="h-full w-full flex items-center justify-center text-xs text-white/70">
+          <div className="h-full w-full flex items-center justify-center text-small text-ink-soft">
             {canEdit ? (
               <span className="inline-flex items-center gap-1.5">
-                <Upload className="h-3.5 w-3.5" /> Cliquer pour ajouter une image
+                <Upload className="h-3.5 w-3.5" /> Ajouter une image (facultatif)
               </span>
             ) : (
               "Aucune image"
@@ -120,9 +120,9 @@ const SidePanel = ({
           value={side.description || ""}
           onChange={(e) => onUpdate({ ...side, description: e.target.value })}
           placeholder={isDo ? "Décrivez ce qu'il faut faire…" : "Décrivez ce qu'il faut éviter…"}
-          rows={3}
+          rows={Math.max(3, (side.description ?? "").split("\n").length + 1)}
           aria-label={headerLabel}
-          className="w-full resize-none bg-transparent text-small text-ink-soft placeholder:text-ink-soft outline-none leading-[1.5]"
+          className="grow w-full resize-none bg-transparent text-small text-ink-soft placeholder:text-ink-soft outline-none leading-[1.5]"
         />
       ) : (
         <p className="text-small text-ink-soft leading-[1.5] whitespace-pre-wrap">

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
 import { changeSubject, statusLabel } from "@/lib/blocks";
 import { fetchPublicLink } from "@/lib/publicLink";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,9 +13,7 @@ import BrandIdentityForm from "@/components/brand/BrandIdentityForm";
 import { logChange } from "@/lib/changelog";
 import { FEATURES } from "@/config/features";
 
-const STATUS_LABEL: Record<string, string> = { draft: "Brouillon", published: "Publié", archived: "Archivé" };
-
-type Tab = "identity" | "members" | "publication" | "changelog" | "danger";
+type Tab = "identity" | "members" | "changelog" | "danger";
 
 interface ChangelogEntry {
   id: string;
@@ -51,7 +49,9 @@ const BrandSettingsPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { subscription } = useUser();
-  const [tab, setTab] = useState<Tab>("identity");
+  // « Restaurer », depuis la liste des marques, ouvre directement le bon onglet.
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(searchParams.get("onglet") === "archiver" ? "danger" : "identity");
 
   const [brandBook, setBrandBook] = useState<any>(null);
   const [publicLink, setPublicLink] = useState<string | null>(null);
@@ -261,12 +261,22 @@ const BrandSettingsPage = () => {
     );
   }
 
+  // Une marque archivée ne répond plus : son ancien lien n'est ni affiché ni copiable.
+  const liveLink = isArchived ? null : publicLink;
+
+  const copyLink = () => {
+    if (!liveLink) return;
+    navigator.clipboard.writeText(liveLink).then(
+      () => toast.success("Lien copié"),
+      () => toast.error("Copie impossible. Sélectionnez le lien à la main."),
+    );
+  };
+
   const TABS: { key: Tab; label: string }[] = [
     { key: "identity", label: "Identité" },
     ...(FEATURES.editorInvites ? [{ key: "members" as Tab, label: "Membres" }] : []),
-    { key: "publication", label: "Publication" },
     { key: "changelog", label: "Historique" },
-    { key: "danger", label: "Archiver" },
+    { key: "danger", label: "Archiver ou supprimer" },
   ];
 
   return (
@@ -282,6 +292,45 @@ const BrandSettingsPage = () => {
             </nav>
 
             <h1 className="text-2xl font-bold tracking-tight text-ink mb-6">Paramètres de {brandBook.name}</h1>
+
+            {/* État de publication, visible depuis tous les onglets */}
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-white p-4">
+              <div className="min-w-0 flex-1 basis-52">
+                <p className="flex items-center gap-2 text-small font-semibold text-ink">
+                  <span className={`h-2 w-2 rounded-full ${liveLink ? "bg-success" : "bg-ink-faint"}`} aria-hidden />
+                  {isArchived ? "Archivé" : liveLink ? "En ligne" : "Brouillon, non publié"}
+                </p>
+                <p className="mt-0.5 break-all text-small text-ink-soft">{liveLink ?? "Votre client ne voit rien pour l'instant."}</p>
+              </div>
+              {liveLink && (
+                <Button variant="ghost" className="gap-1" onClick={copyLink}>
+                  <Copy className="h-4 w-4" aria-hidden /> Copier le lien
+                </Button>
+              )}
+              {!isArchived && (
+                <Button variant="outline" onClick={() => navigate(`/brand/${slug}?publier=1`)}>
+                  {liveLink ? "Réglages de publication" : "Publier et partager"}
+                </Button>
+              )}
+            </div>
+
+            {FEATURES.readerTracking && (
+              <div className="mb-6 rounded-card border border-line bg-white p-6">
+                <h3 className="text-sm font-semibold text-foreground mb-3">Statistiques</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-2xl font-bold text-foreground">{stats.count}</p>
+                    <p className="text-xs text-muted-foreground">Consultations</p>
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-foreground">
+                      {stats.lastVisit ? new Date(stats.lastVisit).toLocaleDateString("fr-FR") : "—"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">Dernière visite</p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Tabs */}
             <div role="tablist" aria-label="Paramètres" className="mb-6 flex max-w-full gap-6 overflow-x-auto border-b border-line">
@@ -429,52 +478,6 @@ const BrandSettingsPage = () => {
                       })}
                     </div>
                   </div>
-                )}
-              </div>
-            )}
-
-            {/* PUBLICATION */}
-            {tab === "publication" && (
-              <div className="space-y-4">
-                <div className="rounded-card border border-line bg-white p-6">
-                  <h3 className="text-sm font-semibold text-foreground mb-2">Statut</h3>
-                  <p className="text-xs text-muted-foreground mb-4">
-                    Statut actuel :{" "}
-                    <span className="font-bold text-foreground">{STATUS_LABEL[brandBook.status] ?? brandBook.status}</span>
-                  </p>
-                  {publicLink && (
-                    <div className="bg-surface-container-low rounded-xl p-3 mb-3">
-                      <p className="text-xs text-muted-foreground mb-1">Lien public</p>
-                      <p className="text-xs font-mono text-brand-ink break-all">
-                        {publicLink}
-                      </p>
-                    </div>
-                  )}
-                  <Button
-                    onClick={() => navigate(`/brand/${slug}?publier=1`)}
-                  >
-                    Publier et partager
-                  </Button>
-                </div>
-
-                {FEATURES.readerTracking && (
-                <div className="rounded-card border border-line bg-white p-6">
-                  <h3 className="text-sm font-semibold text-foreground mb-3">Statistiques</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-2xl font-bold text-foreground">{stats.count}</p>
-                      <p className="text-xs text-muted-foreground">Consultations</p>
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold text-foreground">
-                        {stats.lastVisit
-                          ? new Date(stats.lastVisit).toLocaleDateString("fr-FR")
-                          : "—"}
-                      </p>
-                      <p className="text-xs text-muted-foreground">Dernière visite</p>
-                    </div>
-                  </div>
-                </div>
                 )}
               </div>
             )}

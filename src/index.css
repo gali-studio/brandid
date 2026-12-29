@@ -556,6 +556,29 @@ html[data-surface="brandbook"],
 }
 
 
+/* Texte saisi dans un bloc : même rendu dans l'éditeur, la revue, la page publique et le PDF. */
+.rich > * + * { margin-top: 0.75em; }
+.rich > p:has(> strong:only-child) + * { margin-top: 0.25em; }
+.rich ul, .rich ol { padding-left: 1.25em; }
+.rich ul { list-style: disc; }
+.rich ol { list-style: decimal; }
+.rich li + li { margin-top: 0.25em; }
+.rich li::marker { color: hsl(var(--muted-foreground)); }
+.rich a { text-decoration: underline; text-underline-offset: 2px; }
+.rich h1, .rich h2, .rich h3, .rich h4 { font-weight: 600; line-height: 1.3; }
+.rich h1, .rich h2 { font-size: 1.375em; }
+.rich h3 { font-size: 1.125em; }
+.rich blockquote { border-left: 2px solid hsl(var(--border)); padding-left: 1em; }
+/* Le tableau défile seul sur un petit écran, sans élargir la page. */
+.rich table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; }
+.rich th, .rich td { padding: 0.5em 1.25em 0.5em 0; text-align: left; vertical-align: top; border-bottom: 1px solid hsl(var(--border)); min-width: 7em; }
+.rich th { font-weight: 600; }
+.rich tr > :last-child { padding-right: 0; }
+@media print { .rich table { display: table; } .rich tr { break-inside: avoid; } }
+
+/* Zone de saisie qui grandit avec le texte ; ailleurs, le nombre de lignes suffit. */
+.grow { field-sizing: content; }
+
 /* Blog article prose */
 .prose-article p {
   font-size: 1rem;

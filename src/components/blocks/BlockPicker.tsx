@@ -12,6 +12,8 @@ export interface BlockPickerProps {
   onSelect: (blockType: string) => void;
   /** The button that triggered the picker — used to anchor the popover */
   anchorRef: React.RefObject<HTMLElement>;
+  /** Le bloc conseillé pour la section, proposé en premier. */
+  suggested?: string;
 }
 
 interface BlockItem {
@@ -67,17 +69,9 @@ function BlockTypeCard({
   );
 }
 
-// ─── Section header ────────────────────────────────────────────
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mb-3 mt-2 text-label font-medium uppercase tracking-[0.1em] text-ink-faint">
-      {children}
-    </p>
-  );
-}
-
 // ─── Main component ────────────────────────────────────────────
-const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) => {
+const BlockPicker = ({ open, onClose, onSelect, anchorRef, suggested }: BlockPickerProps) => {
+  const [showAll, setShowAll] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number; maxHeight: number } | null>(null);
   const [isMobile, setIsMobile] = useState(false);
@@ -112,6 +106,11 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
         : { bottom: window.innerHeight - rect.top + margin, left, maxHeight: above },
     );
   }, [open, isMobile, anchorRef]);
+
+  // Le sélecteur se rouvre toujours sur la liste courte.
+  useEffect(() => {
+    if (!open) setShowAll(false);
+  }, [open]);
 
   // Click-outside + Escape
   useEffect(() => {
@@ -152,6 +151,12 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
     </div>
   );
 
+  // D'abord le bloc conseillé et les plus courants ; le reste à la demande.
+  const every = [...CONTENT, ...ADVANCED, ...RESOURCES];
+  const first = every.find((i) => i.type === suggested);
+  const common = CONTENT.filter((i) => i.type !== "tokens" && i !== first);
+  const others = every.filter((i) => i !== first && !common.includes(i));
+
   const body = (
     <div className="flex flex-col">
       <div className="mb-1 flex items-center justify-between">
@@ -166,14 +171,18 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
         </button>
       </div>
 
-      <SectionLabel>Contenu</SectionLabel>
-      {renderGrid(CONTENT)}
-
-      <SectionLabel>Avancé</SectionLabel>
-      {renderGrid(ADVANCED)}
-
-      <SectionLabel>Ressources</SectionLabel>
-      {renderGrid(RESOURCES)}
+      {first && (
+        <button type="button" onClick={() => handleClick(first)} className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-xl bg-brand-soft px-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30">
+          <first.icon className="h-5 w-5 shrink-0 text-brand-ink" strokeWidth={1.75} aria-hidden />
+          <span className="text-small font-semibold text-brand-ink">{first.label}</span>
+          <span className="ml-auto text-xs text-brand-ink">Conseillé ici</span>
+        </button>
+      )}
+      <div className="mt-3">{renderGrid(common)}</div>
+      <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="mt-2 min-h-11 text-small font-medium text-ink-soft hover:text-ink">
+        {showAll ? "Moins de blocs" : `Autres blocs (${others.length})`}
+      </button>
+      {showAll && renderGrid(others)}
     </div>
   );
 
@@ -187,7 +196,7 @@ const BlockPicker = ({ open, onClose, onSelect, anchorRef }: BlockPickerProps) =
         <div
           ref={popoverRef}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-lg rounded-t-[24px] bg-white p-5 shadow-float animate-in slide-in-from-bottom duration-200"
+          className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-[24px] bg-white p-5 shadow-float animate-in slide-in-from-bottom duration-200"
           role="dialog"
           aria-label="Ajouter un bloc"
         >

@@ -18,6 +18,7 @@ interface Props {
 const WEIGHTS = [
   { value: 400, label: "Regular 400" },
   { value: 500, label: "Medium 500" },
+  { value: 600, label: "SemiBold 600" },
   { value: 700, label: "Bold 700" },
 ];
 const field = "h-11 w-full rounded-xl border border-line bg-inset px-4 text-sm text-ink placeholder:text-ink-faint focus:border-line-strong focus:bg-white focus:outline-none";
