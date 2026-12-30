@@ -1,6 +1,6 @@
 /** Bouton qui ouvre la section : le bloc prévu, ou un texte quand le modèle attend une image. */
 export const startBlock = (block: string) => (block === "image" ? "text" : block);
-export const START_LABELS: Record<string, string> = { text: "Ajouter un texte", spacing: "Définir l'échelle", image: "Importer une image", file: "Importer des fichiers", tokens: "Créer les jetons", dodont: "Ajouter à faire / à éviter" };
+export const START_LABELS: Record<string, string> = { text: "Ajouter un texte", spacing: "Définir l'échelle", image: "Importer une image", file: "Importer des fichiers", video: "Ajouter une vidéo", tokens: "Créer les jetons", dodont: "Ajouter à faire / à éviter" };
 
 export const TOKENS_EXAMPLE = "Couleurs bleu, jaune et vert ; rôles primary, background, card, foreground ; rayons et hauteurs des boutons, champs et cartes.";
 const tokens = (pairs: string[][]) => pairs.map(([name, value]) => ({ name, value }));
@@ -12,9 +12,19 @@ const TOKEN_LAYERS = {
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+export const MOTION_EXAMPLE = "Court 150 ms, moyen 250 ms, tracé du monogramme 800 ms. Une seule courbe : cubic-bezier(0.2, 0, 0, 1).";
+const TOKEN_SETS: Record<string, object> = {
+  [TOKENS_EXAMPLE]: TOKEN_LAYERS,
+  [MOTION_EXAMPLE]: {
+    reference: tokens([["duration.court", "150ms"], ["duration.moyen", "250ms"], ["duration.trace", "800ms"], ["easing.standard", "cubic-bezier(0.2, 0, 0, 1)"]]),
+    semantic: [],
+    component: [],
+  },
+};
+
 /** Bloc prêt à modifier à partir de l'exemple d'une section. `isExample` le garde hors de la vue client. */
 export function exampleBlock(block: string, example: string): { type: string; content: Record<string, unknown> } {
-  if (block === "tokens" && example === TOKENS_EXAMPLE) return { type: "tokens", content: { layers: TOKEN_LAYERS, isExample: true } };
+  if (block === "tokens" && TOKEN_SETS[example]) return { type: "tokens", content: { layers: TOKEN_SETS[example], isExample: true } };
   if (block === "spacing") {
     const scale = example.match(/Échelle ([\d, ]+)\./);
     if (scale) {
