@@ -133,8 +133,10 @@ export const CHAPTERS: ChapterDef[] = [
       "Grille de 24 avec 2 unités de marge. 16 px dans un bouton, 20 px en navigation. Zone tactile de 44 px."),
   ] },
   { title: "Photographie", family: "visuel", sections: [
-    s("Direction artistique", "image", "Lumière, sujets, ambiance : quelques images de référence."),
-    s("Cadrage", "dodont", "Les cadrages à rechercher et ceux à éviter."),
+    ex(s("Direction artistique", "image", "Lumière, sujets, registres d'image et rôle de chacun, avec quelques références. Dites ce qui est exclu."),
+      "Le réel documente (lumière naturelle), l'objet sculptural fait campagne, le mock-up montre le produit. Ni filtre, ni photo de banque générique."),
+    ex(s("Cadrage", "dodont", "Format, place du sujet, angle, distance, lumière et fond : à faire et à éviter."),
+      "À faire : carré 1:1, objet entier à environ 80 % du cadre, trois quarts, fond dégagé. À éviter : objet coupé, contre-jour, flash direct."),
   ] },
   { title: "Mise en page", family: "visuel", sections: [
     s("Grille de mise en page", "image", "Colonnes, gouttières et alignements par format."),
