@@ -77,7 +77,7 @@ export function isBlockEmpty(block: { block_type: string; content: any }): boole
     case "dodont":
       return !(c.do?.image_url || c.do?.description || c.dont?.image_url || c.dont?.description);
     case "icon_library":
-      return !(c.icons?.length > 0);
+      return !(c.icons?.length > 0) && !c.grid;
     case "illustrations":
       return !(c.items?.length > 0);
     case "persona":

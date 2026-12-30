@@ -1,30 +1,23 @@
-import { useState, useRef, useCallback, useMemo } from "react";
-import { Upload, Search, Download, Copy, Trash2, Check, Pencil } from "lucide-react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { Check, Upload } from "lucide-react";
 import { toast } from "sonner";
+import IconGrid, { DEFAULT_GRID } from "@/components/blocks/IconGrid";
 import { supabase } from "@/integrations/supabase/client";
-import { userAssetPath } from "@/lib/storagePath";
+import { downloadBlob } from "@/lib/downloadAsset";
+import { filterIcons, iconExt, iconName, iconType, makeZip, readZip, TAG_OPTIONS, type IconGridSettings, type IconItem, type IconTags } from "@/lib/icons";
 import { sanitizeSvg } from "@/lib/sanitize";
-import { cn } from "@/lib/utils";
+import { userAssetPath } from "@/lib/storagePath";
+import { MAX_UPLOAD_BYTES } from "@/lib/uploadRules";
 
-// ─── Types ────────────────────────────────────────────────────
-interface IconItem {
-  id: string;          // unique id (uuid-ish)
-  name: string;        // file name without extension
-  url: string;         // public url
-  path: string;        // storage path (for delete)
-  svg?: string;        // raw svg markup (sanitized) — optional, fetched on demand
-}
-
-interface SizeDef {
-  key: string;
-  px: number;
-  label: string;
-}
+// La liste des icônes Lucide ne se charge que si on l'ouvre.
+const LucidePicker = lazy(() => import("@/components/blocks/LucidePicker"));
 
 export interface IconLibraryContent {
   icons?: IconItem[];
-  sizes?: SizeDef[];
   rules?: string;
+  grid?: IconGridSettings;
+  /** Ce que la section montre : tout, la bibliothèque seule ou la grille seule. */
+  show?: "all" | "library" | "grid";
 }
 
 interface Props {
@@ -35,365 +28,258 @@ interface Props {
   onChange: (next: IconLibraryContent) => void;
 }
 
-const DEFAULT_SIZES: SizeDef[] = [
-  { key: "xs", px: 12, label: "xs" },
-  { key: "sm", px: 16, label: "sm" },
-  { key: "md", px: 24, label: "md" },
-  { key: "lg", px: 32, label: "lg" },
-  { key: "xl", px: 48, label: "xl" },
-];
+const field = "h-11 w-full rounded-lg border border-line bg-white px-3 text-small text-ink";
+const chip = (on: boolean) => `min-h-11 rounded-lg border px-3 text-small ${on ? "border-ink bg-ink text-white" : "border-line text-ink"}`;
 
-const DEFAULT_RULES =
-  "Utiliser la taille 24px pour les interfaces, 16px pour les labels inline, 32px pour les états vides ou les en-têtes de carte.";
-
-function genId() {
-  return `icn_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+function TagFields({ tags, onChange }: { tags: IconTags; onChange: (t: IconTags) => void }) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-4">
+      {TAG_OPTIONS.map((o) => (
+        <label key={o.key} className="text-xs text-ink-soft">
+          {o.label}
+          <select value={tags[o.key] ?? ""} onChange={(e) => onChange({ ...tags, [o.key]: e.target.value || undefined })} className={field}>
+            <option value="">Non précisé</option>
+            {o.values.map((v) => <option key={v}>{v}</option>)}
+          </select>
+        </label>
+      ))}
+      <label className="text-xs text-ink-soft">
+        Catégorie
+        <input value={tags.category ?? ""} onChange={(e) => onChange({ ...tags, category: e.target.value || undefined })} placeholder="Actions" className={field} />
+      </label>
+    </div>
+  );
 }
 
-export default function IconLibraryBlock({
-  blockId,
-  brandBookId,
-  content,
-  canEdit,
-  onChange,
-}: Props) {
+export default function IconLibraryBlock({ brandBookId, content, canEdit, onChange }: Props) {
   const icons = content.icons ?? [];
-  const sizes = content.sizes ?? DEFAULT_SIZES;
-  const rules = content.rules ?? DEFAULT_RULES;
-
+  const show = content.show ?? "all";
   const [search, setSearch] = useState("");
-  const [dragOver, setDragOver] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [editingRules, setEditingRules] = useState(false);
-  const [rulesDraft, setRulesDraft] = useState(rules);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [filters, setFilters] = useState<IconTags>({});
+  const [picked, setPicked] = useState<string[]>([]);
+  const [tags, setTags] = useState<IconTags>({});
+  const [classing, setClassing] = useState(false);
+  const [mode, setMode] = useState<"files" | "code" | "lucide">("files");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  // Un import est long : au retour, on repart de la saisie la plus récente.
+  const latest = useRef(content);
+  latest.current = content;
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return icons;
-    return icons.filter((i) => i.name.toLowerCase().includes(q));
-  }, [icons, search]);
+  const set = (patch: Partial<IconLibraryContent>) => {
+    latest.current = { ...latest.current, ...patch };
+    onChange(latest.current);
+  };
 
-  // ─── Upload handlers ──────────────────────────────────────────
-  const uploadFiles = useCallback(
-    async (files: FileList | File[]) => {
-      if (!canEdit) return;
-      const list = Array.from(files).filter(
-        (f) => f.type === "image/svg+xml" || f.name.toLowerCase().endsWith(".svg"),
-      );
-      if (!list.length) {
-        toast.error("Seuls les fichiers SVG sont acceptés");
-        return;
-      }
-      setUploading(true);
-      const folder = brandBookId ? `icons/${brandBookId}` : `icons/_orphan`;
-      const newIcons: IconItem[] = [];
+  const clean = useMemo(() => new Map(icons.filter((i) => i.svg).map((i) => [i.id, sanitizeSvg(i.svg!)])), [icons]);
+  const shown = filterIcons(icons, search, filters);
+  const selected = icons.filter((i) => picked.includes(i.id));
+  const model = selected[0] ?? icons[0];
+
+  const store = async (name: string, ext: string, body: Blob | string): Promise<IconItem> => {
+    const id = crypto.randomUUID();
+    const path = await userAssetPath(`icons/${brandBookId ?? "_orphan"}/${id}-${name}.${ext}`);
+    const type = iconType(`x.${ext}`);
+    const { error } = await supabase.storage.from("assets").upload(path, typeof body === "string" ? new Blob([body], { type }) : body, { upsert: true, contentType: type });
+    if (error) throw error;
+    const url = supabase.storage.from("assets").getPublicUrl(path).data.publicUrl;
+    return { id, name, url, path, ...tags, ...(typeof body === "string" ? { svg: body } : { ext }) };
+  };
+
+  const add = async (items: { name: string; ext: string; body: () => Promise<Blob | string> }[]) => {
+    setBusy(true);
+    let done = 0;
+    for (const item of items) {
       try {
-        for (const file of list) {
-          const raw = await file.text();
-          const safe = sanitizeSvg(raw);
-          if (!safe) {
-            toast.error(`${file.name} : SVG illisible`);
-            continue;
-          }
-          const id = genId();
-          const baseName = file.name.replace(/\.svg$/i, "");
-          const path = await userAssetPath(`${folder}/${id}-${baseName}.svg`);
-          const blob = new Blob([safe], { type: "image/svg+xml" });
-          const { error } = await supabase.storage
-            .from("assets")
-            .upload(path, blob, { upsert: true, contentType: "image/svg+xml" });
-          if (error) {
-            console.error(error);
-            toast.error(`Échec upload ${file.name}`);
-            continue;
-          }
-          const { data: urlData } = supabase.storage.from("assets").getPublicUrl(path);
-          newIcons.push({
-            id,
-            name: baseName,
-            url: urlData.publicUrl,
-            path,
-            svg: safe,
-          });
-        }
-        if (newIcons.length) {
-          onChange({ ...content, icons: [...icons, ...newIcons] });
-          toast.success(`${newIcons.length} icône${newIcons.length > 1 ? "s" : ""} ajoutée${newIcons.length > 1 ? "s" : ""}`);
-        }
-      } finally {
-        setUploading(false);
+        const body = await item.body();
+        if (!body) { toast.error(`${item.name} : SVG illisible`); continue; }
+        const icon = await store(item.name, item.ext, body);
+        set({ icons: [...(latest.current.icons ?? []), icon] });
+        done++;
+      } catch {
+        toast.error(`${item.name} : envoi impossible`);
       }
-    },
-    [canEdit, brandBookId, icons, content, onChange],
-  );
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOver(false);
-    if (!canEdit) return;
-    if (e.dataTransfer.files?.length) uploadFiles(e.dataTransfer.files);
+    }
+    if (done) toast.success(done > 1 ? `${done} icônes ajoutées` : "Icône ajoutée");
+    setBusy(false);
   };
 
-  // ─── Per-icon actions ─────────────────────────────────────────
-  const handleDownload = (icon: IconItem) => {
-    const a = document.createElement("a");
-    a.href = icon.url;
-    a.download = `${icon.name}.svg`;
-    a.target = "_blank";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+  const addFiles = async (list: File[]) => {
+    const files: File[] = [];
+    for (const file of list) {
+      if (file.size > MAX_UPLOAD_BYTES) { toast.error(`${file.name} : fichier trop lourd`); continue; }
+      if (iconExt(file.name) !== "zip") { files.push(file); continue; }
+      try {
+        files.push(...readZip(new Uint8Array(await file.arrayBuffer())));
+      } catch {
+        toast.error(`${file.name} : ZIP illisible ou trop lourd`);
+      }
+    }
+    const ok = files.filter((f) => iconType(f.name));
+    if (!ok.length) { toast.error("Formats acceptés : SVG, PNG, WebP ou ZIP"); return; }
+    await add(ok.map((f) => {
+      const ext = iconExt(f.name);
+      return { name: iconName(f.name), ext, body: async () => (ext === "svg" ? sanitizeSvg(await f.text()) : f) };
+    }));
   };
 
-  const handleCopySvg = async (icon: IconItem) => {
+  const data = async (i: IconItem) => clean.get(i.id) ?? new Uint8Array(await (await fetch(i.url)).arrayBuffer());
+
+  const download = async () => {
     try {
-      const svg = sanitizeSvg(icon.svg || (await (await fetch(icon.url)).text()));
-      await navigator.clipboard.writeText(svg);
-      setCopiedId(icon.id);
-      toast.success("SVG copié");
-      setTimeout(() => setCopiedId(null), 1200);
+      const files = await Promise.all(selected.map(async (i) => ({ name: i.name, ext: i.ext ?? "svg", data: await data(i) })));
+      if (files.length === 1) downloadBlob(new Blob([files[0].data as BlobPart], { type: iconType(`x.${files[0].ext}`) }), `${files[0].name}.${files[0].ext}`);
+      else downloadBlob(new Blob([makeZip(files) as BlobPart], { type: "application/zip" }), "icones.zip");
+    } catch {
+      toast.error("Téléchargement impossible.");
+    }
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(selected.map((i) => clean.get(i.id)).filter(Boolean).join("\n"));
+      toast.success("Code copié");
     } catch {
       toast.error("Impossible de copier");
     }
   };
 
-  const handleDelete = async (icon: IconItem) => {
-    if (!canEdit) return;
-    if (!confirm(`Supprimer l'icône "${icon.name}" ?`)) return;
-    try {
-      await supabase.storage.from("assets").remove([icon.path]);
-    } catch (e) {
-      // non-blocking — still remove from block
-      console.warn(e);
-    }
-    onChange({ ...content, icons: icons.filter((i) => i.id !== icon.id) });
+  const remove = async () => {
+    if (!confirm(`Retirer ${selected.length} icône(s) ? Les fichiers seront supprimés.`)) return;
+    set({ icons: icons.filter((i) => !picked.includes(i.id)) });
+    setPicked([]);
+    const { error } = await supabase.storage.from("assets").remove(selected.map((i) => i.path));
+    if (error) toast.error("Fichiers retirés du bloc, mais pas du stockage.");
   };
 
-  // ─── Sizes editing ────────────────────────────────────────────
-  const updateSize = (key: string, patch: Partial<SizeDef>) => {
-    onChange({
-      ...content,
-      sizes: sizes.map((s) => (s.key === key ? { ...s, ...patch } : s)),
-    });
-  };
-
-  // ─── Rules saving ─────────────────────────────────────────────
-  const saveRules = () => {
-    onChange({ ...content, rules: rulesDraft });
-    setEditingRules(false);
-  };
-
-  // ═════════════════════════════════════════════════════════════
   return (
-    <div className="space-y-6">
-      {/* Search + upload bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-soft pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Rechercher une icône…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-10 pl-9 pr-4 rounded-full bg-inset text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:bg-white transition-colors"
-          />
-        </div>
-        {canEdit && (
-          <>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".svg,image/svg+xml"
-              multiple
-              hidden
-              onChange={(e) => e.target.files && uploadFiles(e.target.files)}
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploading}
-              className="h-10 px-5 rounded-full bg-ink text-white text-sm font-medium hover:bg-[#2a2826] transition-colors disabled:opacity-50 inline-flex items-center gap-2"
-            >
-              <Upload className="h-4 w-4" />
-              {uploading ? "Upload…" : "Importer SVG"}
-            </button>
-          </>
-        )}
-      </div>
-
-      {/* Drop zone (only in edit mode and when no icons yet, or always thin) */}
+    <div className="space-y-5">
       {canEdit && (
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragOver(true);
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={handleDrop}
-          className={cn(
-            "rounded-xl border border-dashed transition-colors px-4 py-6 text-center text-sm",
-            dragOver
-              ? "border-brand bg-brand-soft text-brand-ink"
-              : "border-line-strong bg-inset text-ink-soft",
-          )}
-        >
-          Déposez vos fichiers SVG ici, ou cliquez sur « Importer SVG »
-        </div>
+        <label className="block max-w-xs text-xs text-ink-soft">
+          Cette section montre
+          <select value={show} onChange={(e) => set({ show: e.target.value as IconLibraryContent["show"], grid: latest.current.grid ?? DEFAULT_GRID })} className={field}>
+            <option value="all">La bibliothèque et la grille</option>
+            <option value="library">La bibliothèque seule</option>
+            <option value="grid">La grille seule</option>
+          </select>
+        </label>
       )}
 
-      {/* Icons grid */}
-      {filtered.length === 0 ? (
-        <div className="rounded-xl bg-inset p-10 text-center text-sm text-ink-soft">
-          {icons.length === 0
-            ? "Aucune icône pour le moment."
-            : "Aucune icône ne correspond à votre recherche."}
-        </div>
-      ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-          {filtered.map((icon) => (
-            <div key={icon.id} className="group relative flex flex-col items-center gap-2">
-              <div className="relative w-full aspect-square rounded-xl bg-night flex items-center justify-center overflow-hidden">
-                {icon.svg ? (
-                  <div
-                    className="text-white"
-                    style={{ width: 32, height: 32 }}
-                    // nettoyé aussi à l'affichage : le contenu enregistré n'est pas sûr
-                    dangerouslySetInnerHTML={{ __html: sanitizeSvg(icon.svg) }}
-                  />
-                ) : (
-                  <img
-                    src={icon.url}
-                    alt={icon.name}
-                    width={32}
-                    height={32}
-                    style={{ filter: "invert(1)" }}
-                    loading="lazy"
-                  />
-                )}
-
-                {/* Hover actions */}
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleDownload(icon)}
-                    title="Télécharger"
-                    className="h-7 w-7 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleCopySvg(icon)}
-                    title="Copier le SVG"
-                    className="h-7 w-7 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center"
-                  >
-                    {copiedId === icon.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  </button>
-                  {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(icon)}
-                      title="Supprimer"
-                      className="h-7 w-7 rounded-full bg-white/15 hover:bg-brand text-white inline-flex items-center justify-center"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div className="text-xs text-ink-soft truncate w-full text-center" title={icon.name}>
-                {icon.name}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Sizes documented */}
-      <div>
-        <div className="text-label uppercase tracking-wider text-ink-faint mb-3">Tailles</div>
-        <div className="rounded-xl bg-inset p-5">
-          <div className="flex flex-wrap gap-6 items-end">
-            {sizes.map((s) => (
-              <div key={s.key} className="flex flex-col items-center gap-2">
-                <div
-                  className="bg-night rounded-md flex items-center justify-center text-white"
-                  style={{ width: Math.max(s.px + 16, 40), height: Math.max(s.px + 16, 40) }}
-                >
-                  <div
-                    style={{ width: s.px, height: s.px }}
-                    className="bg-white rounded-sm"
-                  />
-                </div>
-                {canEdit ? (
-                  <input
-                    type="number"
-                    min={4}
-                    max={128}
-                    value={s.px}
-                    onChange={(e) => updateSize(s.key, { px: Number(e.target.value) || 0 })}
-                    className="w-14 text-center text-xs rounded-md bg-white px-2 py-1 text-ink focus:outline-none"
-                  />
-                ) : (
-                  <div className="text-xs text-ink font-mono">{s.px}px</div>
-                )}
-                <div className="text-label uppercase tracking-wider text-ink-faint">{s.label}</div>
-              </div>
+      {canEdit && show !== "grid" && (
+        <div className="space-y-3 rounded-xl border border-line p-4">
+          <div className="flex flex-wrap gap-2">
+            {([["files", "Importer des fichiers"], ["code", "Coller du code SVG"], ["lucide", "Choisir dans Lucide"]] as const).map(([k, l]) => (
+              <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={chip(mode === k)}>{l}</button>
             ))}
           </div>
-        </div>
-      </div>
-
-      {/* Rules */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <div className="text-label uppercase tracking-wider text-ink-faint">Règles d'usage</div>
-          {canEdit && !editingRules && (
-            <button
-              type="button"
-              onClick={() => {
-                setRulesDraft(rules);
-                setEditingRules(true);
-              }}
-              className="text-xs text-ink-soft hover:text-ink inline-flex items-center gap-1"
+          <details>
+            <summary className="action-link cursor-pointer">Classer ce que j'ajoute</summary>
+            <TagFields tags={tags} onChange={setTags} />
+          </details>
+          {mode === "files" && (
+            <label
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => { e.preventDefault(); if (!busy) addFiles(Array.from(e.dataTransfer.files)); }}
+              className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong p-4 text-center text-small text-ink-soft"
             >
-              <Pencil className="h-3 w-3" /> Éditer
-            </button>
+              <Upload className="h-4 w-4" aria-hidden />
+              {busy ? "Envoi…" : "Un ou plusieurs fichiers : SVG, PNG, WebP, ou un ZIP"}
+              <input type="file" multiple accept=".svg,.png,.webp,.zip" className="sr-only" disabled={busy}
+                onChange={(e) => { const l = Array.from(e.target.files ?? []); if (l.length) addFiles(l); e.target.value = ""; }} />
+            </label>
           )}
-        </div>
-        {editingRules ? (
-          <div className="space-y-2">
-            <textarea
-              value={rulesDraft}
-              onChange={(e) => setRulesDraft(e.target.value)}
-              rows={4}
-              className="w-full rounded-xl bg-white p-4 text-sm text-ink focus:outline-none resize-none"
-            />
-            <div className="flex gap-2 justify-end">
-              <button
-                type="button"
-                onClick={() => setEditingRules(false)}
-                className="h-8 px-4 rounded-full bg-inset text-ink text-xs hover:bg-page"
-              >
-                Annuler
-              </button>
-              <button
-                type="button"
-                onClick={saveRules}
-                className="h-8 px-4 rounded-full bg-ink text-white text-xs hover:bg-[#2a2826]"
-              >
-                Enregistrer
+          {mode === "code" && (
+            <div className="space-y-2">
+              <label className="block text-xs text-ink-soft">Code SVG<textarea value={code} onChange={(e) => setCode(e.target.value)} rows={4} placeholder="<svg …>" className={`${field} h-auto py-2 font-mono`} /></label>
+              <button type="button" disabled={busy || !code.trim()} className="action-link disabled:opacity-50"
+                onClick={async () => { await add([{ name: "icone", ext: "svg", body: async () => sanitizeSvg(code) }]); setCode(""); }}>
+                Ajouter ce code
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="rounded-xl bg-inset p-4 text-sm text-ink leading-relaxed whitespace-pre-wrap">
-            {rules}
-          </div>
-        )}
-      </div>
+          )}
+          {mode === "lucide" && <Suspense fallback={<p className="text-xs text-ink-soft">Chargement…</p>}><LucidePicker disabled={busy} onPick={(name, svg) => add([{ name, ext: "svg", body: async () => sanitizeSvg(svg) }])} /></Suspense>}
+        </div>
+      )}
+
+      {show !== "grid" && (
+        <div className="space-y-3">
+          {icons.length > 0 && (
+            <>
+              <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Rechercher une icône" placeholder="Rechercher une icône…" className={field} />
+              {[...TAG_OPTIONS.map((o) => o.key), "category" as const].map((key) => {
+                const values = [...new Set(icons.map((i) => i[key]).filter(Boolean))] as string[];
+                return values.length > 0 && (
+                  <div key={key} className="flex flex-wrap gap-2">
+                    {values.map((v) => (
+                      <button key={v} type="button" aria-pressed={filters[key] === v} onClick={() => setFilters({ ...filters, [key]: filters[key] === v ? undefined : v })} className={chip(filters[key] === v)}>{v}</button>
+                    ))}
+                  </div>
+                );
+              })}
+            </>
+          )}
+          {shown.length === 0 ? (
+            <p className="rounded-xl bg-inset p-8 text-center text-small text-ink-soft">{icons.length ? "Aucune icône ne correspond." : "Aucune icône pour le moment."}</p>
+          ) : (
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+              {shown.map((i) => {
+                const on = picked.includes(i.id);
+                return (
+                  <li key={i.id}>
+                    <button type="button" aria-pressed={on} onClick={() => setPicked(on ? picked.filter((x) => x !== i.id) : [...picked, i.id])}
+                      className={`relative flex w-full flex-col items-center gap-2 rounded-xl border bg-white px-1 py-3 text-ink ${on ? "border-2 border-ink" : "border-line"}`}>
+                      {on && <Check className="absolute right-1 top-1 h-4 w-4" aria-hidden />}
+                      {clean.has(i.id)
+                        ? <span className="block h-8 w-8 [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: clean.get(i.id)! }} />
+                        : <img src={i.url} alt="" loading="lazy" className="h-8 w-8 object-contain" />}
+                      <span className="w-full truncate text-xs text-ink-soft" title={i.name}>{i.name}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {shown.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4">
+              <button type="button" className="action-link" onClick={() => setPicked(selected.length ? [] : shown.map((i) => i.id))}>
+                {selected.length ? "Tout désélectionner" : "Tout sélectionner"}
+              </button>
+              {selected.length > 0 && (
+                <>
+                  <span className="text-small font-semibold">{selected.length} sélectionnée(s)</span>
+                  <button type="button" className="action-link" onClick={download}>{selected.length > 1 ? "Télécharger en ZIP" : "Télécharger"}</button>
+                  {selected.some((i) => clean.has(i.id)) && <button type="button" className="action-link" onClick={copy}>Copier le code</button>}
+                  {canEdit && <button type="button" className="action-link" onClick={() => setClassing(!classing)}>Classer</button>}
+                  {canEdit && <button type="button" className="action-link text-danger" onClick={remove}>Retirer</button>}
+                </>
+              )}
+            </div>
+          )}
+          {canEdit && classing && selected.length > 0 && (
+            <div className="space-y-2 rounded-xl border border-line p-3">
+              <TagFields tags={tags} onChange={setTags} />
+              <button type="button" className="action-link" onClick={() => {
+                const patch = Object.fromEntries(Object.entries(tags).filter(([, v]) => v));
+                set({ icons: icons.map((i) => (picked.includes(i.id) ? { ...i, ...patch } : i)) });
+                setClassing(false);
+              }}>Appliquer à la sélection</button>
+              {selected.length === 1 && (
+                <label className="block text-xs text-ink-soft">Nom<input value={selected[0].name} onChange={(e) => set({ icons: icons.map((i) => (i.id === selected[0].id ? { ...i, name: e.target.value } : i)) })} className={field} /></label>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {show !== "library" && (canEdit || content.grid) && (
+        <IconGrid grid={content.grid ?? DEFAULT_GRID} svg={model && clean.get(model.id)} src={model && !model.svg ? model.url : undefined} canEdit={canEdit} onChange={(grid) => set({ grid })} />
+      )}
+
+      {canEdit ? (
+        <label className="block text-xs text-ink-soft">Règles d'usage
+          <textarea value={content.rules ?? ""} rows={3} onChange={(e) => set({ rules: e.target.value })} placeholder="Ex : 16 px dans un bouton, 20 px en navigation." className={`${field} h-auto py-2`} />
+        </label>
+      ) : content.rules ? <p className="whitespace-pre-wrap rounded-xl bg-inset p-4 text-small text-ink">{content.rules}</p> : null}
     </div>
   );
 }

@@ -48,6 +48,9 @@ describe("catalogue", () => {
   it("illustre chaque section de Typographie par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Typographie")!.sections) expect(s.example, s.title).toBeTruthy();
   });
+  it("illustre chaque section d'Iconographie par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Iconographie")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
   it("illustre chaque section de Messages clés par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Messages clés")!.sections) expect(s.example, s.title).toBeTruthy();
   });

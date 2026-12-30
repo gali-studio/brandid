@@ -127,8 +127,10 @@ export const CHAPTERS: ChapterDef[] = [
       "Arial, pour les e-mails et la bureautique quand Figtree est indisponible."),
   ] },
   { title: "Iconographie", family: "visuel", sections: [
-    s("Style d'icônes", "icon_library", "Trait ou plein, épaisseur, angles : importez les icônes de la marque."),
-    s("Grille", "image", "La grille de construction et les tailles d'usage."),
+    ex(s("Style d'icônes", "icon_library", "Trait ou plein, épaisseur, angles, bibliothèque d'origine : importez les icônes et dites ce qui est exclu."),
+      "Lucide, au trait : 2 px sur une grille de 24, bouts arrondis, une couleur. Ni cadenas, ni coffre-fort, ni emoji."),
+    ex(s("Grille", "icon_library", "La grille de construction, les tailles d'usage et la zone tactile."),
+      "Grille de 24 avec 2 unités de marge. 16 px dans un bouton, 20 px en navigation. Zone tactile de 44 px."),
   ] },
   { title: "Photographie", family: "visuel", sections: [
     s("Direction artistique", "image", "Lumière, sujets, ambiance : quelques images de référence."),
