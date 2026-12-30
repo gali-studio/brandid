@@ -190,10 +190,14 @@ export const CHAPTERS: ChapterDef[] = [
   ] },
 
   { title: "Vidéo", family: "medias", sections: [
-    s("Tournage et cadrage", "dodont", "Plans, lumière et son : ce qu'on recherche, ce qu'on évite."),
-    s("Habillage et titres", "image", "Ouverture, bandeaux de nom, titres et écran de fin."),
-    s("Sous-titres", "text", "Police, taille, position et contraste, lisibles sur téléphone."),
-    s("Miniatures", "image", "Le gabarit de l'image d'aperçu et la longueur du titre."),
+    ex(s("Tournage et cadrage", "dodont", "Plans, lumière et son : ce qu'on recherche, ce qu'on évite."),
+      "À faire : lumière du jour ou plafonnier, objet entier à environ 80 % du cadre, angle de trois quarts. À éviter : flash direct, filtre, vignettage, mise en scène luxueuse, écran inventé."),
+    ex(s("Habillage et titres", "image", "Ouverture, bandeaux de nom, titres et écran de fin."),
+      "Ouverture : logotype blanc sur fond bleu. Titres en Figtree 600. Écran de fin : signature « Chaque objet à sa place. » et une seule action."),
+    ex(s("Sous-titres", "text", "Police, taille, position et contraste, lisibles sur téléphone."),
+      "Figtree 500, blanc sur bandeau bleu nuit, deux lignes au plus, au-dessus du quart inférieur de l'écran. La vidéo se comprend sans le son."),
+    ex(s("Miniatures", "image", "Le gabarit de l'image d'aperçu et la longueur du titre."),
+      "Format 16:9, fond bleu, un objet sculptural, titre de six mots au plus en blanc, un seul accent jaune."),
   ] },
 
   { title: "Pochettes et sorties", family: "medias", only: ["culture"], sections: [
