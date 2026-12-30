@@ -1,3 +1,4 @@
+import { TOKENS_EXAMPLE } from "@/lib/examples";
 /**
  * Catalogue du modèle BrandID : chapitres, sections et types de marque.
  * Source unique de l'assistant de création, de la page /templates, du plan et des conseils de l'éditeur.
@@ -145,10 +146,13 @@ export const CHAPTERS: ChapterDef[] = [
       "Échelle 4, 8, 12, 16, 20, 24, 32, 40, 56. Marges : 16 px sur mobile, 24 sur tablette, 40 sur ordinateur."),
   ] },
   { title: "Design system", family: "visuel", only: ["saas"], sections: [
-    s("Composants et états", "image", "Boutons, champs et cartes : repos, survol, actif, erreur, inactif."),
-    s("Jetons de design", "tokens", "Couleurs, espacements, rayons et ombres, avec leur nom dans le code."),
-    s("Grille d'écran", "image", "Colonnes et points de rupture, du téléphone à l'ordinateur."),
-    o("Accessibilité des composants", "dodont", "Focus visible, taille des cibles, libellés pour lecteur d'écran."),
+    ex(s("Composants et états", "image", "Boutons, champs et cartes : repos, survol, actif, erreur, inactif."),
+      "Boutons en pilule, 44 px de haut au minimum, un seul plein par écran. Champs de 52 px, rayon 12 px, texte de 16 px. Cartes et listes : rayon 16 px."),
+    ex(s("Jetons de design", "tokens", "Couleurs, espacements, rayons et ombres, avec leur nom dans le code."), TOKENS_EXAMPLE),
+    ex(s("Grille d'écran", "image", "Colonnes et points de rupture, du téléphone à l'ordinateur."),
+      "Site : largeur utile de 1 024 px, une colonne sur mobile, jusqu'à trois sur ordinateur."),
+    ex(o("Accessibilité des composants", "dodont", "Focus visible, taille des cibles, libellés pour lecteur d'écran."),
+      "À faire : focus visible, cibles de 44 px, contraste de 4,5:1, libellé sur chaque bouton à icône. À éviter : une information donnée par la seule couleur."),
   ] },
   { title: "Fichiers et licences", family: "visuel", sections: [
     s("Formats de fichiers", "file", "Quel fichier pour quel usage : SVG, EPS, PDF, PNG."),
