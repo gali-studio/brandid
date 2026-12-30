@@ -3,6 +3,7 @@ import { Upload, Search, Download, Copy, Trash2, Check, Pencil } from "lucide-re
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { userAssetPath } from "@/lib/storagePath";
+import { sanitizeSvg } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 
 // ─── Types ────────────────────────────────────────────────────
@@ -44,19 +45,6 @@ const DEFAULT_SIZES: SizeDef[] = [
 
 const DEFAULT_RULES =
   "Utiliser la taille 24px pour les interfaces, 16px pour les labels inline, 32px pour les états vides ou les en-têtes de carte.";
-
-// Very light SVG sanitizer — strips <script>, on* handlers and javascript: urls.
-function sanitizeSvg(raw: string): string {
-  let s = raw;
-  s = s.replace(/<script[\s\S]*?<\/script>/gi, "");
-  s = s.replace(/\son\w+\s*=\s*"[^"]*"/gi, "");
-  s = s.replace(/\son\w+\s*=\s*'[^']*'/gi, "");
-  s = s.replace(/javascript:/gi, "");
-  // Force currentColor so icons inherit text color
-  s = s.replace(/fill="(?!none)([^"]*)"/gi, 'fill="currentColor"');
-  s = s.replace(/stroke="(?!none)([^"]*)"/gi, 'stroke="currentColor"');
-  return s.trim();
-}
 
 function genId() {
   return `icn_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -105,6 +93,10 @@ export default function IconLibraryBlock({
         for (const file of list) {
           const raw = await file.text();
           const safe = sanitizeSvg(raw);
+          if (!safe) {
+            toast.error(`${file.name} : SVG illisible`);
+            continue;
+          }
           const id = genId();
           const baseName = file.name.replace(/\.svg$/i, "");
           const path = await userAssetPath(`${folder}/${id}-${baseName}.svg`);
@@ -157,11 +149,7 @@ export default function IconLibraryBlock({
 
   const handleCopySvg = async (icon: IconItem) => {
     try {
-      let svg = icon.svg;
-      if (!svg) {
-        const res = await fetch(icon.url);
-        svg = sanitizeSvg(await res.text());
-      }
+      const svg = sanitizeSvg(icon.svg || (await (await fetch(icon.url)).text()));
       await navigator.clipboard.writeText(svg);
       setCopiedId(icon.id);
       toast.success("SVG copié");
@@ -271,8 +259,8 @@ export default function IconLibraryBlock({
                   <div
                     className="text-white"
                     style={{ width: 32, height: 32 }}
-                    // sanitized at upload — safe
-                    dangerouslySetInnerHTML={{ __html: icon.svg }}
+                    // nettoyé aussi à l'affichage : le contenu enregistré n'est pas sûr
+                    dangerouslySetInnerHTML={{ __html: sanitizeSvg(icon.svg) }}
                   />
                 ) : (
                   <img
