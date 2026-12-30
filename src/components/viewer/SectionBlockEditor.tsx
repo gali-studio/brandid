@@ -685,7 +685,7 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
         />
       );
     case "typography":
-      return <TypographyBlock content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
+      return <TypographyBlock blockId={block.id} content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
     case "link":
       return <LinkBlock content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
     case "spacing":

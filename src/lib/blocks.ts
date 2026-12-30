@@ -71,7 +71,7 @@ export function isBlockEmpty(block: { block_type: string; content: any }): boole
     case "colors_pro":
       return !(c.colors?.length > 0);
     case "typography":
-      return !c.family;
+      return !c.family && !c.images?.length;
     case "link":
       return !c.url;
     case "dodont":
