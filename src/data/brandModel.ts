@@ -139,8 +139,10 @@ export const CHAPTERS: ChapterDef[] = [
       "À faire : carré 1:1, objet entier à environ 80 % du cadre, trois quarts, fond dégagé. À éviter : objet coupé, contre-jour, flash direct."),
   ] },
   { title: "Mise en page", family: "visuel", sections: [
-    s("Grille de mise en page", "image", "Colonnes, gouttières et alignements par format."),
-    s("Marges", "spacing", "L'échelle d'espacement et les marges par format."),
+    ex(s("Grille de mise en page", "image", "Colonnes, largeur maximale et alignements par format, du téléphone à l'ordinateur."),
+      "Mobile : contenu de 560 px au maximum. Ordinateur : 1 120 px, barre latérale de 256 px à partir de 1 024 px. Alignement à gauche."),
+    ex(s("Marges", "spacing", "L'échelle d'espacement, les marges par format et les écarts entre les groupes."),
+      "Échelle 4, 8, 12, 16, 20, 24, 32, 40, 56. Marges : 16 px sur mobile, 24 sur tablette, 40 sur ordinateur."),
   ] },
   { title: "Design system", family: "visuel", only: ["saas"], sections: [
     s("Composants et états", "image", "Boutons, champs et cartes : repos, survol, actif, erreur, inactif."),

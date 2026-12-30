@@ -54,6 +54,9 @@ describe("catalogue", () => {
   it("illustre chaque section de Photographie par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Photographie")!.sections) expect(s.example, s.title).toBeTruthy();
   });
+  it("illustre chaque section de Mise en page par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Mise en page")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
   it("illustre chaque section de Messages clés par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Messages clés")!.sections) expect(s.example, s.title).toBeTruthy();
   });
