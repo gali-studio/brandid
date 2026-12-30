@@ -54,6 +54,7 @@ export function changeSubject(entry: { entity_type?: string | null; entity_label
 /** Un bloc sans contenu saisi n'est jamais montré au client ni au lecteur. */
 export function isBlockEmpty(block: { block_type: string; content: any }): boolean {
   const c = block.content ?? {};
+  if (c.isExample) return true;
   switch (block.block_type) {
     case "divider":
       return false;
