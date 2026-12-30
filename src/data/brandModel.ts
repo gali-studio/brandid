@@ -181,9 +181,12 @@ export const CHAPTERS: ChapterDef[] = [
       "Instrumentale et calme, 80 à 100 battements par minute, sans paroles. Pour les vidéos de démonstration et les stands, à volume bas."),
   ] },
   { title: "Illustrations et matières", family: "medias", sections: [
-    s("Style d'illustration", "illustrations", "Trait, couleurs et sujets, avec des exemples."),
-    o("Textures et matières", "image", "Matières, finitions et rendus de la marque."),
-    o("Rendus 3D", "image", "Lumière, matériaux et angles de vue."),
+    ex(s("Style d'illustration", "illustrations", "Trait, couleurs et sujets, avec des exemples."),
+      "Des objets sculpturaux du quotidien, posés sur socle, avec une étiquette jaune. Un seul objet principal et un grand vide autour. Aucun motif régional utilisé comme décor."),
+    ex(o("Textures et matières", "image", "Matières, finitions et rendus de la marque."),
+      "Vinyle bleu clair, bois et chrome. Aplats francs, sans texture ni dégradé : la lumière et le volume viennent des objets."),
+    ex(o("Rendus 3D", "image", "Lumière, matériaux et angles de vue."),
+      "Objet entier et centré, environ 80 % du cadre, sur fond bleu uni. Socle et ombre naturelle. Aucune icône remplacée par un objet en volume."),
   ] },
 
   { title: "Vidéo", family: "medias", sections: [

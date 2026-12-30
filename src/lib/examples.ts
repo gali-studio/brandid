@@ -1,6 +1,6 @@
 /** Bouton qui ouvre la section : le bloc prévu, ou un texte quand le modèle attend une image. */
 export const startBlock = (block: string) => (block === "image" ? "text" : block);
-export const START_LABELS: Record<string, string> = { text: "Ajouter un texte", spacing: "Définir l'échelle", image: "Importer une image", file: "Importer des fichiers", video: "Ajouter une vidéo", audio: "Ajouter un son", tokens: "Créer les jetons", dodont: "Ajouter à faire / à éviter" };
+export const START_LABELS: Record<string, string> = { text: "Ajouter un texte", spacing: "Définir l'échelle", image: "Importer une image", file: "Importer des fichiers", video: "Ajouter une vidéo", audio: "Ajouter un son", illustrations: "Ajouter des illustrations", tokens: "Créer les jetons", dodont: "Ajouter à faire / à éviter" };
 
 export const TOKENS_EXAMPLE = "Couleurs bleu, jaune et vert ; rôles primary, background, card, foreground ; rayons et hauteurs des boutons, champs et cartes.";
 const tokens = (pairs: string[][]) => pairs.map(([name, value]) => ({ name, value }));
