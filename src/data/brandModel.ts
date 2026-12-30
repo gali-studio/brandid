@@ -21,7 +21,7 @@ export interface SectionDef {
   /** Réponse type, tirée du cas Scoptiva, montrée sur demande dans l'éditeur. Jamais enregistrée. */
   example?: string;
   /** Bloc proposé pour commencer. */
-  block: "text" | "image" | "colors_pro" | "typography" | "dodont" | "accessibility" | "tokens" | "icon_library" | "illustrations" | "spacing" | "video" | "file" | "link" | "persona";
+  block: "text" | "image" | "colors_pro" | "typography" | "dodont" | "accessibility" | "tokens" | "icon_library" | "illustrations" | "spacing" | "video" | "audio" | "file" | "link" | "persona";
   /** Proposée, mais décochée au départ : on ne crée pas de sections que personne ne remplira. */
   optional?: boolean;
 }
@@ -173,9 +173,12 @@ export const CHAPTERS: ChapterDef[] = [
       "Rien avant 300 ms d'attente. Au-delà, un indicateur discret avec un libellé qui dit ce qui se passe."),
   ] },
   { title: "Identité sonore", family: "medias", sections: [
-    s("Signature sonore", "file", "Le jingle, sa durée et les moments où il s'emploie."),
-    o("Sons d'interface", "file", "Succès, erreur, scan : un fichier par son."),
-    o("Musique d'ambiance", "text", "Style, tempo et lieux de diffusion."),
+    ex(s("Signature sonore", "audio", "Le jingle, sa durée et les moments où il s'emploie."),
+      "Deux notes montantes, 1,5 seconde au plus. Jouée au début d'une vidéo de marque et à la fin d'un spot. Jamais en boucle, jamais dans l'application."),
+    ex(o("Sons d'interface", "audio", "Succès, erreur, scan : un fichier par son."),
+      "Scan réussi : un bip bref. Objet enregistré : un son doux. Erreur : aucun son, le message suffit. Tous les sons sont coupés si le téléphone est en silencieux."),
+    ex(o("Musique d'ambiance", "text", "Style, tempo et lieux de diffusion."),
+      "Instrumentale et calme, 80 à 100 battements par minute, sans paroles. Pour les vidéos de démonstration et les stands, à volume bas."),
   ] },
   { title: "Illustrations et matières", family: "medias", sections: [
     s("Style d'illustration", "illustrations", "Trait, couleurs et sujets, avec des exemples."),
