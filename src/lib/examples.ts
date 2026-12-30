@@ -12,7 +12,6 @@ const TOKEN_LAYERS = {
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Bloc prêt à modifier à partir de l'exemple d'une section. `isExample` le garde hors de la vue client. */
 export const MOTION_EXAMPLE = "Court 150 ms, moyen 250 ms, tracé du monogramme 800 ms. Une seule courbe : cubic-bezier(0.2, 0, 0, 1).";
 const TOKEN_SETS: Record<string, object> = {
   [TOKENS_EXAMPLE]: TOKEN_LAYERS,
@@ -25,7 +24,7 @@ const TOKEN_SETS: Record<string, object> = {
 
 /** Bloc prêt à modifier à partir de l'exemple d'une section. `isExample` le garde hors de la vue client. */
 export function exampleBlock(block: string, example: string): { type: string; content: Record<string, unknown> } {
-  if (block === "tokens" && example === TOKENS_EXAMPLE) return { type: "tokens", content: { layers: TOKEN_LAYERS, isExample: true } };
+  if (block === "tokens" && TOKEN_SETS[example]) return { type: "tokens", content: { layers: TOKEN_SETS[example], isExample: true } };
   if (block === "spacing") {
     const scale = example.match(/Échelle ([\d, ]+)\./);
     if (scale) {

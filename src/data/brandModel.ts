@@ -1,4 +1,4 @@
-import { TOKENS_EXAMPLE } from "@/lib/examples";
+import { MOTION_EXAMPLE, TOKENS_EXAMPLE } from "@/lib/examples";
 /**
  * Catalogue du modèle BrandID : chapitres, sections et types de marque.
  * Source unique de l'assistant de création, de la page /templates, du plan et des conseils de l'éditeur.
@@ -164,10 +164,13 @@ export const CHAPTERS: ChapterDef[] = [
   ] },
 
   { title: "Motion design", family: "medias", sections: [
-    s("Principes d'animation", "video", "Ce que le mouvement exprime, avec un exemple."),
-    s("Courbes et durées", "tokens", "Les courbes d'animation et les durées en millisecondes."),
-    o("Transitions", "video", "Le passage d'un écran ou d'un plan à l'autre."),
-    o("Chargement", "video", "L'animation d'attente et sa durée avant affichage."),
+    ex(s("Principes d'animation", "video", "Ce que le mouvement exprime, avec un exemple."),
+      "Le mouvement guide, il ne décore pas. Seule animation de marque : le tracé du monogramme à l'écran de démarrage, sans halo. Les animations sont coupées sur demande."),
+    ex(s("Courbes et durées", "tokens", "Les courbes d'animation et les durées en millisecondes."), MOTION_EXAMPLE),
+    ex(o("Transitions", "video", "Le passage d'un écran ou d'un plan à l'autre."),
+      "Entre deux écrans : un fondu court de 150 ms. Les feuilles montent du bas en 250 ms. Aucun effet décoratif."),
+    ex(o("Chargement", "video", "L'animation d'attente et sa durée avant affichage."),
+      "Rien avant 300 ms d'attente. Au-delà, un indicateur discret avec un libellé qui dit ce qui se passe."),
   ] },
   { title: "Identité sonore", family: "medias", sections: [
     s("Signature sonore", "file", "Le jingle, sa durée et les moments où il s'emploie."),

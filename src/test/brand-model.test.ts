@@ -63,6 +63,9 @@ describe("catalogue", () => {
   it("illustre chaque section de Fichiers et licences par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Fichiers et licences")!.sections) expect(s.example, s.title).toBeTruthy();
   });
+  it("illustre chaque section de Motion design par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Motion design")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
   it("illustre chaque section de Messages clés par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Messages clés")!.sections) expect(s.example, s.title).toBeTruthy();
   });

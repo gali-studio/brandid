@@ -16,6 +16,11 @@ describe("exemples à insérer", () => {
     expect((b.content.layers as { component: unknown[] }).component).toHaveLength(5);
   });
 
+  it("prépare les durées et la courbe du motion design", () => {
+    const b = exampleBlock("tokens", sectionGuide("Courbes et durées")!.example!);
+    expect((b.content.layers as { reference: unknown[] }).reference).toHaveLength(4);
+  });
+
   it("sépare à faire et à éviter, et échappe le texte", () => {
     expect(exampleBlock("dodont", sectionGuide("Cadrage")!.example!).type).toBe("dodont");
     expect(exampleBlock("image", "<b>").content.html).toBe("<p>&lt;b&gt;</p>");
