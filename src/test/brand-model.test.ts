@@ -72,6 +72,9 @@ describe("catalogue", () => {
   it("illustre chaque section d'Illustrations et matières par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Illustrations et matières")!.sections) expect(s.example, s.title).toBeTruthy();
   });
+  it("illustre chaque section de Vidéo par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Vidéo")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
   it("illustre chaque section de Messages clés par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Messages clés")!.sections) expect(s.example, s.title).toBeTruthy();
   });
