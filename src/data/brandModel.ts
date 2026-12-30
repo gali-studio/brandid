@@ -17,7 +17,7 @@ export interface SectionDef {
   title: string;
   /** Ce que l'on y met, montré tant que la section est vide. */
   hint: string;
-  /** Réponse type d'une marque fictive, montrée sur demande dans l'éditeur. Jamais enregistrée. */
+  /** Réponse type, tirée du cas Scoptiva, montrée sur demande dans l'éditeur. Jamais enregistrée. */
   example?: string;
   /** Bloc proposé pour commencer. */
   block: "text" | "image" | "colors_pro" | "typography" | "dodont" | "accessibility" | "tokens" | "icon_library" | "illustrations" | "spacing" | "video" | "file" | "link" | "persona";
@@ -41,38 +41,42 @@ const ex = (def: SectionDef, example: string): SectionDef => ({ ...def, example 
 export const CHAPTERS: ChapterDef[] = [
   { title: "Identité", family: "strategie", sections: [
     ex(s("Vision & Mission", "text", "La vision : ce qui doit changer. La mission : ce que la marque fait pour cela."),
-      "Vision : que chaque commerce de quartier soit trouvable. Mission : lui donner une présence en ligne en une journée."),
+      "Vision : que chaque foyer et chaque organisation sache ce qu'il possède, où cela se trouve et dans quel état. Mission : rendre l'inventaire assez simple pour être terminé."),
     ex(s("Valeurs", "text", "Trois à cinq valeurs, chacune avec un geste observable."),
-      "Franchise : nous annonçons un retard avant que le client le demande."),
+      "Franchise : « Le QR code identifie un objet ; il ne le localise pas s'il disparaît. »"),
     ex(s("Positionnement", "text", "Pour qui, quel besoin, quelle différence, face à qui."),
-      "Pour les petits commerces, la vitrine en ligne prête en un jour, là où une agence demande un mois."),
+      "Pour les gestionnaires de logements, les familles et les professionnels, Scoptiva donne à chaque objet un numéro et une place."),
     ex(o("Histoire et origine", "text", "Le déclic, puis deux ou trois dates."),
-      "2024 : une commerçante perd ses commandes dans ses messages. 2025 : première version."),
+      "Le nom vient de trois verbes : SCanner, OPTImiser, VAloriser. Ici, valoriser veut dire prendre soin de ce que l'on possède."),
     ex(o("Promesse et baseline", "text", "La promesse, la baseline exacte, et quand l'associer au logo."),
-      "Baseline : « Ouvert même fermé. » Avec le logo sur les affiches, jamais sur l'icône."),
+      "Promesse : vous savez ce que vous possédez, où cela se trouve et dans quel état. Baseline : « Chaque objet à sa place. »"),
   ] },
   { title: "Cibles", family: "strategie", sections: [
     ex(s("Personas", "persona", "Deux ou trois profils : qui, leur situation, ce qu'ils cherchent."),
-      "Awa, 34 ans, tient une boutique de tissus. Elle vend par message et veut que ses clientes voient les nouveautés sans la rappeler."),
+      "Gestionnaire de logements : entre deux séjours, veut voir ce qui manque, pièce par pièce, depuis son téléphone."),
     ex(s("Besoins et irritants", "text", "Pour chaque profil : ce qui le pousse à agir, ce qui le retient, et la réponse de la marque."),
-      "Elle veut vendre après la fermeture. Elle craint un outil compliqué. Réponse : une vitrine remplie depuis son téléphone."),
+      "Des biens répartis entre plusieurs lieux, des listes sur papier jamais à jour. Réponse : une photo, un numéro, une place."),
     ex(o("Usages", "text", "Les moments de contact : où, quand, sur quel appareil."),
-      "Le soir, sur téléphone, depuis un lien partagé sur WhatsApp."),
+      "Entre deux séjours, un scan pièce par pièce. Depuis l'étranger, la liste de ce qui se trouve dans chaque maison."),
   ] },
   { title: "Architecture de marque", family: "strategie", sections: [
     ex(s("Marques filles et gammes", "image", "Un schéma : la marque mère en haut, puis les gammes et leurs produits, avec le nom exact de chacun."),
-      "Mère : Kora. Gammes : Kora Boutique (vitrine en ligne), Kora Caisse (encaissement). Produit : Kora Boutique Plus."),
+      "Une seule marque, Scoptiva, éditée par GSS. Pas de marque fille : une formule gratuite et une formule Pro."),
     ex(s("Co-branding", "dodont", "Qui passe en premier, à quelle taille et à quelle distance : une composition juste, une à éviter."),
-      "À faire : notre logo à gauche, le partenaire à droite, même hauteur, séparés par un trait. À éviter : les deux logos collés."),
+      "À faire : logo partenaire à même hauteur, hors de la zone libre (3 traits). À éviter : deux logos collés."),
     ex(o("Hiérarchie des offres", "text", "L'offre qui porte le nom principal, celles qui l'accompagnent et la règle pour nommer une nouveauté."),
-      "Kora Boutique porte la marque. Kora Caisse la complète. Toute nouveauté s'appelle « Kora » suivi d'un mot courant."),
+      "Le nom principal reste Scoptiva. La formule Pro l'accompagne : « Scoptiva Pro » n'est pas une autre marque."),
   ] },
 
   { title: "Messages clés", family: "strategie", sections: [
-    s("Pitch court et long", "text", "La marque en une phrase, puis en un paragraphe, prêts à copier."),
-    s("Messages par cible", "text", "Pour chaque public : le message principal et ce qu'on attend de lui."),
-    s("Preuves", "text", "Les faits vérifiables qui soutiennent chaque message, avec leur source."),
-    s("Texte de présentation type", "text", "Le paragraphe officiel à placer au bas d'un communiqué ou d'un dossier."),
+    ex(s("Pitch court et long", "text", "La marque en une phrase de 20 mots au plus, puis en un paragraphe : pour qui, quoi, pourquoi vous."),
+      "Court : Scoptiva donne à chaque objet un numéro et une place. Long : vous photographiez un objet, il reçoit un numéro, une étiquette QR et une place."),
+    ex(s("Messages par cible", "text", "Une ligne par cible : ce qu'on lui dit, et ce qu'on attend d'elle. Reprenez les personas."),
+      "Gestionnaire : « Un scan pièce par pièce montre ce qui manque. » Famille : « Gardez la liste de ce qui se trouve dans chaque maison. »"),
+    ex(s("Preuves", "text", "Un fait vérifiable par message, avec sa source et sa date. Pas de fait, pas de chiffre."),
+      "Message : rien ne se confond. Preuve : numéro d'inventaire permanent, attribué à chaque objet. Source : fiche de l'objet."),
+    ex(s("Texte de présentation type", "text", "Le paragraphe « À propos » : activité, public, lieu et année, contact. 60 à 80 mots."),
+      "Scoptiva est une application web d'inventaire de mobilier et d'équipements, éditée par GSS à Abidjan, pour les gestionnaires de logements, les familles et les professionnels."),
   ] },
 
   { title: "Offres et méthode", family: "strategie", only: ["studio"], sections: [
