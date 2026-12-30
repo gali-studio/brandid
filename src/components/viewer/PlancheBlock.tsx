@@ -89,7 +89,8 @@ export function PlancheBlock({ block, alone }: { block: Block; alone: boolean })
   if ((block.block_type === "colors_pro" && !c.showDataviz) || block.block_type === "color_swatch") {
     return <Colors colors={c.colors.map(toSwatch)} tints={block.block_type === "colors_pro" && c.showTints !== false} />;
   }
-  if (block.block_type === "typography") return <Typeface {...c} />;
+  // Fichiers, styles, duo ou images : la planche montre le bloc complet, pas le seul spécimen.
+  if (block.block_type === "typography" && !c.files?.length && !c.styles?.length && !c.images?.length && !c.pair) return <Typeface {...c} />;
   if (block.block_type === "image") {
     return (
       <figure>
