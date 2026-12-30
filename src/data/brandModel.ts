@@ -80,9 +80,12 @@ export const CHAPTERS: ChapterDef[] = [
   ] },
 
   { title: "Offres et méthode", family: "strategie", only: ["studio"], sections: [
-    s("Services", "text", "Chaque service en une phrase : pour qui, pour quel résultat."),
-    s("Étapes de travail", "image", "La méthode en schéma, du brief à la livraison."),
-    o("Livrables types", "text", "Ce que le client reçoit à chaque étape, et sous quel format."),
+    ex(s("Services", "text", "Chaque service en une phrase : pour qui, quel résultat, sur quel devis ou tarif."),
+      "Inventaire sur place : un agent à Abidjan photographie et étiquette les biens d'un gestionnaire de logements. Sur devis."),
+    ex(s("Étapes de travail", "image", "La méthode en 3 à 5 étapes, du premier contact à la livraison, avec ce que le client doit faire à chacune."),
+      "Photographier l'objet, recevoir son numéro, coller l'étiquette QR, lui donner une place."),
+    ex(o("Livrables types", "text", "Ce que le client reçoit, à quelle étape et sous quel format."),
+      "Une fiche par objet, une planche A4 d'étiquettes QR, l'export de l'inventaire."),
   ] },
 
   { title: "Logo", family: "visuel", sections: [
