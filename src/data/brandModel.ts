@@ -155,9 +155,12 @@ export const CHAPTERS: ChapterDef[] = [
       "À faire : focus visible, cibles de 44 px, contraste de 4,5:1, libellé sur chaque bouton à icône. À éviter : une information donnée par la seule couleur."),
   ] },
   { title: "Fichiers et licences", family: "visuel", sections: [
-    s("Formats de fichiers", "file", "Quel fichier pour quel usage : SVG, EPS, PDF, PNG."),
-    s("Licences de polices", "text", "Licence web et bureau, nombre de postes, où l'acheter."),
-    o("Droits d'usage des images", "text", "Durée, territoires et crédits à mentionner."),
+    ex(s("Formats de fichiers", "file", "Quel fichier pour quel usage : SVG, EPS, PDF, PNG."),
+      "Logotype en bleu, blanc et noir, en SVG et PNG. Bleu : version par défaut, sur fond clair. Blanc : sur bleu ou bleu nuit. Noir : impression en une couleur."),
+    ex(s("Licences de polices", "text", "Licence web et bureau, nombre de postes, où l'acheter."),
+      "Figtree et IBM Plex Mono : licence OFL, libre pour un usage commercial. Fichiers hébergés dans le projet. Secours en e-mail et bureautique : Arial."),
+    ex(o("Droits d'usage des images", "text", "Durée, territoires et crédits à mentionner."),
+      "Pour chaque image : auteur, durée, territoires et crédit à mentionner. Exemple : « Photo : Scoptiva. Usage sans limite de durée, tous territoires. »"),
   ] },
 
   { title: "Motion design", family: "medias", sections: [
