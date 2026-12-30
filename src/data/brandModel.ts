@@ -60,9 +60,12 @@ export const CHAPTERS: ChapterDef[] = [
       "Le soir, sur téléphone, depuis un lien partagé sur WhatsApp."),
   ] },
   { title: "Architecture de marque", family: "strategie", sections: [
-    s("Marques filles et gammes", "image", "Le schéma des marques, gammes et sous-produits."),
-    s("Co-branding", "dodont", "Ordre, taille et distance des logos avec un partenaire."),
-    o("Hiérarchie des offres", "text", "Quelle offre porte le nom principal, lesquelles l'accompagnent."),
+    ex(s("Marques filles et gammes", "image", "Un schéma : la marque mère en haut, puis les gammes et leurs produits, avec le nom exact de chacun."),
+      "Mère : Kora. Gammes : Kora Boutique (vitrine en ligne), Kora Caisse (encaissement). Produit : Kora Boutique Plus."),
+    ex(s("Co-branding", "dodont", "Qui passe en premier, à quelle taille et à quelle distance : une composition juste, une à éviter."),
+      "À faire : notre logo à gauche, le partenaire à droite, même hauteur, séparés par un trait. À éviter : les deux logos collés."),
+    ex(o("Hiérarchie des offres", "text", "L'offre qui porte le nom principal, celles qui l'accompagnent et la règle pour nommer une nouveauté."),
+      "Kora Boutique porte la marque. Kora Caisse la complète. Toute nouveauté s'appelle « Kora » suivi d'un mot courant."),
   ] },
 
   { title: "Messages clés", family: "strategie", sections: [

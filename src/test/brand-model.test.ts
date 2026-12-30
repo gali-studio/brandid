@@ -33,6 +33,9 @@ describe("catalogue", () => {
   it("illustre chaque section d'Identité et de Cibles par un exemple", () => {
     for (const s of CHAPTERS.filter((c) => ["Identité", "Cibles"].includes(c.title)).flatMap((c) => c.sections)) expect(s.example, s.title).toBeTruthy();
   });
+  it("illustre chaque section d'Architecture de marque par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Architecture de marque")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
   it("donne un conseil par section, rien pour un titre inventé", () => {
     expect(sectionGuide("Mode clair et mode sombre")?.block).toBe("colors_pro");
     expect(sectionGuide("Ma section")).toBeUndefined();
