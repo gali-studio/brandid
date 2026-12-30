@@ -89,10 +89,14 @@ export const CHAPTERS: ChapterDef[] = [
   ] },
 
   { title: "Logo", family: "visuel", sections: [
-    s("Logo principal", "image", "La version de référence, en SVG ou PNG."),
-    s("Versions", "image", "Horizontale, verticale, symbole seul, une couleur, inversée."),
-    s("Zone de protection", "image", "L'espace vide autour du logo et sa taille minimale."),
-    s("Usages interdits", "dodont", "Déformer, recolorer, incliner : montrez l'erreur et le bon usage."),
+    ex(s("Logo principal", "image", "La version de référence, en SVG et PNG, avec ce qu'elle représente et la façon de l'écrire."),
+      "Logotype : le monogramme, un S stylisé, à gauche du nom SCOPTIVA. Fichiers SVG et PNG."),
+    ex(s("Versions", "image", "Chaque version avec son fond et son usage : couleur, blanc, noir, symbole seul."),
+      "Bleu #1E3A8A sur fond clair, blanc sur bleu ou bleu nuit, noir pour l'impression en une couleur."),
+    ex(s("Zone de protection", "image", "L'espace vide autour du logo, l'unité qui le mesure et les tailles minimales à l'écran et en impression."),
+      "3 traits libres de chaque côté. Minimum : monogramme 16 px ou 5 mm, logotype 24 px ou 8 mm."),
+    ex(s("Usages interdits", "dodont", "Montrez chaque erreur à côté du bon usage : déformer, recolorer, incliner, ombrer."),
+      "À faire : logotype blanc sur aplat bleu. À éviter : logotype bleu sur photo sombre."),
   ] },
   { title: "Couleurs", family: "visuel", sections: [
     s("Palette principale", "colors_pro", "Les couleurs qui font reconnaître la marque."),

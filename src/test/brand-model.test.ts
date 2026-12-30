@@ -39,6 +39,9 @@ describe("catalogue", () => {
   it("illustre chaque section d'Offres et méthode par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Offres et méthode")!.sections) expect(s.example, s.title).toBeTruthy();
   });
+  it("illustre chaque section de Logo par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Logo")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
   it("illustre chaque section de Messages clés par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Messages clés")!.sections) expect(s.example, s.title).toBeTruthy();
   });
