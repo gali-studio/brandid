@@ -10,6 +10,12 @@ describe("exemples à insérer", () => {
     expect(b.content.note).toContain("16 px sur mobile");
   });
 
+  it("prépare de vrais jetons pour le design system", () => {
+    const b = exampleBlock("tokens", sectionGuide("Jetons de design")!.example!);
+    expect(b.type).toBe("tokens");
+    expect((b.content.layers as { component: unknown[] }).component).toHaveLength(5);
+  });
+
   it("sépare à faire et à éviter, et échappe le texte", () => {
     expect(exampleBlock("dodont", sectionGuide("Cadrage")!.example!).type).toBe("dodont");
     expect(exampleBlock("image", "<b>").content.html).toBe("<p>&lt;b&gt;</p>");

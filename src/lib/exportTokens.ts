@@ -103,7 +103,8 @@ export async function fetchBrandBookTokens(brandBookId: string): Promise<Exporta
     .order("position", { ascending: true });
   if (e3) throw e3;
 
-  const list = (blocks ?? []) as unknown as { block_type: string; content: TokensContent & ColorContent }[];
+  // Un exemple inséré et non modifié n'est pas exporté.
+  const list = ((blocks ?? []) as unknown as { block_type: string; content: TokensContent & ColorContent & { isExample?: boolean } }[]).filter((b) => !b.content?.isExample);
   return {
     ...mergeLayers(list.filter((b) => b.block_type === "tokens" && b.content?.layers).map((b) => b.content)),
     colors: namedColors(list.filter((b) => b.block_type !== "tokens").map((b) => b.content)),
