@@ -201,9 +201,12 @@ export const CHAPTERS: ChapterDef[] = [
   ] },
 
   { title: "Pochettes et sorties", family: "medias", only: ["culture"], sections: [
-    s("Pochettes", "image", "Album, single, projet : la composition commune et ce qui varie."),
-    s("Formats des plateformes", "text", "Dimensions et contraintes de chaque plateforme d'écoute et de vidéo."),
-    o("Calendrier visuel de sortie", "text", "Annonce, précommande, sortie, clip : un visuel par temps fort."),
+    ex(s("Pochettes", "image", "Album, single, projet : la composition commune et ce qui varie."),
+      "Carré 1:1. Fond bleu uni, un seul objet sculptural centré sur socle, titre en Figtree 700 blanc en haut. Ce qui varie : l'objet et le titre. Ce qui ne bouge pas : le fond, la place du titre et le monogramme."),
+    ex(s("Formats des plateformes", "text", "Dimensions et contraintes de chaque plateforme d'écoute et de vidéo."),
+      "Pochette : 3000 × 3000 px, JPG ou PNG. Miniature vidéo : 1280 × 720 px. Story et vertical : 1080 × 1920 px. Vérifier les règles de chaque plateforme avant envoi."),
+    ex(o("Calendrier visuel de sortie", "text", "Annonce, précommande, sortie, clip : un visuel par temps fort."),
+      "J-21 : annonce, objet partiellement visible. J-14 : précommande. Jour J : pochette complète. J+7 : clip ou coulisses."),
   ] },
 
   { title: "Fiches de store", family: "terrain", only: ["saas"], sections: [
