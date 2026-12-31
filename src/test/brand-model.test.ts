@@ -1,3 +1,4 @@
+import { exampleBlock } from "@/lib/examples";
 import { describe, expect, it } from "vitest";
 import { BRAND_TYPES, CHAPTERS, FAMILIES, sectionGuide, typeForSector } from "@/data/brandModel";
 import { INDUSTRIES } from "@/data/industries";
@@ -77,6 +78,13 @@ describe("catalogue", () => {
   });
   it("illustre chaque section de Pochettes et sorties par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Pochettes et sorties")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section du modèle par un exemple", () => {
+    expect(CHAPTERS.flatMap((c) => c.sections.filter((s) => !s.example).map((s) => `${c.title} / ${s.title}`))).toEqual([]);
+  });
+  it("écrit les à faire / à éviter dans un format insérable", () => {
+    for (const s of CHAPTERS.flatMap((c) => c.sections).filter((s) => s.block === "dodont"))
+      expect(exampleBlock(s.block, s.example!).type, s.title).toBe("dodont");
   });
   it("illustre chaque section de Messages clés par un exemple", () => {
     for (const s of CHAPTERS.find((c) => c.title === "Messages clés")!.sections) expect(s.example, s.title).toBeTruthy();
