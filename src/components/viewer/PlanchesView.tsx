@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useChapterKeys } from "@/hooks/useChapterKeys";
+import ChapterKeyHint from "@/components/viewer/ChapterKeyHint";
 import { ChevronDown, ChevronUp, List, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlancheBlock } from "@/components/viewer/PlancheBlock";
@@ -110,6 +112,10 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
     return () => window.removeEventListener("keydown", onKey);
   }, [active, go, menu, total]);
 
+  /** Numéro de la première planche d'un chapitre (la couverture est la 0). */
+  const firstPlate = (chapterId: string) => 1 + plates.findIndex((pl) => pl.section.id === chapters.find((c) => c.id === chapterId)?.sections[0]?.id);
+  const typed = useChapterKeys(chapters.length, (i) => go(firstPlate(chapters[i].id)));
+
   const item = (i: number, label: string, dark: boolean) => (
     <button
       type="button"
@@ -134,7 +140,7 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
         {item(0, "Couverture", dark)}
         {chapters.map((c) => (
           <div key={c.id}>
-            <p className={cn("px-2 pb-1 text-xs font-semibold", dark ? "text-white/70" : "text-ink-soft")}>{c.title}</p>
+            <button type="button" onClick={() => go(firstPlate(c.id))} className={cn("flex min-h-11 w-full items-center rounded-md px-2 text-left text-xs font-semibold md:min-h-8", dark ? "text-white/70 hover:text-white" : "text-ink-soft hover:text-ink")}>{c.title}</button>
             <ul>{c.sections.map((s) => { n += 1; return <li key={s.id}>{item(n, s.title, dark)}</li>; })}</ul>
           </div>
         ))}
@@ -148,6 +154,7 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
     <div className="print-flow brandbook-voice viewer-themed flex h-[100dvh] flex-col overflow-hidden md:flex-row">
       {/* Impression et PDF : une planche par page, en paysage. */}
       <style>{"@page{size:A4 landscape;margin:0}"}</style>
+      <ChapterKeyHint typed={typed} />
       {/* La place réservée ne change que si le menu est fixé : au survol il passe par-dessus, la planche ne bouge pas. */}
       <div className={cn("no-print relative z-30 hidden shrink-0 md:block", pinned ? "w-60" : "w-14")}>
         <aside

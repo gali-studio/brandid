@@ -26,9 +26,10 @@ interface ChapterWithSections {
 
 interface ChapterHeaderProps {
   chapter: ChapterWithSections;
+  number?: string;
 }
 
-export const ChapterHeader = ({ chapter }: ChapterHeaderProps) => {
+export const ChapterHeader = ({ chapter, number }: ChapterHeaderProps) => {
   const approved = chapter.sections.filter((s) => s.validation_status === "approved").length;
   const total = chapter.sections.length;
 
@@ -37,6 +38,7 @@ export const ChapterHeader = ({ chapter }: ChapterHeaderProps) => {
       <div className="mb-3 flex flex-wrap items-center gap-2.5">
         <ChapterIcon title={chapter.title} className="h-6 w-6 text-foreground" />
         <h2 className="text-object font-semibold text-foreground">
+          {number && <span className="mr-2 tabular-nums text-muted-foreground">{number}</span>}
           {chapter.title}
         </h2>
       </div>

@@ -18,6 +18,7 @@ import TypographyBlock from "@/components/blocks/TypographyBlock";
 import LinkBlock from "@/components/blocks/LinkBlock";
 import SpacingBlock from "@/components/blocks/SpacingBlock";
 import PersonaBlock from "@/components/blocks/PersonaBlock";
+import DownloadsBlock from "@/components/blocks/DownloadsBlock";
 import { isBlockEmpty, safeEmbedUrl } from "@/lib/blocks";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { useContext } from "react";
@@ -160,6 +161,9 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
           <audio controls controlsList={canGet ? undefined : "nodownload"} className="w-full" src={c.url} />
         </div>
       );
+
+    case "downloads":
+      return <DownloadsBlock content={c} />;
 
     case "file":
       if (!c.url && !c.locked) return null;

@@ -8,6 +8,9 @@ import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
+import { chapterNumber } from "@/lib/brandFiles";
+import { useChapterKeys } from "@/hooks/useChapterKeys";
+import ChapterKeyHint from "@/components/viewer/ChapterKeyHint";
 import { useBrandComments } from "@/hooks/useBrandComments";
 import { openCountBySection } from "@/lib/comments";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
@@ -167,6 +170,11 @@ const BrandViewerPage = () => {
   const handleToggleComments = () => { setShowComments(!showComments); setCommentsOnly(null); setShowPublish(false); };
   const handleTogglePublish = () => { setShowPublish(!showPublish); setShowComments(false); };
 
+  const typed = useChapterKeys(presenting ? 0 : chapters.length, (i) => {
+    const first = chapters[i].sections[0];
+    if (first) scrollToSection(first.id);
+  });
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
@@ -190,6 +198,7 @@ const BrandViewerPage = () => {
 
   return (
     <div className={`print-flow flex h-[100dvh] flex-col overflow-hidden bg-page ${licensed ? "" : "print-draft"}`}>
+      <ChapterKeyHint typed={typed} />
       <ViewerTopBar
         slug={slug!}
         brandBookId={bb.id}
@@ -246,9 +255,9 @@ const BrandViewerPage = () => {
               <button type="button" onClick={() => setShowStructure(true)} className="btn-black mt-4">Créer le plan</button>
             </div>
           ) : (
-            chapters.map((ch) => (
+            chapters.map((ch, chIndex) => (
               <div key={ch.id}>
-                <ChapterHeader chapter={ch} />
+                <ChapterHeader chapter={ch} number={chapterNumber(chIndex)} />
                 {ch.sections.map((sec, idx) => (
                   <SectionBlock
                     key={sec.id}

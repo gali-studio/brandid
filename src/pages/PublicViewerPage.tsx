@@ -1,4 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo, type CSSProperties } from "react";
+import { useChapterKeys } from "@/hooks/useChapterKeys";
+import ChapterKeyHint from "@/components/viewer/ChapterKeyHint";
+import { numberChapters, withDownloads } from "@/lib/brandFiles";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -243,6 +246,11 @@ const PublicViewerPage = () => {
     [chapters],
   );
   const brandFont = useBrandFont(visible);
+  const brandName = (brandBook as any)?.name ?? "";
+  const displayed = useMemo(() => numberChapters(withDownloads(visible, brandName)), [visible, brandName]);
+
+  const usesPlates = toLayout(new URLSearchParams(window.location.search).get("rendu") ?? config?.layout) === "planches";
+  const typed = useChapterKeys(authenticated && !usesPlates ? displayed.length : 0, (i) => scrollToSection(displayed[i].sections[0].id));
 
   if (loading) {
     return (
@@ -314,9 +322,9 @@ const PublicViewerPage = () => {
 
   const navigation = (
     <nav aria-label="Sommaire" className="space-y-4">
-      {visible.map((ch) => (
+      {displayed.map((ch) => (
         <div key={ch.id}>
-          <p className="px-3 text-small font-semibold text-ink">{ch.title}</p>
+          <button type="button" onClick={() => scrollToSection(ch.sections[0].id)} className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-small font-semibold text-ink hover:bg-inset md:min-h-8">{ch.title}</button>
           <ul className="mt-1">
             {ch.sections.map((s) => (
               <li key={s.id}>
@@ -353,7 +361,7 @@ const PublicViewerPage = () => {
         name={bb.name}
         description={bb.description}
         color={brandColor}
-        chapters={visible}
+        chapters={displayed}
         hash
         actions={<ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />}
         signature={signature}
@@ -364,6 +372,7 @@ const PublicViewerPage = () => {
 
   return (
     <div className="print-flow viewer-themed flex h-[100dvh] flex-col overflow-hidden" style={{ "--marque": brandColor } as CSSProperties}>
+      <ChapterKeyHint typed={typed} />
       <header className="no-print viewer-card flex h-14 shrink-0 items-center gap-3 border-b border-line px-4 md:px-6">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-small font-bold" style={{ background: brandColor, color: onBrand }} aria-hidden>
           {bb.name.charAt(0)}
@@ -386,7 +395,7 @@ const PublicViewerPage = () => {
             {bb.description && <p className="mt-4 max-w-xl text-base">{bb.description}</p>}
           </section>
 
-          {visible.map((ch) => (
+          {displayed.map((ch) => (
             <div key={ch.id} className="mx-auto max-w-5xl px-4 pt-12 md:px-12 md:pt-16">
               <h2 className="mb-5 text-object font-semibold">{ch.title}</h2>
               <div className="viewer-card overflow-hidden rounded-card border border-line">
