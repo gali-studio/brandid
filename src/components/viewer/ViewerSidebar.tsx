@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Check, ChevronDown, Circle, ListTree, Search } from "lucide-react";
 import ChapterIcon from "./ChapterIcon";
 import { cn } from "@/lib/utils";
+import { chapterNumber } from "@/lib/brandFiles";
 
 interface Section {
   id: string;
@@ -79,7 +80,10 @@ const ViewerSidebar = ({ chapters, activeSectionId, onSectionClick, onEditStruct
                 className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm font-semibold text-ink transition-colors hover:bg-line-soft md:min-h-9"
               >
                 <ChapterIcon title={ch.title} className="h-4 w-4 shrink-0 text-ink-soft" />
-                <span className="min-w-0 flex-1 truncate">{ch.title}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="mr-1.5 font-normal tabular-nums text-ink-faint">{chapterNumber(chapters.findIndex((c) => c.id === ch.id))}</span>
+                  {ch.title}
+                </span>
                 <span className="text-xs font-normal tabular-nums text-ink-faint" aria-label={`${done} sur ${ch.sections.length} validées`}>{done}/{ch.sections.length}</span>
                 <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 text-ink-faint transition-transform", !open && "-rotate-90")} aria-hidden />
               </button>

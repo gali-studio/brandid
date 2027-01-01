@@ -50,8 +50,10 @@ export function withDownloads(chapters: Chapter[], brandName: string): Chapter[]
   return [...chapters, { id: "downloads", title: "Téléchargements", sort_order: Number.MAX_SAFE_INTEGER, sections: [section] }];
 }
 
+export const chapterNumber = (index: number) => String(index + 1).padStart(2, "0");
+
 export const numberChapters = <T extends { title: string }>(chapters: T[]): T[] =>
-  chapters.map((c, i) => ({ ...c, title: `${String(i + 1).padStart(2, "0")} · ${c.title}` }));
+  chapters.map((c, i) => ({ ...c, title: `${chapterNumber(i)} · ${c.title}` }));
 
 /** Réunit les fichiers dans un ZIP, un dossier par famille. Renvoie le nombre de fichiers illisibles. */
 export async function downloadFiles(files: BrandFile[], zipName: string): Promise<number> {

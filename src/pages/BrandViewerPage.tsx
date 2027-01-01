@@ -8,6 +8,7 @@ import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
+import { chapterNumber } from "@/lib/brandFiles";
 import { useBrandComments } from "@/hooks/useBrandComments";
 import { openCountBySection } from "@/lib/comments";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
@@ -246,9 +247,9 @@ const BrandViewerPage = () => {
               <button type="button" onClick={() => setShowStructure(true)} className="btn-black mt-4">Créer le plan</button>
             </div>
           ) : (
-            chapters.map((ch) => (
+            chapters.map((ch, chIndex) => (
               <div key={ch.id}>
-                <ChapterHeader chapter={ch} />
+                <ChapterHeader chapter={ch} number={chapterNumber(chIndex)} />
                 {ch.sections.map((sec, idx) => (
                   <SectionBlock
                     key={sec.id}
