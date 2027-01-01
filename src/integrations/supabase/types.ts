@@ -28,6 +28,7 @@ export type Database = {
           visitor_role: string | null
           visits_count: number
         }
+        ComputedFields: never
         Insert: {
           brand_book_id: string
           country?: string | null
@@ -64,6 +65,34 @@ export type Database = {
           },
         ]
       }
+      admin_actions: {
+        Row: {
+          action: string
+          admin_id: string
+          brand_book_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id: string
+          brand_book_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          brand_book_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+        }
+        Relationships: []
+      }
       assets: {
         Row: {
           brand_book_id: string
@@ -79,6 +108,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand_book_id: string
           cdn_url?: string | null
@@ -126,10 +156,11 @@ export type Database = {
           entity_label: string | null
           entity_type: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           user_id: string | null
           user_name: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           brand_book_id: string
@@ -138,7 +169,7 @@ export type Database = {
           entity_label?: string | null
           entity_type?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           user_id?: string | null
           user_name?: string | null
         }
@@ -150,7 +181,7 @@ export type Database = {
           entity_label?: string | null
           entity_type?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           user_id?: string | null
           user_name?: string | null
         }
@@ -169,6 +200,7 @@ export type Database = {
           token: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           brand_book_id: string
@@ -241,6 +273,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           assets_count?: number
           chapters_count?: number
@@ -306,6 +339,7 @@ export type Database = {
           sections_score: number | null
           snapshot_at: string
         }
+        ComputedFields: never
         Insert: {
           assets_score?: number | null
           brand_book_id: string
@@ -342,6 +376,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand_book_id: string
           created_at?: string
@@ -372,34 +407,41 @@ export type Database = {
       }
       comments: {
         Row: {
+          author_name: string | null
           body: string
           brand_book_id: string
           created_at: string
           id: string
           parent_id: string | null
           resolved_at: string | null
+          review_link_id: string | null
           section_id: string
-          user_id: string
+          user_id: string | null
         }
+        ComputedFields: never
         Insert: {
+          author_name?: string | null
           body: string
           brand_book_id: string
           created_at?: string
           id?: string
           parent_id?: string | null
           resolved_at?: string | null
+          review_link_id?: string | null
           section_id: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
+          author_name?: string | null
           body?: string
           brand_book_id?: string
           created_at?: string
           id?: string
           parent_id?: string | null
           resolved_at?: string | null
+          review_link_id?: string | null
           section_id?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -414,6 +456,13 @@ export type Database = {
             columns: ["parent_id"]
             isOneToOne: false
             referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_review_link_id_fkey"
+            columns: ["review_link_id"]
+            isOneToOne: false
+            referencedRelation: "review_links"
             referencedColumns: ["id"]
           },
           {
@@ -436,6 +485,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -468,6 +518,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -496,6 +547,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -524,6 +576,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           brand_book_id: string
           created_at?: string
@@ -571,10 +624,11 @@ export type Database = {
           format: string
           hits: number
           id: string
-          referers: Json
+          referers: NonNullable<Json>
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           asset_id?: string | null
           brand_book_id: string
@@ -582,7 +636,7 @@ export type Database = {
           format?: string
           hits?: number
           id?: string
-          referers?: Json
+          referers?: NonNullable<Json>
           slug: string
           updated_at?: string
         }
@@ -593,7 +647,7 @@ export type Database = {
           format?: string
           hits?: number
           id?: string
-          referers?: Json
+          referers?: NonNullable<Json>
           slug?: string
           updated_at?: string
         }
@@ -625,6 +679,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -658,22 +713,16 @@ export type Database = {
       payments: {
         Row: {
           amount_xof: number
-          brand_book_id: string | null
-          checked_at: string | null
           created_at: string
-          created_by: string | null
-          failure_reason: string | null
           id: string
-          is_test: boolean
           licence_id: string | null
-          method: string | null
           provider: string
-          provider_transaction_id: string | null
-          settled_at: string | null
+          provider_transaction_id: string
           raw: Json | null
           status: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_xof: number
           created_at?: string
@@ -713,6 +762,22 @@ export type Database = {
           },
         ]
       }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -721,6 +786,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -743,6 +809,7 @@ export type Database = {
           created_at: string
           expires_at: string | null
           id: string
+          layout: string
           link_name: string | null
           password_hash: string | null
           revoked_at: string | null
@@ -751,11 +818,13 @@ export type Database = {
           token: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand_book_id: string
           created_at?: string
           expires_at?: string | null
           id?: string
+          layout?: string
           link_name?: string | null
           password_hash?: string | null
           revoked_at?: string | null
@@ -769,6 +838,7 @@ export type Database = {
           created_at?: string
           expires_at?: string | null
           id?: string
+          layout?: string
           link_name?: string | null
           password_hash?: string | null
           revoked_at?: string | null
@@ -794,6 +864,7 @@ export type Database = {
           ip_hash: string
           publication_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -824,6 +895,7 @@ export type Database = {
           publication_id: string
           unlock_token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -848,10 +920,85 @@ export type Database = {
           },
         ]
       }
+      review_actions: {
+        Row: {
+          created_at: string
+          id: number
+          review_link_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: number
+          review_link_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          review_link_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_actions_review_link_id_fkey"
+            columns: ["review_link_id"]
+            isOneToOne: false
+            referencedRelation: "review_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_links: {
+        Row: {
+          brand_book_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          reviewer_email: string
+          reviewer_name: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_book_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          reviewer_email: string
+          reviewer_name: string
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          brand_book_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          reviewer_email?: string
+          reviewer_name?: string
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_links_brand_book_id_fkey"
+            columns: ["brand_book_id"]
+            isOneToOne: false
+            referencedRelation: "brand_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       section_blocks: {
         Row: {
           block_type: string
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           height: number
           id: string
@@ -859,9 +1006,10 @@ export type Database = {
           section_id: string
           width: string
         }
+        ComputedFields: never
         Insert: {
           block_type?: string
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           height?: number
           id?: string
@@ -871,7 +1019,7 @@ export type Database = {
         }
         Update: {
           block_type?: string
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           height?: number
           id?: string
@@ -893,7 +1041,7 @@ export type Database = {
         Row: {
           chapter_id: string
           comments_count: number
-          content_json: Json
+          content_json: NonNullable<Json>
           content_type: string
           created_at: string
           id: string
@@ -902,10 +1050,11 @@ export type Database = {
           updated_at: string
           validation_status: string
         }
+        ComputedFields: never
         Insert: {
           chapter_id: string
           comments_count?: number
-          content_json?: Json
+          content_json?: NonNullable<Json>
           content_type?: string
           created_at?: string
           id?: string
@@ -917,7 +1066,7 @@ export type Database = {
         Update: {
           chapter_id?: string
           comments_count?: number
-          content_json?: Json
+          content_json?: NonNullable<Json>
           content_type?: string
           created_at?: string
           id?: string
@@ -946,6 +1095,7 @@ export type Database = {
           session_id: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_seconds?: number
@@ -986,7 +1136,7 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           current_period_start: string | null
-          features: Json
+          features: NonNullable<Json>
           id: string
           max_collaborators: number
           max_projects: number
@@ -997,11 +1147,12 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
-          features?: Json
+          features?: NonNullable<Json>
           id?: string
           max_collaborators?: number
           max_projects?: number
@@ -1016,7 +1167,7 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
-          features?: Json
+          features?: NonNullable<Json>
           id?: string
           max_collaborators?: number
           max_projects?: number
@@ -1045,6 +1196,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1075,6 +1227,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -1120,11 +1273,12 @@ export type Database = {
           owner_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
+          contact_email?: string | null
           created_at?: string
           id?: string
           name: string
-          contact_email?: string | null
           owner_id: string
           updated_at?: string
         }
@@ -1143,12 +1297,47 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_review_comment: {
+        Args: { p_body: string; p_section_id: string; p_token: string }
+        Returns: Json
+      }
+      admin_end_beta: { Args: { p_brand_book_id: string }; Returns: Json }
+      admin_grant_beta: {
+        Args: { p_brand_book_id: string; p_months: number }
+        Returns: Json
+      }
+      admin_list_brand_books: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          brand_book_id: string
+          created_at: string
+          licence_end: string
+          licence_status: string
+          name: string
+          owner_email: string
+          sections_filled: number
+          sections_total: number
+          status: string
+          workspace_name: string
+        }[]
+      }
       calc_brand_score: { Args: { p_brand_book_id: string }; Returns: number }
+      create_review_link: {
+        Args: {
+          p_brand_book_id: string
+          p_reviewer_email: string
+          p_reviewer_name: string
+        }
+        Returns: Json
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -1224,6 +1413,7 @@ export type Database = {
         Args: { p_token: string; p_unlock?: string }
         Returns: Json
       }
+      get_review_content: { Args: { p_token: string }; Returns: Json }
       grant_beta_licence: {
         Args: { p_brand_book_id: string; p_months: number }
         Returns: {
@@ -1248,6 +1438,7 @@ export type Database = {
         Args: { p_brand_book_id: string }
         Returns: boolean
       }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -1257,6 +1448,18 @@ export type Database = {
         }
         Returns: number
       }
+      notify_review: {
+        Args: {
+          p_link: Omit<
+            Database["public"]["Tables"]["review_links"]["Row"],
+            Database["public"]["Tables"]["review_links"]["ComputedFields"]
+          >
+          p_title: string
+          p_type: string
+        }
+        Returns: undefined
+      }
+      purge_expired_data: { Args: Record<PropertyKey, never>; Returns: Json }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -1264,6 +1467,47 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      resolve_comment: {
+        Args: { p_id: string; p_resolved: boolean }
+        Returns: Json
+      }
+      review_link_for_token: {
+        Args: { p_token: string }
+        Returns: {
+          brand_book_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          reviewer_email: string
+          reviewer_name: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "review_links"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      review_token_hash: { Args: { p_token: string }; Returns: string }
+      review_write_guard: {
+        Args: {
+          p_link: Omit<
+            Database["public"]["Tables"]["review_links"]["Row"],
+            Database["public"]["Tables"]["review_links"]["ComputedFields"]
+          >
+          p_section_id: string
+        }
+        Returns: string
+      }
+      revoke_review_link: { Args: { p_id: string }; Returns: Json }
+      set_review_decision: {
+        Args: { p_decision: string; p_section_id: string; p_token: string }
+        Returns: Json
       }
     }
     Enums: {
