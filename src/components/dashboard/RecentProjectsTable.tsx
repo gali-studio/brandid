@@ -1,10 +1,10 @@
 import { readableOn } from "@/lib/color-utils";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, BookOpen } from "lucide-react";
 import BrandMenu from "./BrandMenu";
 import { BRAND_VIEWS, inView, viewPath, type BrandView } from "@/lib/brandViews";
 import BrandCard from "./BrandCard";
-import { sortBrands, type ListPrefs } from "@/lib/brandList";
+import { sortBrands, type BrandSort, type ListPrefs } from "@/lib/brandList";
 import { INDUSTRIES } from "@/data/industries";
 import { licenceState, shortDate, type Licence } from "@/lib/licence";
 
@@ -35,6 +35,7 @@ interface Props {
   reviewing?: Set<string>;
   view?: BrandView;
   prefs?: ListPrefs;
+  onSort?: (next: ListPrefs) => void;
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
@@ -76,11 +77,25 @@ const nextStep = (status: string, done: number, total: number): string => {
 
 const COLS = "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-3 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_150px_90px_100px_190px_36px]";
 
+/** Les colonnes triables ; `asc` : le premier clic trie en ordre croissant. */
+const HEADERS: { sort: BrandSort; label: string; asc: boolean }[] = [
+  { sort: "nom", label: "Marque", asc: true },
+  { sort: "avancement", label: "Sections validées", asc: false },
+  { sort: "statut", label: "Statut", asc: true },
+  { sort: "recentes", label: "Modifié", asc: false },
+  { sort: "etape", label: "Prochaine étape", asc: true },
+];
+
 /** Liste complète des marques, seul point d'accès à chaque brand book. */
-const RecentProjectsTable = ({ cards, projects, loading, totalSectionsByProject = {}, licences = {}, reviewing = new Set(), view = "toutes", prefs = { sort: "recentes", layout: "liste" } }: Props) => {
+const RecentProjectsTable = ({ cards, projects, loading, totalSectionsByProject = {}, licences = {}, reviewing = new Set(), view = "toutes", prefs = { sort: "recentes", layout: "liste" }, onSort }: Props) => {
   const navigate = useNavigate();
   const current = BRAND_VIEWS.find((v) => v.id === view)!;
-  const items = sortBrands(projects.filter((p) => inView(p, view, { reviewing, licences })), prefs.sort, totalSectionsByProject);
+  const label = (p: ProjectRow) => {
+    const sec = totalSectionsByProject[p.id] ?? { done: 0, total: 0 };
+    const due = renewal(p, licences[p.id]);
+    return prefs.sort === "statut" ? (due ?? STATUS[p.status] ?? STATUS.draft).label : due?.step ?? nextStep(p.status, sec.done, sec.total);
+  };
+  const items = sortBrands(projects.filter((p) => inView(p, view, { reviewing, licences })), prefs.sort, totalSectionsByProject, prefs.reverse, label);
 
   if (loading) {
     return <div className="h-40 animate-pulse rounded-xl bg-white" aria-label="Chargement des marques" />;
@@ -135,12 +150,25 @@ const RecentProjectsTable = ({ cards, projects, loading, totalSectionsByProject 
 
   return (
     <div className="overflow-hidden rounded-card border border-line bg-white">
-      <div className={`${COLS} hidden py-2 text-xs text-ink-faint lg:grid`}>
-        <div>Marque</div>
-        <div>Sections validées</div>
-        <div>Statut</div>
-        <div>Modifié</div>
-        <div>Prochaine étape</div>
+      <div className={`${COLS} hidden text-xs text-ink-faint lg:grid`}>
+        {HEADERS.map((h) => {
+          const active = prefs.sort === h.sort;
+          const ascending = h.asc !== Boolean(prefs.reverse);
+          const Arrow = ascending ? ArrowUp : ArrowDown;
+          return (
+            <button
+              key={h.sort}
+              type="button"
+              onClick={() => onSort?.({ ...prefs, sort: h.sort, reverse: active && !prefs.reverse })}
+              aria-label={`Trier par ${h.label}${active ? `, ordre ${ascending ? "croissant" : "décroissant"}` : ""}`}
+              aria-pressed={active}
+              className={`flex min-h-11 items-center gap-1 text-left hover:text-ink ${active ? "font-semibold text-ink" : ""}`}
+            >
+              {h.label}
+              {active && <Arrow size={12} className="shrink-0 text-repere" aria-hidden />}
+            </button>
+          );
+        })}
         <span className="sr-only">Actions</span>
       </div>
 
