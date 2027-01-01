@@ -40,7 +40,7 @@ interface Props {
 const STATUS: Record<string, { label: string; className: string }> = {
   published: { label: "Publié", className: "bg-success-soft text-success" },
   archived: { label: "Archivé", className: "bg-line text-ink-soft" },
-  draft: { label: "Brouillon", className: "bg-line text-ink-soft" },
+  draft: { label: "Brouillon", className: "border border-repere/40 bg-repere-soft text-repere-ink" },
 };
 
 const relTime = (iso: string) => {

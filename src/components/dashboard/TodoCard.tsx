@@ -4,7 +4,7 @@ import type { Todo } from "@/lib/todo";
 
 const SHOWN = 6;
 
-const row = "-mx-2 flex min-h-11 items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-inset";
+const row = "flex min-h-11 items-center gap-3 rounded-pill border border-dashed border-line-strong px-5 py-2 transition-colors hover:bg-inset";
 
 const TodoCard = ({ todos }: { todos: Todo[] }) => (
   <section className="rounded-card border border-line bg-white p-6" aria-labelledby="a-traiter">
@@ -12,7 +12,7 @@ const TodoCard = ({ todos }: { todos: Todo[] }) => (
     {todos.length === 0 ? (
       <p className="py-4 text-small text-ink-soft">Rien à traiter pour l'instant.</p>
     ) : (
-      <ul className="divide-y divide-line">
+      <ul className="space-y-2">
         {todos.slice(0, SHOWN).map((todo) => {
           const content = (
             <>
