@@ -1,9 +1,10 @@
 import { useContext, useEffect, useState } from "react";
-import { Download } from "lucide-react";
+import { Download, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { downloadFiles, type BrandFile } from "@/lib/brandFiles";
 import { DownloadsContext, LOCKED_DOWNLOAD } from "@/lib/downloads";
 import { safeUrl } from "@/lib/blocks";
+import { PDF_EVENT } from "@/lib/printWhenReady";
 import { loadFont } from "@/lib/fonts";
 import { canDownload, fontStack, registerFontFiles, type TypographyContent } from "@/lib/typography";
 
@@ -49,6 +50,14 @@ const DownloadsBlock = ({ content }: { content: { brandName: string; files: Bran
 
   return (
     <div className="space-y-4">
+      {canGet && (
+        <div className="no-print space-y-2">
+          <button type="button" onClick={() => window.dispatchEvent(new Event(PDF_EVENT))} className="btn-black w-full justify-center sm:w-auto">
+            <FileDown className="h-4 w-4" aria-hidden /> Télécharger le PDF
+          </button>
+          <p className="text-small text-ink-soft">Tout le brand book, une section par page. Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF ».</p>
+        </div>
+      )}
       {fonts.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2" aria-label="Aperçu des polices">
           {fonts.map((f) => <FontPreview key={f.family} font={f} />)}
@@ -72,7 +81,7 @@ const DownloadsBlock = ({ content }: { content: { brandName: string; files: Bran
         ))}
       </ul>}
       {files.length === 0 ? null : canGet ? (
-        <button type="button" disabled={busy} onClick={() => run(files, `${brandName} - fichiers`)} className="no-print btn-black w-full justify-center sm:w-auto">
+        <button type="button" disabled={busy} onClick={() => run(files, `${brandName} - fichiers`)} className="no-print inline-flex min-h-11 w-full items-center justify-center rounded-full border border-line-strong px-5 text-sm font-semibold hover:bg-inset disabled:opacity-50 sm:w-auto">
           {busy ? "Préparation…" : `Tout télécharger (${files.length})`}
         </button>
       ) : (

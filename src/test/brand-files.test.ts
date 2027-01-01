@@ -28,8 +28,9 @@ describe("chapitre Téléchargements", () => {
     expect(out[1].sections[0].blocks[0].content.fonts).toHaveLength(1);
   });
 
-  it("n'ajoute aucun chapitre sans fichier", () => {
-    expect(withDownloads(chapters([]), "A")).toHaveLength(1);
+  it("n'ajoute rien à un brand book vide, et propose le PDF dès qu'il a un contenu", () => {
+    expect(withDownloads([], "A")).toEqual([]);
+    expect(withDownloads(chapters([]), "A")).toHaveLength(2);
   });
 
   it("numérote à partir de 01", () => {
