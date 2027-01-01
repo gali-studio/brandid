@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { Copy, Check, Plus, Pencil, Download, X } from "lucide-react";
 import { toast } from "sonner";
+import { useContext } from "react";
+import { DownloadsContext } from "@/lib/downloads";
 
 // ─── Types ────────────────────────────────────────────────────
 export type TokenLayer = "reference" | "semantic" | "component";
@@ -126,6 +128,7 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
   const safe = useMemo(() => normalizeContent(content), [content]);
   const [tab, setTab] = useState<TokenLayer>("reference");
   const [exportOpen, setExportOpen] = useState(false);
+  const canGet = useContext(DownloadsContext);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ layer: TokenLayer; idx: number } | null>(null);
 
@@ -171,7 +174,7 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
           <p className="text-sm font-bold text-ink">Design Tokens</p>
           <p className="text-xs text-ink-faint">{LAYER_DESC[tab]}</p>
         </div>
-        <div className="relative">
+        {canGet && <div className="relative">
           <button
             onClick={() => setExportOpen((o) => !o)}
             className="inline-flex items-center gap-2 rounded-full bg-ink text-white px-4 py-2 text-xs font-semibold hover:opacity-85 transition-opacity"
@@ -191,7 +194,7 @@ const TokenBlock = ({ content, canEdit, onChange }: TokenBlockProps) => {
               ))}
             </div>
           )}
-        </div>
+        </div>}
       </div>
 
       {/* Tabs */}

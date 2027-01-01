@@ -64,8 +64,9 @@ export function isBlockEmpty(block: { block_type: string; content: any }): boole
       return !String(c.html ?? c.text ?? "").replace(/<[^>]*>|&nbsp;/g, "").trim();
     case "image":
     case "audio":
-    case "file":
       return !c.url;
+    case "file":
+      return !c.url && !c.locked;
     case "video":
       return !c.url && !c.embedUrl && !c.youtubeId;
     case "color_swatch":

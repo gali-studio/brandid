@@ -820,5 +820,15 @@ html[data-theme="dark"] :is(.btn-primary, .btn-black) { color: #1B1B18; }
   main h2 { break-after: avoid; }
   [data-planche] { min-height: 209.9mm !important; break-inside: avoid; border: 0 !important; }
   [data-planche] + [data-planche] { break-before: page; }
+  /* PDF sans licence : « Brouillon » répété sur chaque planche, et sur l'éditeur s'il est imprimé. */
+  .print-draft [data-planche], .print-draft main:not(:has([data-planche])) { position: relative; }
+  .print-draft [data-planche]::after, .print-draft main:not(:has([data-planche]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='260'><text x='180' y='135' transform='rotate(-30 180 135)' text-anchor='middle' font-family='sans-serif' font-size='28' font-weight='700' fill='%23808080' fill-opacity='0.28' stroke='%23ffffff' stroke-opacity='0.28'>BROUILLON · BrandID</text></svg>") repeat;
+  }
   [data-planche].grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); align-content: center; gap: 14mm; }
 }

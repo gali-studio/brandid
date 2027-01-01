@@ -20,6 +20,7 @@ import { ChapterHeader, SectionBlock } from "@/components/viewer/SectionContent"
 import type { ChapterWithSections, SectionData } from "@/components/viewer/SectionContent";
 import type { ValidationStatus } from "@/components/viewer/SectionStatusBadge";
 import { useViewerTheme } from "@/hooks/useViewerTheme";
+import { hasPublishLicence } from "@/lib/licence";
 
 const BrandViewerPage = () => {
   const { slug } = useParams();
@@ -42,6 +43,19 @@ const BrandViewerPage = () => {
   const contentRef = useRef<HTMLDivElement>(null);
   usePageMeta({ title: brandBook?.name ?? "Brand book", robots: "noindex, nofollow" });
   const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("light");
+
+  // Sans licence confirmée, l'impression porte « Brouillon » : le doute profite au filigrane.
+  const [licensed, setLicensed] = useState(false);
+  const licensedId = (brandBook as { id?: string } | null)?.id;
+  useEffect(() => {
+    setLicensed(false);
+    if (!licensedId) return;
+    let live = true;
+    hasPublishLicence(licensedId).then((ok) => live && setLicensed(ok));
+    return () => {
+      live = false;
+    };
+  }, [licensedId]);
 
   useEffect(() => {
     if (userLoading) return;
@@ -175,7 +189,7 @@ const BrandViewerPage = () => {
   const bb = brandBook as any;
 
   return (
-    <div className="print-flow flex h-[100dvh] flex-col overflow-hidden bg-page">
+    <div className={`print-flow flex h-[100dvh] flex-col overflow-hidden bg-page ${licensed ? "" : "print-draft"}`}>
       <ViewerTopBar
         slug={slug!}
         brandBookId={bb.id}

@@ -23,6 +23,7 @@ import {
   type ReviewDecision,
   type ReviewError,
 } from "@/lib/review";
+import { DownloadsContext } from "@/lib/downloads";
 
 const NAV_BTN = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-white text-ink hover:bg-inset disabled:opacity-30";
 const NOTICE_KEY = "brandid-review-notice";
@@ -272,7 +273,9 @@ const ReviewPage = () => {
             </div>
             <h2 id="section-titre" className="mt-1 text-object font-semibold text-ink">{item.section.title}</h2>
             <div className="card mt-6 space-y-6 text-ink">
-              {item.section.blocks.map((block) => <ReadOnlyBlock key={block.id} block={block} />)}
+              <DownloadsContext.Provider value={content.downloads === true}>
+                {item.section.blocks.map((block) => <ReadOnlyBlock key={block.id} block={block} />)}
+              </DownloadsContext.Provider>
             </div>
             <Comments comments={content.comments.filter((c) => c.section_id === item.section.id)} />
           </article>

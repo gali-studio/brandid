@@ -137,4 +137,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2027-01-01 | Les boutons d'action passent en #1B1B18 ; l'orange #FF5E1F porte le logo, la page active, les notifications, les liens et le statut « Brouillon ». Remplace la décision du 28 décembre 2026 sur les actions | `DECIDED` |
 | 2027-01-01 | Suppression de compte en libre-service : nom de l'espace de travail à saisir, effacement 30 jours après, annulé par une reconnexion ; les paiements sont conservés | `DECIDED` |
 | 2027-01-01 | Thème système, clair ou sombre sur le site et l'application ; numéro de version affiché et calculé à chaque publication | `DECIDED` |
+| 2027-01-01 | Sans licence valide : le client voit et commente en revue mais ne télécharge pas ; le PDF imprimé par l'agence porte « Brouillon · BrandID » | `DECIDED` |
 | — | P4 (étiquettes) | En attente |
