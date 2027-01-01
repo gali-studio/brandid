@@ -5,6 +5,7 @@ import "@fontsource-variable/albert-sans/wght.css";
 import "@fontsource-variable/funnel-sans/wght.css";
 import "@fontsource-variable/google-sans-flex/wght.css";
 import "@fontsource-variable/outfit/wght.css";
+import "@fontsource-variable/figtree/wght.css";
 import "./index.css";
 import { applySurface } from "@/lib/surface";
 

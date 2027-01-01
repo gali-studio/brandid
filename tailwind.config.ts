@@ -17,7 +17,7 @@ export default {
         // Les polices changent selon la surface : voir src/lib/surface.ts et src/index.css.
         sans: ["var(--font-sans)"],
         title: ["var(--font-title)"],
-        logo: ["'Outfit Variable'", "sans-serif"],
+        logo: ["'Figtree Variable'", "sans-serif"],
       },
       // Échelle nommée. Minimum 12px ; 11px réservé aux surtitres en capitales (text-label).
       fontSize: {

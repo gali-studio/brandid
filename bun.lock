@@ -6,6 +6,7 @@
       "name": "vite_react_shadcn_ts",
       "dependencies": {
         "@fontsource-variable/albert-sans": "^6.0.0",
+        "@fontsource-variable/figtree": "^6.0.1",
         "@fontsource-variable/funnel-sans": "^6.0.0",
         "@fontsource-variable/google-sans-flex": "^6.0.1",
         "@fontsource-variable/onest": "^6.0.1",
@@ -191,6 +192,8 @@
     "@floating-ui/utils": ["@floating-ui/utils@0.2.10", "", {}, "sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ=="],
 
     "@fontsource-variable/albert-sans": ["@fontsource-variable/albert-sans@6.0.0", "", {}, "sha512-vgSEzYoWpuS/nIAvLFtW6VkDR7fVt17Muj1ERedRkNHkuM1i0ISIR0/9ae4si3vx6Bl2o5aSWSg6Z9KY6mJIMw=="],
+
+    "@fontsource-variable/figtree": ["@fontsource-variable/figtree@6.0.1", "", {}, "sha512-F85BdAajd8zdEcFGm+98Po8N64bls9ME7SfFD+YJzi983zN0Kzps5r8oiQTqpq5hmOHMVIet4wKMUwpPVtzUiw=="],
 
     "@fontsource-variable/funnel-sans": ["@fontsource-variable/funnel-sans@6.0.0", "", {}, "sha512-Rlcyi9vW8TyhTAjmdEKugd8e0WWBA8UXsZARHTpbGqQehP+YQdQ0Z85PtsflCwARoS76a8RHgu/WZ66Lkf3Otg=="],
 

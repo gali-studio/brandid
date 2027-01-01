@@ -6,6 +6,7 @@ import {
   generateTints, DATAVIZ_PALETTE,
 } from "@/lib/color-utils";
 import { parseHex, suggestColorName } from "@/lib/color-tools";
+import ContrastFinder from "@/components/blocks/ContrastFinder";
 import ColorEditor, { CodeInput } from "@/components/blocks/ColorEditor";
 import { ContrastMatrix, VisionPreview } from "@/components/blocks/ColorPairs";
 
@@ -262,6 +263,9 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
             <span className="inline-block rounded-md bg-white"><LevelBadge ratio={getContrastRatio(pickerHex, "#0A0909")} /></span>
           </div>
         </div>
+        {parseHex(pickerHex) && (
+          <ContrastFinder hex={parseHex(pickerHex)!} palette={safe.colors.map((c) => c.hex)} onCopy={(hex) => handleCopy(`contraste-${hex}`, hex, hex)} />
+        )}
       </div>}
     </div>
   );

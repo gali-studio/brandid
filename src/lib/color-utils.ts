@@ -68,3 +68,27 @@ export function readableOn(hex: string | null | undefined): string {
 
 /** Couleur de marque utilisable en aplat, encre à défaut. */
 export const safeBrandColor = (hex: string | null | undefined): string => (/^#[0-9A-Fa-f]{6}$/.test(hex ?? "") ? hex! : "#1A1A18");
+
+export const CONTRAST_TARGETS = [
+  { level: "AAA", ratio: 7, use: "tout texte" },
+  { level: "AA", ratio: 4.5, use: "texte courant" },
+  { level: "AA grands titres", ratio: 3, use: "24 px et plus" },
+] as const;
+
+/** Le meilleur texte à poser sur cette teinte : blanc, encre ou une couleur de la palette. */
+export function bestText(background: string, palette: string[] = []): { hex: string; ratio: number } {
+  return ["#FFFFFF", "#1A1A18", ...palette]
+    .map((hex) => ({ hex: hex.toUpperCase(), ratio: getContrastRatio(hex, background) }))
+    .reduce((best, x) => (x.ratio > best.ratio ? x : best));
+}
+
+/** La teinte la plus proche (foncée ou éclaircie) qui atteint le ratio sur ce fond ; null si aucune. */
+export function shadeFor(hex: string, background: string, target: number): string | null {
+  for (let amount = 0; amount <= 100; amount++) {
+    for (const toward of ["#000000", "#FFFFFF"]) {
+      const shade = tinycolor.mix(hex, toward, amount).toHexString().toUpperCase();
+      if (getContrastRatio(shade, background) >= target) return shade;
+    }
+  }
+  return null;
+}
