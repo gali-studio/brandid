@@ -17,7 +17,7 @@ export default {
         // Les polices changent selon la surface : voir src/lib/surface.ts et src/index.css.
         sans: ["var(--font-sans)"],
         title: ["var(--font-title)"],
-        logo: ["'Outfit Variable'", "sans-serif"],
+        logo: ["'Figtree Variable'", "sans-serif"],
       },
       // Échelle nommée. Minimum 12px ; 11px réservé aux surtitres en capitales (text-label).
       fontSize: {
@@ -47,6 +47,11 @@ export default {
           soft: "var(--brand-soft)",
         },
         // Blanc sur orange (3,1:1) : boutons en 16 px gras, jamais du petit texte. Décision du fondateur, 28 déc. 2026.
+        repere: {
+          DEFAULT: "hsl(var(--repere) / <alpha-value>)",
+          ink: "hsl(var(--repere-ink) / <alpha-value>)",
+          soft: "hsl(var(--repere) / 0.08)",
+        },
         "on-brand": "#FFFFFF",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -120,7 +125,7 @@ export default {
         xl: "12px",
         "2xl": "12px",
         "3xl": "16px",
-        card: "16px",
+        card: "24px",
         panel: "12px",
         pill: "999px",
       },

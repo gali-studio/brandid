@@ -69,6 +69,17 @@ export function licenceState(l: Licence | null | undefined, now = Date.now()): {
 
 export const shortDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 
+const fullDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+
+/** La licence d'une marque, en quelques mots, pour la liste des marques. */
+export function licenceLabel(l: Licence | null | undefined, now = Date.now()): { text: string; className: string } {
+  const s = licenceState(l, now);
+  if (!s) return { text: "Aucune", className: "text-ink-faint" };
+  if (s.state === "cut") return { text: `Expirée le ${fullDate(s.end)}`, className: "text-danger" };
+  if (s.state === "grace") return { text: `Échue le ${fullDate(s.end)}`, className: "text-warning" };
+  return { text: `Jusqu'au ${fullDate(s.end)}`, className: s.state === "soon" ? "text-warning" : "text-ink-soft" };
+}
+
 export const RENEW_MAILTO = (brand: string) =>
   `mailto:contact@brandid.online?subject=${encodeURIComponent(`Renouveler la licence de ${brand}`)}`;
 

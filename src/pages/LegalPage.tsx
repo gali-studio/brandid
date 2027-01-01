@@ -11,7 +11,7 @@ const LegalPage = () => {
   usePageMeta({ title: "Mentions légales · BrandID", description: "Mentions légales de BrandID.", robots: "index, follow" });
 
   return (
-    <LegalDocument title="Mentions légales" version="29 décembre 2026">
+    <LegalDocument title="Mentions légales" version="1er janvier 2027">
       <LegalSection title="Éditeur">
         <p>Le site <strong>brandid.online</strong> et la marque BrandID sont édités par <strong>{EDITOR}</strong>.</p>
         <p>L'identité complète de l'éditeur est communiquée sur demande à <LegalMail />.</p>

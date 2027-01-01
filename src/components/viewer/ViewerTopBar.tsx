@@ -80,7 +80,7 @@ const ViewerTopBar = ({
         >
           <MessageCircle className="h-4 w-4" aria-hidden />
           {commentCount > 0 && (
-            <span aria-hidden className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-ink px-1 text-xs font-semibold leading-none text-white">{commentCount > 9 ? "9+" : commentCount}</span>
+            <span aria-hidden className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-repere-ink px-1 text-xs font-semibold leading-none text-white">{commentCount > 9 ? "9+" : commentCount}</span>
           )}
         </button>
       </Tip>

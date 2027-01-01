@@ -1,4 +1,5 @@
 import Logo from "@/components/brand/Logo";
+import ThemeSwitch from "@/components/shared/ThemeSwitch";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
@@ -49,6 +50,7 @@ const PublicNavbar = () => {
 
         {/* Right */}
         <div className="flex items-center gap-2">
+          <ThemeSwitch className="hidden lg:inline-flex" />
           {signedIn ? (
             <Link
               to="/dashboard"
@@ -105,6 +107,7 @@ const PublicNavbar = () => {
               >
                 {signedIn ? "Mes marques" : "Se connecter"}
               </button>
+              <ThemeSwitch className="mt-4 self-start" />
             </nav>
           </div>
         </>

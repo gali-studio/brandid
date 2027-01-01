@@ -1,14 +1,21 @@
-import { useState, useMemo } from "react";
-import { Copy, Check, Plus, X } from "lucide-react";
+import { useState, useMemo, type CSSProperties } from "react";
+import { Copy, Check, Plus, X, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import {
   hexToRgb, hexToHsl, getContrastRatio, getWcagLevel,
   generateTints, DATAVIZ_PALETTE,
 } from "@/lib/color-utils";
+import { parseHex, suggestColorName } from "@/lib/color-tools";
+import ContrastFinder from "@/components/blocks/ContrastFinder";
+import ColorEditor, { CodeInput } from "@/components/blocks/ColorEditor";
+import { ContrastMatrix, VisionPreview } from "@/components/blocks/ColorPairs";
 
 export interface ProColor {
   name: string;
   hex: string;
+  /** Valeurs de la charte, saisies à la main. */
+  cmyk?: string;
+  pantone?: string;
 }
 
 export interface ColorBlockProContent {
@@ -49,6 +56,15 @@ function LevelBadge({ ratio, prefix }: { ratio: number; prefix?: string }) {
   );
 }
 
+/** « Sur blanc » reste blanc en mode sombre, avec les teintes claires pour son texte et son badge. */
+const ON_WHITE = {
+  background: "#FFFFFF",
+  "--ink-soft": "30 2% 33%",
+  "--success": "144 68% 26%",
+  "--warning": "36 100% 27%",
+  "--destructive": "0 72% 42%",
+} as CSSProperties;
+
 /** La couleur de texte la plus lisible sur cette teinte, avec son niveau. */
 function WcagBadge({ hex }: { hex: string }) {
   const white = getContrastRatio(hex, "#FFFFFF");
@@ -75,6 +91,7 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
   const safe = useMemo(() => normalize(content), [content]);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [pickerHex, setPickerHex] = useState("#FF5E1F");
+  const [tuning, setTuning] = useState<number | null>(null);
 
   const handleCopy = async (key: string, value: string, label: string) => {
     await navigator.clipboard.writeText(value);
@@ -87,6 +104,7 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
     onChange({ ...safe, colors: safe.colors.map((c, i) => (i === idx ? next : c)) });
   };
   const removeColor = (idx: number) => {
+    setTuning(null);
     onChange({ ...safe, colors: safe.colors.filter((_, i) => i !== idx) });
   };
   const addColor = () => {
@@ -103,6 +121,7 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
           const rgbStr = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
           const hslStr = `${hsl.h}°, ${hsl.s}%, ${hsl.l}%`;
           const id = `${idx}-${c.hex}`;
+          const isTuning = canEdit && tuning === idx;
           return (
             <div key={idx} className="rounded-xl bg-card p-3 space-y-2.5 group">
               {/* Swatch */}
@@ -132,6 +151,12 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
               ) : (
                 <p className="text-small font-semibold text-foreground">{c.name}</p>
               )}
+              {canEdit && /^Couleur \d+$/.test(c.name) && (
+                <button type="button" onClick={() => updateColor(idx, { ...c, name: suggestColorName(c.hex) })} className="min-h-11 text-left text-xs text-brand-ink underline underline-offset-2">
+                  Nommer « {suggestColorName(c.hex)} »
+                </button>
+              )}
+              {canEdit && <CodeInput label={`Code HEX de ${c.name}`} value={c.hex.toUpperCase()} parse={parseHex} onValid={(hex) => updateColor(idx, { ...c, hex })} />}
               {/* WCAG */}
               <div className="flex items-center justify-between gap-2">
                 <WcagBadge hex={c.hex} />
@@ -141,7 +166,7 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
                     value={c.hex}
                     onChange={(e) => updateColor(idx, { ...c, hex: e.target.value.toUpperCase() })}
                     aria-label={`Couleur ${c.name}`}
-                    className="h-9 w-9 rounded cursor-pointer bg-transparent"
+                    className="h-11 w-11 rounded cursor-pointer bg-transparent"
                   />
                 )}
               </div>
@@ -150,7 +175,15 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
                 <CopyChip label="HEX" value={c.hex.toUpperCase()} copied={copiedKey === `${id}-hex`} onCopy={() => handleCopy(`${id}-hex`, c.hex, "HEX")} />
                 <CopyChip label="RGB" value={rgbStr} copied={copiedKey === `${id}-rgb`} onCopy={() => handleCopy(`${id}-rgb`, `rgb(${rgbStr})`, "RGB")} />
                 <CopyChip label="HSL" value={hslStr} copied={copiedKey === `${id}-hsl`} onCopy={() => handleCopy(`${id}-hsl`, `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`, "HSL")} />
+                {c.cmyk && <CopyChip label="CMJN" value={c.cmyk} copied={copiedKey === `${id}-cmyk`} onCopy={() => handleCopy(`${id}-cmyk`, c.cmyk!, "CMJN")} />}
+                {c.pantone && <CopyChip label="Pantone" value={c.pantone} copied={copiedKey === `${id}-pantone`} onCopy={() => handleCopy(`${id}-pantone`, c.pantone!, "Pantone")} />}
               </div>
+              {canEdit && (
+                <button type="button" aria-expanded={isTuning} onClick={() => setTuning(isTuning ? null : idx)} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line text-xs font-semibold text-foreground">
+                  <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden /> {isTuning ? "Fermer les réglages" : "Régler la couleur"}
+                </button>
+              )}
+              {isTuning && <ColorEditor color={c} onChange={(next) => updateColor(idx, next)} onAdd={(next) => onChange({ ...safe, colors: [...safe.colors, next] })} />}
               {/* Tints row */}
               {safe.showTints && (
                 <div className="flex gap-0.5 pt-1">
@@ -179,6 +212,9 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
           </button>
         )}
       </div>
+
+      {safe.colors.length >= 2 && <ContrastMatrix colors={safe.colors} />}
+      {canEdit && safe.colors.length >= 2 && <VisionPreview colors={safe.colors} />}
 
       {/* Data Visualization palette */}
       {safe.showDataviz && (
@@ -224,7 +260,7 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-lg p-3 bg-white text-center">
+          <div className="rounded-lg p-3 text-center" style={ON_WHITE}>
             <p className="text-label uppercase font-semibold text-ink-soft mb-1">Sur blanc</p>
             <p className="text-lg font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#FFFFFF")}:1</p>
             <LevelBadge ratio={getContrastRatio(pickerHex, "#FFFFFF")} />
@@ -232,9 +268,13 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
           <div className="rounded-lg p-3 bg-ink text-center">
             <p className="text-label uppercase font-semibold text-white/60 mb-1">Sur noir</p>
             <p className="text-lg font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#0A0909")}:1</p>
-            <LevelBadge ratio={getContrastRatio(pickerHex, "#0A0909")} />
+            {/* Fond plein : la teinte douce du badge se perd sur le noir. */}
+            <span className="inline-block rounded-md bg-white"><LevelBadge ratio={getContrastRatio(pickerHex, "#0A0909")} /></span>
           </div>
         </div>
+        {parseHex(pickerHex) && (
+          <ContrastFinder hex={parseHex(pickerHex)!} palette={safe.colors.map((c) => c.hex)} onCopy={(hex) => handleCopy(`contraste-${hex}`, hex, hex)} />
+        )}
       </div>}
     </div>
   );

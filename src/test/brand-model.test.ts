@@ -1,3 +1,4 @@
+import { exampleBlock } from "@/lib/examples";
 import { describe, expect, it } from "vitest";
 import { BRAND_TYPES, CHAPTERS, FAMILIES, sectionGuide, typeForSector } from "@/data/brandModel";
 import { INDUSTRIES } from "@/data/industries";
@@ -18,7 +19,7 @@ describe("catalogue", () => {
     }
     for (const f of FAMILIES) expect(CHAPTERS.some((c) => c.family === f.id)).toBe(true);
   });
-  it("annonce le bon nombre de chapitres sur le site", () => expect([CHAPTERS.length, BRAND_TYPES.length]).toEqual([37, 8]));
+  it("annonce le bon nombre de chapitres sur le site", () => expect([CHAPTERS.length, BRAND_TYPES.length]).toEqual([41, 8]));
   it("propose chaque chapitre de métier à son métier, et à lui seul", () => {
     for (const c of CHAPTERS.filter((x) => x.only)) {
       const users = BRAND_TYPES.filter((b) => b.chapters.includes(c.title)).map((b) => b.id);
@@ -29,6 +30,64 @@ describe("catalogue", () => {
   it("rattache chaque secteur à un type", () => {
     for (const i of INDUSTRIES) expect(BRAND_TYPES.some((b) => b.id === typeForSector(i.value)), i.value).toBe(true);
     expect(typeForSector("")).toBeNull();
+  });
+  it("illustre chaque section d'Identité et de Cibles par un exemple", () => {
+    for (const s of CHAPTERS.filter((c) => ["Identité", "Cibles"].includes(c.title)).flatMap((c) => c.sections)) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section d'Architecture de marque par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Architecture de marque")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section d'Offres et méthode par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Offres et méthode")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section de Logo par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Logo")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section de Couleurs par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Couleurs")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section de Typographie par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Typographie")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section d'Iconographie par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Iconographie")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section de Photographie par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Photographie")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section de Mise en page par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Mise en page")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section du Design system par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Design system")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section de Fichiers et licences par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Fichiers et licences")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section de Motion design par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Motion design")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section d'Identité sonore par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Identité sonore")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section d'Illustrations et matières par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Illustrations et matières")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section de Vidéo par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Vidéo")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section de Pochettes et sorties par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Pochettes et sorties")!.sections) expect(s.example, s.title).toBeTruthy();
+  });
+  it("illustre chaque section du modèle par un exemple", () => {
+    expect(CHAPTERS.flatMap((c) => c.sections.filter((s) => !s.example).map((s) => `${c.title} / ${s.title}`))).toEqual([]);
+  });
+  it("écrit les à faire / à éviter dans un format insérable", () => {
+    for (const s of CHAPTERS.flatMap((c) => c.sections).filter((s) => s.block === "dodont"))
+      expect(exampleBlock(s.block, s.example!).type, s.title).toBe("dodont");
+  });
+  it("illustre chaque section de Messages clés par un exemple", () => {
+    for (const s of CHAPTERS.find((c) => c.title === "Messages clés")!.sections) expect(s.example, s.title).toBeTruthy();
   });
   it("donne un conseil par section, rien pour un titre inventé", () => {
     expect(sectionGuide("Mode clair et mode sombre")?.block).toBe("colors_pro");

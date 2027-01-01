@@ -1,3 +1,4 @@
+import { filledPersonas } from "@/lib/persona";
 /** Nom affiché de chaque type de bloc : jamais le nom technique à l'écran. */
 export const BLOCK_LABELS: Record<string, string> = {
   text: "Texte",
@@ -17,6 +18,7 @@ export const BLOCK_LABELS: Record<string, string> = {
   elevation: "Élévation",
   accessibility: "Accessibilité",
   illustrations: "Illustrations",
+  persona: "Persona",
   spacing: "Espacement",
   typography: "Typographie",
   link: "Lien",
@@ -52,6 +54,7 @@ export function changeSubject(entry: { entity_type?: string | null; entity_label
 /** Un bloc sans contenu saisi n'est jamais montré au client ni au lecteur. */
 export function isBlockEmpty(block: { block_type: string; content: any }): boolean {
   const c = block.content ?? {};
+  if (c.isExample) return true;
   switch (block.block_type) {
     case "divider":
       return false;
@@ -61,26 +64,40 @@ export function isBlockEmpty(block: { block_type: string; content: any }): boole
       return !String(c.html ?? c.text ?? "").replace(/<[^>]*>|&nbsp;/g, "").trim();
     case "image":
     case "audio":
-    case "file":
       return !c.url;
+    case "file":
+      return !c.url && !c.locked;
     case "video":
       return !c.url && !c.embedUrl && !c.youtubeId;
     case "color_swatch":
     case "colors_pro":
       return !(c.colors?.length > 0);
     case "typography":
-      return !c.family;
+      return !c.family && !c.images?.length;
     case "link":
       return !c.url;
     case "dodont":
       return !(c.do?.image_url || c.do?.description || c.dont?.image_url || c.dont?.description);
     case "icon_library":
-      return !(c.icons?.length > 0);
+      return !(c.icons?.length > 0) && !c.grid;
     case "illustrations":
       return !(c.items?.length > 0);
+    case "persona":
+      return filledPersonas(c).length === 0;
     default:
       return Object.keys(c).length === 0;
   }
+}
+
+/** Réunit les images qui se suivent ; tout autre bloc reste seul. */
+export function groupImages<T extends { block_type: string }>(blocks: T[]): T[][] {
+  const runs: T[][] = [];
+  for (const block of blocks) {
+    const last = runs[runs.length - 1];
+    if (block.block_type === "image" && last?.[0].block_type === "image") last.push(block);
+    else runs.push([block]);
+  }
+  return runs;
 }
 
 /** Adresse web sûre à ouvrir, ou null. */

@@ -8,6 +8,9 @@ import { useUser } from "@/hooks/useUser";
 import ViewerTopBar from "@/components/viewer/ViewerTopBar";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import ViewerSidebar from "@/components/viewer/ViewerSidebar";
+import { chapterNumber } from "@/lib/brandFiles";
+import { useChapterKeys } from "@/hooks/useChapterKeys";
+import ChapterKeyHint from "@/components/viewer/ChapterKeyHint";
 import { useBrandComments } from "@/hooks/useBrandComments";
 import { openCountBySection } from "@/lib/comments";
 import CommentsPanel from "@/components/viewer/CommentsPanel";
@@ -20,6 +23,7 @@ import { ChapterHeader, SectionBlock } from "@/components/viewer/SectionContent"
 import type { ChapterWithSections, SectionData } from "@/components/viewer/SectionContent";
 import type { ValidationStatus } from "@/components/viewer/SectionStatusBadge";
 import { useViewerTheme } from "@/hooks/useViewerTheme";
+import { hasPublishLicence } from "@/lib/licence";
 
 const BrandViewerPage = () => {
   const { slug } = useParams();
@@ -42,6 +46,19 @@ const BrandViewerPage = () => {
   const contentRef = useRef<HTMLDivElement>(null);
   usePageMeta({ title: brandBook?.name ?? "Brand book", robots: "noindex, nofollow" });
   const { theme: viewerTheme, setTheme: setViewerTheme } = useViewerTheme("light");
+
+  // Sans licence confirmée, l'impression porte « Brouillon » : le doute profite au filigrane.
+  const [licensed, setLicensed] = useState(false);
+  const licensedId = (brandBook as { id?: string } | null)?.id;
+  useEffect(() => {
+    setLicensed(false);
+    if (!licensedId) return;
+    let live = true;
+    hasPublishLicence(licensedId).then((ok) => live && setLicensed(ok));
+    return () => {
+      live = false;
+    };
+  }, [licensedId]);
 
   useEffect(() => {
     if (userLoading) return;
@@ -153,6 +170,11 @@ const BrandViewerPage = () => {
   const handleToggleComments = () => { setShowComments(!showComments); setCommentsOnly(null); setShowPublish(false); };
   const handleTogglePublish = () => { setShowPublish(!showPublish); setShowComments(false); };
 
+  const typed = useChapterKeys(presenting ? 0 : chapters.length, (i) => {
+    const first = chapters[i].sections[0];
+    if (first) scrollToSection(first.id);
+  });
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
@@ -175,7 +197,8 @@ const BrandViewerPage = () => {
   const bb = brandBook as any;
 
   return (
-    <div className="print-flow flex h-[100dvh] flex-col overflow-hidden bg-page">
+    <div className={`print-flow flex h-[100dvh] flex-col overflow-hidden bg-page ${licensed ? "" : "print-draft"}`}>
+      <ChapterKeyHint typed={typed} />
       <ViewerTopBar
         slug={slug!}
         brandBookId={bb.id}
@@ -232,9 +255,9 @@ const BrandViewerPage = () => {
               <button type="button" onClick={() => setShowStructure(true)} className="btn-black mt-4">Créer le plan</button>
             </div>
           ) : (
-            chapters.map((ch) => (
+            chapters.map((ch, chIndex) => (
               <div key={ch.id}>
-                <ChapterHeader chapter={ch} />
+                <ChapterHeader chapter={ch} number={chapterNumber(chIndex)} />
                 {ch.sections.map((sec, idx) => (
                   <SectionBlock
                     key={sec.id}
@@ -279,6 +302,8 @@ const BrandViewerPage = () => {
           brandSlug={bb.slug}
           currentStatus={bb.status}
           onStatusChange={(s) => setBrandBook({ ...bb, status: s })}
+          chapters={chapters}
+          onGoToSection={scrollToSection}
         />
       </div>
 
@@ -336,6 +361,8 @@ const BrandViewerPage = () => {
           projectName={bb.name}
           description={bb.description}
           onClose={() => setPresenting(false)}
+          theme={viewerTheme}
+          onThemeChange={setViewerTheme}
         />
       )}
       <GuidedTour id="editeur" ready={chapters.length > 0 && !showPublish && !showComments} />
@@ -344,6 +371,8 @@ const BrandViewerPage = () => {
         onOpenChange={setShowReview}
         brandBookId={bb.id}
         brandName={bb.name}
+        chapters={chapters}
+        onGoToSection={scrollToSection}
       />
       <StructureDialog
         open={showStructure}

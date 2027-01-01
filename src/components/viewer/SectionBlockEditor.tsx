@@ -8,7 +8,7 @@ import {
   Code, Palette, Minus, GripVertical, MoreHorizontal, Trash2, Copy, Check, ArrowUp, ArrowDown,
   AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline,
   Strikethrough, Link as LinkIcon, Layers, Droplets, ListChecks,
-  Component, LayoutGrid, Shapes, Box, Eye, ImagePlus,
+  Component, LayoutGrid, Shapes, Box, Eye, ImagePlus, UserRound,
   FileText, Type as TypeIcon, Grid3X3, Layers as Layers2, Maximize2,
 } from "lucide-react";
 import TokenBlock from "@/components/blocks/TokenBlock";
@@ -23,7 +23,9 @@ import IllustrationsBlock from "@/components/blocks/IllustrationsBlock";
 import TypographyBlock from "@/components/blocks/TypographyBlock";
 import LinkBlock from "@/components/blocks/LinkBlock";
 import SpacingBlock from "@/components/blocks/SpacingBlock";
+import PersonaBlock from "@/components/blocks/PersonaBlock";
 import { BLOCK_LABELS, isBlockEmpty } from "@/lib/blocks";
+import { exampleBlock, START_LABELS, startBlock, withExampleFlag } from "@/lib/examples";
 import type { SectionDef } from "@/data/brandModel";
 import BlockPicker from "@/components/blocks/BlockPicker";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -71,6 +73,7 @@ const BLOCK_TYPES = [
   { type: "elevation", label: "Élévation", icon: <Box className="h-4 w-4" /> },
   { type: "accessibility", label: "Accessibilité", icon: <Eye className="h-4 w-4" /> },
   { type: "illustrations", label: "Illustrations", icon: <ImagePlus className="h-4 w-4" /> },
+  { type: "persona", label: "Persona", icon: <UserRound className="h-4 w-4" /> },
   { type: "divider", label: "Séparateur", icon: <Minus className="h-4 w-4" /> },
 ];
 
@@ -147,6 +150,7 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
   const [loading, setLoading] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
+  const saving = useRef<Promise<void>>(Promise.resolve());
   const [dragHandle, setDragHandle] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [brandBookId, setBrandBookId] = useState<string | null>(null);
@@ -184,6 +188,9 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
     fetch();
   }, [sectionId, getBrandBookId]);
 
+  const blocksRef = useRef(blocks);
+  blocksRef.current = blocks;
+
   // Enregistrement : l'écran suit tout de suite, l'écriture attend 500 ms de pause.
   const pending = useRef(new Map<string, { content: any; timer: number }>());
 
@@ -204,6 +211,8 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
   }, []);
 
   const saveBlock = useCallback((blockId: string, content: any) => {
+    content = withExampleFlag(blocksRef.current.find(b => b.id === blockId)?.content, content);
+    blocksRef.current = blocksRef.current.map(b => (b.id === blockId ? { ...b, content } : b));
     setBlocks(prev => prev.map(b => (b.id === blockId ? { ...b, content } : b)));
     setSaveStatus("saving");
     const previous = pending.current.get(blockId);
@@ -222,11 +231,11 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
   }, [writeBlock]);
 
   // Add block
-  const addBlock = async (blockType: string) => {
+  const addBlock = async (blockType: string, content: Record<string, unknown> = {}) => {
     setShowMenu(false);
     const maxPos = blocks.length > 0 ? Math.max(...blocks.map(b => b.position)) + 1 : 0;
     const { data, error } = await (supabase as any).from("section_blocks")
-      .insert({ section_id: sectionId, block_type: blockType, position: maxPos, content: {} })
+      .insert({ section_id: sectionId, block_type: blockType, position: maxPos, content })
       .select()
       .single();
     if (data) {
@@ -357,13 +366,17 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
     const reordered = next.map((b, i) => ({ ...b, position: i }));
     const changed = reordered.filter((b) => blocks.find((o) => o.id === b.id)?.position !== b.position);
     setBlocks(reordered);
-    for (const b of changed) {
-      const { error } = await (supabase as any).from("section_blocks").update({ position: b.position }).eq("id", b.id);
-      if (error) {
-        toast.error("Ordre non enregistré");
-        return;
+    // À la file : deux clics rapprochés ne doivent pas croiser leurs écritures.
+    saving.current = saving.current.then(async () => {
+      for (const b of changed) {
+        const { error } = await (supabase as any).from("section_blocks").update({ position: b.position }).eq("id", b.id);
+        if (error) {
+          toast.error("Ordre non enregistré");
+          return;
+        }
       }
-    }
+    });
+    await saving.current;
   };
 
   // Glisser-déposer à la souris ; le menu du bloc sert au clavier et au tactile.
@@ -406,6 +419,7 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
     elevation: { label: "Élévation", icon: Layers2, color: "#6366F1" },
     accessibility: { label: "Accessibilité", icon: Eye, color: "#10B981" },
     illustrations: { label: "Illustrations", icon: ImagePlus, color: "#EC4899" },
+    persona: { label: "Persona", icon: UserRound, color: "#EC4899" },
     spacing: { label: "Espacement", icon: Maximize2, color: "#6B6967" },
     typography: { label: "Typographie", icon: TypeIcon, color: "#1A1A18" },
     link: { label: "Lien", icon: LinkIcon, color: "#0891B2" },
@@ -488,6 +502,23 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
                     </>
                   ) : (
                     <>
+                      {blocks.length > 1 && (
+                        <>
+                          {([[-1, "Monter le bloc", ArrowUp, index === 0], [1, "Descendre le bloc", ArrowDown, index === blocks.length - 1]] as const).map(([step, label, Icon, end]) => (
+                            <button
+                              key={step}
+                              type="button"
+                              onClick={() => reorder(index, index + step)}
+                              disabled={end}
+                              aria-label={label}
+                              title={label}
+                              className="reveal flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:bg-inset hover:text-ink disabled:pointer-events-none disabled:text-ink-faint/40 md:h-8 md:w-8"
+                            >
+                              <Icon size={16} aria-hidden />
+                            </button>
+                          ))}
+                        </>
+                      )}
                       <span
                         onMouseDown={() => setDragHandle(block.id)}
                         onMouseUp={() => setDragHandle(null)}
@@ -527,7 +558,7 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
               )}
 
               {/* Block renderer */}
-              {canEdit && HAS_SAMPLE.includes(block.block_type) && isBlockEmpty(block) && (
+              {canEdit && (block.content?.isExample || (HAS_SAMPLE.includes(block.block_type) && isBlockEmpty(block))) && (
                 <p className="mb-3 rounded-md bg-warning-soft px-3 py-2 text-small text-warning">
                   Exemple : votre client ne le voit pas tant que vous ne l'avez pas modifié.
                 </p>
@@ -548,9 +579,30 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
       )}
 
       {canEdit && blocks.length === 0 && guide && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <p className="min-w-0 flex-1 basis-60 text-small text-ink-soft">{guide.hint}</p>
-          <button type="button" onClick={() => addBlock(guide.block)} className="action-link shrink-0">Commencer par : {BLOCK_LABELS[guide.block]}</button>
+        <div className="mb-3 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="min-w-0 flex-1 basis-60 text-small text-ink-soft">{guide.hint}</p>
+            <div className="flex flex-wrap gap-x-4">
+              <button type="button" onClick={() => addBlock(startBlock(guide.block))} className="action-link">
+                {START_LABELS[startBlock(guide.block)] ?? `Commencer par : ${BLOCK_LABELS[guide.block]}`}
+              </button>
+              {guide.block === "image" && (
+                <button type="button" onClick={() => addBlock("image")} className="action-link">Importer une image</button>
+              )}
+            </div>
+          </div>
+          {guide.example && (
+            <div className="space-y-2 rounded-xl border border-line bg-inset p-4">
+              <p className="text-small font-semibold text-ink">Voir un exemple</p>
+              <p className="border-l-2 border-line-strong pl-3 text-small text-ink-soft">{guide.example}</p>
+              <div className="flex flex-wrap items-center justify-between gap-x-4">
+                <p className="text-xs text-ink-faint">Votre client ne le voit pas tant que vous ne l'avez pas modifié.</p>
+                <button type="button" className="action-link" onClick={() => { const b = exampleBlock(guide.block, guide.example!); addBlock(b.type, b.content); }}>
+                  Insérer cet exemple
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -662,6 +714,8 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
           onChange={(next) => onSave(block.id, next)}
         />
       );
+    case "persona":
+      return <PersonaBlock blockId={block.id} content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
     case "illustrations":
       return (
         <IllustrationsBlock
@@ -673,7 +727,7 @@ function BlockRenderer({ block, canEdit, onSave, brandBookId }: { block: Block; 
         />
       );
     case "typography":
-      return <TypographyBlock content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
+      return <TypographyBlock blockId={block.id} content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
     case "link":
       return <LinkBlock content={block.content || {}} canEdit={canEdit} onChange={(next) => onSave(block.id, next)} />;
     case "spacing":

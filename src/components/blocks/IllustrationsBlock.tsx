@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { userAssetPath } from "@/lib/storagePath";
 import { toast } from "sonner";
 import { Upload, Download, Copy, Trash2, Pencil, X, Plus } from "lucide-react";
+import { useContext } from "react";
+import { DownloadsContext } from "@/lib/downloads";
 
 interface Illustration {
   id: string;
@@ -27,6 +29,7 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
   const palette: string[] = content.palette ?? ["#FF5E1F", "#111010", "#EDEDEC"];
   const rules: string = content.rules ?? "Garder un style cohérent sur toutes les illustrations. Privilégier les compositions épurées et les couleurs de la marque.";
   const [editing, setEditing] = useState(false);
+  const canGet = useContext(DownloadsContext);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -148,7 +151,7 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
               <div className="relative aspect-square rounded-xl bg-night overflow-hidden flex items-center justify-center p-4">
                 <img src={item.url} alt={item.name} className="max-h-full max-w-full object-contain" />
                 {/* Hover actions */}
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                {canGet && <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   <button
                     onClick={() => downloadItem(item)}
                     className="rounded-full bg-white/15 backdrop-blur p-2 text-white hover:bg-white/25"
@@ -172,7 +175,7 @@ export default function IllustrationsBlock({ blockId, brandBookId, content, canE
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   )}
-                </div>
+                </div>}
               </div>
               {canEdit && editing ? (
                 <input

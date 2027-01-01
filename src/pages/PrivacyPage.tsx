@@ -12,7 +12,7 @@ const PrivacyPage = () => {
         <div className="titan-card max-w-3xl mx-auto">
           <span className="titan-eyebrow">Documentation légale</span>
           <h1 className="titan-h1 mt-3 mb-3">Politique de Confidentialité</h1>
-          <p className="titan-lead mb-10">Version du 29 décembre 2026</p>
+          <p className="titan-lead mb-10">Version du 1er janvier 2027</p>
 
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">
             <LegalSection title="En bref">
@@ -37,6 +37,7 @@ const PrivacyPage = () => {
                 "Si vous choisissez « Continuer avec Google » : le nom, l'email et la photo de profil transmis par Google.",
                 "Vos marques, textes, fichiers, commentaires et l'historique des modifications : fournir le service.",
                 "Votre licence de publication : ouvrir et suivre vos droits.",
+                "Si vous payez une licence : montant, date, référence et, pour une facture, le nom à facturer et le pays : encaisser et tenir la comptabilité.",
               ]} />
               <h3 className="pt-2 font-semibold text-ink">Vous relisez un brand book à la demande d'une agence</h3>
               <List items={[
@@ -62,9 +63,11 @@ const PrivacyPage = () => {
                 "L'équipe de GSS, seulement pour l'assistance, la sécurité et la gestion des accès.",
                 <><strong>Cloudflare</strong> : hébergement et protection de l'application web.</>,
                 <><strong>Supabase</strong> : base de données, fichiers et connexion, avec ses propres prestataires techniques.</>,
-                <><strong>Resend</strong> : envoi des emails du service.</>,
+                <><strong>Resend</strong> : envoi des emails de connexion, de licence et de réponses des clients. Resend reçoit votre email, le nom de la marque et, selon le message, le nom du relecteur, le titre des sections concernées, le montant et la référence du paiement.</>,
                 <><strong>Google</strong> : si vous vous connectez avec Google, ou si un brand book affiche une police Google Fonts ou une vidéo YouTube.</>,
                 <><strong>Vimeo</strong> : si un brand book contient une vidéo Vimeo.</>,
+                <><strong>Zoho</strong> : factures des licences réglées sur facture.</>,
+                <><strong>Jèko</strong>, avec l'établissement de paiement <strong>Julaya</strong> : paiement en ligne par mobile money, à son ouverture.</>,
                 "Les autorités, lorsque la loi nous y oblige.",
               ]} />
               <p>Google et Vimeo reçoivent alors votre adresse IP et appliquent leurs propres règles.</p>
@@ -76,7 +79,7 @@ const PrivacyPage = () => {
 
             <LegalSection title="5. Combien de temps nous les gardons">
               <List items={[
-                "Compte, marques et fichiers : jusqu'à leur suppression. Sur demande de fermeture de compte, nous les effaçons sous 30 jours.",
+                "Compte, marques et fichiers : jusqu'à leur suppression. Vous pouvez supprimer votre compte depuis les réglages : nous effaçons tout 30 jours après, sauf si vous vous reconnectez entre-temps. Les traces de paiement sont conservées pour la comptabilité.",
                 "Nom et email d'un relecteur : effacés 12 mois après la fin de son lien. Ses commentaires restent dans le brand book, sans son nom.",
                 "Empreintes d'adresse IP et journaux de sécurité de la revue : 30 jours.",
                 "Journal d'envoi des emails : 12 mois.",

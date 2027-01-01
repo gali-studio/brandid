@@ -21,6 +21,7 @@ const GROUPS = [
     faqs: [
       { q: "Mon client doit-il créer un compte ?", a: "Non. Il ouvre le lien personnel que vous lui envoyez depuis « Envoyer en revue ». Ce lien est valable 30 jours et vous pouvez le désactiver." },
       { q: "Mon client peut-il modifier le brand book ?", a: "Non. Il valide une section, demande une modification ou laisse un commentaire. Vous seul modifiez le contenu." },
+      { q: "Mon client peut-il télécharger les fichiers pendant la revue ?", a: "Seulement si la marque a une licence valide. Sans licence, il voit le nom et le format des fichiers, valide et commente." },
       { q: "Que se passe-t-il si je modifie une section déjà validée ?", a: "Elle repasse « À relire ». Votre client peut la valider de nouveau avec le même lien, tant qu'il est actif. Déplacer un bloc ou changer sa largeur ne remet pas la validation en cause." },
       { q: "Pourquoi une section n'apparaît-elle pas chez mon client ?", a: "Une section vide n'apparaît pas sur la page publique. Ajoutez au moins un bloc rempli." },
     ],
@@ -28,15 +29,19 @@ const GROUPS = [
   {
     title: "Publier et payer",
     faqs: [
+      { q: "Qu'est-ce qui est gratuit ?", a: "Créer des brouillons, les modifier, les envoyer en revue et recueillir les validations de votre client. La licence ouvre le lien public, les téléchargements par le client et le PDF sans mention « Brouillon »." },
+      { q: "Pourquoi mon PDF porte-t-il « Brouillon » ?", a: "La marque n'a pas de licence valide. Dès qu'elle est active, la mention disparaît." },
+      { q: "Proposez-vous des packs ?", a: "Oui : Studio pour 5 marques (150 000 F CFA par an), Agence pour 15 marques (360 000 F CFA par an) et, au-delà, un Premium Pack sur devis. Écrivez à contact@brandid.online." },
       { q: "Comment publier ?", a: "Dans l'éditeur, « Publier » crée le lien public. Vous pouvez ajouter un mot de passe et une date de fin. Le lien reste le même quand vous modifiez le contenu." },
-      { q: "Combien coûte BrandID ?", a: "La création est gratuite. Une licence annuelle par marque est demandée à la publication. Les prix, en F CFA et tout compris, seront communiqués au lancement. Pendant la bêta, l'accès à la publication se fait sur invitation : écrivez à contact@brandid.online." },
+      { q: "Combien coûte BrandID ?", a: "La création et la revue sont gratuites. La licence coûte 35 000 F CFA par marque et par an, tout compris. Pendant la bêta, l'accès à la publication se fait sur invitation : écrivez à contact@brandid.online." },
       { q: "Que se passe-t-il à la fin d'une licence ?", a: "Le lien public reste en ligne 15 jours. Sans renouvellement, vos lecteurs voient ensuite une page d'expiration avec le nom de votre agence et l'email de contact renseigné dans le menu de votre agence, « Mon agence ». Votre contenu est conservé." },
-      { q: "Quels moyens de paiement seront acceptés ?", a: "Le paiement en ligne ouvrira au lancement, en F CFA, par mobile money et par carte bancaire." },
+      { q: "Quels moyens de paiement seront acceptés ?", a: "Au lancement, en F CFA : en ligne par mobile money en Côte d'Ivoire, et sur facture dans les autres pays." },
     ],
   },
   {
     title: "Compte",
     faqs: [
+      { q: "Comment supprimer mon compte ?", a: "Dans les réglages, onglet « Sécurité », saisissez le nom de votre espace de travail. Le compte est effacé 30 jours après ; vous reconnecter avant annule la suppression. Les liens publiés restent en ligne pendant ce délai." },
       { q: "Je ne reçois pas l'email de confirmation.", a: "Regardez dans les courriers indésirables, puis demandez un nouvel envoi. Si rien n'arrive, écrivez à product@brandid.online." },
     ],
   },

@@ -32,6 +32,7 @@ const FILLED: Record<string, unknown> = {
   elevation: { shadows: [], borders: [], radii: [] },
   accessibility: { fg: "#111111", bg: "#FFFFFF" },
   icon_library: { icons: [{ id: "1", name: "fleche", url: "https://x.test/i.svg", path: "p" }] },
+  persona: { personas: [{ id: "1", name: "Awa", goal: "Vendre" }] },
   illustrations: { items: [{ id: "1", url: "https://x.test/i.png", caption: "Scène" }] },
   link: { url: "https://x.test", title: "Site" },
   file: { url: "https://x.test/f.pdf", fileName: "f.pdf" },
