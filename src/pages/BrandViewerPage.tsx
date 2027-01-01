@@ -336,6 +336,8 @@ const BrandViewerPage = () => {
           projectName={bb.name}
           description={bb.description}
           onClose={() => setPresenting(false)}
+          theme={viewerTheme}
+          onThemeChange={setViewerTheme}
         />
       )}
       <GuidedTour id="editeur" ready={chapters.length > 0 && !showPublish && !showComments} />
