@@ -139,4 +139,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2027-01-01 | Thème système, clair ou sombre sur le site et l'application ; numéro de version affiché et calculé à chaque publication | `DECIDED` |
 | 2027-01-01 | Sans licence valide : le client voit et commente en revue mais ne télécharge pas ; le PDF imprimé par l'agence porte « Brouillon · BrandID » | `DECIDED` |
 | 2027-01-01 | Premium Pack pour les grandes agences, au-delà de 15 marques : tarif sur devis, « Nous contacter » | `DECIDED` |
+| 2027-01-01 | Plan produit 2027 validé ([document](03-product/plan-produit-2027.md)) : corrections de l'administration avant le 2 mars ; bêta fermée D23 maintenue ; fichiers à rendre privés ; aide IA à la rédaction autorisée après le 2 mars, sous réserve du banc d'essai et de l'avis juridique | `DECIDED` |
 | — | P4 (étiquettes) | En attente |
