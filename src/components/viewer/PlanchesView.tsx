@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronUp, List } from "lucide-react";
+import { ChevronDown, ChevronUp, List, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlancheBlock } from "@/components/viewer/PlancheBlock";
 import type { Section } from "@/components/viewer/ReadOnlyBlock";
@@ -23,6 +23,9 @@ interface Props {
   fallback?: (section: any) => ReactNode;
 }
 
+const PINNED = "brandid_planches_menu";
+const readPinned = () => { try { return localStorage.getItem(PINNED) === "fixe"; } catch { return false; } };
+
 const behavior = (): ScrollBehavior => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
 /** Une section par écran. L'accroche est celle du navigateur : le défilement n'est jamais confisqué. */
@@ -31,6 +34,21 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
   const [active, setActive] = useState(0);
   const [menu, setMenu] = useState(false);
   const ink = readableOn(color);
+
+  // Le menu latéral se range tout seul ; il revient au survol ou au clavier, ou reste si on le fixe.
+  const side = useRef<HTMLElement>(null);
+  const [pinned, setPinned] = useState(readPinned);
+  const [open, setOpen] = useState(true);
+  const wide = pinned || open;
+  useEffect(() => {
+    const t = setTimeout(() => { if (!side.current?.matches(":hover, :focus-within")) setOpen(false); }, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  const togglePin = () => {
+    setPinned(!pinned);
+    setOpen(!pinned);
+    try { localStorage.setItem(PINNED, pinned ? "auto" : "fixe"); } catch { /* ignore */ }
+  };
 
   const plates = useMemo(
     () => chapters.flatMap((c) => c.sections.map((s, i) => ({ section: s, chapter: c.title, rank: i + 1, of: c.sections.length }))),
@@ -128,20 +146,39 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
     <div className="print-flow brandbook-voice viewer-themed flex h-[100dvh] flex-col overflow-hidden md:flex-row">
       {/* Impression et PDF : une planche par page, en paysage. */}
       <style>{"@page{size:A4 landscape;margin:0}"}</style>
-      <aside className="no-print hidden w-60 shrink-0 flex-col bg-night text-white md:flex">
-        <div className="flex min-h-14 items-center gap-2 pl-5 pr-2">
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</p>
-          {actions}
-        </div>
-        <div className="flex-1 overflow-y-auto px-3 py-4">{summary(true)}</div>
-        <div className="flex items-center justify-between px-3 pb-2">
-          <p className="px-2 text-small tabular-nums text-white/80" aria-live="polite">{active + 1} sur {total}</p>
-          <div className="flex">
-            <button type="button" className={arrow} onClick={() => go(active - 1)} disabled={active === 0} aria-label="Planche précédente"><ChevronUp className="h-5 w-5" aria-hidden /></button>
-            <button type="button" className={arrow} onClick={() => go(active + 1)} disabled={active === total - 1} aria-label="Planche suivante"><ChevronDown className="h-5 w-5" aria-hidden /></button>
+      {/* La place réservée ne change que si le menu est fixé : au survol il passe par-dessus, la planche ne bouge pas. */}
+      <div className={cn("no-print relative z-30 hidden shrink-0 md:block", pinned ? "w-60" : "w-14")}>
+        <aside
+          ref={side}
+          onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(true); }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse") setOpen(false); }}
+          onFocus={() => setOpen(true)}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+          className={cn("absolute inset-y-0 left-0 flex flex-col overflow-hidden border-r border-white/10 bg-night text-white", wide ? "w-60" : "w-14", wide && !pinned && "shadow-float")}
+        >
+          <div className="flex min-h-14 items-center gap-1 px-1.5">
+            <button type="button" className={cn(arrow, "shrink-0")} onClick={togglePin} aria-pressed={pinned} aria-label={pinned ? "Réduire le menu" : "Garder le menu ouvert"} title={pinned ? "Réduire le menu" : "Garder le menu ouvert"}>
+              {pinned ? <PanelLeftClose className="h-5 w-5" aria-hidden /> : <PanelLeftOpen className="h-5 w-5" aria-hidden />}
+            </button>
+            {wide && <p className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</p>}
           </div>
-        </div>
-      </aside>
+          {wide ? (
+            <>
+              {actions && <div className="flex items-center justify-between px-3">{actions}</div>}
+              <div className="flex-1 overflow-y-auto px-3 py-4">{summary(true)}</div>
+              <div className="flex items-center justify-between px-3 pb-2">
+                <p className="px-2 text-small tabular-nums text-white/80" aria-live="polite">{active + 1} sur {total}</p>
+                <div className="flex">
+                  <button type="button" className={arrow} onClick={() => go(active - 1)} disabled={active === 0} aria-label="Planche précédente"><ChevronUp className="h-5 w-5" aria-hidden /></button>
+                  <button type="button" className={arrow} onClick={() => go(active + 1)} disabled={active === total - 1} aria-label="Planche suivante"><ChevronDown className="h-5 w-5" aria-hidden /></button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="mt-auto pb-4 text-center text-xs tabular-nums text-white/80">{active + 1}/{total}</p>
+          )}
+        </aside>
+      </div>
 
       <header className="no-print flex h-14 shrink-0 items-center gap-2 bg-night pl-4 pr-2 text-white md:hidden">
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</p>

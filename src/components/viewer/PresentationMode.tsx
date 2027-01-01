@@ -5,6 +5,8 @@ import type { Block } from "@/components/viewer/ReadOnlyBlock";
 import PlanchesView, { type PlancheChapter } from "@/components/viewer/PlanchesView";
 import { isBlockEmpty } from "@/lib/blocks";
 import { safeBrandColor } from "@/lib/color-utils";
+import ThemeToggle from "@/components/viewer/ThemeToggle";
+import type { ViewerTheme } from "@/hooks/useViewerTheme";
 import type { ChapterWithSections } from "./SectionContent";
 
 interface PresentationModeProps {
@@ -15,13 +17,15 @@ interface PresentationModeProps {
   /** Ouvre l'impression (ou « Enregistrer en PDF ») dès que tout est affiché, puis se referme. */
   print?: boolean;
   onClose: () => void;
+  theme: ViewerTheme;
+  onThemeChange: (next: ViewerTheme) => void;
 }
 
 const iconBtn =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-30";
 
 /** Présentation plein écran : le rendu « Planches », avec les seules sections remplies. */
-const PresentationMode = ({ chapters, primaryColor, projectName, description, print, onClose }: PresentationModeProps) => {
+const PresentationMode = ({ chapters, primaryColor, projectName, description, print, onClose, theme, onThemeChange }: PresentationModeProps) => {
   const [blocks, setBlocks] = useState<Block[] | null>(null);
 
   useEffect(() => {
@@ -104,12 +108,15 @@ const PresentationMode = ({ chapters, primaryColor, projectName, description, pr
 
   const actions = (
     <>
+      <ThemeToggle theme={theme} onChange={onThemeChange} />
+      <span className="flex">
       <button type="button" onClick={toggleFullscreen} className={`${iconBtn} hidden md:flex`} aria-label="Plein écran (F)">
         <Maximize2 className="h-4 w-4" aria-hidden />
       </button>
       <button type="button" onClick={onClose} className={iconBtn} aria-label="Quitter la présentation">
         <X className="h-5 w-5" aria-hidden />
       </button>
+      </span>
     </>
   );
 
