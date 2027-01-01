@@ -51,7 +51,7 @@ const PLANS: { name: string; tag: string; price: string; unit: string; desc: str
 const DETAIL: [string, [string, boolean, boolean][]][] = [
   ["Création", [["Brouillons illimités", true, true], ["Modèles de brand book", true, true], ["Bibliothèque de fichiers", true, true]]],
   ["Validation", [["Lien de revue pour le client, sans compte", true, true], ["Validation et commentaires section par section", true, true]]],
-  ["Publication", [["Lien public du brand book", false, true], ["Mot de passe et date de fin", false, true], ["Mises à jour sur le même lien", false, true], [`En ligne ${GRACE_DAYS} jours après l'échéance`, false, true]]],
+  ["Publication", [["Lien public du brand book", false, true], ["Mot de passe et date de fin", false, true], ["Mises à jour sur le même lien", false, true], ["Téléchargement des fichiers par le client", false, true], ["PDF sans mention « Brouillon »", false, true], [`En ligne ${GRACE_DAYS} jours après l'échéance`, false, true]]],
 ];
 
 const FAQS = [
