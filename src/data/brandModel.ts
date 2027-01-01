@@ -84,7 +84,7 @@ export const CHAPTERS: ChapterDef[] = [
     ex(s("Services", "text", "Chaque service en une phrase : pour qui, quel résultat, sur quel devis ou tarif."),
       "Inventaire sur place : un agent photographie et étiquette les biens d'un gestionnaire de logements. Dès 150 000 F CFA par inventaire."),
     ex(s("Étapes de travail", "image", "La méthode en 3 à 5 étapes, du premier contact à la livraison, avec ce que le client doit faire à chacune."),
-      "Photographier l'objet, recevoir son numéro, coller l'étiquette QR, lui donner une place."),
+      "Contact : vous décrivez les lieux et les biens. Devis : vous le validez. Inventaire sur place : vous ouvrez l'accès, l'agent photographie et étiquette. Remise : vous relisez l'inventaire et signalez les manques."),
     ex(o("Livrables types", "text", "Ce que le client reçoit, à quelle étape et sous quel format."),
       "Une fiche par objet, une planche A4 d'étiquettes QR, l'export de l'inventaire."),
   ] },
@@ -396,7 +396,7 @@ export const CHAPTERS: ChapterDef[] = [
   ] },
   { title: "Kit presse et crédits", family: "gouvernance", only: ["culture"], sections: [
     ex(s("Biographie officielle", "text", "Une version courte et une version longue, datées."),
-      "Courte : « Scoptiva est une application d'inventaire de mobilier et d'équipements, éditée par GSS à Abidjan. » Version longue datée, avec l'origine du nom."),
+      "Courte : « Scoptiva est une application d'inventaire de mobilier et d'équipements, éditée par GSS à Abidjan. » Longue (décembre 2026) : « Son nom vient de trois verbes : SCanner, OPTImiser, VAloriser. Elle donne à chaque objet un numéro, une étiquette QR et une place, pour les gestionnaires de logements, les familles et les professionnels. »"),
     ex(s("Photos officielles", "image", "Les portraits à utiliser, avec leur crédit."),
       "Portraits à la lumière du jour, fond dégagé, sans filtre. Crédit sous chaque photo : « Photo : [auteur] »."),
     ex(o("Crédits obligatoires", "text", "Auteurs, producteurs, label : l'ordre et la formulation."),
