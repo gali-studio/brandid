@@ -88,6 +88,17 @@ export function isBlockEmpty(block: { block_type: string; content: any }): boole
   }
 }
 
+/** Réunit les images qui se suivent ; tout autre bloc reste seul. */
+export function groupImages<T extends { block_type: string }>(blocks: T[]): T[][] {
+  const runs: T[][] = [];
+  for (const block of blocks) {
+    const last = runs[runs.length - 1];
+    if (block.block_type === "image" && last?.[0].block_type === "image") last.push(block);
+    else runs.push([block]);
+  }
+  return runs;
+}
+
 /** Adresse web sûre à ouvrir, ou null. */
 export function safeUrl(input: string | undefined | null): string | null {
   const raw = (input ?? "").trim();

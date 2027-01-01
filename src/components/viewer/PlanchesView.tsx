@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp, List } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlancheBlock } from "@/components/viewer/PlancheBlock";
 import type { Section } from "@/components/viewer/ReadOnlyBlock";
-import { isBlockEmpty } from "@/lib/blocks";
+import { groupImages, isBlockEmpty } from "@/lib/blocks";
 import { readableOn } from "@/lib/color-utils";
 import { cn } from "@/lib/utils";
 
@@ -171,7 +171,18 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
                 <h2 className={cn("hyphens-auto break-words font-extrabold tracking-[-0.02em]", visual ? "text-2xl" : "mt-2 text-4xl leading-none lg:text-[clamp(1.75rem,2.8vw,3.25rem)]")}>{section.title}</h2>
               </div>
               <div className="min-w-0 space-y-8">
-                {blocks.length > 0 ? blocks.map((b) => <PlancheBlock key={b.id} block={b} alone={visual} />) : fallback?.(section)}
+                {blocks.length > 0
+                  ? groupImages(blocks).map((run) =>
+                      run.length === 1 ? (
+                        <PlancheBlock key={run[0].id} block={run[0]} alone={visual} />
+                      ) : (
+                        // Des images qui se suivent se rangent en grille : sinon la section s'étire sur des écrans.
+                        <div key={run[0].id} className="grid items-end gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                          {run.map((b) => <PlancheBlock key={b.id} block={b} alone={false} />)}
+                        </div>
+                      ),
+                    )
+                  : fallback?.(section)}
               </div>
             </section>
           );
