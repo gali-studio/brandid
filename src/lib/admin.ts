@@ -96,6 +96,30 @@ export async function assignPackSeat(paymentId: string, brandId: string): Promis
   return { end: data.period_end };
 }
 
+/** La dernière activation payée : ce qu'une annulation retire. */
+export interface Activation {
+  provider: "manual" | "jeko";
+  offer: Offer | null;
+  amount_xof: number;
+  activated_at: string;
+  reference: string | null;
+}
+
+export async function lastActivation(brandId: string): Promise<Activation | null> {
+  const { data, error } = await rpc("admin_last_activation", { p_brand_book_id: brandId });
+  return error ? null : data;
+}
+
+/** Retire l'année accordée par le dernier paiement, qui reste enregistré. */
+export async function cancelActivation(brandId: string, reason: string, release: boolean): Promise<{ end?: string; cut?: boolean; error?: string }> {
+  const { data, error } = await rpc("admin_cancel_activation", { p_brand_book_id: brandId, p_reason: reason, p_release: release });
+  if (data?.error === "reason") return { error: "Indiquez le motif (3 à 200 caractères)." };
+  if (data?.error === "not_paid") return { error: "Cette marque n'a pas de licence payée en cours." };
+  if (data?.error === "no_payment") return { error: "Aucun paiement enregistré pour cette marque." };
+  if (error || !data?.ok) return { error: "Activation non annulée. Réessayez." };
+  return { end: data.period_end, cut: data.status === "expired" };
+}
+
 export async function endBeta(id: string): Promise<boolean> {
   const { data, error } = await rpc("admin_end_beta", { p_brand_book_id: id });
   return !error && data?.ok === true;

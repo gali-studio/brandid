@@ -188,6 +188,8 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
     ["admin_record_pack_payment", { p_offer: "unit", p_reference: "test", p_brand_book_ids: [] }],
     ["admin_assign_pack_seat", { p_payment_id: "00000000-0000-0000-0000-000000000000", p_brand_book_id: "00000000-0000-0000-0000-000000000000" }],
     ["admin_list_open_packs", {}],
+    ["admin_last_activation", { p_brand_book_id: "00000000-0000-0000-0000-000000000000" }],
+    ["admin_cancel_activation", { p_brand_book_id: "00000000-0000-0000-0000-000000000000", p_reason: "test" }],
   ] as const)("ne peut pas exécuter %s", async ([fn, args]) => {
     const { status } = await rpcAnon(fn, args);
     expect([401, 403]).toContain(status);
