@@ -46,7 +46,7 @@ const renderDialog = async () => {
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
-    root!.render(<ReviewLinksDialog open onOpenChange={() => {}} brandBookId="bb1" brandName="Marque Test" />);
+    root!.render(<ReviewLinksDialog open onOpenChange={() => {}} brandBookId="bb1" brandName="Marque Test" chapters={[]} onGoToSection={() => {}} />);
   });
   await settle();
 };
