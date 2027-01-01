@@ -12,6 +12,8 @@ import {
   type FontLicense, type TypographyContent,
 } from "@/lib/typography";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from "@/lib/uploadRules";
+import { useContext } from "react";
+import { DownloadsContext } from "@/lib/downloads";
 
 export type { TypographyContent };
 
@@ -38,6 +40,7 @@ const TypographyBlock = ({ blockId = "bloc", content, canEdit, onChange }: Props
   const link = safeUrl(url);
   const [trial, setTrial] = useState("");
   const [busy, setBusy] = useState(false);
+  const canGet = useContext(DownloadsContext);
   // Un envoi est long : au retour, on repart de la saisie la plus récente.
   const latest = useRef(content);
   latest.current = content;
@@ -207,12 +210,12 @@ const TypographyBlock = ({ blockId = "bloc", content, canEdit, onChange }: Props
             </label>
           )}
           <div className="flex flex-wrap gap-x-4">
-            {canDownload(content) && files.map((f) => (
+            {canGet && canDownload(content) && files.map((f) => (
               <button key={f.url} type="button" onClick={() => download(f.name, f.url)} className="action-link">
                 <Download className="h-4 w-4" aria-hidden /> {f.name}
               </button>
             ))}
-            {canDownload(content) && files.length > 0 && licenseUrl && (
+            {canGet && canDownload(content) && files.length > 0 && licenseUrl && (
               <button type="button" onClick={() => download(`licence.${fontExtension(licenseUrl)}`, licenseUrl)} className="action-link">
                 <Download className="h-4 w-4" aria-hidden /> Texte de licence
               </button>

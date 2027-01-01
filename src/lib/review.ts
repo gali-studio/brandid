@@ -31,6 +31,8 @@ export interface ReviewContent {
   };
   review: { reviewer_name: string; expires_at: string; completed: boolean };
   chapters: Chapter[];
+  /** Vrai seulement si la marque a une licence valide. */
+  downloads?: boolean;
   comments: ReviewComment[];
 }
 

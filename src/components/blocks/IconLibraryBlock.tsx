@@ -8,6 +8,8 @@ import { filterIcons, iconExt, iconName, iconType, makeZip, readZip, TAG_OPTIONS
 import { sanitizeSvg } from "@/lib/sanitize";
 import { userAssetPath } from "@/lib/storagePath";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploadRules";
+import { useContext } from "react";
+import { DownloadsContext } from "@/lib/downloads";
 
 // La liste des icônes Lucide ne se charge que si on l'ouvre.
 const LucidePicker = lazy(() => import("@/components/blocks/LucidePicker"));
@@ -62,6 +64,7 @@ export default function IconLibraryBlock({ brandBookId, content, canEdit, onChan
   const [mode, setMode] = useState<"files" | "code" | "lucide">("files");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const canGet = useContext(DownloadsContext);
   // Un import est long : au retour, on repart de la saisie la plus récente.
   const latest = useRef(content);
   latest.current = content;
@@ -247,8 +250,8 @@ export default function IconLibraryBlock({ brandBookId, content, canEdit, onChan
               {selected.length > 0 && (
                 <>
                   <span className="text-small font-semibold">{selected.length} sélectionnée(s)</span>
-                  <button type="button" className="action-link" onClick={download}>{selected.length > 1 ? "Télécharger en ZIP" : "Télécharger"}</button>
-                  {selected.some((i) => clean.has(i.id)) && <button type="button" className="action-link" onClick={copy}>Copier le code</button>}
+                  {canGet && <button type="button" className="action-link" onClick={download}>{selected.length > 1 ? "Télécharger en ZIP" : "Télécharger"}</button>}
+                  {canGet && selected.some((i) => clean.has(i.id)) && <button type="button" className="action-link" onClick={copy}>Copier le code</button>}
                   {canEdit && <button type="button" className="action-link" onClick={() => setClassing(!classing)}>Classer</button>}
                   {canEdit && <button type="button" className="action-link text-danger" onClick={remove}>Retirer</button>}
                 </>
