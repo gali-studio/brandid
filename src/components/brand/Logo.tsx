@@ -13,12 +13,12 @@ interface LogoProps {
 /** Logotype BrandID. Seule façon d'afficher la marque dans l'interface. */
 const Logo = ({ to = "/", size = "md", inverse, className }: LogoProps) => {
   const cls = cn(
-    "inline-flex items-center font-logo font-bold tracking-tight",
+    "inline-flex items-center font-logo font-light tracking-tight",
     size === "sm" ? "text-base" : "text-xl",
     inverse ? "text-white" : "text-ink",
     className,
   );
-  const mark = <span>Brand<span className={inverse ? "text-brand" : "text-brand-ink"}>ID</span></span>;
+  const mark = <span>Brand<span className="font-bold text-brand">ID</span></span>;
   return to ? <Link to={to} aria-label="BrandID, accueil" className={cls}>{mark}</Link> : <span className={cls}>{mark}</span>;
 };
 

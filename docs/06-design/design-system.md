@@ -11,7 +11,7 @@ related: [parcours.md, ../03-product/audit-ux.md]
 
 # Design system BrandID 2.1
 
-Référence unique. En cas d'écart entre ce document et le code, on corrige l'un des deux dans la même pull request. Les pratiques viennent de Yema (design system de Scoptiva) ; le logo en Outfit reste celui de BrandID ; l'orange est #FF5E1F depuis le 28 décembre 2026 (décision du fondateur) ; les polices sont celles choisies par le fondateur le 27 décembre 2026.
+Référence unique. En cas d'écart entre ce document et le code, on corrige l'un des deux dans la même pull request. Les pratiques viennent de Yema (design system de Scoptiva) ; le logo de BrandID est en Figtree depuis le 1er janvier 2027 ; l'orange est #FF5E1F depuis le 28 décembre 2026 (décision du fondateur) ; les polices sont celles choisies par le fondateur le 27 décembre 2026.
 
 ## 1. Six règles
 
@@ -63,7 +63,7 @@ Quatre polices, un rôle chacune. Le choix est du fondateur ; la répartition pa
 - La surface est posée sur `<html data-surface>` par `src/lib/surface.ts`. Un composant n'écrit jamais un nom de police : il hérite, ou utilise `font-title` et `font-logo`.
 - Jamais plus de deux polices sur un écran, logo à part.
 - Polices servies par le site (`@fontsource-variable`), sans appel à Google. Le navigateur ne charge que celles de la page.
-- Logo en **Outfit**, par le composant `Logo` uniquement.
+- Logo en **Figtree**, « Brand » en 300 et « ID » en 700 orange #FF5E1F, par le composant `Logo` uniquement.
 - Les polices des marques clientes se chargent à la demande (`src/lib/fonts.ts`).
 
 | Classe | Taille | Usage |
