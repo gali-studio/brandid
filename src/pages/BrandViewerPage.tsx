@@ -302,6 +302,8 @@ const BrandViewerPage = () => {
           brandSlug={bb.slug}
           currentStatus={bb.status}
           onStatusChange={(s) => setBrandBook({ ...bb, status: s })}
+          chapters={chapters}
+          onGoToSection={scrollToSection}
         />
       </div>
 
@@ -369,6 +371,8 @@ const BrandViewerPage = () => {
         onOpenChange={setShowReview}
         brandBookId={bb.id}
         brandName={bb.name}
+        chapters={chapters}
+        onGoToSection={scrollToSection}
       />
       <StructureDialog
         open={showStructure}
