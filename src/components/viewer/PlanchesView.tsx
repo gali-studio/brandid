@@ -127,6 +127,9 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
     </button>
   );
 
+  /** Numéro de la première planche d'un chapitre (la couverture est la 0). */
+  const n0 = (chapterId: string) => 1 + plates.findIndex((p) => p.section.id === chapters.find((c) => c.id === chapterId)?.sections[0]?.id);
+
   const summary = (dark: boolean) => {
     let n = 0;
     return (
@@ -134,7 +137,7 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
         {item(0, "Couverture", dark)}
         {chapters.map((c) => (
           <div key={c.id}>
-            <p className={cn("px-2 pb-1 text-xs font-semibold", dark ? "text-white/70" : "text-ink-soft")}>{c.title}</p>
+            <button type="button" onClick={() => go(n0(c.id))} className={cn("flex min-h-11 w-full items-center rounded-md px-2 text-left text-xs font-semibold md:min-h-8", dark ? "text-white/70 hover:text-white" : "text-ink-soft hover:text-ink")}>{c.title}</button>
             <ul>{c.sections.map((s) => { n += 1; return <li key={s.id}>{item(n, s.title, dark)}</li>; })}</ul>
           </div>
         ))}

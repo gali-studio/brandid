@@ -360,7 +360,7 @@ const ReviewPage = () => {
           </DialogHeader>
           {chapters.map((c) => (
             <div key={c.id}>
-              <p className="text-small font-semibold text-ink">{c.title}</p>
+              <button type="button" onClick={() => goTo(c.sections[0].id)} className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-small font-semibold text-ink hover:bg-inset">{c.title}</button>
               <ul className="mt-1">
                 {c.sections.map((x) => (
                   <li key={x.id}>

@@ -319,7 +319,7 @@ const PublicViewerPage = () => {
     <nav aria-label="Sommaire" className="space-y-4">
       {displayed.map((ch) => (
         <div key={ch.id}>
-          <p className="px-3 text-small font-semibold text-ink">{ch.title}</p>
+          <button type="button" onClick={() => scrollToSection(ch.sections[0].id)} className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-small font-semibold text-ink hover:bg-inset md:min-h-8">{ch.title}</button>
           <ul className="mt-1">
             {ch.sections.map((s) => (
               <li key={s.id}>
