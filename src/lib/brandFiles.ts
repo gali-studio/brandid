@@ -2,7 +2,7 @@
  * Fichiers d'un brand book publié, rassemblés pour le chapitre « Téléchargements » et la numérotation des chapitres.
  * Tout vient des blocs déjà visibles du lecteur : aucune lecture supplémentaire en base.
  */
-import { canDownload } from "@/lib/typography";
+import { canDownload, type TypographyContent } from "@/lib/typography";
 import { buildZip, uniqueEntryName, type ZipEntry } from "@/lib/zip";
 import { downloadBlob } from "@/lib/downloadAsset";
 import type { Chapter } from "@/components/viewer/ReadOnlyBlock";
@@ -41,12 +41,24 @@ export function collectFiles(chapters: Chapter[]): BrandFile[] {
   return out.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));
 }
 
-/** Ajoute le chapitre « Téléchargements » à la fin, seulement s'il y a au moins un fichier. */
+/** Toutes les polices de la marque, une fois chacune : leur aperçu est montré quelle que soit la licence. */
+export function collectFonts(chapters: Chapter[]): TypographyContent[] {
+  const byFamily = new Map<string, TypographyContent>();
+  for (const block of chapters.flatMap((c) => c.sections).flatMap((s) => s.blocks)) {
+    const c = (block.content ?? {}) as TypographyContent & { isExample?: boolean };
+    if (block.block_type !== "typography" || c.isExample || !c.family) continue;
+    if (!byFamily.has(c.family) || c.files?.length) byFamily.set(c.family, c);
+  }
+  return [...byFamily.values()];
+}
+
+/** Ajoute le chapitre « Téléchargements » à la fin, s'il y a au moins un fichier ou une police. */
 export function withDownloads(chapters: Chapter[], brandName: string): Chapter[] {
   const files = collectFiles(chapters);
-  if (files.length === 0) return chapters;
-  const block = { id: "downloads", section_id: "downloads", block_type: "downloads", position: 0, content: { brandName, files } };
-  const section = { id: "downloads", title: "Tous les fichiers", content_type: "blocks", content_json: {}, sort_order: 0, validation_status: "approved", blocks: [block] };
+  const fonts = collectFonts(chapters);
+  if (files.length === 0 && fonts.length === 0) return chapters;
+  const block = { id: "downloads", section_id: "downloads", block_type: "downloads", position: 0, content: { brandName, files, fonts } };
+  const section = { id: "downloads", title: "Polices et fichiers", content_type: "blocks", content_json: {}, sort_order: 0, validation_status: "approved", blocks: [block] };
   return [...chapters, { id: "downloads", title: "Téléchargements", sort_order: Number.MAX_SAFE_INTEGER, sections: [section] }];
 }
 

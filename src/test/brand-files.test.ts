@@ -21,6 +21,13 @@ describe("chapitre Téléchargements", () => {
     expect(collectFiles(chapters([{ block_type: "typography", content: font }]))).toEqual([]);
   });
 
+  it("montre l'aperçu d'une police même sans droit de partage", () => {
+    const font = { family: "X", license: "restricted", files: [{ name: "x.woff2", url: "https://x.test/x.woff2" }] };
+    const out = withDownloads(chapters([{ block_type: "typography", content: font }]), "A");
+    expect(out).toHaveLength(2);
+    expect(out[1].sections[0].blocks[0].content.fonts).toHaveLength(1);
+  });
+
   it("n'ajoute aucun chapitre sans fichier", () => {
     expect(withDownloads(chapters([]), "A")).toHaveLength(1);
   });

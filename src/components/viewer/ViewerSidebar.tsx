@@ -40,7 +40,8 @@ export function filterPlan(chapters: Chapter[], query: string): Chapter[] {
 
 /** Le plan du brand book, et rien d'autre : le reste est dans le menu de la marque. */
 const ViewerSidebar = ({ chapters, activeSectionId, onSectionClick, onEditStructure, variant = "desktop" }: ViewerSidebarProps) => {
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  // Repliés par défaut : seul un clic (ou une recherche) ouvre un chapitre.
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const total = chapters.reduce((n, c) => n + c.sections.length, 0);
   const shown = useMemo(() => filterPlan(chapters, query), [chapters, query]);
@@ -69,14 +70,14 @@ const ViewerSidebar = ({ chapters, activeSectionId, onSectionClick, onEditStruct
       <nav aria-label="Chapitres et sections" className="flex-1 overflow-y-auto px-3 pb-4">
         {shown.length === 0 && searching && <p className="px-2 py-6 text-center text-small text-ink-soft">Aucune section ne correspond.</p>}
         {shown.map((ch) => {
-          const open = searching || !closed[ch.id];
+          const open = searching || !!opened[ch.id];
           const done = ch.sections.filter((s) => s.approved).length;
           return (
             <div key={ch.id} className="mb-1">
               <button
                 type="button"
                 aria-expanded={open}
-                onClick={() => setClosed((prev) => ({ ...prev, [ch.id]: !prev[ch.id] }))}
+                onClick={() => setOpened((prev) => ({ ...prev, [ch.id]: !prev[ch.id] }))}
                 className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm font-semibold text-ink transition-colors hover:bg-line-soft md:min-h-9"
               >
                 <ChapterIcon title={ch.title} className="h-4 w-4 shrink-0 text-ink-soft" />
