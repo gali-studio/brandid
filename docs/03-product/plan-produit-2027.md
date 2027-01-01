@@ -128,7 +128,9 @@ J'ai relu ces points dans le code, sans les exécuter sur la base de production.
 | Aucune double authentification dans le code | Un mot de passe volé suffit pour atteindre l'admin, sauf protection réglée ailleurs (non vérifiée) | Code à usage unique, exigé aussi par la base ; [tester d'abord](https://supabase.com/docs/guides/auth/auth-mfa/totp) que Lovable Cloud le permet et prévoir la récupération | Avant le 2 mars |
 | Le journal `admin_actions` n'est [lisible dans aucun écran](../../supabase/migrations/20261228010000_pr_06_admin_beta_relecture.sql) ; une activation faite en SQL n'y figure pas | Tu ne peux pas auditer | Écran en lecture seule ; interdire les activations en SQL | Avant le 2 mars |
 
-J'ai trouvé un cinquième point. L'ancienne fonction [`admin-grant-beta`](../../supabase/functions/admin-grant-beta/index.ts) accorde un accès sans écrire au journal et sans protéger les licences payées : appelée sur une marque payée, elle la repasserait en « bêta ». L'écran actuel ne l'utilise pas. Je n'ai pas vérifié qu'elle est déployée ; si oui, fais-la supprimer dès janvier.
+J'ai trouvé un cinquième point. L'ancienne fonction `admin-grant-beta` accorde un accès sans écrire au journal et sans protéger les licences payées : appelée sur une marque payée, elle la repasserait en « bêta ». L'écran actuel ne l'utilise pas. Je n'ai pas vérifié qu'elle est déployée ; si oui, fais-la supprimer dès janvier.
+
+> Suivi du 1er janvier 2027 : la fonction était déployée sur la base de travail et sur l'ancienne base Lovable. Son code est retiré du dépôt ; les deux déploiements sont à supprimer à la main.
 
 Vérifie aussi le compte Jèko : au 28 décembre, la [vérification d'identité avait échoué](../05-business/paiement-jeko.md) et le plafond était de 200 000 F par mois, soit au plus cinq licences à 35 000 F par mois.
 
