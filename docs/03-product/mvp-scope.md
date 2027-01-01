@@ -66,7 +66,7 @@ Gali Studio et 5 à 10 agences pilotes en bêta fermée, puis ouverture payante.
 | Compte marque et transfert de propriété | Reporté en v2 | Suppose un compte marque |
 | Live CDN Links, analytics, API, intégrations | Exclu et masqué | `DECIDED` (interdits de communication ; masquage décidé le 8 nov.) |
 | Domaine personnalisé, marque blanche | Exclu | Terrain des concurrents ; hors capacité |
-| IA de génération de charte | Exclu | Hors capacité |
+| IA de génération de charte | Exclu | Hors capacité. Une aide à la rédaction section par section est autorisée après le 2 mars ([plan 2027](plan-produit-2027.md), 1er janv. 2027) |
 | Paiement direct sans redirection (API Direct) | Après lancement | Seulement si l'abandon de paiement dépasse 25 % `PROPOSED` |
 | Facturation intégrée | Exclu | Factures émises depuis Zoho Books `PROPOSED` |
 

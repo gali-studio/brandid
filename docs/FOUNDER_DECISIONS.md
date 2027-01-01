@@ -132,4 +132,13 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2026-12-28 | D37 confirmée : « Demander une modification » exige une explication. D41 : migration `pr_11` exécutée en production. Accès bêta de fin février prolongé au 2 mars 2027 | `DECIDED` |
 | 2026-12-28 | T24 : Jèko remplace CinetPay pour le paiement en ligne. Jèko ne couvre que la Côte d'Ivoire : traitement des clients d'autres pays à arbitrer (D39). Voir `05-business/paiement-jeko.md` | `DECIDED` |
 | 2026-12-28 | D39, option A : hors Côte d'Ivoire, facture Zoho Books et paiement manuel, licence activée par l'administrateur | `DECIDED` |
+| 2026-12-29 | Modèle de brand book : quatre chapitres ajoutés (Messages clés, Publicité et affichage, Usage de l'IA, Vidéo), inclus dans le modèle Complet | `DECIDED` |
+| 2027-01-01 | Logo en Figtree : « Brand » en Light à l'encre, « ID » en Bold orange #FF5E1F, partout | `DECIDED` |
+| 2027-01-01 | Les boutons d'action passent en #1B1B18 ; l'orange #FF5E1F porte le logo, la page active, les notifications, les liens et le statut « Brouillon ». Remplace la décision du 28 décembre 2026 sur les actions | `DECIDED` |
+| 2027-01-01 | Suppression de compte en libre-service : nom de l'espace de travail à saisir, effacement 30 jours après, annulé par une reconnexion ; les paiements sont conservés | `DECIDED` |
+| 2027-01-01 | Thème système, clair ou sombre sur le site et l'application ; numéro de version affiché et calculé à chaque publication | `DECIDED` |
+| 2027-01-01 | Sans licence valide : le client voit et commente en revue mais ne télécharge pas ; le PDF imprimé par l'agence porte « Brouillon · BrandID » | `DECIDED` |
+| 2027-01-01 | Premium Pack pour les grandes agences, au-delà de 15 marques : tarif sur devis, « Nous contacter » | `DECIDED` |
+| 2027-01-01 | Plan produit 2027 validé ([document](03-product/plan-produit-2027.md)) : corrections de l'administration avant le 2 mars ; bêta fermée D23 maintenue ; fichiers à rendre privés ; aide IA à la rédaction autorisée après le 2 mars, sous réserve du banc d'essai et de l'avis juridique | `DECIDED` |
+| 2027-01-01 | Maquette des emails validée ; relances de licence 30 jours et 7 jours avant l'échéance, puis le jour de l'échéance | `DECIDED` |
 | — | P4 (étiquettes) | En attente |

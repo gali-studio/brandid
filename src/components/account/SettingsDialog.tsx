@@ -7,10 +7,25 @@ import { useUser } from "@/hooks/useUser";
 import { ACCOUNT_CHANGED, SETTINGS_PARAM, SETTINGS_TABS, settingsHref, toSettingsTab, type SettingsTab } from "@/lib/settings";
 import LicencesTab from "./LicencesTab";
 import SettingsField from "./SettingsField";
+import PhoneInput from "./PhoneInput";
+import DangerZone from "./DangerZone";
+import Flag from "@/components/ui/Flag";
+import { dialCountry, parsePhone } from "@/lib/phone";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const failed = (message: string) => { toast.error(message); return false; };
 const saved = (message: string) => { toast.success(message); window.dispatchEvent(new Event(ACCOUNT_CHANGED)); return true; };
+
+const PhoneValue = ({ phone }: { phone: string }) => {
+  const { code, local } = parsePhone(phone);
+  const country = dialCountry(code);
+  return (
+    <span className="inline-flex items-center gap-2">
+      {country && <Flag code={code} />}
+      {country ? `${country.dial} ${local}` : phone}
+    </span>
+  );
+};
 
 /** Paramètres du compte, ouverts par-dessus la page en cours : on règle, on ferme, on est au même endroit. */
 const SettingsDialog = () => {
@@ -75,7 +90,8 @@ const SettingsDialog = () => {
             <TabsContent value="compte" className="mt-0">
               <SettingsField title="Nom" value={name || "Non renseigné"} initial={name} action="Changer le nom" autoComplete="name" onSave={saveName} />
               <SettingsField title="Adresse email" value={user?.email} type="email" action="Changer l'adresse email" autoComplete="email" placeholder="nouvelle@adresse.com" hint="Le changement prend effet après confirmation par email." onSave={saveEmail} />
-              <SettingsField title="Téléphone" value={phone || "Non renseigné"} initial={phone} type="tel" action={phone ? "Changer le numéro" : "Ajouter un numéro"} autoComplete="tel" onSave={savePhone} />
+              <SettingsField title="Téléphone" value={phone ? <PhoneValue phone={phone} /> : "Non renseigné"} initial={phone} action={phone ? "Changer le numéro" : "Ajouter un numéro"} onSave={savePhone}
+                control={(field) => <PhoneInput {...field} />} />
             </TabsContent>
             <TabsContent value="agence" className="mt-0">
               <SettingsField title="Nom de l'agence ou du studio" value={workspace?.name} initial={workspace?.name} action="Changer le nom" autoComplete="organization"
@@ -92,6 +108,7 @@ const SettingsDialog = () => {
                 <p className="mt-1.5 text-sm text-ink-soft">Ferme votre session sur tous les appareils, y compris celui-ci.</p>
                 <button type="button" onClick={signOutEverywhere} className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-danger hover:underline md:min-h-8">Se déconnecter partout</button>
               </section>
+              <DangerZone workspaceName={workspace?.name} />
             </TabsContent>
           </div>
         </Tabs>

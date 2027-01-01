@@ -18,3 +18,11 @@ verify_jwt = false
 # Le webhook Jèko et la tâche planifiée n'ont pas de session : la fonction vérifie elle-même chaque entrée.
 [functions.jeko]
 verify_jwt = false
+
+# Tâche planifiée sans session : la base ne désigne que les comptes arrivés à échéance.
+[functions.account-purge]
+verify_jwt = false
+
+# Tâche planifiée sans session : la base ne désigne que les réponses à envoyer.
+[functions.review-digest]
+verify_jwt = false

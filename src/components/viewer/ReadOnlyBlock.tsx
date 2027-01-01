@@ -17,8 +17,12 @@ import AccessibilityBlock from "@/components/blocks/AccessibilityBlock";
 import TypographyBlock from "@/components/blocks/TypographyBlock";
 import LinkBlock from "@/components/blocks/LinkBlock";
 import SpacingBlock from "@/components/blocks/SpacingBlock";
+import PersonaBlock from "@/components/blocks/PersonaBlock";
+import DownloadsBlock from "@/components/blocks/DownloadsBlock";
 import { isBlockEmpty, safeEmbedUrl } from "@/lib/blocks";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { useContext } from "react";
+import { DownloadsContext, LOCKED_DOWNLOAD } from "@/lib/downloads";
 
 export interface Block {
   id: string;
@@ -81,6 +85,7 @@ const extOf = (c: any) => String(c.ext || c.fileName?.split(".").pop() || "").to
 const noop = () => {};
 
 export function ReadOnlyBlock({ block }: { block: Block }) {
+  const canGet = useContext(DownloadsContext);
   if (isBlockEmpty(block)) return null;
   const c = block.content || {};
 
@@ -136,7 +141,7 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
       if (!c.url) return null;
       return (
         <div>
-          <video controls preload="metadata" className="w-full rounded-lg" src={c.url} />
+          <video controls controlsList={canGet ? undefined : "nodownload"} preload="metadata" className="w-full rounded-lg" src={c.url} />
           {c.caption && <p className="mt-1.5 text-xs italic text-muted-foreground">{c.caption}</p>}
         </div>
       );
@@ -153,12 +158,15 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
               {c.fileSize && <p className="text-xs text-muted-foreground">{formatBytes(c.fileSize)}</p>}
             </div>
           </div>
-          <audio controls className="w-full" src={c.url} />
+          <audio controls controlsList={canGet ? undefined : "nodownload"} className="w-full" src={c.url} />
         </div>
       );
 
+    case "downloads":
+      return <DownloadsBlock content={c} />;
+
     case "file":
-      if (!c.url) return null;
+      if (!c.url && !c.locked) return null;
       return (
         <div className="flex items-center gap-3 rounded-md border border-border bg-muted p-3.5">
           <span className="text-2xl">{getFileIcon(extOf(c))}</span>
@@ -169,13 +177,17 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
               {c.fileSize && <span className="text-xs text-muted-foreground">{formatBytes(c.fileSize)}</span>}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => window.open(c.url, "_blank", "noopener")}
-            className="shrink-0 rounded-md bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary/80 transition-colors"
-          >
-            Télécharger
-          </button>
+          {canGet && c.url ? (
+            <button
+              type="button"
+              onClick={() => window.open(c.url, "_blank", "noopener")}
+              className="shrink-0 rounded-md bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary/80 transition-colors"
+            >
+              Télécharger
+            </button>
+          ) : (
+            <p className="max-w-40 shrink-0 text-right text-xs text-muted-foreground">{LOCKED_DOWNLOAD}</p>
+          )}
         </div>
       );
 
@@ -239,6 +251,8 @@ export function ReadOnlyBlock({ block }: { block: Block }) {
       return <IconLibraryBlock blockId={block.id} brandBookId={null} content={c} canEdit={false} onChange={noop} />;
     case "illustrations":
       return <IllustrationsBlock blockId={block.id} brandBookId={null} content={c} canEdit={false} onChange={noop} />;
+    case "persona":
+      return <PersonaBlock blockId={block.id} content={c} canEdit={false} onChange={noop} />;
     case "elevation":
       return <ElevationBlock blockId={block.id} content={c} canEdit={false} onChange={noop} />;
     case "accessibility":

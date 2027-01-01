@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Check, ChevronDown, Circle, ListTree, Search } from "lucide-react";
 import ChapterIcon from "./ChapterIcon";
 import { cn } from "@/lib/utils";
+import { chapterNumber } from "@/lib/brandFiles";
 
 interface Section {
   id: string;
@@ -39,7 +40,8 @@ export function filterPlan(chapters: Chapter[], query: string): Chapter[] {
 
 /** Le plan du brand book, et rien d'autre : le reste est dans le menu de la marque. */
 const ViewerSidebar = ({ chapters, activeSectionId, onSectionClick, onEditStructure, variant = "desktop" }: ViewerSidebarProps) => {
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  // Repliés par défaut : seul un clic (ou une recherche) ouvre un chapitre.
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const total = chapters.reduce((n, c) => n + c.sections.length, 0);
   const shown = useMemo(() => filterPlan(chapters, query), [chapters, query]);
@@ -68,18 +70,21 @@ const ViewerSidebar = ({ chapters, activeSectionId, onSectionClick, onEditStruct
       <nav aria-label="Chapitres et sections" className="flex-1 overflow-y-auto px-3 pb-4">
         {shown.length === 0 && searching && <p className="px-2 py-6 text-center text-small text-ink-soft">Aucune section ne correspond.</p>}
         {shown.map((ch) => {
-          const open = searching || !closed[ch.id];
+          const open = searching || !!opened[ch.id];
           const done = ch.sections.filter((s) => s.approved).length;
           return (
             <div key={ch.id} className="mb-1">
               <button
                 type="button"
                 aria-expanded={open}
-                onClick={() => setClosed((prev) => ({ ...prev, [ch.id]: !prev[ch.id] }))}
+                onClick={() => setOpened((prev) => ({ ...prev, [ch.id]: !prev[ch.id] }))}
                 className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm font-semibold text-ink transition-colors hover:bg-line-soft md:min-h-9"
               >
                 <ChapterIcon title={ch.title} className="h-4 w-4 shrink-0 text-ink-soft" />
-                <span className="min-w-0 flex-1 truncate">{ch.title}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="mr-1.5 font-normal tabular-nums text-ink-faint">{chapterNumber(chapters.findIndex((c) => c.id === ch.id))}</span>
+                  {ch.title}
+                </span>
                 <span className="text-xs font-normal tabular-nums text-ink-faint" aria-label={`${done} sur ${ch.sections.length} validées`}>{done}/{ch.sections.length}</span>
                 <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 text-ink-faint transition-transform", !open && "-rotate-90")} aria-hidden />
               </button>
@@ -93,7 +98,7 @@ const ViewerSidebar = ({ chapters, activeSectionId, onSectionClick, onEditStruct
                     aria-current={active ? "true" : undefined}
                     className={cn(
                       "relative flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left text-small transition-colors md:min-h-8",
-                      active ? "bg-inset font-semibold text-ink before:absolute before:left-0 before:h-4 before:w-0.5 before:rounded-full before:bg-brand" : "text-ink-soft hover:bg-line-soft hover:text-ink",
+                      active ? "bg-inset font-semibold text-ink before:absolute before:left-0 before:h-4 before:w-0.5 before:rounded-full before:bg-repere" : "text-ink-soft hover:bg-line-soft hover:text-ink",
                     )}
                   >
                     {sec.approved

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronLeft, ChevronRight, Circle, List, MessageSquare, PenLine, Send, ShieldCheck, X, type LucideIcon } from "lucide-react";
@@ -23,6 +23,10 @@ import {
   type ReviewDecision,
   type ReviewError,
 } from "@/lib/review";
+import { DownloadsContext } from "@/lib/downloads";
+import { numberChapters } from "@/lib/brandFiles";
+import { useChapterKeys } from "@/hooks/useChapterKeys";
+import ChapterKeyHint from "@/components/viewer/ChapterKeyHint";
 
 const NAV_BTN = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-white text-ink hover:bg-inset disabled:opacity-30";
 const NOTICE_KEY = "brandid-review-notice";
@@ -124,6 +128,15 @@ const ReviewPage = () => {
   }, [load]);
 
   const progress = useMemo(() => (content ? reviewProgress(content.chapters) : null), [content]);
+  // Avant les retours anticipés : le raccourci clavier en a besoin.
+  const chapters = useMemo(
+    () => numberChapters((content?.chapters ?? [])
+      .map((c) => ({ ...c, sections: c.sections.filter((x) => x.blocks.some((b) => !isBlockEmpty(b))) }))
+      .filter((c) => c.sections.length > 0)),
+    [content],
+  );
+  const jumpRef = useRef<(index: number) => void>(() => {});
+  const typed = useChapterKeys(chapters.length, (i) => jumpRef.current(i));
 
   const handleDecision = async (sectionId: string, decision: ReviewDecision) => {
     if (!token || !content) return false;
@@ -177,9 +190,6 @@ const ReviewPage = () => {
   }
 
   const { brand_book: bb, review } = content;
-  const chapters = content.chapters
-    .map((c) => ({ ...c, sections: c.sections.filter((x) => x.blocks.some((b) => !isBlockEmpty(b))) }))
-    .filter((c) => c.sections.length > 0);
   const list = chapters.flatMap((c) => c.sections.map((section) => ({ section, chapter: c.title })));
   const firstTodo = list.find((x) => isTodo(x.section))?.section.id;
   const current = activeId ?? firstTodo ?? END;
@@ -196,6 +206,7 @@ const ReviewPage = () => {
     setSummary(false);
     window.scrollTo({ top: 0 });
   };
+  jumpRef.current = (i) => goTo(chapters[i].sections[0].id);
   /** Prochaine section à relire après celle-ci, en reprenant au début ; sinon l'écran de fin. */
   const nextTodo = (from: number) =>
     [...list.slice(from + 1), ...list.slice(0, from)].find((x) => isTodo(x.section))?.section.id ?? END;
@@ -222,6 +233,7 @@ const ReviewPage = () => {
 
   return (
     <main className="flex min-h-[100dvh] flex-col bg-page">
+      <ChapterKeyHint typed={typed} />
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold" style={{ background: color, color: readableOn(color) }} aria-hidden>
@@ -272,7 +284,9 @@ const ReviewPage = () => {
             </div>
             <h2 id="section-titre" className="mt-1 text-object font-semibold text-ink">{item.section.title}</h2>
             <div className="card mt-6 space-y-6 text-ink">
-              {item.section.blocks.map((block) => <ReadOnlyBlock key={block.id} block={block} />)}
+              <DownloadsContext.Provider value={content.downloads === true}>
+                {item.section.blocks.map((block) => <ReadOnlyBlock key={block.id} block={block} />)}
+              </DownloadsContext.Provider>
             </div>
             <Comments comments={content.comments.filter((c) => c.section_id === item.section.id)} />
           </article>
@@ -356,7 +370,7 @@ const ReviewPage = () => {
           </DialogHeader>
           {chapters.map((c) => (
             <div key={c.id}>
-              <p className="text-small font-semibold text-ink">{c.title}</p>
+              <button type="button" onClick={() => goTo(c.sections[0].id)} className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-small font-semibold text-ink hover:bg-inset">{c.title}</button>
               <ul className="mt-1">
                 {c.sections.map((x) => (
                   <li key={x.id}>

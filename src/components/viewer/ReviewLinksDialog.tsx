@@ -15,6 +15,7 @@ import {
   type ReviewLinkState,
 } from "@/lib/review";
 import { track } from "@/lib/analytics";
+import MissingSections from "@/components/viewer/MissingSections";
 
 const STATE_LABEL: Record<ReviewLinkState, { label: string; className: string }> = {
   active: { label: "En cours", className: "bg-warning/15 text-warning" },
@@ -28,9 +29,11 @@ interface ReviewLinksDialogProps {
   onOpenChange: (open: boolean) => void;
   brandBookId: string;
   brandName: string;
+  chapters: React.ComponentProps<typeof MissingSections>["chapters"];
+  onGoToSection: (sectionId: string) => void;
 }
 
-const ReviewLinksDialog = ({ open, onOpenChange, brandBookId, brandName }: ReviewLinksDialogProps) => {
+const ReviewLinksDialog = ({ open, onOpenChange, brandBookId, brandName, chapters, onGoToSection }: ReviewLinksDialogProps) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -85,7 +88,7 @@ const ReviewLinksDialog = ({ open, onOpenChange, brandBookId, brandName }: Revie
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Envoyer en revue</DialogTitle>
           <DialogDescription>
@@ -93,6 +96,10 @@ const ReviewLinksDialog = ({ open, onOpenChange, brandBookId, brandName }: Revie
             valable 30 jours.
           </DialogDescription>
         </DialogHeader>
+
+        {!created && (
+          <MissingSections active={open} chapters={chapters} onGoTo={(id) => { onOpenChange(false); onGoToSection(id); }} />
+        )}
 
         {created ? (
           <div className="space-y-3" role="status">

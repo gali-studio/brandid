@@ -32,6 +32,6 @@ export const TEMPLATES: BrandTemplate[] = [
     id: "complete",
     name: "Complet",
     description: "Toute l'identité, jusqu'aux applications.",
-    chapters: ["Identité", "Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page", "Papeterie", "Digital", "Réseaux sociaux", "Ton de voix", "Applications"],
+    chapters: ["Identité", "Messages clés", "Logo", "Couleurs", "Typographie", "Iconographie", "Photographie", "Mise en page", "Vidéo", "Publicité et affichage", "Papeterie", "Digital", "Réseaux sociaux", "Ton de voix", "Applications", "Usage de l'IA"],
   },
 ];

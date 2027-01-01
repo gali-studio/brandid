@@ -11,7 +11,8 @@ const files = (dir: string): string[] =>
 
 describe("Identité publique (D35)", () => {
   it("n'expose aucune information administrative de l'éditeur", () => {
-    const forbidden = /gali[\s-]?studio(?!\/)|\bSARL\b|\bRCCM\b|CI-ABJ|\bIDU\b|\+225|Palmeraie|\bgérant\b/i;
+    // « +225 » seul est l'indicatif proposé à l'inscription d'un numéro ; suivi de chiffres, c'est un numéro.
+    const forbidden = /gali[\s-]?studio(?!\/)|\bSARL\b|\bRCCM\b|CI-ABJ|\bIDU\b|\+225[\s.()-]*\d|Palmeraie|\bgérant\b/i;
     const found = [...files("src"), ...files("public"), ...files("supabase/functions"), "index.html"].filter((f) =>
       forbidden.test(readFileSync(f, "utf8")),
     );

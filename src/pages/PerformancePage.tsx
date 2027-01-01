@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
-const CHAPTER_COLORS = ["#FF5E1F", "#16a34a", "#2563eb", "#a855f7", "#dc2626"];
+const CHAPTER_COLORS = ["#1B1B18", "#16a34a", "#2563eb", "#a855f7", "#dc2626"];
 
 interface BB {
   id: string;
@@ -29,7 +29,7 @@ interface SectionRow {
 }
 
 const scoreColor = (s: number) =>
-  s >= 80 ? "#FF5E1F" : s >= 60 ? "#16a34a" : s >= 40 ? "#d97706" : "#f87171";
+  s >= 80 ? "#1B1B18" : s >= 60 ? "#16a34a" : s >= 40 ? "#d97706" : "#f87171";
 
 const PerformancePage = () => {
   usePageMeta({ title: "Performances", robots: "noindex, nofollow" });

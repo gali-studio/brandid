@@ -395,7 +395,7 @@ const BrandWizardPage = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && canContinue) setStep(step + 1); }}
-                  placeholder="Ex : Atelier Kora"
+                  placeholder="Ex : Scoptiva"
                   className={inputClass}
                 />
               </div>

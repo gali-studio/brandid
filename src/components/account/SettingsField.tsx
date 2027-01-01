@@ -12,12 +12,14 @@ interface Props {
   placeholder?: string;
   autoComplete?: string;
   hint?: string;
+  /** Remplace le champ simple (ex. téléphone avec indicatif). */
+  control?: (field: { id: string; value: string; onChange: (next: string) => void; onCancel: () => void }) => ReactNode;
   /** Renvoie true si c'est enregistré : le champ se referme. */
   onSave: (value: string) => Promise<boolean>;
 }
 
 /** Un réglage se lit d'abord ; il ne devient un champ que si l'on veut le changer. */
-const SettingsField = ({ title, value, action, initial = "", type = "text", placeholder, autoComplete, hint, onSave }: Props) => {
+const SettingsField = ({ title, value, action, initial = "", type = "text", placeholder, autoComplete, hint, control, onSave }: Props) => {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,6 +47,7 @@ const SettingsField = ({ title, value, action, initial = "", type = "text", plac
       ) : (
         <form onSubmit={submit} className="mt-2 max-w-md">
           <label htmlFor={id} className="sr-only">{title}</label>
+          {control ? control({ id, value: draft, onChange: setDraft, onCancel: () => setDraft(null) }) : (
           <Input
             id={id}
             type={type}
@@ -56,6 +59,7 @@ const SettingsField = ({ title, value, action, initial = "", type = "text", plac
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Escape") setDraft(null) }}
           />
+          )}
           {hint && <p id={`${id}-aide`} className="mt-1.5 text-small text-ink-soft">{hint}</p>}
           <div className="mt-3 flex gap-2">
             <Button type="submit" variant="black" size="sm" disabled={busy || clean(draft) === initial}>{busy ? "Enregistrement…" : "Enregistrer"}</Button>

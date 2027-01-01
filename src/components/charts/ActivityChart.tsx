@@ -83,7 +83,7 @@ const ActivityChart = ({ workspaceId }: Props) => {
         <div>
           <h3 className="text-sm font-semibold text-ink">Activité</h3>
           <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-ink" aria-hidden /> Contenus ajoutés</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[hsl(var(--ink))]" aria-hidden /> Contenus ajoutés</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-success" aria-hidden /> Sections validées</span>
           </p>
         </div>

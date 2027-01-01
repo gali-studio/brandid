@@ -17,25 +17,27 @@
 
     /* ── Jetons BrandID (source : docs/06-design/design-system.md) ──
        Contrastes vérifiés : tout texte ≥ 4,5:1 sur la page, les cartes et les champs. */
-    --page: 40 23% 97%;          /* #FAF9F7 */
-    --inset: 36 19% 95%;         /* #F4F2EF */
+    --page: 216 33% 97%;         /* #F5F7FA */
+    --inset: 216 24% 95%;        /* #EFF2F5 */
     --night: 60 3% 11%;          /* #1E1E1C */
     --ink: 60 4% 10%;            /* #1A1A18 texte principal, texte sur orange */
     --ink-soft: 30 2% 33%;       /* #575553 texte secondaire */
     --ink-faint: 30 2% 41%;      /* #6B6967 légendes, aide */
-    --brand: 17 100% 56%;        /* #FF5E1F fond d'action, repères */
-    --brand-hover: 17 90% 48%;   /* #E8480C survol : plus foncé, le blanc gagne en lisibilité (3,9:1) */
-    --brand-ink: 17 100% 38%;    /* #C23600 orange lisible en texte */
+    --brand: 60 6% 10%;          /* #1B1B18 action */
+    --brand-hover: 60 5% 19%;    /* #33332E survol */
+    --brand-ink: 17 100% 56%;    /* #FF5E1F liens */
     --brand-soft: rgba(255,94,31,0.10);
+    --repere: 17 100% 56%;       /* #FF5E1F repères : logo, page active, notifications, brouillon */
+    --repere-ink: 17 100% 38%;   /* #C23600 orange lisible en texte */
     --line-soft: rgba(26,26,24,0.04);
     --line: rgba(26,26,24,0.10);
     --line-strong: rgba(0,0,0,0.18);
 
     /* ── Raw palette (hex reference) ── */
-    --page-bg:        #FAF9F7;
+    --page-bg:        #F5F7FA;
     --card-bg:        #FFFFFF;
     --card-dark:      #1E1E1C;
-    --card-inner:     #F4F2EF;
+    --card-inner:     #EFF2F5;
 
     --text-primary:   #1A1A18;
     --text-secondary: #575553;
@@ -43,21 +45,21 @@
     --text-on-dark:   #FFFFFF;
     --text-on-dark-muted: rgba(255,255,255,0.55);
 
-    --orange:         #FF5E1F;
-    --orange-hover:   #E8480C;
+    --action:         #1B1B18;
+    --action-hover:   #33332E;
 
     --border:         rgba(0,0,0,0.06);
     --border-medium:  rgba(0,0,0,0.10);
     --border-strong:  rgba(0,0,0,0.16);
 
     --r-pill:    999px;
-    --r-card:    16px;
+    --r-card:    24px;
     --r-card-sm: 12px;
     --r-tag:     10px;
     --section-pad: clamp(20px, 4vw, 40px);
 
     /* ── Tailwind semantic tokens (HSL) — remapped to Titan Pro ── */
-    --background: 40 23% 97%;           /* #FAF9F7 page bg */
+    --background: 216 33% 97%;          /* #F5F7FA page bg */
     --foreground: 40 6% 10%;            /* #1A1A18 */
 
     --card: 0 0% 100%;                  /* #FFFFFF floating cards */
@@ -66,9 +68,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 40 6% 10%;
 
-    --primary: 17 100% 56%;             /* #FF5E1F */
-    --primary-container: 17 100% 56%;
-    --primary-deep: 17 90% 48%;
+    --primary: 60 6% 10%;               /* #1B1B18 */
+    --primary-container: 60 6% 10%;
+    --primary-deep: 60 5% 19%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 40 7% 90%;             /* fond neutre */
@@ -91,7 +93,7 @@
     --radius: 0.75rem;
 
     /* Surfaces étendues — alias compatibility */
-    --surface: 40 23% 97%;
+    --surface: 216 33% 97%;
     --surface-container-low: 30 5% 96%;
     --surface-container: 30 5% 94%;
     --surface-container-high: 30 4% 90%;
@@ -110,7 +112,7 @@
     /* Sidebar — blanche flottante */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 40 6% 10%;
-    --sidebar-primary: 17 100% 56%;
+    --sidebar-primary: 60 6% 10%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 30 5% 96%;        /* #F5F4F2 active */
     --sidebar-accent-foreground: 40 6% 10%;
@@ -186,7 +188,7 @@ html[data-surface="brandbook"],
 
   /* ── Buttons ── */
   .btn-primary {
-    background: var(--orange);
+    background: var(--action);
     color: #fff;
     border: none;
     border-radius: var(--r-pill);
@@ -203,7 +205,7 @@ html[data-surface="brandbook"],
   .btn-primary, .btn-black, .btn-ghost { min-height: 44px; }
   .btn-primary:disabled, .btn-black:disabled, .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary:hover {
-    background: var(--orange-hover);
+    background: var(--action-hover);
   }
   .btn-primary:active {
     transform: scale(0.97);
@@ -212,12 +214,12 @@ html[data-surface="brandbook"],
 
   /* CTA gradient utility (for inline buttons that don't use .btn-primary) */
   .btn-cta-gradient {
-    background: var(--orange);
+    background: var(--action);
     color: #fff;
     transition: all 150ms ease;
   }
   .btn-cta-gradient:hover {
-    background: var(--orange-hover);
+    background: var(--action-hover);
   }
   .btn-cta-gradient:active {
     transform: scale(0.97);
@@ -290,7 +292,7 @@ html[data-surface="brandbook"],
     display: inline-flex;
     align-items: center;
     background: rgba(255,94,31,0.1);
-    color: hsl(var(--brand-ink));
+    color: hsl(var(--repere-ink));
     border-radius: var(--r-pill);
     font-size: 12px;
     font-weight: 600;
@@ -365,7 +367,7 @@ html[data-surface="brandbook"],
    The viewer wrapper uses .viewer-themed to opt-in.
    ============================================ */
 :root {
-  --viewer-surface: 40 23% 97%;            /* default = page bg */
+  --viewer-surface: 216 33% 97%;           /* default = page bg */
   --viewer-text: 40 6% 10%;
   --viewer-card: 0 0% 100%;
   --viewer-border: 0 0% 0%;               /* used with /6 opacity */
@@ -381,7 +383,7 @@ html[data-surface="brandbook"],
 
 /* Light preview override (explicit) */
 [data-viewer-theme="light"] {
-  --viewer-surface: 40 23% 97%;           /* #FAF9F7 */
+  --viewer-surface: 216 33% 97%;          /* #F5F7FA */
   --viewer-text: 36 13% 9%;               /* #1A1814 */
   --viewer-card: 0 0% 100%;               /* #FFFFFF */
   --viewer-border: 36 13% 9%;             /* used with /8 opacity */
@@ -398,13 +400,19 @@ html[data-surface="brandbook"],
   transition: background-color 200ms ease, color 200ms ease;
 }
 /* En sombre, les jetons eux-mêmes changent : les blocs suivent sans le savoir. */
-[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) {
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card),
+html[data-theme="dark"] {
   --page: 40 6% 8%;
   --inset: 40 5% 17%;
   --ink: 40 10% 95%;
   --ink-soft: 40 5% 78%;
   --ink-faint: 40 4% 66%;
   --brand-ink: 17 100% 68%;
+  --brand: 40 10% 92%;
+  --brand-hover: 0 0% 100%;
+  --primary: 40 10% 92%;
+  --primary-foreground: 60 6% 10%;
+  --repere-ink: 17 100% 68%;
   --line: rgba(255,255,255,0.12);
   --line-soft: rgba(255,255,255,0.06);
   --line-strong: rgba(255,255,255,0.28);
@@ -419,10 +427,56 @@ html[data-surface="brandbook"],
   --warning: 40 90% 62%;
   --destructive: 0 80% 72%;
   --info: 190 70% 62%;
+  --error: 0 80% 72%;
+  --destructive-foreground: 60 6% 10%;
+  --secondary-foreground: 40 10% 95%;
+  --surface: 40 6% 8%;
+  --surface-container-lowest: 40 6% 12%;
+  --surface-container-low: 40 5% 14%;
+  --surface-container: 40 5% 17%;
+  --surface-container-high: 40 5% 20%;
+  --surface-container-highest: 40 5% 24%;
+  --inverse-surface: 40 10% 92%;
+  --on-surface-variant: 40 5% 72%;
+  --outline-variant: 40 5% 24%;
+  --sidebar-background: 40 6% 12%;
+  --sidebar-foreground: 40 10% 95%;
+  --sidebar-primary: 40 10% 92%;
+  --sidebar-primary-foreground: 60 6% 10%;
+  --sidebar-accent: 40 5% 20%;
+  --sidebar-accent-foreground: 40 10% 95%;
+  --sidebar-border: 40 5% 24%;
 }
-[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-white { background-color: hsl(40 5% 17%); }
-[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-ink { background-color: hsl(60 3% 6%); }
-[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-brand { color: #FFFFFF; }
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-white,
+html[data-theme="dark"] .bg-white { background-color: hsl(40 5% 17%); }
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-ink,
+html[data-theme="dark"] .bg-ink { background-color: hsl(60 3% 6%); }
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-brand,
+html[data-theme="dark"] .bg-brand { color: #1B1B18; }
+/* Site et application en sombre : ce qui ne passe pas par les jetons ci-dessus. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --popover: 40 6% 14%;
+  --popover-foreground: 40 10% 95%;
+  --border: 40 5% 24%;
+  --input: 40 5% 20%;
+  --accent: 40 5% 20%;
+  --accent-foreground: 40 10% 95%;
+  --page-bg: #151413;
+  --card-bg: #211F1D;
+  --card-inner: #2D2B28;
+  --text-primary: #F3F2F0;
+  --text-secondary: #CAC7C3;
+  --border-medium: rgba(255,255,255,0.16);
+  --action: #ECEAE7;
+  --action-hover: #FFFFFF;
+  --viewer-surface: 40 6% 8%;
+  --viewer-text: 30 8% 95%;
+  --viewer-card: 40 6% 12%;
+  --viewer-border: 30 8% 95%;
+}
+html[data-theme="dark"] :is(.btn-primary, .btn-black) { color: #1B1B18; }
+
 .viewer-card {
   background: hsl(var(--viewer-card));
   color: hsl(var(--viewer-text));
@@ -457,8 +511,8 @@ html[data-surface="brandbook"],
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 0 0 hsl(17 100% 56% / 0.3); }
-  50% { box-shadow: 0 0 20px 4px hsl(17 100% 56% / 0.15); }
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--brand) / 0.3); }
+  50% { box-shadow: 0 0 20px 4px hsl(var(--brand) / 0.15); }
 }
 
 @keyframes slideInLeft {
@@ -657,7 +711,7 @@ html[data-surface="brandbook"],
   }
   .tab-line[aria-selected="true"]::after, .tab-line[aria-current="page"]::after, .tab-line[aria-pressed="true"]::after {
     content: "";
-    @apply absolute inset-x-0 bottom-0 h-0.5 bg-brand;
+    @apply absolute inset-x-0 bottom-0 h-0.5 bg-repere;
   }
   .titan-card-muted {
     @apply bg-inset rounded-card p-8 md:p-10;
@@ -728,7 +782,7 @@ html[data-surface="brandbook"],
 
 /* Skeleton loader */
 .skeleton {
-  background: linear-gradient(90deg, #F4F2EF 25%, #FAF9F7 50%, #F4F2EF 75%);
+  background: linear-gradient(90deg, #EFF2F5 25%, #F5F7FA 50%, #EFF2F5 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: 8px;
@@ -754,7 +808,12 @@ html[data-surface="brandbook"],
 }
 
 /* ── Impression et PDF : tout le contenu, sans les outils ── */
+.print-footer { display: none; }
 @media print {
+  .print-footer { display: flex; justify-content: space-between; gap: 8mm; position: fixed; bottom: 3mm; left: 8mm; right: 8mm; z-index: 101; color: #555; font-size: 9px; }
+  .print-footer span { background: #fff; border-radius: 4px; padding: 1px 6px; }
+  /* La place du pied de page, y compris quand une section continue sur la page suivante. */
+  [data-planche] { padding-bottom: 12mm !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   @page { margin: 12mm; }
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -766,5 +825,22 @@ html[data-surface="brandbook"],
   main h2 { break-after: avoid; }
   [data-planche] { min-height: 209.9mm !important; break-inside: avoid; border: 0 !important; }
   [data-planche] + [data-planche] { break-before: page; }
+  /* PDF sans licence : « Brouillon » répété sur chaque planche, et sur l'éditeur s'il est imprimé. */
+  .print-draft [data-planche], .print-draft main:not(:has([data-planche])) { position: relative; }
+  .print-draft [data-planche]::after, .print-draft main:not(:has([data-planche]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='260'><text x='180' y='135' transform='rotate(-30 180 135)' text-anchor='middle' font-family='sans-serif' font-size='28' font-weight='700' fill='%23808080' fill-opacity='0.28' stroke='%23ffffff' stroke-opacity='0.28'>BROUILLON · BrandID</text></svg>") repeat;
+  }
+  /* Contenu réduit à l'impression : une section tient le plus souvent sur une page A4. */
+  [data-planche] > div { zoom: 0.75; }
   [data-planche].grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); align-content: center; gap: 14mm; }
+}
+
+/* Bouton secondaire : son contour noir disparaissait sur fond sombre. */
+html[data-theme="dark"] .titan-cta-ghost {
+  border-color: var(--line-strong);
 }

@@ -7,6 +7,7 @@ import { renewHref, ensurePublishLicence, fetchLicences, isLicenceError, licence
 import { fetchPublication, savePublication, toDateInput, validateOptions, type PublicationLayout, type PublicationLink } from "@/lib/publication";
 import { Switch } from "@/components/ui/switch";
 import { track } from "@/lib/analytics";
+import MissingSections from "@/components/viewer/MissingSections";
 
 interface ProjectSettingsDrawerProps {
   open: boolean;
@@ -16,6 +17,8 @@ interface ProjectSettingsDrawerProps {
   brandSlug: string;
   currentStatus: string;
   onStatusChange: (status: string) => void;
+  chapters: React.ComponentProps<typeof MissingSections>["chapters"];
+  onGoToSection: (sectionId: string) => void;
 }
 
 const fieldClass =
@@ -55,6 +58,8 @@ const ProjectSettingsDrawer = ({
   brandSlug,
   currentStatus,
   onStatusChange,
+  chapters,
+  onGoToSection,
 }: ProjectSettingsDrawerProps) => {
   const isPublished = currentStatus === "published";
   const [link, setLink] = useState<PublicationLink | null>(null);
@@ -184,6 +189,7 @@ const ProjectSettingsDrawer = ({
 
           {state === "ready" && (
             <>
+              <MissingSections active={open} chapters={chapters} onGoTo={(id) => { onClose(); onGoToSection(id); }} />
               {isPublished && licence && licence.state !== "ok" && (
                 <section role="status" className="rounded-2xl border border-line bg-white p-4">
                   <p className={`text-sm font-semibold ${licence.state === "cut" ? "text-danger" : "text-warning"}`}>

@@ -6,7 +6,7 @@ import { useUser } from "@/hooks/useUser";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/lib/utils";
-import { accessState, endBeta, grantBeta, listBrands, recordPayment, type AccessState, type AdminBrand } from "@/lib/admin";
+import { accessState, assignPackSeat, cancelActivation, lastActivation, type Activation, endBeta, grantBeta, listBrands, listOpenPacks, OFFERS, recordPayment, type AccessState, type AdminBrand, type Offer, type OpenPack } from "@/lib/admin";
 import NotFound from "@/pages/NotFound";
 
 const ACCESS: Record<AccessState, { label: string; dot: string }> = {
@@ -25,6 +25,9 @@ const FILTERS = [
 const STATUS: Record<string, string> = { draft: "Brouillon", published: "Publiée", archived: "Archivée" };
 const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
+const fcfa = (n: number) => `${n.toLocaleString("fr-FR")} F CFA`;
+const offerLabel = (id: Offer) => OFFERS.find((o) => o.id === id)?.label ?? id;
+
 const AdminPage = () => {
   usePageMeta({ title: "Accès bêta", robots: "noindex, nofollow" });
   const { user } = useUser();
@@ -38,10 +41,20 @@ const AdminPage = () => {
   const [months, setMonths] = useState(3);
   const [paying, setPaying] = useState<AdminBrand | null>(null);
   const [reference, setReference] = useState("");
+  const [offer, setOffer] = useState<Offer>("unit");
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [premiumSeats, setPremiumSeats] = useState("");
+  const [premiumAmount, setPremiumAmount] = useState("");
+  const [packs, setPacks] = useState<OpenPack[]>([]);
+  const [assigning, setAssigning] = useState<{ brand: AdminBrand; pack: OpenPack } | null>(null);
+  const [cancelling, setCancelling] = useState<{ brand: AdminBrand; activation: Activation } | null>(null);
+  const [reason, setReason] = useState("");
+  const [release, setRelease] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const list = await listBrands();
+    const [list, open] = await Promise.all([listBrands(), listOpenPacks()]);
+    setPacks(open);
     setFailed(!list);
     if (list) setBrands(list);
   }, []);
@@ -61,6 +74,22 @@ const AdminPage = () => {
   if (isAdmin === false) return <NotFound />;
   if (isAdmin === null || (!brands && !failed)) return <p className="py-16 text-center text-sm text-ink-soft">Chargement…</p>;
 
+  const picked = OFFERS.find((o) => o.id === offer)!;
+  const seats = picked.seats ?? Number(premiumSeats);
+  const amount = picked.amount ?? Number(premiumAmount);
+  // Une facture ne sert que les marques d'une même agence.
+  const siblings = paying ? (brands ?? []).filter((b) => b.workspace_id === paying.workspace_id) : [];
+  const tooMany = picked.seats !== null && chosen.length > picked.seats;
+
+  const startPaying = (b: AdminBrand) => {
+    setReference("");
+    setOffer("unit");
+    setChosen([b.brand_book_id]);
+    setPremiumSeats("");
+    setPremiumAmount("");
+    setPaying(b);
+  };
+
   const grant = async () => {
     if (!granting) return;
     setBusy(true);
@@ -75,13 +104,50 @@ const AdminPage = () => {
     e.preventDefault();
     if (!paying) return;
     setBusy(true);
-    const res = await recordPayment(paying.brand_book_id, reference);
+    const res = await recordPayment({
+      offer,
+      reference,
+      brandIds: chosen,
+      ...(offer === "premium" ? { seats, amount } : {}),
+    });
     setBusy(false);
     if (res.error) return void toast.error(res.error);
-    toast.success(`Licence de ${paying.name} active jusqu'au ${day(res.end!)}`);
+    const done = chosen.length > 1 ? `${chosen.length} licences actives` : `Licence de ${paying.name} active jusqu'au ${day(res.end!)}`;
+    toast.success(res.remaining ? `${done}. ${res.remaining} à attribuer dans l'année.` : done);
     setPaying(null);
     load();
   };
+  const assign = async () => {
+    if (!assigning) return;
+    setBusy(true);
+    const res = await assignPackSeat(assigning.pack.payment_id, assigning.brand.brand_book_id);
+    setBusy(false);
+    if (res.error) return void toast.error(res.error);
+    toast.success(`Licence de ${assigning.brand.name} active jusqu'au ${day(res.end!)}`);
+    setAssigning(null);
+    load();
+  };
+  const startCancelling = async (brand: AdminBrand) => {
+    const activation = await lastActivation(brand.brand_book_id);
+    if (!activation) return void toast.error("Aucun paiement à annuler pour cette marque.");
+    setReason("");
+    setRelease(false);
+    setCancelling({ brand, activation });
+  };
+
+  const cancel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cancelling) return;
+    setBusy(true);
+    const res = await cancelActivation(cancelling.brand.brand_book_id, reason, release);
+    setBusy(false);
+    if (res.error) return void toast.error(res.error);
+    const name = cancelling.brand.name;
+    toast.success(res.cut ? `Activation annulée. ${name} n'a plus de licence.` : `Activation annulée. ${name} reste active jusqu'au ${day(res.end!)}.`);
+    setCancelling(null);
+    load();
+  };
+
   const end = async () => {
     if (!ending) return;
     setBusy(true);
@@ -137,6 +203,7 @@ const AdminPage = () => {
         {shown.map((b) => {
           const state = accessState(b);
           const running = state === "beta" || state === "soon";
+          const pack = packs.find((p) => p.workspace_id === b.workspace_id && !p.brand_book_ids.includes(b.brand_book_id));
           return (
             <li key={b.brand_book_id} className="grid gap-4 rounded-xl bg-white border border-line p-4 md:grid-cols-[1.3fr_1fr_auto] md:items-center md:p-5">
               <div className="min-w-0">
@@ -155,7 +222,15 @@ const AdminPage = () => {
                 )}
               </div>
               <div className="flex flex-wrap gap-2 md:justify-end">
-                <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={() => { setReference(""); setPaying(b); }}>Paiement reçu</Button>
+                <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={() => startPaying(b)}>Paiement reçu</Button>
+                {state === "paid" && (
+                  <Button variant="ghost" size="sm" className="h-11 md:h-9" onClick={() => startCancelling(b)}>Annuler l'activation</Button>
+                )}
+                {pack && (
+                  <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={() => setAssigning({ brand: b, pack })}>
+                    {pack.offer === "unit" ? "Licence à attribuer" : "Licence du pack"} ({pack.remaining})
+                  </Button>
+                )}
                 {state !== "paid" && (
                   <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={() => { setMonths(3); setGranting(b); }}>
                     {running ? "Prolonger" : "Accorder l'accès"}
@@ -210,19 +285,135 @@ const AdminPage = () => {
       </Dialog>
 
       <Dialog open={!!paying} onOpenChange={(o) => !o && setPaying(null)}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Paiement reçu pour {paying?.name}</DialogTitle>
+            <DialogTitle>Paiement reçu de {paying?.workspace_name}</DialogTitle>
             <DialogDescription>
-              Pour un client qui a réglé 35 000 F CFA sur facture. La licence est prolongée d'un an à partir de son échéance, ou d'aujourd'hui si elle est passée.
+              Pour une facture réglée. Chaque marque choisie est prolongée d'un an à partir de son échéance, ou d'aujourd'hui si elle est passée.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={pay} className="space-y-4">
+            <fieldset>
+              <legend className="mb-2 text-small font-medium text-ink">Offre</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {OFFERS.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    aria-pressed={offer === o.id}
+                    onClick={() => setOffer(o.id)}
+                    className={cn(
+                      "min-h-14 rounded-xl border px-3 py-2 text-left text-sm font-medium transition-colors",
+                      offer === o.id ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:bg-inset",
+                    )}
+                  >
+                    {o.label}
+                    <span className="block text-xs font-normal">
+                      {o.amount ? `${o.seats} marque${o.seats > 1 ? "s" : ""} · ${fcfa(o.amount)}` : "Plus de 15, sur devis"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            {offer === "premium" && (
+              <div className="grid grid-cols-2 gap-2">
+                <label className="text-small font-medium text-ink">
+                  Nombre de licences
+                  <input type="number" required min={16} max={500} value={premiumSeats} onChange={(e) => setPremiumSeats(e.target.value)} className="input-pill mt-1.5 w-full" />
+                </label>
+                <label className="text-small font-medium text-ink">
+                  Montant en F CFA
+                  <input type="number" required min={1} value={premiumAmount} onChange={(e) => setPremiumAmount(e.target.value)} className="input-pill mt-1.5 w-full" />
+                </label>
+              </div>
+            )}
+
+            <fieldset>
+              <legend className="mb-1 text-small font-medium text-ink">Marques à activer maintenant</legend>
+              <div className="max-h-48 overflow-y-auto">
+                {siblings.map((b) => (
+                  <label key={b.brand_book_id} className="flex min-h-11 items-center gap-3 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4"
+                      checked={chosen.includes(b.brand_book_id)}
+                      onChange={(e) => setChosen((ids) => (e.target.checked ? [...ids, b.brand_book_id] : ids.filter((id) => id !== b.brand_book_id)))}
+                    />
+                    <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                  </label>
+                ))}
+              </div>
+              <p className={cn("mt-1 text-small", tooMany ? "text-danger" : "text-ink-soft")} aria-live="polite">
+                {picked.seats === null
+                  ? `${chosen.length} choisie${chosen.length > 1 ? "s" : ""}`
+                  : tooMany
+                    ? `${offerLabel(offer)} : ${picked.seats} marque${picked.seats > 1 ? "s" : ""} au plus.`
+                    : `${chosen.length} sur ${picked.seats}${picked.seats > chosen.length ? `, ${picked.seats - chosen.length} à attribuer plus tard` : ""}`}
+              </p>
+            </fieldset>
+
             <div>
               <label htmlFor="payment-reference" className="mb-1.5 block text-small font-medium text-ink">Numéro de la facture Zoho Books</label>
               <input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} required minLength={3} maxLength={60} placeholder="INV-000123" className="input-pill w-full" />
             </div>
-            <Button type="submit" disabled={busy} className="h-12 w-full">{busy ? "Enregistrement…" : "Activer la licence pour un an"}</Button>
+            <Button type="submit" disabled={busy || chosen.length === 0 || tooMany} className="h-12 w-full">
+              {busy ? "Enregistrement…" : amount > 0 ? `Enregistrer ${fcfa(amount)}` : "Enregistrer le paiement"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!assigning} onOpenChange={(o) => !o && setAssigning(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Attribuer une licence à {assigning?.brand.name} ?</DialogTitle>
+            <DialogDescription>
+              {assigning && `${offerLabel(assigning.pack.offer)}, facture ${assigning.pack.reference} : ${assigning.pack.remaining} à attribuer avant le ${day(assigning.pack.deadline)}. La marque est prolongée d'un an.`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" onClick={() => setAssigning(null)}>Annuler</Button>
+            <Button onClick={assign} disabled={busy}>Attribuer la licence</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!cancelling} onOpenChange={(o) => !o && setCancelling(null)}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Annuler l'activation de {cancelling?.brand.name} ?</DialogTitle>
+            <DialogDescription>
+              {cancelling &&
+                `${cancelling.activation.reference ? `Facture ${cancelling.activation.reference}` : "Paiement en ligne"}, ${fcfa(cancelling.activation.amount_xof)}, activée le ${day(cancelling.activation.activated_at)}. `}
+              L'année accordée est retirée. S'il ne reste pas de temps, la page publiée est coupée tout de suite. Le paiement reste enregistré et aucun remboursement n'est fait.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={cancel} className="space-y-4">
+            <div>
+              <label htmlFor="cancel-reason" className="mb-1.5 block text-small font-medium text-ink">Motif</label>
+              <textarea
+                id="cancel-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                required
+                minLength={3}
+                maxLength={200}
+                rows={3}
+                placeholder="Mauvaise marque, paiement remboursé…"
+                className="input-pill h-auto w-full rounded-xl py-3"
+              />
+            </div>
+            {cancelling?.activation.provider === "manual" && (
+              <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
+                <input type="checkbox" className="h-4 w-4" checked={release} onChange={(e) => setRelease(e.target.checked)} />
+                <span>Rendre la licence à la facture, pour une autre marque</span>
+              </label>
+            )}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => setCancelling(null)}>Garder la licence</Button>
+              <Button type="submit" variant="destructive" disabled={busy}>Annuler l'activation</Button>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
