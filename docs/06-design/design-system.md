@@ -137,6 +137,7 @@ Français, vouvoiement, phrases courtes. On écrit « fichiers », jamais « ass
 
 | Version | Date | Changement |
 | --- | --- | --- |
+| 3.1 | 2027-01-01 | Thème système / clair / sombre (`ThemeSwitch`) : les jetons changent sous `html[data-theme="dark"]` ; un brand book public n'est pas concerné |
 | 3.0 | 2027-01-01 | #1B1B18 pour agir, liens et orange en repère, fonds gris clair, cartes à 24 px, lignes « À traiter » en pastilles (décision du fondateur) |
 | 2.1 | 2026-12-28 | Blanc sur orange, un seul bouton orange par écran, nom « BrandID », revue une section à la fois, premiers pas et visite guidée |
 | 2.0 | 2026-12-28 | Orange #FF5E1F, page #FAF9F7, grille jointive, orange réservé à l'action, « Fichiers » remplace « Assets » (décisions du fondateur) |

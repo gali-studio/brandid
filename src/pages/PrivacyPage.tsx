@@ -74,7 +74,7 @@ const PrivacyPage = () => {
 
             <LegalSection title="5. Combien de temps nous les gardons">
               <List items={[
-                "Compte, marques et fichiers : jusqu'à leur suppression. Sur demande de fermeture de compte, nous les effaçons sous 30 jours.",
+                "Compte, marques et fichiers : jusqu'à leur suppression. Vous pouvez supprimer votre compte depuis les réglages : nous effaçons tout 30 jours après, sauf si vous vous reconnectez entre-temps. Les traces de paiement sont conservées pour la comptabilité.",
                 "Nom et email d'un relecteur : effacés 12 mois après la fin de son lien. Ses commentaires restent dans le brand book, sans son nom.",
                 "Empreintes d'adresse IP et journaux de sécurité de la revue : 30 jours.",
                 "Journal d'envoi des emails : 12 mois.",

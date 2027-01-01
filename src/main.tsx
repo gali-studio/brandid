@@ -8,8 +8,10 @@ import "@fontsource-variable/outfit/wght.css";
 import "@fontsource-variable/figtree/wght.css";
 import "./index.css";
 import { applySurface } from "@/lib/surface";
+import { applyTheme } from "@/lib/theme";
 
 // Avant le premier rendu, pour ne pas changer de police sous les yeux du visiteur.
 applySurface(window.location.pathname);
+applyTheme();
 
 createRoot(document.getElementById("root")!).render(<App />);

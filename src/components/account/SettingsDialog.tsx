@@ -8,6 +8,7 @@ import { ACCOUNT_CHANGED, SETTINGS_PARAM, SETTINGS_TABS, settingsHref, toSetting
 import LicencesTab from "./LicencesTab";
 import SettingsField from "./SettingsField";
 import PhoneInput from "./PhoneInput";
+import DangerZone from "./DangerZone";
 import Flag from "@/components/ui/Flag";
 import { dialCountry, parsePhone } from "@/lib/phone";
 
@@ -107,6 +108,7 @@ const SettingsDialog = () => {
                 <p className="mt-1.5 text-sm text-ink-soft">Ferme votre session sur tous les appareils, y compris celui-ci.</p>
                 <button type="button" onClick={signOutEverywhere} className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-danger hover:underline md:min-h-8">Se déconnecter partout</button>
               </section>
+              <DangerZone workspaceName={workspace?.name} />
             </TabsContent>
           </div>
         </Tabs>

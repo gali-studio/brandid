@@ -13,6 +13,7 @@ import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { fromOldSettings } from "@/lib/settings";
 import CommandPalette from "@/components/CommandPalette";
 import SurfaceSync from "@/components/shared/SurfaceSync";
+import AccountRestore from "@/components/shared/AccountRestore";
 import ScrollToTop from "@/components/shared/ScrollToTop";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
@@ -96,6 +97,7 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <SurfaceSync />
+              <AccountRestore />
               <ScrollToTop />
               <TrackingScripts />
               <AnalyticsTracker />
