@@ -2,7 +2,7 @@ import { useState, useEffect, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { safeRedirect, withRedirect } from "@/lib/redirect";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
+import { signInWithGoogle } from "@/lib/google-auth";
 import { toast } from "sonner";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -137,9 +137,7 @@ const LoginPage = () => {
           <button
             type="button"
             onClick={async () => {
-              const { error } = await lovable.auth.signInWithOAuth("google", {
-                redirect_uri: window.location.origin,
-              });
+              const { error } = await signInWithGoogle();
               if (error) toast.error(getAuthError(error));
             }}
             className="w-full inline-flex items-center justify-center gap-2 bg-transparent text-ink border-[0.5px] border-line-strong rounded-full px-6 min-h-12 py-2.5 text-sm font-medium hover:border-line-strong hover:bg-line-soft transition-colors"

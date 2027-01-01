@@ -12,13 +12,21 @@ revoke execute on function public.enqueue_email(text, jsonb) from public, anon, 
 revoke execute on function public.read_email_batch(text, integer, integer) from public, anon, authenticated;
 revoke execute on function public.delete_email(text, bigint) from public, anon, authenticated;
 revoke execute on function public.move_to_dlq(text, text, bigint, jsonb) from public, anon, authenticated;
-revoke execute on function public.email_queue_dispatch() from public, anon, authenticated;
 
 grant execute on function public.enqueue_email(text, jsonb) to service_role;
 grant execute on function public.read_email_batch(text, integer, integer) to service_role;
 grant execute on function public.delete_email(text, bigint) to service_role;
 grant execute on function public.move_to_dlq(text, text, bigint, jsonb) to service_role;
-grant execute on function public.email_queue_dispatch() to service_role;
+
+-- email_queue_dispatch() a ete creee par l'outillage Lovable, hors migrations : absente d'un projet neuf.
+do $$
+begin
+  if to_regprocedure('public.email_queue_dispatch()') is not null then
+    revoke execute on function public.email_queue_dispatch() from public, anon, authenticated;
+    grant execute on function public.email_queue_dispatch() to service_role;
+  end if;
+end;
+$$;
 
 -- Fonctions réservées aux comptes connectés.
 revoke execute on function public.calc_brand_score(uuid) from public, anon;

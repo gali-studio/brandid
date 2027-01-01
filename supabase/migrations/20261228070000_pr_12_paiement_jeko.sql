@@ -201,7 +201,7 @@ begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') and exists (select 1 from pg_extension where extname = 'pg_net') then
     perform cron.schedule('rapprochement-jeko', '*/5 * * * *', $cron$
       select net.http_post(
-        url := 'https://takvvhskdswnjpljtnim.supabase.co/functions/v1/jeko/reconcile',
+        url := 'https://cqocxigrihvvmitshbin.supabase.co/functions/v1/jeko/reconcile',
         headers := '{"Content-Type": "application/json"}'::jsonb,
         body := '{}'::jsonb)
       where exists (select 1 from public.payments where status = 'pending' and created_at < now() - interval '2 minutes')

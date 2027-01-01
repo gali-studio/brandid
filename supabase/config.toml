@@ -1,7 +1,4 @@
-project_id = "takvvhskdswnjpljtnim"
-
-[functions.process-email-queue]
-verify_jwt = true
+project_id = "cqocxigrihvvmitshbin"
 
 [functions.sitemap]
 verify_jwt = false

@@ -3,7 +3,6 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { execSync } from "child_process";
 import { readFileSync } from "fs";
-import { componentTagger } from "lovable-tagger";
 
 /** Version : « majeur.mineur » de package.json, puis le nombre de commits ; à défaut d'historique, la date. */
 function appVersion() {
@@ -16,7 +15,7 @@ function appVersion() {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   define: { __APP_VERSION__: JSON.stringify(appVersion()) },
   server: {
     host: "::",
@@ -25,7 +24,7 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
