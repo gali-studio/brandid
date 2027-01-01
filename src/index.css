@@ -808,7 +808,11 @@ html[data-theme="dark"] :is(.btn-primary, .btn-black) { color: #1B1B18; }
 }
 
 /* ── Impression et PDF : tout le contenu, sans les outils ── */
+.print-footer { display: none; }
 @media print {
+  .print-footer { display: block; position: fixed; bottom: 3mm; left: 0; right: 0; z-index: 101; width: fit-content; max-width: 92%; margin: 0 auto; padding: 1px 8px; border-radius: 4px; background: #fff; color: #555; font-size: 9px; text-align: center; }
+  /* La place du pied de page, y compris quand une section continue sur la page suivante. */
+  [data-planche] { padding-bottom: 12mm !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   @page { margin: 12mm; }
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

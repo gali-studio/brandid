@@ -47,6 +47,7 @@ const PrivacyPage = () => {
               <h3 className="pt-2 font-semibold text-ink">Vous consultez un brand book publié</h3>
               <List items={[
                 "Aucun compte ni aucun nom ne vous est demandé, et votre lecture n'est pas suivie section par section.",
+                "Si vous téléchargez le PDF, le nom que vous saisissez est inscrit en pied de page du fichier : BrandID ne le reçoit pas et ne le conserve pas.",
                 "Si le brand book a un mot de passe : une empreinte de votre adresse IP, pour limiter les essais frauduleux.",
               ]} />
               <h3 className="pt-2 font-semibold text-ink">Toute visite du site</h3>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useChapterKeys } from "@/hooks/useChapterKeys";
 import ChapterKeyHint from "@/components/viewer/ChapterKeyHint";
+import PrintFooter from "@/components/viewer/PrintFooter";
 import { ChevronDown, ChevronUp, List, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlancheBlock } from "@/components/viewer/PlancheBlock";
@@ -24,6 +25,8 @@ interface Props {
   /** Met le numéro de la planche dans l'adresse, pour partager un écran précis. */
   hash?: boolean;
   fallback?: (section: any) => ReactNode;
+  /** Inscrit en pied de page du PDF. */
+  downloadedBy?: string | null;
 }
 
 const PINNED = "brandid_planches_menu";
@@ -32,7 +35,7 @@ const readPinned = () => { try { return localStorage.getItem(PINNED) === "fixe";
 const behavior = (): ScrollBehavior => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
 /** Une section par écran. L'accroche est celle du navigateur : le défilement n'est jamais confisqué. */
-const PlanchesView = ({ name, description, color, chapters, actions, signature, hash = false, fallback }: Props) => {
+const PlanchesView = ({ name, description, color, chapters, actions, signature, hash = false, fallback, downloadedBy }: Props) => {
   const box = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [menu, setMenu] = useState(false);
@@ -234,6 +237,7 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
           );
         })}
         {plates.length === 0 && <p className="viewer-card px-6 py-24 text-center text-sm text-ink-soft">Ce brand book est en préparation. Revenez bientôt.</p>}
+        <PrintFooter title={name} chapters={chapters} by={downloadedBy} />
         {signature && <div className="no-print flex justify-center pb-24 pt-4 md:pb-4">{signature}</div>}
       </main>
 
