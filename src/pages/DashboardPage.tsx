@@ -134,7 +134,7 @@ const DashboardPage = () => {
       )}
 
       <div className="mb-4" data-tour="liste-marques">
-        <RecentProjectsTable cards={cards} projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} licences={licences} reviewing={reviewing} view={view} prefs={prefs} />
+        <RecentProjectsTable cards={cards} projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} licences={licences} reviewing={reviewing} view={view} prefs={prefs} onSort={(next) => { setPrefs(next); savePrefs(next); }} />
       </div>
 
       {projects.length > 0 && <div className="cells mb-4 grid-cols-3">

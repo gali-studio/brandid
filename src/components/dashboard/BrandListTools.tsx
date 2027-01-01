@@ -12,7 +12,7 @@ const BrandListTools = ({ prefs, onChange }: { prefs: ListPrefs; onChange: (next
     <select
       aria-label="Trier les marques"
       value={prefs.sort}
-      onChange={(e) => onChange({ ...prefs, sort: e.target.value as BrandSort })}
+      onChange={(e) => onChange({ ...prefs, sort: e.target.value as BrandSort, reverse: false })}
       className="h-11 rounded-lg border border-line bg-white px-3 text-sm text-ink hover:border-line-strong md:h-10"
     >
       {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
