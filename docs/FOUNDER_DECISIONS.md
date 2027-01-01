@@ -134,4 +134,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2026-12-28 | D39, option A : hors Côte d'Ivoire, facture Zoho Books et paiement manuel, licence activée par l'administrateur | `DECIDED` |
 | 2026-12-29 | Modèle de brand book : quatre chapitres ajoutés (Messages clés, Publicité et affichage, Usage de l'IA, Vidéo), inclus dans le modèle Complet | `DECIDED` |
 | 2027-01-01 | Logo en Figtree : « Brand » en Light à l'encre, « ID » en Bold orange #FF5E1F, partout | `DECIDED` |
+| 2027-01-01 | Le bleu #1D4ED8 remplace l'orange pour les actions ; l'orange #FF5E1F reste la couleur des repères (logo, page active, notifications, brouillon). Remplace la décision du 28 décembre 2026 sur les actions | `DECIDED` |
 | — | P4 (étiquettes) | En attente |

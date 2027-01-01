@@ -17,25 +17,27 @@
 
     /* ── Jetons BrandID (source : docs/06-design/design-system.md) ──
        Contrastes vérifiés : tout texte ≥ 4,5:1 sur la page, les cartes et les champs. */
-    --page: 40 23% 97%;          /* #FAF9F7 */
-    --inset: 36 19% 95%;         /* #F4F2EF */
+    --page: 216 33% 97%;         /* #F5F7FA */
+    --inset: 216 24% 95%;        /* #EFF2F5 */
     --night: 60 3% 11%;          /* #1E1E1C */
     --ink: 60 4% 10%;            /* #1A1A18 texte principal, texte sur orange */
     --ink-soft: 30 2% 33%;       /* #575553 texte secondaire */
     --ink-faint: 30 2% 41%;      /* #6B6967 légendes, aide */
-    --brand: 17 100% 56%;        /* #FF5E1F fond d'action, repères */
-    --brand-hover: 17 90% 48%;   /* #E8480C survol : plus foncé, le blanc gagne en lisibilité (3,9:1) */
-    --brand-ink: 17 100% 38%;    /* #C23600 orange lisible en texte */
-    --brand-soft: rgba(255,94,31,0.10);
+    --brand: 224 76% 48%;        /* #1D4ED8 action */
+    --brand-hover: 226 71% 40%;  /* #1E40AF survol */
+    --brand-ink: 224 76% 48%;    /* #1D4ED8 liens */
+    --brand-soft: rgba(29,78,216,0.08);
+    --repere: 17 100% 56%;       /* #FF5E1F repères : logo, page active, notifications, brouillon */
+    --repere-ink: 17 100% 38%;   /* #C23600 orange lisible en texte */
     --line-soft: rgba(26,26,24,0.04);
     --line: rgba(26,26,24,0.10);
     --line-strong: rgba(0,0,0,0.18);
 
     /* ── Raw palette (hex reference) ── */
-    --page-bg:        #FAF9F7;
+    --page-bg:        #F5F7FA;
     --card-bg:        #FFFFFF;
     --card-dark:      #1E1E1C;
-    --card-inner:     #F4F2EF;
+    --card-inner:     #EFF2F5;
 
     --text-primary:   #1A1A18;
     --text-secondary: #575553;
@@ -43,21 +45,21 @@
     --text-on-dark:   #FFFFFF;
     --text-on-dark-muted: rgba(255,255,255,0.55);
 
-    --orange:         #FF5E1F;
-    --orange-hover:   #E8480C;
+    --action:         #1D4ED8;
+    --action-hover:   #1E40AF;
 
     --border:         rgba(0,0,0,0.06);
     --border-medium:  rgba(0,0,0,0.10);
     --border-strong:  rgba(0,0,0,0.16);
 
     --r-pill:    999px;
-    --r-card:    16px;
+    --r-card:    24px;
     --r-card-sm: 12px;
     --r-tag:     10px;
     --section-pad: clamp(20px, 4vw, 40px);
 
     /* ── Tailwind semantic tokens (HSL) — remapped to Titan Pro ── */
-    --background: 40 23% 97%;           /* #FAF9F7 page bg */
+    --background: 216 33% 97%;          /* #F5F7FA page bg */
     --foreground: 40 6% 10%;            /* #1A1A18 */
 
     --card: 0 0% 100%;                  /* #FFFFFF floating cards */
@@ -66,9 +68,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 40 6% 10%;
 
-    --primary: 17 100% 56%;             /* #FF5E1F */
-    --primary-container: 17 100% 56%;
-    --primary-deep: 17 90% 48%;
+    --primary: 224 76% 48%;             /* #1D4ED8 */
+    --primary-container: 224 76% 48%;
+    --primary-deep: 226 71% 40%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 40 7% 90%;             /* fond neutre */
@@ -86,12 +88,12 @@
     /* Bordures très fines (rgba via custom utility) */
     --border: 36 11% 89%;               /* #E7E4E0 filet opaque : border-border ne sort plus en noir */
     --input: 30 5% 96%;
-    --ring: 17 100% 38%;
+    --ring: 224 76% 48%;
 
     --radius: 0.75rem;
 
     /* Surfaces étendues — alias compatibility */
-    --surface: 40 23% 97%;
+    --surface: 216 33% 97%;
     --surface-container-low: 30 5% 96%;
     --surface-container: 30 5% 94%;
     --surface-container-high: 30 4% 90%;
@@ -110,12 +112,12 @@
     /* Sidebar — blanche flottante */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 40 6% 10%;
-    --sidebar-primary: 17 100% 56%;
+    --sidebar-primary: 224 76% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 30 5% 96%;        /* #F5F4F2 active */
     --sidebar-accent-foreground: 40 6% 10%;
     --sidebar-border: 0 0% 0%;
-    --sidebar-ring: 17 100% 38%;
+    --sidebar-ring: 224 76% 48%;
   }
 }
 
@@ -186,7 +188,7 @@ html[data-surface="brandbook"],
 
   /* ── Buttons ── */
   .btn-primary {
-    background: var(--orange);
+    background: var(--action);
     color: #fff;
     border: none;
     border-radius: var(--r-pill);
@@ -203,7 +205,7 @@ html[data-surface="brandbook"],
   .btn-primary, .btn-black, .btn-ghost { min-height: 44px; }
   .btn-primary:disabled, .btn-black:disabled, .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary:hover {
-    background: var(--orange-hover);
+    background: var(--action-hover);
   }
   .btn-primary:active {
     transform: scale(0.97);
@@ -212,12 +214,12 @@ html[data-surface="brandbook"],
 
   /* CTA gradient utility (for inline buttons that don't use .btn-primary) */
   .btn-cta-gradient {
-    background: var(--orange);
+    background: var(--action);
     color: #fff;
     transition: all 150ms ease;
   }
   .btn-cta-gradient:hover {
-    background: var(--orange-hover);
+    background: var(--action-hover);
   }
   .btn-cta-gradient:active {
     transform: scale(0.97);
@@ -290,7 +292,7 @@ html[data-surface="brandbook"],
     display: inline-flex;
     align-items: center;
     background: rgba(255,94,31,0.1);
-    color: hsl(var(--brand-ink));
+    color: hsl(var(--repere-ink));
     border-radius: var(--r-pill);
     font-size: 12px;
     font-weight: 600;
@@ -365,7 +367,7 @@ html[data-surface="brandbook"],
    The viewer wrapper uses .viewer-themed to opt-in.
    ============================================ */
 :root {
-  --viewer-surface: 40 23% 97%;            /* default = page bg */
+  --viewer-surface: 216 33% 97%;           /* default = page bg */
   --viewer-text: 40 6% 10%;
   --viewer-card: 0 0% 100%;
   --viewer-border: 0 0% 0%;               /* used with /6 opacity */
@@ -381,7 +383,7 @@ html[data-surface="brandbook"],
 
 /* Light preview override (explicit) */
 [data-viewer-theme="light"] {
-  --viewer-surface: 40 23% 97%;           /* #FAF9F7 */
+  --viewer-surface: 216 33% 97%;          /* #F5F7FA */
   --viewer-text: 36 13% 9%;               /* #1A1814 */
   --viewer-card: 0 0% 100%;               /* #FFFFFF */
   --viewer-border: 36 13% 9%;             /* used with /8 opacity */
@@ -404,7 +406,8 @@ html[data-surface="brandbook"],
   --ink: 40 10% 95%;
   --ink-soft: 40 5% 78%;
   --ink-faint: 40 4% 66%;
-  --brand-ink: 17 100% 68%;
+  --brand-ink: 217 100% 74%;
+  --repere-ink: 17 100% 68%;
   --line: rgba(255,255,255,0.12);
   --line-soft: rgba(255,255,255,0.06);
   --line-strong: rgba(255,255,255,0.28);
@@ -457,8 +460,8 @@ html[data-surface="brandbook"],
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 0 0 hsl(17 100% 56% / 0.3); }
-  50% { box-shadow: 0 0 20px 4px hsl(17 100% 56% / 0.15); }
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--brand) / 0.3); }
+  50% { box-shadow: 0 0 20px 4px hsl(var(--brand) / 0.15); }
 }
 
 @keyframes slideInLeft {
@@ -728,7 +731,7 @@ html[data-surface="brandbook"],
 
 /* Skeleton loader */
 .skeleton {
-  background: linear-gradient(90deg, #F4F2EF 25%, #FAF9F7 50%, #F4F2EF 75%);
+  background: linear-gradient(90deg, #EFF2F5 25%, #F5F7FA 50%, #EFF2F5 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: 8px;

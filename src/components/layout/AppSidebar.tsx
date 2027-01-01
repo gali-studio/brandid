@@ -27,9 +27,9 @@ const NavRow = ({ to, active, icon, label, count }: { to: string; active: boolea
     to={to}
     aria-current={active ? "page" : undefined}
     className={cn(
-      "relative flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors md:min-h-9",
+      "relative flex min-h-11 w-full items-center gap-3 rounded-pill px-3 text-sm transition-colors md:min-h-9",
       active
-        ? "bg-inset font-semibold text-ink before:absolute before:left-0 before:h-5 before:w-0.5 before:rounded-full before:bg-brand"
+        ? "bg-inset font-semibold text-ink before:absolute before:left-0 before:h-5 before:w-0.5 before:rounded-full before:bg-repere"
         : "text-ink-soft hover:bg-line-soft hover:text-ink",
     )}
   >
