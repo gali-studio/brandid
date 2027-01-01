@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, type CSSProperties } from "react";
 import { Copy, Check, Plus, X, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -55,6 +55,15 @@ function LevelBadge({ ratio, prefix }: { ratio: number; prefix?: string }) {
     </span>
   );
 }
+
+/** « Sur blanc » reste blanc en mode sombre, avec les teintes claires pour son texte et son badge. */
+const ON_WHITE = {
+  background: "#FFFFFF",
+  "--ink-soft": "30 2% 33%",
+  "--success": "144 68% 26%",
+  "--warning": "36 100% 27%",
+  "--destructive": "0 72% 42%",
+} as CSSProperties;
 
 /** La couleur de texte la plus lisible sur cette teinte, avec son niveau. */
 function WcagBadge({ hex }: { hex: string }) {
@@ -251,7 +260,7 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-lg p-3 bg-white text-center">
+          <div className="rounded-lg p-3 text-center" style={ON_WHITE}>
             <p className="text-label uppercase font-semibold text-ink-soft mb-1">Sur blanc</p>
             <p className="text-lg font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#FFFFFF")}:1</p>
             <LevelBadge ratio={getContrastRatio(pickerHex, "#FFFFFF")} />
