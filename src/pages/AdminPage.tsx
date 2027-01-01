@@ -6,7 +6,7 @@ import { useUser } from "@/hooks/useUser";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/lib/utils";
-import { accessState, assignPackSeat, endBeta, grantBeta, listBrands, listOpenPacks, OFFERS, recordPayment, type AccessState, type AdminBrand, type Offer, type OpenPack } from "@/lib/admin";
+import { accessState, assignPackSeat, cancelActivation, lastActivation, type Activation, endBeta, grantBeta, listBrands, listOpenPacks, OFFERS, recordPayment, type AccessState, type AdminBrand, type Offer, type OpenPack } from "@/lib/admin";
 import NotFound from "@/pages/NotFound";
 
 const ACCESS: Record<AccessState, { label: string; dot: string }> = {
@@ -47,6 +47,9 @@ const AdminPage = () => {
   const [premiumAmount, setPremiumAmount] = useState("");
   const [packs, setPacks] = useState<OpenPack[]>([]);
   const [assigning, setAssigning] = useState<{ brand: AdminBrand; pack: OpenPack } | null>(null);
+  const [cancelling, setCancelling] = useState<{ brand: AdminBrand; activation: Activation } | null>(null);
+  const [reason, setReason] = useState("");
+  const [release, setRelease] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -124,6 +127,27 @@ const AdminPage = () => {
     setAssigning(null);
     load();
   };
+  const startCancelling = async (brand: AdminBrand) => {
+    const activation = await lastActivation(brand.brand_book_id);
+    if (!activation) return void toast.error("Aucun paiement à annuler pour cette marque.");
+    setReason("");
+    setRelease(false);
+    setCancelling({ brand, activation });
+  };
+
+  const cancel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cancelling) return;
+    setBusy(true);
+    const res = await cancelActivation(cancelling.brand.brand_book_id, reason, release);
+    setBusy(false);
+    if (res.error) return void toast.error(res.error);
+    const name = cancelling.brand.name;
+    toast.success(res.cut ? `Activation annulée. ${name} n'a plus de licence.` : `Activation annulée. ${name} reste active jusqu'au ${day(res.end!)}.`);
+    setCancelling(null);
+    load();
+  };
+
   const end = async () => {
     if (!ending) return;
     setBusy(true);
@@ -199,9 +223,12 @@ const AdminPage = () => {
               </div>
               <div className="flex flex-wrap gap-2 md:justify-end">
                 <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={() => startPaying(b)}>Paiement reçu</Button>
+                {state === "paid" && (
+                  <Button variant="ghost" size="sm" className="h-11 md:h-9" onClick={() => startCancelling(b)}>Annuler l'activation</Button>
+                )}
                 {pack && (
                   <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={() => setAssigning({ brand: b, pack })}>
-                    Licence du pack ({pack.remaining})
+                    {pack.offer === "unit" ? "Licence à attribuer" : "Licence du pack"} ({pack.remaining})
                   </Button>
                 )}
                 {state !== "paid" && (
@@ -349,6 +376,45 @@ const AdminPage = () => {
             <Button variant="outline" onClick={() => setAssigning(null)}>Annuler</Button>
             <Button onClick={assign} disabled={busy}>Attribuer la licence</Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!cancelling} onOpenChange={(o) => !o && setCancelling(null)}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Annuler l'activation de {cancelling?.brand.name} ?</DialogTitle>
+            <DialogDescription>
+              {cancelling &&
+                `${cancelling.activation.reference ? `Facture ${cancelling.activation.reference}` : "Paiement en ligne"}, ${fcfa(cancelling.activation.amount_xof)}, activée le ${day(cancelling.activation.activated_at)}. `}
+              L'année accordée est retirée. S'il ne reste pas de temps, la page publiée est coupée tout de suite. Le paiement reste enregistré et aucun remboursement n'est fait.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={cancel} className="space-y-4">
+            <div>
+              <label htmlFor="cancel-reason" className="mb-1.5 block text-small font-medium text-ink">Motif</label>
+              <textarea
+                id="cancel-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                required
+                minLength={3}
+                maxLength={200}
+                rows={3}
+                placeholder="Mauvaise marque, paiement remboursé…"
+                className="input-pill h-auto w-full rounded-xl py-3"
+              />
+            </div>
+            {cancelling?.activation.provider === "manual" && (
+              <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
+                <input type="checkbox" className="h-4 w-4" checked={release} onChange={(e) => setRelease(e.target.checked)} />
+                <span>Rendre la licence à la facture, pour une autre marque</span>
+              </label>
+            )}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => setCancelling(null)}>Garder la licence</Button>
+              <Button type="submit" variant="destructive" disabled={busy}>Annuler l'activation</Button>
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
 
