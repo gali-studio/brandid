@@ -150,6 +150,7 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
   const [loading, setLoading] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
+  const saving = useRef<Promise<void>>(Promise.resolve());
   const [dragHandle, setDragHandle] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [brandBookId, setBrandBookId] = useState<string | null>(null);
@@ -365,13 +366,17 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
     const reordered = next.map((b, i) => ({ ...b, position: i }));
     const changed = reordered.filter((b) => blocks.find((o) => o.id === b.id)?.position !== b.position);
     setBlocks(reordered);
-    for (const b of changed) {
-      const { error } = await (supabase as any).from("section_blocks").update({ position: b.position }).eq("id", b.id);
-      if (error) {
-        toast.error("Ordre non enregistré");
-        return;
+    // À la file : deux clics rapprochés ne doivent pas croiser leurs écritures.
+    saving.current = saving.current.then(async () => {
+      for (const b of changed) {
+        const { error } = await (supabase as any).from("section_blocks").update({ position: b.position }).eq("id", b.id);
+        if (error) {
+          toast.error("Ordre non enregistré");
+          return;
+        }
       }
-    }
+    });
+    await saving.current;
   };
 
   // Glisser-déposer à la souris ; le menu du bloc sert au clavier et au tactile.
@@ -497,6 +502,23 @@ const SectionBlockEditor = ({ sectionId, canEdit, onContentSaved, guide }: Secti
                     </>
                   ) : (
                     <>
+                      {blocks.length > 1 && (
+                        <>
+                          {([[-1, "Monter le bloc", ArrowUp, index === 0], [1, "Descendre le bloc", ArrowDown, index === blocks.length - 1]] as const).map(([step, label, Icon, end]) => (
+                            <button
+                              key={step}
+                              type="button"
+                              onClick={() => reorder(index, index + step)}
+                              disabled={end}
+                              aria-label={label}
+                              title={label}
+                              className="reveal flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:bg-inset hover:text-ink disabled:pointer-events-none disabled:text-ink-faint/40 md:h-8 md:w-8"
+                            >
+                              <Icon size={16} aria-hidden />
+                            </button>
+                          ))}
+                        </>
+                      )}
                       <span
                         onMouseDown={() => setDragHandle(block.id)}
                         onMouseUp={() => setDragHandle(null)}
