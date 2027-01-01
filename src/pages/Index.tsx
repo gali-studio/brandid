@@ -24,14 +24,14 @@ const STEPS = [
 const CONTENT = [
   { icon: Palette, title: "Couleurs", desc: "Valeurs, rôles et contraste de chaque teinte." },
   { icon: Type, title: "Typographies", desc: "Spécimens et hiérarchie des textes." },
-  { icon: Image, title: "Logos et images", desc: "Fichiers rangés et téléchargeables." },
+  { icon: Image, title: "Logos et images", desc: "Fichiers rangés par marque." },
   { icon: ListChecks, title: "À faire, à éviter", desc: "Les règles d'usage, montrées côte à côte." },
   { icon: Shapes, title: "Icônes et motifs", desc: "La bibliothèque graphique de la marque." },
   { icon: Component, title: "Tokens", desc: "Les valeurs prêtes à transmettre aux développeurs." },
 ];
 
 const CREATE = ["Brouillons illimités", "Modèles de brand book", "Bibliothèque de fichiers", "Revue et validation par votre client"];
-const PUBLISH = ["Un lien public par marque", "Mot de passe et date de fin", "Mises à jour pendant un an"];
+const PUBLISH = ["Un lien public par marque", "Téléchargements ouverts au client", "PDF sans mention « Brouillon »", "Mot de passe et date de fin", "Mises à jour pendant un an"];
 
 const Index = () => {
   usePageMeta({
@@ -92,7 +92,7 @@ const Index = () => {
         </section>
 
         <section className="titan-container mt-16 md:mt-24" aria-labelledby="tarifs">
-          <h2 id="tarifs" className="titan-h2">Créez gratuitement. Payez à la publication.</h2>
+          <h2 id="tarifs" className="titan-h2">Créez et validez gratuitement. Payez pour livrer.</h2>
           <div className="cells mt-8 md:grid-cols-2">
             {[
               { title: "Création", price: "Gratuit", items: CREATE },

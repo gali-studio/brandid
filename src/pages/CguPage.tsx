@@ -12,7 +12,7 @@ const CguPage = () => {
         <div className="titan-card max-w-3xl mx-auto">
           <span className="titan-eyebrow">Documentation légale</span>
           <h1 className="titan-h1 mt-3 mb-3">Conditions d'utilisation</h1>
-          <p className="titan-lead mb-10">Version du 28 décembre 2026</p>
+          <p className="titan-lead mb-10">Version du 1er janvier 2027</p>
 
           <div className="text-body text-ink/85 leading-[1.7] space-y-10">
             <LegalSection title="1. Présentation du service">
@@ -33,17 +33,22 @@ const CguPage = () => {
               <p>Les contenus que vous créez dans BrandID restent votre propriété exclusive. La plateforme BrandID est la propriété exclusive de son éditeur.</p>
             </LegalSection>
             <LegalSection title="5. Conditions financières">
-              <p>La création d'un brand book est gratuite. Sa publication demande une licence annuelle par marque, dont le prix est affiché en francs CFA, tout compris.</p>
+              <p>La création d'un brand book, sa modification et sa revue par le client sont gratuites.</p>
+              <p>Une licence annuelle par marque est nécessaire pour publier le brand book en un lien, permettre au client de télécharger les fichiers et imprimer le brand book sans la mention « Brouillon ». Sans licence, le client peut consulter, valider et commenter.</p>
+              <p>La licence coûte 35 000 F CFA par marque et par an. Des packs sont proposés pour 5 marques (150 000 F CFA) et 15 marques (360 000 F CFA) ; au-delà, le tarif est établi sur devis. Les prix sont tout compris.</p>
               <p>À l'échéance de la licence, le lien public reste en ligne 15 jours. Sans renouvellement, il affiche ensuite une page d'expiration avec le nom de l'agence et, si elle l'a renseigné, son email de contact. Le contenu du brand book est conservé.</p>
-              <p>Pendant la bêta, l'accès à la publication est accordé sur invitation, sans paiement. Aucun paiement en ligne n'est proposé à ce jour. Les conditions de paiement et de renouvellement seront ajoutées ici avant l'ouverture des ventes.</p>
+              <p>Pendant la bêta, la licence est accordée sur invitation, sans paiement. Aucun paiement en ligne n'est proposé à ce jour. Au lancement, le paiement se fera en ligne par mobile money en Côte d'Ivoire et sur facture dans les autres pays. Les conditions de paiement et de renouvellement seront complétées ici avant l'ouverture des ventes.</p>
             </LegalSection>
-            <LegalSection title="6. Limitation de responsabilité">
+            <LegalSection title="6. Suppression du compte">
+              <p>Vous pouvez demander la suppression de votre compte depuis les réglages. Il est effacé 30 jours après, avec ses marques et ses fichiers, sauf si vous vous reconnectez avant. Les traces de paiement sont conservées pour la comptabilité.</p>
+            </LegalSection>
+            <LegalSection title="7. Limitation de responsabilité">
               <p>BrandID est fourni "en l'état". L'Éditeur ne saurait être tenu responsable des dommages indirects résultant de l'utilisation du service.</p>
             </LegalSection>
-            <LegalSection title="7. Droit applicable">
+            <LegalSection title="8. Droit applicable">
               <p>Les présentes CGU sont régies par le droit applicable au siège de l'éditeur.</p>
             </LegalSection>
-            <LegalSection title="8. Contact">
+            <LegalSection title="9. Contact">
               <p>Pour toute question : <a href="mailto:legal@brandid.online" className="text-brand-ink hover:underline">legal@brandid.online</a></p>
             </LegalSection>
           </div>

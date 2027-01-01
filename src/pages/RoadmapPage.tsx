@@ -17,7 +17,7 @@ const STAGES = [
   {
     title: "En cours",
     dot: "bg-ink",
-    items: [{ name: "Licence par marque en F CFA", desc: "Création gratuite, licence annuelle payée à la publication, par mobile money ou par carte." }],
+    items: [{ name: "Licence par marque en F CFA", desc: "Création et revue gratuites. Licence annuelle pour livrer : en ligne par mobile money en Côte d'Ivoire, sur facture ailleurs." }],
   },
 ];
 

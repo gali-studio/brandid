@@ -138,4 +138,5 @@ Chaque décision indique une recommandation (`PROPOSED`). Elle ne vaut pas valid
 | 2027-01-01 | Suppression de compte en libre-service : nom de l'espace de travail à saisir, effacement 30 jours après, annulé par une reconnexion ; les paiements sont conservés | `DECIDED` |
 | 2027-01-01 | Thème système, clair ou sombre sur le site et l'application ; numéro de version affiché et calculé à chaque publication | `DECIDED` |
 | 2027-01-01 | Sans licence valide : le client voit et commente en revue mais ne télécharge pas ; le PDF imprimé par l'agence porte « Brouillon · BrandID » | `DECIDED` |
+| 2027-01-01 | Premium Pack pour les grandes agences, au-delà de 15 marques : tarif sur devis, « Nous contacter » | `DECIDED` |
 | — | P4 (étiquettes) | En attente |

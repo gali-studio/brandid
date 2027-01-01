@@ -11,6 +11,8 @@ import { formatXof, LICENCE_PRICE } from "@/lib/payment";
 const BETA_MAILTO = "mailto:contact@brandid.online?subject=Acc%C3%A8s%20b%C3%AAta%20BrandID";
 const PACK_MAILTO = "mailto:contact@brandid.online?subject=Pack%20de%20licences%20BrandID";
 
+const PREMIUM_MAILTO = "mailto:contact@brandid.online?subject=Premium%20Pack%20BrandID";
+
 /** Grille décidée (D3, D17) : par an, prix affiché = prix payé. */
 const PACKS = [
   { name: "Studio", brands: 5, price: 150_000 },
@@ -59,7 +61,8 @@ const FAQS = [
   { q: "Le prix affiché est-il le prix payé ?", a: "Oui. Les prix sont en francs CFA, tout compris, pour un an." },
   { q: "Comment payer ?", a: "Pendant la bêta, la publication se fait sur invitation, sans paiement. Au lancement, la Côte d'Ivoire paiera en ligne par mobile money ; les autres pays, sur facture." },
   { q: "Que se passe-t-il à la fin d'une licence ?", a: `Le lien public reste en ligne ${GRACE_DAYS} jours. Sans renouvellement, il affiche ensuite une page d'expiration. Votre contenu est conservé.` },
-  { q: "Comment fonctionnent les packs ?", a: "Un pack réunit plusieurs licences, à attribuer à vos marques dans l'année." },
+  { q: "Comment fonctionnent les packs ?", a: "Un pack réunit plusieurs licences, à attribuer à vos marques dans l'année. Au-delà de 15 marques, le Premium Pack est établi sur devis." },
+  { q: "Mon client peut-il télécharger les fichiers ?", a: "Pendant la revue, il regarde, valide et commente. Les téléchargements s'ouvrent quand la marque a une licence valide." },
 ];
 
 const Mark = ({ on }: { on: boolean }) =>
@@ -119,16 +122,23 @@ const PricingPage = () => {
           ))}
         </div>
 
-        <div className="mx-auto mt-4 grid max-w-4xl gap-4 md:grid-cols-2">
+        <div className="mx-auto mt-4 grid max-w-4xl gap-4 md:grid-cols-3">
           {PACKS.map((p) => (
-            <div key={p.name} className="titan-card flex flex-wrap items-center justify-between gap-4 !p-6">
+            <div key={p.name} className="titan-card flex flex-col items-start justify-between gap-4 !p-6">
               <div>
                 <h2 className="text-base font-bold text-ink">Pack {p.name} · {p.brands} marques</h2>
                 <p className="text-sm text-ink-soft"><span className="font-semibold text-ink">{formatXof(p.price)}</span> par an</p>
               </div>
-              <a href={PACK_MAILTO} className="titan-cta-ghost">Nous écrire</a>
+              <a href={PACK_MAILTO} className="titan-cta-ghost w-full">Nous écrire</a>
             </div>
           ))}
+          <div className="titan-card flex flex-col items-start justify-between gap-4 !p-6">
+            <div>
+              <h2 className="text-base font-bold text-ink">Premium Pack · plus de 15 marques</h2>
+              <p className="text-sm text-ink-soft">Pour les grandes agences, sur devis.</p>
+            </div>
+            <a href={PREMIUM_MAILTO} className="titan-cta-ghost w-full">Nous contacter</a>
+          </div>
         </div>
       </section>
 

@@ -5,7 +5,7 @@ const FinalCta = () => (
     <div className="titan-card-dark flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
       <div>
         <h2 className="titan-h2 !text-white">Commencez par une marque.</h2>
-        <p className="mt-3 text-base text-white/70">Création gratuite, sans carte bancaire. Vous payez à la publication.</p>
+        <p className="mt-3 text-base text-white/70">Création gratuite, sans carte bancaire. Vous payez pour livrer.</p>
       </div>
       <Link to="/register" className="titan-cta-ghost shrink-0">Créer un brand book</Link>
     </div>
