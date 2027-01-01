@@ -37,6 +37,7 @@ Règles de rédaction et étiquettes de fiabilité : [`DOCUMENTATION_GOVERNANCE.
 | [Périmètre du MVP](03-product/mvp-scope.md) | Exigences, critères, exclusions, gates | IN_REVIEW |
 | [Inventaire des fonctionnalités](03-product/feature-inventory.md) | État réel du code et décision par fonctionnalité | IN_REVIEW |
 | [Audit de sécurité](03-product/security-audit.md) | Accès anonyme mesuré par `bun run audit:anon` | DRAFT |
+| [Plan produit 2027](03-product/plan-produit-2027.md) | Parcours, IA, phases, corrections d'administration | IN_REVIEW |
 | [Audit UX et UI](03-product/audit-ux.md) | Toutes les pages, corrections, points ouverts | IN_REVIEW |
 | **06 — Design** | | |
 | [Design system](06-design/design-system.md) | Référence unique de l'interface | IN_REVIEW |

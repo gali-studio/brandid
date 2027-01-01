@@ -11,6 +11,27 @@ export interface AdminBrand {
   sections_filled: number;
   licence_status: "beta" | "active" | "grace" | "expired" | null;
   licence_end: string | null;
+  workspace_id: string;
+}
+
+/** Offres de la grille. Le serveur refait le calcul : ces montants ne servent qu'à l'affichage. */
+export const OFFERS = [
+  { id: "unit", label: "Licence", seats: 1, amount: 35_000 },
+  { id: "studio", label: "Pack Studio", seats: 5, amount: 150_000 },
+  { id: "agence", label: "Pack Agence", seats: 15, amount: 360_000 },
+  { id: "premium", label: "Premium Pack", seats: null, amount: null },
+] as const;
+export type Offer = (typeof OFFERS)[number]["id"];
+
+/** Un pack payé qui a encore des licences à attribuer. */
+export interface OpenPack {
+  payment_id: string;
+  workspace_id: string;
+  offer: Offer;
+  reference: string;
+  remaining: number;
+  deadline: string;
+  brand_book_ids: string[];
 }
 
 export type AccessState = "none" | "beta" | "soon" | "ended" | "paid";
@@ -40,12 +61,38 @@ export async function grantBeta(id: string, months: number): Promise<{ end?: str
   return { end: data.period_end };
 }
 
-/** Paiement reçu hors ligne (client hors Côte d'Ivoire, facture Zoho Books) : un an de licence. */
-export async function recordPayment(id: string, reference: string): Promise<{ end?: string; error?: string }> {
-  const { data, error } = await rpc("admin_record_payment", { p_brand_book_id: id, p_reference: reference });
-  if (data?.error === "duplicate") return { error: "Cette référence a déjà servi. La licence n'a pas été prolongée." };
-  if (data?.error === "reference") return { error: "Indiquez le numéro de la facture (3 à 60 caractères)." };
+const PAYMENT_ERRORS: Record<string, string> = {
+  duplicate: "Cette référence a déjà servi. Aucune licence n'a été activée.",
+  reference: "Indiquez le numéro de la facture (3 à 60 caractères).",
+  brands: "Choisissez des marques d'une même agence, sans dépasser le nombre de licences.",
+  premium: "Un Premium Pack compte plus de 15 licences et un montant.",
+};
+
+/** Facture réglée hors ligne (Zoho Books) : un an de licence pour chaque marque choisie. */
+export async function recordPayment(input: { offer: Offer; reference: string; brandIds: string[]; seats?: number; amount?: number }): Promise<{ end?: string; remaining?: number; error?: string }> {
+  const { data, error } = await rpc("admin_record_pack_payment", {
+    p_offer: input.offer,
+    p_reference: input.reference,
+    p_brand_book_ids: input.brandIds,
+    p_seats: input.seats ?? null,
+    p_amount: input.amount ?? null,
+  });
+  if (data?.error && PAYMENT_ERRORS[data.error]) return { error: PAYMENT_ERRORS[data.error] };
   if (error || !data?.ok) return { error: "Paiement non enregistré. Réessayez." };
+  return { end: data.period_end, remaining: data.remaining };
+}
+
+export async function listOpenPacks(): Promise<OpenPack[]> {
+  const { data, error } = await rpc("admin_list_open_packs");
+  return error ? [] : (data ?? []);
+}
+
+export async function assignPackSeat(paymentId: string, brandId: string): Promise<{ end?: string; error?: string }> {
+  const { data, error } = await rpc("admin_assign_pack_seat", { p_payment_id: paymentId, p_brand_book_id: brandId });
+  if (data?.error === "too_late") return { error: "L'année pour attribuer les licences de ce pack est passée." };
+  if (data?.error === "full") return { error: "Ce pack n'a plus de licence à attribuer." };
+  if (data?.error === "already") return { error: "Cette marque a déjà une licence de ce pack." };
+  if (error || !data?.ok) return { error: "Licence non attribuée. Réessayez." };
   return { end: data.period_end };
 }
 
