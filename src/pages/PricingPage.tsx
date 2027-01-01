@@ -57,7 +57,7 @@ const DETAIL: [string, [string, boolean, boolean][]][] = [
 const FAQS = [
   { q: "Quand est-ce que je paie ?", a: "Seulement quand vous publiez une marque. Créer et faire valider un brand book est gratuit." },
   { q: "Le prix affiché est-il le prix payé ?", a: "Oui. Les prix sont en francs CFA, tout compris, pour un an." },
-  { q: "Comment payer ?", a: "Pendant la bêta, la publication se fait sur invitation, sans paiement. Le paiement en ligne par mobile money ouvrira au lancement." },
+  { q: "Comment payer ?", a: "Pendant la bêta, la publication se fait sur invitation, sans paiement. Au lancement, la Côte d'Ivoire paiera en ligne par mobile money ; les autres pays, sur facture." },
   { q: "Que se passe-t-il à la fin d'une licence ?", a: `Le lien public reste en ligne ${GRACE_DAYS} jours. Sans renouvellement, il affiche ensuite une page d'expiration. Votre contenu est conservé.` },
   { q: "Comment fonctionnent les packs ?", a: "Un pack réunit plusieurs licences, à attribuer à vos marques dans l'année." },
 ];
