@@ -12,10 +12,11 @@ interface Props {
   step: string;
   to: string;
   edited: string;
+  licence: { text: string; className: string };
 }
 
 /** Une marque en grille : sa couleur en couverture, puis l'essentiel. */
-const BrandCard = ({ brand, info, sec, status, step, to, edited }: Props) => {
+const BrandCard = ({ brand, info, sec, status, step, to, edited, licence }: Props) => {
   const color = safeBrandColor(brand.primary_color);
   const ink = readableOn(color);
   const logo = pickLogo(info?.logos ?? [], ink === "#FFFFFF");
@@ -36,6 +37,7 @@ const BrandCard = ({ brand, info, sec, status, step, to, edited }: Props) => {
           <Link to={to} className="block truncate text-sm font-semibold text-ink after:absolute after:inset-0 after:content-['']">{brand.name}</Link>
           {kind && <p className="mt-0.5 truncate text-xs text-ink-soft">{kind}</p>}
           <p className="mt-0.5 truncate text-xs text-ink-soft">{sec.done}/{sec.total} validées · {edited}</p>
+          <p className={`mt-0.5 truncate text-xs ${licence.className}`}>Licence : {licence.text}</p>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-small text-ink">
             <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${status.className}`}>{status.label}</span>
             <span className="font-medium group-hover:underline">{step}</span>

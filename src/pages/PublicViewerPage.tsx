@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo, type CSSProperties } from "react";
+import { PDF_EVENT, printWhenReady } from "@/lib/printWhenReady";
 import { useChapterKeys } from "@/hooks/useChapterKeys";
 import ChapterKeyHint from "@/components/viewer/ChapterKeyHint";
 import { numberChapters, withDownloads } from "@/lib/brandFiles";
@@ -252,6 +253,22 @@ const PublicViewerPage = () => {
   const usesPlates = toLayout(new URLSearchParams(window.location.search).get("rendu") ?? config?.layout) === "planches";
   const typed = useChapterKeys(authenticated && !usesPlates ? displayed.length : 0, (i) => scrollToSection(displayed[i].sections[0].id));
 
+  // PDF : le rendu « Planches » imprimé, sans le chapitre des téléchargements.
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    const ask = () => setPrinting(true);
+    window.addEventListener(PDF_EVENT, ask);
+    return () => window.removeEventListener(PDF_EVENT, ask);
+  }, []);
+  useEffect(() => {
+    if (!printing) return;
+    const done = () => setPrinting(false);
+    window.addEventListener("afterprint", done);
+    // En planches, la page s'imprime telle quelle ; sinon on imprime la vue préparée par-dessus.
+    printWhenReady(usesPlates ? "main" : ".print-overlay").then(() => usesPlates && done());
+    return () => window.removeEventListener("afterprint", done);
+  }, [printing, usesPlates]);
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-page" role="status" aria-label="Chargement">
@@ -373,6 +390,11 @@ const PublicViewerPage = () => {
   return (
     <div className="print-flow viewer-themed flex h-[100dvh] flex-col overflow-hidden" style={{ "--marque": brandColor } as CSSProperties}>
       <ChapterKeyHint typed={typed} />
+      {printing && (
+        <div className="print-overlay fixed inset-0 z-[60] bg-page">
+          <PlanchesView name={bb.name} description={bb.description} color={brandColor} chapters={numberChapters(visible)} fallback={(s) => <LegacyContent section={s} />} />
+        </div>
+      )}
       <header className="no-print viewer-card flex h-14 shrink-0 items-center gap-3 border-b border-line px-4 md:px-6">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-small font-bold" style={{ background: brandColor, color: onBrand }} aria-hidden>
           {bb.name.charAt(0)}

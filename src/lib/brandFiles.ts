@@ -52,11 +52,11 @@ export function collectFonts(chapters: Chapter[]): TypographyContent[] {
   return [...byFamily.values()];
 }
 
-/** Ajoute le chapitre « Téléchargements » à la fin, s'il y a au moins un fichier ou une police. */
+/** Ajoute le chapitre « Téléchargements » à la fin, dès que le brand book a un contenu. */
 export function withDownloads(chapters: Chapter[], brandName: string): Chapter[] {
   const files = collectFiles(chapters);
   const fonts = collectFonts(chapters);
-  if (files.length === 0 && fonts.length === 0) return chapters;
+  if (chapters.length === 0) return chapters;
   const block = { id: "downloads", section_id: "downloads", block_type: "downloads", position: 0, content: { brandName, files, fonts } };
   const section = { id: "downloads", title: "Polices et fichiers", content_type: "blocks", content_json: {}, sort_order: 0, validation_status: "approved", blocks: [block] };
   return [...chapters, { id: "downloads", title: "Téléchargements", sort_order: Number.MAX_SAFE_INTEGER, sections: [section] }];

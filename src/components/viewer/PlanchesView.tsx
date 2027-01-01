@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useChapterKeys } from "@/hooks/useChapterKeys";
 import ChapterKeyHint from "@/components/viewer/ChapterKeyHint";
+import PrintFooter from "@/components/viewer/PrintFooter";
 import { ChevronDown, ChevronUp, List, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlancheBlock } from "@/components/viewer/PlancheBlock";
@@ -234,6 +235,7 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
           );
         })}
         {plates.length === 0 && <p className="viewer-card px-6 py-24 text-center text-sm text-ink-soft">Ce brand book est en préparation. Revenez bientôt.</p>}
+        <PrintFooter title={name} chapters={chapters} />
         {signature && <div className="no-print flex justify-center pb-24 pt-4 md:pb-4">{signature}</div>}
       </main>
 
