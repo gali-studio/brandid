@@ -82,7 +82,7 @@ export const CHAPTERS: ChapterDef[] = [
 
   { title: "Offres et méthode", family: "strategie", only: ["studio"], sections: [
     ex(s("Services", "text", "Chaque service en une phrase : pour qui, quel résultat, sur quel devis ou tarif."),
-      "Inventaire sur place : un agent à Abidjan photographie et étiquette les biens d'un gestionnaire de logements. Sur devis."),
+      "Inventaire sur place : un agent photographie et étiquette les biens d'un gestionnaire de logements. Dès 150 000 F CFA par inventaire."),
     ex(s("Étapes de travail", "image", "La méthode en 3 à 5 étapes, du premier contact à la livraison, avec ce que le client doit faire à chacune."),
       "Photographier l'objet, recevoir son numéro, coller l'étiquette QR, lui donner une place."),
     ex(o("Livrables types", "text", "Ce que le client reçoit, à quelle étape et sous quel format."),
@@ -249,7 +249,7 @@ export const CHAPTERS: ChapterDef[] = [
   ] },
   { title: "Sites et sécurité", family: "terrain", only: ["industrie"], sections: [
     ex(s("Signalétique de site", "image", "Entrées, zones, circulation et stationnement."),
-      "Repère de 150 × 75 mm : le nom de la zone en grand, le site dessous, en bleu et blanc. Même place à chaque entrée."),
+      "Entrée : panneau de 80 × 60 cm avec le logotype et le nom du site. Zones : 40 × 30 cm, le nom de la zone en grand. Circulation et stationnement : flèches blanches sur fond bleu, posées à la même hauteur."),
     ex(s("Tenues et équipements", "image", "Marquage des casques, gilets et vêtements de travail."),
       "Monogramme seul, en une couleur, sur la poitrine ou le côté du casque. Ne jamais couvrir les bandes réfléchissantes ni les mentions de sécurité."),
     ex(o("Affichage de sécurité", "dodont", "Les pictogrammes normalisés priment : ce que la marque ne modifie jamais."),
