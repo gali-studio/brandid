@@ -10,6 +10,11 @@ import { useIsMobile } from "@/hooks/use-mobile";
 const AppShell = ({ children }: { children: ReactNode }) => {
   const isMobile = useIsMobile();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem("brandid_menu") === "reduit");
+  const toggleMenu = () => {
+    localStorage.setItem("brandid_menu", collapsed ? "ouvert" : "reduit");
+    setCollapsed(!collapsed);
+  };
   const { pathname, search } = useLocation();
 
   useEffect(() => { setMenuOpen(false); }, [pathname, search]);
@@ -23,8 +28,8 @@ const AppShell = ({ children }: { children: ReactNode }) => {
 
   return (
     <div className="flex h-[100dvh] overflow-hidden bg-page">
-      <div className="hidden w-60 shrink-0 border-r border-line md:block">
-        <AppSidebar />
+      <div className={`hidden shrink-0 border-r border-line md:block ${collapsed ? "w-16" : "w-60"}`}>
+        <AppSidebar collapsed={collapsed} onToggle={toggleMenu} />
       </div>
 
       {isMobile && (

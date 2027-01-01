@@ -11,16 +11,16 @@ related: [parcours.md, ../03-product/audit-ux.md]
 
 # Design system BrandID 2.1
 
-Référence unique. En cas d'écart entre ce document et le code, on corrige l'un des deux dans la même pull request. Les pratiques viennent de Yema (design system de Scoptiva) ; le logo de BrandID est en Figtree depuis le 1er janvier 2027 ; le bleu #1D4ED8 porte les actions et l'orange #FF5E1F les repères depuis le 1er janvier 2027 (décision du fondateur) ; les polices sont celles choisies par le fondateur le 27 décembre 2026.
+Référence unique. En cas d'écart entre ce document et le code, on corrige l'un des deux dans la même pull request. Les pratiques viennent de Yema (design system de Scoptiva) ; le logo de BrandID est en Figtree depuis le 1er janvier 2027 ; le #1B1B18 porte les actions et l'orange #FF5E1F les repères depuis le 1er janvier 2027 (décision du fondateur) ; les polices sont celles choisies par le fondateur le 27 décembre 2026.
 
 ## 1. Six règles
 
-1. **Une seule action pleine par écran.** Bleu pour l'action qui fait avancer le parcours, en-tête compris. Les autres sont en noir (enregistrer, confirmer), en contour ou en lien.
+1. **Une seule action pleine par écran.** Presque noir (#1B1B18) pour l'action qui fait avancer le parcours, en-tête compris. Les autres sont en noir (enregistrer, confirmer), en contour ou en lien.
 2. **Aucune couleur écrite à la main.** On utilise les jetons. Un test échoue si une couleur de l'interface revient en dur.
-3. **La couleur a un sens** : bleu pour agir, orange pour repérer, vert pour validé, ambre pour à surveiller, rouge pour supprimer ou refuser. Un état s'écrit toujours en toutes lettres, jamais par la couleur seule.
+3. **La couleur a un sens** : presque noir pour agir, orange pour repérer et lier, vert pour validé, ambre pour à surveiller, rouge pour supprimer ou refuser. Un état s'écrit toujours en toutes lettres, jamais par la couleur seule.
 4. **Mobile d'abord.** Cible tactile de 44 px, champ à 16 px, aucune action accessible seulement au survol.
 5. **On n'affiche que ce qui existe.** Aucune promesse, statistique ou réglage sans effet réel.
-6. **La couleur vive à l'écran est celle du client.** Le bleu de BrandID se limite à l'action et aux liens ; l'orange au logo, à la page active, à la pastille de notification et au statut « Brouillon ». Une couleur de marque proposée par défaut est l'encre #1A1A18.
+6. **La couleur vive à l'écran est celle du client.** L'orange de BrandID se limite aux liens, au logo, à la page active, à la pastille de notification et au statut « Brouillon ». Une couleur de marque proposée par défaut est l'encre #1A1A18.
 
 ## 2. Couleurs
 
@@ -35,17 +35,17 @@ Déclarées dans `src/index.css`, exposées dans `tailwind.config.ts`.
 | `text-ink` | #1A1A18 | Texte principal |
 | `text-ink-soft` | #575553 | Texte secondaire |
 | `text-ink-faint` | #6B6967 | Légendes, aide |
-| `bg-brand` | #1D4ED8 | Action principale |
-| `hover:bg-brand-hover` | #1E40AF | Survol |
-| `text-brand-ink` | #1D4ED8 | Lien et action en texte |
-| `bg-brand-soft` | bleu à 8 % | Zone de dépôt active |
+| `bg-brand` | #1B1B18 | Action principale |
+| `hover:bg-brand-hover` | #33332E | Survol |
+| `text-brand-ink` | #FF5E1F | Lien et action en texte |
+| `bg-brand-soft` | orange à 10 % | Zone de dépôt active |
 | `bg-repere` | #FF5E1F | Logo, barre de la page active |
 | `text-repere-ink` | #C23600 | Orange en texte, pastille de notification |
 | `text-success` `text-warning` `text-danger` | vert, ambre, rouge foncés | États, avec leur fond `-soft` |
 | `border-line` `border-line-strong` | encre à 10 %, noir à 18 % | Séparations, contours |
 | `border-border` | #E7E4E0 | Filets des grilles jointives |
 
-**Texte sur bleu : blanc** (`text-on-brand`), 6,7:1. Jamais de texte blanc sur l'orange #FF5E1F : l'orange est un repère, pas un fond de bouton. Ni dégradé ni ombre colorée. L'avancement validé est vert.
+**Texte sur les boutons : blanc** (`text-on-brand`) sur #1B1B18. Les liens sont en #FF5E1F (décision du fondateur) : contraste 3,1:1, sous les 4,5:1 recommandés pour du petit texte. Jamais de texte blanc sur l'orange. En mode sombre, les boutons s'inversent. Ni dégradé ni ombre colorée. L'avancement validé est vert.
 
 Sur une couleur choisie par l'agence, `readableOn(hex)` décide du texte blanc ou encre.
 
@@ -137,7 +137,7 @@ Français, vouvoiement, phrases courtes. On écrit « fichiers », jamais « ass
 
 | Version | Date | Changement |
 | --- | --- | --- |
-| 3.0 | 2027-01-01 | Bleu #1D4ED8 pour agir, orange en repère, fonds gris clair, cartes à 24 px, lignes « À traiter » en pastilles (décision du fondateur) |
+| 3.0 | 2027-01-01 | #1B1B18 pour agir, liens et orange en repère, fonds gris clair, cartes à 24 px, lignes « À traiter » en pastilles (décision du fondateur) |
 | 2.1 | 2026-12-28 | Blanc sur orange, un seul bouton orange par écran, nom « BrandID », revue une section à la fois, premiers pas et visite guidée |
 | 2.0 | 2026-12-28 | Orange #FF5E1F, page #FAF9F7, grille jointive, orange réservé à l'action, « Fichiers » remplace « Assets » (décisions du fondateur) |
 | 1.2 | 2026-12-28 | Albert Sans remplace Syne (décision du fondateur) ; grands titres de 40 à 64 px |

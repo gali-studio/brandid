@@ -23,10 +23,10 @@
     --ink: 60 4% 10%;            /* #1A1A18 texte principal, texte sur orange */
     --ink-soft: 30 2% 33%;       /* #575553 texte secondaire */
     --ink-faint: 30 2% 41%;      /* #6B6967 légendes, aide */
-    --brand: 224 76% 48%;        /* #1D4ED8 action */
-    --brand-hover: 226 71% 40%;  /* #1E40AF survol */
-    --brand-ink: 224 76% 48%;    /* #1D4ED8 liens */
-    --brand-soft: rgba(29,78,216,0.08);
+    --brand: 60 6% 10%;          /* #1B1B18 action */
+    --brand-hover: 60 5% 19%;    /* #33332E survol */
+    --brand-ink: 17 100% 56%;    /* #FF5E1F liens */
+    --brand-soft: rgba(255,94,31,0.10);
     --repere: 17 100% 56%;       /* #FF5E1F repères : logo, page active, notifications, brouillon */
     --repere-ink: 17 100% 38%;   /* #C23600 orange lisible en texte */
     --line-soft: rgba(26,26,24,0.04);
@@ -45,8 +45,8 @@
     --text-on-dark:   #FFFFFF;
     --text-on-dark-muted: rgba(255,255,255,0.55);
 
-    --action:         #1D4ED8;
-    --action-hover:   #1E40AF;
+    --action:         #1B1B18;
+    --action-hover:   #33332E;
 
     --border:         rgba(0,0,0,0.06);
     --border-medium:  rgba(0,0,0,0.10);
@@ -68,9 +68,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 40 6% 10%;
 
-    --primary: 224 76% 48%;             /* #1D4ED8 */
-    --primary-container: 224 76% 48%;
-    --primary-deep: 226 71% 40%;
+    --primary: 60 6% 10%;               /* #1B1B18 */
+    --primary-container: 60 6% 10%;
+    --primary-deep: 60 5% 19%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 40 7% 90%;             /* fond neutre */
@@ -88,7 +88,7 @@
     /* Bordures très fines (rgba via custom utility) */
     --border: 36 11% 89%;               /* #E7E4E0 filet opaque : border-border ne sort plus en noir */
     --input: 30 5% 96%;
-    --ring: 224 76% 48%;
+    --ring: 17 100% 38%;
 
     --radius: 0.75rem;
 
@@ -112,12 +112,12 @@
     /* Sidebar — blanche flottante */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 40 6% 10%;
-    --sidebar-primary: 224 76% 48%;
+    --sidebar-primary: 60 6% 10%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 30 5% 96%;        /* #F5F4F2 active */
     --sidebar-accent-foreground: 40 6% 10%;
     --sidebar-border: 0 0% 0%;
-    --sidebar-ring: 224 76% 48%;
+    --sidebar-ring: 17 100% 38%;
   }
 }
 
@@ -406,7 +406,11 @@ html[data-surface="brandbook"],
   --ink: 40 10% 95%;
   --ink-soft: 40 5% 78%;
   --ink-faint: 40 4% 66%;
-  --brand-ink: 217 100% 74%;
+  --brand-ink: 17 100% 68%;
+  --brand: 40 10% 92%;
+  --brand-hover: 0 0% 100%;
+  --primary: 40 10% 92%;
+  --primary-foreground: 60 6% 10%;
   --repere-ink: 17 100% 68%;
   --line: rgba(255,255,255,0.12);
   --line-soft: rgba(255,255,255,0.06);
@@ -425,7 +429,7 @@ html[data-surface="brandbook"],
 }
 [data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-white { background-color: hsl(40 5% 17%); }
 [data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-ink { background-color: hsl(60 3% 6%); }
-[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-brand { color: #FFFFFF; }
+[data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-brand { color: #1B1B18; }
 .viewer-card {
   background: hsl(var(--viewer-card));
   color: hsl(var(--viewer-text));
@@ -660,7 +664,7 @@ html[data-surface="brandbook"],
   }
   .tab-line[aria-selected="true"]::after, .tab-line[aria-current="page"]::after, .tab-line[aria-pressed="true"]::after {
     content: "";
-    @apply absolute inset-x-0 bottom-0 h-0.5 bg-brand;
+    @apply absolute inset-x-0 bottom-0 h-0.5 bg-repere;
   }
   .titan-card-muted {
     @apply bg-inset rounded-card p-8 md:p-10;

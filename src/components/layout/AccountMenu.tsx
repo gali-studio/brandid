@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/useUser";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { settingsHref, type SettingsTab } from "@/lib/settings";
+import Tip from "@/components/onboarding/Tip";
 import { menuBox, menuItem } from "./menuStyles";
 
 const ITEMS: { tab: SettingsTab; label: string; icon: typeof User }[] = [
@@ -15,7 +16,7 @@ const ITEMS: { tab: SettingsTab; label: string; icon: typeof User }[] = [
 ];
 
 /** L'agence en tête du menu : qui je suis, mes réglages, la sortie. */
-const AccountMenu = () => {
+const AccountMenu = ({ compact = false }: { compact?: boolean }) => {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const { user, workspace } = useUser();
@@ -28,13 +29,17 @@ const AccountMenu = () => {
     navigate("/login");
   };
 
+  const trigger = (
+      <DropdownMenuTrigger aria-label={`${agency}, compte et paramètres`} className={`flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg text-left transition-colors hover:bg-inset data-[state=open]:bg-inset ${compact ? "w-11 justify-center" : "flex-1 px-2"}`}>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white" aria-hidden>{agency.charAt(0).toUpperCase()}</span>
+        {!compact && <span className="truncate text-sm font-semibold text-ink">{agency}</span>}
+        {!compact && <ChevronDown size={14} className="shrink-0 text-ink-soft" aria-hidden />}
+      </DropdownMenuTrigger>
+  );
+
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`${agency}, compte et paramètres`} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-left transition-colors hover:bg-inset data-[state=open]:bg-inset">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white" aria-hidden>{agency.charAt(0).toUpperCase()}</span>
-        <span className="truncate text-sm font-semibold text-ink">{agency}</span>
-        <ChevronDown size={14} className="shrink-0 text-ink-soft" aria-hidden />
-      </DropdownMenuTrigger>
+      {compact ? <Tip label={agency} side="right">{trigger}</Tip> : trigger}
       <DropdownMenuContent align="start" className={menuBox}>
         <DropdownMenuLabel className="max-w-64 px-3 py-2">
           <span className="block truncate text-sm font-semibold text-ink">{fullName}</span>
