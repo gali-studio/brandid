@@ -258,7 +258,8 @@ const ColorBlockPro = ({ content, canEdit, onChange }: Props) => {
           <div className="rounded-lg p-3 bg-ink text-center">
             <p className="text-label uppercase font-semibold text-white/60 mb-1">Sur noir</p>
             <p className="text-lg font-bold" style={{ color: pickerHex }}>{getContrastRatio(pickerHex, "#0A0909")}:1</p>
-            <LevelBadge ratio={getContrastRatio(pickerHex, "#0A0909")} />
+            {/* Fond plein : la teinte douce du badge se perd sur le noir. */}
+            <span className="inline-block rounded-md bg-white"><LevelBadge ratio={getContrastRatio(pickerHex, "#0A0909")} /></span>
           </div>
         </div>
       </div>}
