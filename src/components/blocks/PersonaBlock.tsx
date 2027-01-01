@@ -48,14 +48,15 @@ const PersonaBlock = ({ blockId, content, canEdit, onChange }: Props) => {
 
   return (
     <div>
-      <div className={cn("grid gap-4", !solo && "sm:grid-cols-2")}>
+      {/* La place vient du bloc, pas de l'écran : un bloc étroit sur grand écran doit empiler. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
         {list.map((p) => {
           const details = opened.includes(p.id) || PERSONA_DETAILS.some((f) => p[f.key]);
           const fields = details ? [...PERSONA_FIELDS, ...PERSONA_DETAILS] : PERSONA_FIELDS;
           return (
-            <article key={p.id} className={cn("rounded-xl border border-line-strong p-4", solo && (p.image_url || canEdit) && "sm:flex sm:gap-5")}>
+            <article key={p.id} className={cn("min-w-0 rounded-xl border border-line-strong p-4", solo && (p.image_url || canEdit) && "flex flex-wrap gap-x-5")}>
               {(p.image_url || canEdit) && (
-                <div className={cn("mb-3", solo && "sm:mb-0 sm:w-64 sm:shrink-0")}>
+                <div className={cn("mb-3", solo && "min-w-0 grow basis-56")}>
                   {p.image_url && <img src={p.image_url} alt={p.name ? `Illustration : ${p.name}` : "Illustration du persona"} className="aspect-[4/3] w-full rounded-lg object-cover" />}
                   {canEdit && (
                     <label className="action-link cursor-pointer">
@@ -67,7 +68,7 @@ const PersonaBlock = ({ blockId, content, canEdit, onChange }: Props) => {
                   )}
                 </div>
               )}
-              <div className="min-w-0 flex-1">
+              <div className={cn("min-w-0", solo && "grow-[999] basis-72")}>
                 {canEdit ? (
                   <div className="space-y-2">
                     <input className={cn(inputClass, "font-semibold")} aria-label="Nom et âge" placeholder="Nom et âge" value={p.name ?? ""} onChange={(e) => update(p.id, { name: e.target.value })} />
