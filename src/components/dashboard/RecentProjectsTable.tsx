@@ -20,7 +20,14 @@ interface ProjectRow {
   updated_at: string;
 }
 
+/** Ce que la grille ajoute à une marque : ses logos et les choix faits à la création. */
+export interface CardInfo {
+  logos?: { name: string; file_url: string | null; format: string }[];
+  created?: { type?: unknown; template?: unknown };
+}
+
 interface Props {
+  cards?: Record<string, CardInfo>;
   projects: ProjectRow[];
   loading?: boolean;
   totalSectionsByProject?: Record<string, { done: number; total: number }>;
@@ -70,7 +77,7 @@ const nextStep = (status: string, done: number, total: number): string => {
 const COLS = "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-3 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_150px_90px_100px_190px_36px]";
 
 /** Liste complète des marques, seul point d'accès à chaque brand book. */
-const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, licences = {}, reviewing = new Set(), view = "toutes", prefs = { sort: "recentes", layout: "liste" } }: Props) => {
+const RecentProjectsTable = ({ cards, projects, loading, totalSectionsByProject = {}, licences = {}, reviewing = new Set(), view = "toutes", prefs = { sort: "recentes", layout: "liste" } }: Props) => {
   const navigate = useNavigate();
   const current = BRAND_VIEWS.find((v) => v.id === view)!;
   const items = sortBrands(projects.filter((p) => inView(p, view, { reviewing, licences })), prefs.sort, totalSectionsByProject);
@@ -121,7 +128,7 @@ const RecentProjectsTable = ({ projects, loading, totalSectionsByProject = {}, l
   if (prefs.layout === "grille") {
     return (
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {items.map((p) => <BrandCard key={p.id} brand={p} {...describe(p)} edited={relTime(p.updated_at)} />)}
+        {items.map((p) => <BrandCard key={p.id} brand={p} info={cards?.[p.id]} {...describe(p)} edited={relTime(p.updated_at)} />)}
       </ul>
     );
   }

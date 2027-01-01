@@ -15,6 +15,7 @@ import RecentProjectsTable from "@/components/dashboard/RecentProjectsTable";
 import RecentActivity from "@/components/dashboard/RecentActivity";
 import TodoCard from "@/components/dashboard/TodoCard";
 import { todoList } from "@/lib/todo";
+import type { CardInfo } from "@/components/dashboard/RecentProjectsTable";
 import FirstSteps from "@/components/onboarding/FirstSteps";
 import GuidedTour from "@/components/onboarding/GuidedTour";
 
@@ -43,6 +44,7 @@ const DashboardPage = () => {
   const [openComments, setOpenComments] = useState<Record<string, number>>({});
   const [reviewing, setReviewing] = useState<Set<string>>(new Set());
   const [licences, setLicences] = useState<Record<string, Licence>>({});
+  const [cards, setCards] = useState<Record<string, CardInfo>>({});
   /** null tant que le compte n'est pas connu : les premiers pas ne clignotent pas. */
   const [counts, setCounts] = useState<{ blocks: number; reviews: number } | null>(null);
 
@@ -63,6 +65,15 @@ const DashboardPage = () => {
     }
 
     void fetchLicences(ids).then(setLicences);
+    void Promise.all([
+      supabase.from("assets").select("brand_book_id, name, file_url, format").in("brand_book_id", ids).eq("type", "logo"),
+      (supabase as any).from("brand_book_changelog").select("brand_book_id, metadata").in("brand_book_id", ids).eq("action", "create").eq("entity_type", "brand_book"),
+    ]).then(([{ data: logos }, { data: created }]) => {
+      const byBrand: Record<string, CardInfo> = {};
+      (logos ?? []).forEach((a) => (byBrand[a.brand_book_id] ??= { logos: [] }).logos!.push(a));
+      ((created ?? []) as { brand_book_id: string; metadata: CardInfo["created"] }[]).forEach((c) => ((byBrand[c.brand_book_id] ??= {}).created = c.metadata));
+      setCards(byBrand);
+    });
     const [{ data: sections }, openReviews, { count: allReviews }, { count: blocks }, { data: comments }] = await Promise.all([
       supabase.from("sections").select("validation_status, chapters!inner(brand_book_id)").in("chapters.brand_book_id", ids),
       fetchReviewing(ids),
@@ -123,7 +134,7 @@ const DashboardPage = () => {
       )}
 
       <div className="mb-4" data-tour="liste-marques">
-        <RecentProjectsTable projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} licences={licences} reviewing={reviewing} view={view} prefs={prefs} />
+        <RecentProjectsTable cards={cards} projects={projects} loading={!loaded} totalSectionsByProject={sectionsByProject} licences={licences} reviewing={reviewing} view={view} prefs={prefs} />
       </div>
 
       {projects.length > 0 && <div className="cells mb-4 grid-cols-3">
