@@ -62,6 +62,7 @@ const PrivacyPage = () => {
                 "Vous, et les personnes à qui vous envoyez un lien.",
                 "L'équipe de GSS, seulement pour l'assistance, la sécurité et la gestion des accès.",
                 <><strong>Lovable</strong> : hébergement de l'application, base de données, fichiers, connexion et envoi des emails, avec ses propres prestataires techniques.</>,
+                <><strong>Resend</strong> : envoi à l'agence des emails qui annoncent les réponses de son client. Resend reçoit l'email de l'agence, le nom de la marque, le nom du relecteur et le titre des sections concernées.</>,
                 <><strong>Google</strong> : si vous vous connectez avec Google, ou si un brand book affiche une police Google Fonts ou une vidéo YouTube.</>,
                 <><strong>Vimeo</strong> : si un brand book contient une vidéo Vimeo.</>,
                 <><strong>Zoho</strong> : factures des licences réglées sur facture.</>,
