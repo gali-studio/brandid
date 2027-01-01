@@ -112,7 +112,7 @@ const Index = () => {
             ))}
           </div>
           <p className="mt-4 text-small text-ink-soft">
-            Prix en F CFA, tout compris, communiqués au lancement.{" "}
+            35 000 F CFA par marque et par an, tout compris.{" "}
             <Link to="/pricing" className="font-medium text-brand-ink hover:underline">Comprendre la licence</Link>
           </p>
         </section>

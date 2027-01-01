@@ -832,3 +832,8 @@ html[data-theme="dark"] :is(.btn-primary, .btn-black) { color: #1B1B18; }
   }
   [data-planche].grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); align-content: center; gap: 14mm; }
 }
+
+/* Bouton secondaire : son contour noir disparaissait sur fond sombre. */
+html[data-theme="dark"] .titan-cta-ghost {
+  border-color: var(--line-strong);
+}

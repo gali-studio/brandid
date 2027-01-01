@@ -29,7 +29,7 @@ const GROUPS = [
     title: "Publier et payer",
     faqs: [
       { q: "Comment publier ?", a: "Dans l'éditeur, « Publier » crée le lien public. Vous pouvez ajouter un mot de passe et une date de fin. Le lien reste le même quand vous modifiez le contenu." },
-      { q: "Combien coûte BrandID ?", a: "La création est gratuite. Une licence annuelle par marque est demandée à la publication. Les prix, en F CFA et tout compris, seront communiqués au lancement. Pendant la bêta, l'accès à la publication se fait sur invitation : écrivez à contact@brandid.online." },
+      { q: "Combien coûte BrandID ?", a: "La création est gratuite. Une licence annuelle par marque est demandée à la publication. La licence coûte 35 000 F CFA par marque et par an, tout compris. Pendant la bêta, l'accès à la publication se fait sur invitation : écrivez à contact@brandid.online." },
       { q: "Que se passe-t-il à la fin d'une licence ?", a: "Le lien public reste en ligne 15 jours. Sans renouvellement, vos lecteurs voient ensuite une page d'expiration avec le nom de votre agence et l'email de contact renseigné dans le menu de votre agence, « Mon agence ». Votre contenu est conservé." },
       { q: "Quels moyens de paiement seront acceptés ?", a: "Le paiement en ligne ouvrira au lancement, en F CFA, par mobile money et par carte bancaire." },
     ],
