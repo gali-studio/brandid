@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { List } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import PlanchesView from "@/components/viewer/PlanchesView";
+import { useBrandFont } from "@/lib/brandFont";
 import { toLayout, type PublicationLayout } from "@/lib/publication";
 import Logo from "@/components/brand/Logo";
 import PublicMessage from "@/components/public/PublicMessage";
@@ -241,6 +242,7 @@ const PublicViewerPage = () => {
         .filter((ch) => ch.sections.length > 0),
     [chapters],
   );
+  const brandFont = useBrandFont(visible);
 
   if (loading) {
     return (
@@ -378,7 +380,7 @@ const PublicViewerPage = () => {
           </aside>
         )}
 
-        <main id="public-content" className="print-flow relative flex-1 overflow-y-auto pb-24 md:pb-10">
+        <main id="public-content" style={brandFont} className="print-flow relative flex-1 overflow-y-auto pb-24 md:pb-10">
           <section className="flex min-h-[260px] flex-col justify-end p-6 md:min-h-[380px] md:p-12" style={{ background: brandColor, color: onBrand }}>
             <h1 className="max-w-3xl break-words text-4xl font-semibold leading-none tracking-[-0.03em] md:text-7xl">{bb.name}</h1>
             {bb.description && <p className="mt-4 max-w-xl text-base">{bb.description}</p>}
