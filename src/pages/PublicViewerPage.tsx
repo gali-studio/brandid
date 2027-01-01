@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo, type CSSProperties } from "react";
+import { numberChapters, withDownloads } from "@/lib/brandFiles";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -243,6 +244,8 @@ const PublicViewerPage = () => {
     [chapters],
   );
   const brandFont = useBrandFont(visible);
+  const brandName = (brandBook as any)?.name ?? "";
+  const displayed = useMemo(() => numberChapters(withDownloads(visible, brandName)), [visible, brandName]);
 
   if (loading) {
     return (
@@ -314,7 +317,7 @@ const PublicViewerPage = () => {
 
   const navigation = (
     <nav aria-label="Sommaire" className="space-y-4">
-      {visible.map((ch) => (
+      {displayed.map((ch) => (
         <div key={ch.id}>
           <p className="px-3 text-small font-semibold text-ink">{ch.title}</p>
           <ul className="mt-1">
@@ -353,7 +356,7 @@ const PublicViewerPage = () => {
         name={bb.name}
         description={bb.description}
         color={brandColor}
-        chapters={visible}
+        chapters={displayed}
         hash
         actions={<ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />}
         signature={signature}
@@ -386,7 +389,7 @@ const PublicViewerPage = () => {
             {bb.description && <p className="mt-4 max-w-xl text-base">{bb.description}</p>}
           </section>
 
-          {visible.map((ch) => (
+          {displayed.map((ch) => (
             <div key={ch.id} className="mx-auto max-w-5xl px-4 pt-12 md:px-12 md:pt-16">
               <h2 className="mb-5 text-object font-semibold">{ch.title}</h2>
               <div className="viewer-card overflow-hidden rounded-card border border-line">

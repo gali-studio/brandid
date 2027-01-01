@@ -24,6 +24,7 @@ import {
   type ReviewError,
 } from "@/lib/review";
 import { DownloadsContext } from "@/lib/downloads";
+import { numberChapters } from "@/lib/brandFiles";
 
 const NAV_BTN = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-white text-ink hover:bg-inset disabled:opacity-30";
 const NOTICE_KEY = "brandid-review-notice";
@@ -178,9 +179,9 @@ const ReviewPage = () => {
   }
 
   const { brand_book: bb, review } = content;
-  const chapters = content.chapters
+  const chapters = numberChapters(content.chapters
     .map((c) => ({ ...c, sections: c.sections.filter((x) => x.blocks.some((b) => !isBlockEmpty(b))) }))
-    .filter((c) => c.sections.length > 0);
+    .filter((c) => c.sections.length > 0));
   const list = chapters.flatMap((c) => c.sections.map((section) => ({ section, chapter: c.title })));
   const firstTodo = list.find((x) => isTodo(x.section))?.section.id;
   const current = activeId ?? firstTodo ?? END;
