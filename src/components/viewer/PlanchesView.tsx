@@ -5,6 +5,7 @@ import { PlancheBlock } from "@/components/viewer/PlancheBlock";
 import type { Section } from "@/components/viewer/ReadOnlyBlock";
 import { groupImages, isBlockEmpty } from "@/lib/blocks";
 import { readableOn } from "@/lib/color-utils";
+import { useBrandFont } from "@/lib/brandFont";
 import { cn } from "@/lib/utils";
 
 export interface PlancheChapter { id: string; title: string; sections: Pick<Section, "id" | "title" | "blocks">[] }
@@ -34,6 +35,7 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
   const [active, setActive] = useState(0);
   const [menu, setMenu] = useState(false);
   const ink = readableOn(color);
+  const font = useBrandFont(chapters);
 
   // Le menu latéral se range tout seul ; il revient au survol ou au clavier, ou reste si on le fixe.
   const side = useRef<HTMLElement>(null);
@@ -185,7 +187,7 @@ const PlanchesView = ({ name, description, color, chapters, actions, signature, 
         {actions}
       </header>
 
-      <main ref={box} tabIndex={-1} className="print-flow relative min-h-0 flex-1 overflow-y-auto outline-none md:snap-y md:snap-proximity">
+      <main ref={box} tabIndex={-1} style={font} className="print-flow relative min-h-0 flex-1 overflow-y-auto outline-none md:snap-y md:snap-proximity">
         <section data-planche={0} className="flex min-h-[62dvh] flex-col justify-end p-6 md:min-h-[100dvh] md:snap-start md:p-14 lg:p-20" style={{ background: color, color: ink }}>
           <h1 className="max-w-[14ch] break-words text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] md:text-7xl lg:text-8xl">{name}</h1>
           {description && <p className="mt-6 max-w-xl text-lg">{description}</p>}
