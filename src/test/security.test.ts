@@ -185,6 +185,9 @@ describe.skipIf(!RUN)("Sécurité — visiteur sans compte (clé publique)", () 
   it.for([
     ["create_review_link", { p_brand_book_id: "00000000-0000-0000-0000-000000000000", p_reviewer_name: "x", p_reviewer_email: "x@x.co" }],
     ["revoke_review_link", { p_id: "00000000-0000-0000-0000-000000000000" }],
+    ["admin_record_pack_payment", { p_offer: "unit", p_reference: "test", p_brand_book_ids: [] }],
+    ["admin_assign_pack_seat", { p_payment_id: "00000000-0000-0000-0000-000000000000", p_brand_book_id: "00000000-0000-0000-0000-000000000000" }],
+    ["admin_list_open_packs", {}],
   ] as const)("ne peut pas exécuter %s", async ([fn, args]) => {
     const { status } = await rpcAnon(fn, args);
     expect([401, 403]).toContain(status);
