@@ -427,6 +427,25 @@ html[data-theme="dark"] {
   --warning: 40 90% 62%;
   --destructive: 0 80% 72%;
   --info: 190 70% 62%;
+  --error: 0 80% 72%;
+  --destructive-foreground: 60 6% 10%;
+  --secondary-foreground: 40 10% 95%;
+  --surface: 40 6% 8%;
+  --surface-container-lowest: 40 6% 12%;
+  --surface-container-low: 40 5% 14%;
+  --surface-container: 40 5% 17%;
+  --surface-container-high: 40 5% 20%;
+  --surface-container-highest: 40 5% 24%;
+  --inverse-surface: 40 10% 92%;
+  --on-surface-variant: 40 5% 72%;
+  --outline-variant: 40 5% 24%;
+  --sidebar-background: 40 6% 12%;
+  --sidebar-foreground: 40 10% 95%;
+  --sidebar-primary: 40 10% 92%;
+  --sidebar-primary-foreground: 60 6% 10%;
+  --sidebar-accent: 40 5% 20%;
+  --sidebar-accent-foreground: 40 10% 95%;
+  --sidebar-border: 40 5% 24%;
 }
 [data-viewer-theme="dark"] :is(.viewer-themed, .viewer-card) .bg-white,
 html[data-theme="dark"] .bg-white { background-color: hsl(40 5% 17%); }
