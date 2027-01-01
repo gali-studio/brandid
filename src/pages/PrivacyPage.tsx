@@ -51,7 +51,7 @@ const PrivacyPage = () => {
               ]} />
               <h3 className="pt-2 font-semibold text-ink">Toute visite du site</h3>
               <List items={[
-                "Notre hébergeur produit des statistiques de visite : pages vues, provenance, pays, type d'appareil et durée.",
+                "Notre hébergeur produit des statistiques de trafic, par exemple le nombre de requêtes et les pays d'origine.",
                 "Il traite aussi les données techniques nécessaires à l'affichage et à la sécurité, dont l'adresse IP.",
               ]} />
               <p>Le nom et l'email sont indispensables pour ouvrir un compte ou envoyer une revue. Le reste dépend de ce que vous déposez. N'ajoutez pas de données sensibles (santé, opinions, origine) dans un brand book.</p>
@@ -61,7 +61,8 @@ const PrivacyPage = () => {
               <List items={[
                 "Vous, et les personnes à qui vous envoyez un lien.",
                 "L'équipe de GSS, seulement pour l'assistance, la sécurité et la gestion des accès.",
-                <><strong>Lovable</strong> : hébergement de l'application, base de données, fichiers, connexion et envoi des emails, avec ses propres prestataires techniques.</>,
+                <><strong>Cloudflare</strong> : hébergement et protection de l'application web.</>,
+                <><strong>Supabase</strong> : base de données, fichiers et connexion, avec ses propres prestataires techniques.</>,
                 <><strong>Resend</strong> : envoi des emails de connexion, de licence et de réponses des clients. Resend reçoit votre email, le nom de la marque et, selon le message, le nom du relecteur, le titre des sections concernées, le montant et la référence du paiement.</>,
                 <><strong>Google</strong> : si vous vous connectez avec Google, ou si un brand book affiche une police Google Fonts ou une vidéo YouTube.</>,
                 <><strong>Vimeo</strong> : si un brand book contient une vidéo Vimeo.</>,

@@ -1,0 +1,10 @@
+// Hébergement Cloudflare (Workers, fichiers statiques). Voir docs/hebergement-cloudflare.md.
+{
+  "name": "brandid",
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    "directory": "./dist",
+    // Application à page unique : toute adresse inconnue sert index.html.
+    "not_found_handling": "single-page-application"
+  }
+}

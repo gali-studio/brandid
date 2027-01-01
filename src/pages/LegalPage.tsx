@@ -11,7 +11,7 @@ const LegalPage = () => {
   usePageMeta({ title: "Mentions légales · BrandID", description: "Mentions légales de BrandID.", robots: "index, follow" });
 
   return (
-    <LegalDocument title="Mentions légales" version="28 décembre 2026">
+    <LegalDocument title="Mentions légales" version="1er janvier 2027">
       <LegalSection title="Éditeur">
         <p>Le site <strong>brandid.online</strong> et la marque BrandID sont édités par <strong>{EDITOR}</strong>.</p>
         <p>L'identité complète de l'éditeur est communiquée sur demande à <LegalMail />.</p>
@@ -24,7 +24,7 @@ const LegalPage = () => {
         </ul>
       </LegalSection>
       <LegalSection title="Hébergement">
-        <p>Application web : Lovable Hosting. Base de données et fichiers : Supabase, région Europe.</p>
+        <p>Application web : Cloudflare. Base de données, fichiers et connexion : Supabase, région Europe.</p>
       </LegalSection>
       <LegalSection title="Propriété intellectuelle">
         <p>La marque BrandID, le site et ses éléments (textes, interfaces, logos, code) sont la propriété de {EDITOR}. Toute reproduction sans autorisation écrite est interdite.</p>
