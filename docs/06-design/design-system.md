@@ -11,16 +11,16 @@ related: [parcours.md, ../03-product/audit-ux.md]
 
 # Design system BrandID 2.1
 
-Référence unique. En cas d'écart entre ce document et le code, on corrige l'un des deux dans la même pull request. Les pratiques viennent de Yema (design system de Scoptiva) ; le logo de BrandID est en Figtree depuis le 1er janvier 2027 ; l'orange est #FF5E1F depuis le 28 décembre 2026 (décision du fondateur) ; les polices sont celles choisies par le fondateur le 27 décembre 2026.
+Référence unique. En cas d'écart entre ce document et le code, on corrige l'un des deux dans la même pull request. Les pratiques viennent de Yema (design system de Scoptiva) ; le logo de BrandID est en Figtree depuis le 1er janvier 2027 ; le #1B1B18 porte les actions et l'orange #FF5E1F les repères depuis le 1er janvier 2027 (décision du fondateur) ; les polices sont celles choisies par le fondateur le 27 décembre 2026.
 
 ## 1. Six règles
 
-1. **Une seule action pleine par écran.** Orange pour l'action qui fait avancer le parcours, en-tête compris. Les autres sont en noir (enregistrer, confirmer), en contour ou en lien.
+1. **Une seule action pleine par écran.** Presque noir (#1B1B18) pour l'action qui fait avancer le parcours, en-tête compris. Les autres sont en noir (enregistrer, confirmer), en contour ou en lien.
 2. **Aucune couleur écrite à la main.** On utilise les jetons. Un test échoue si une couleur de l'interface revient en dur.
-3. **La couleur a un sens** : orange pour agir, vert pour validé, ambre pour à surveiller, rouge pour supprimer ou refuser. Un état s'écrit toujours en toutes lettres, jamais par la couleur seule.
+3. **La couleur a un sens** : presque noir pour agir, orange pour repérer et lier, vert pour validé, ambre pour à surveiller, rouge pour supprimer ou refuser. Un état s'écrit toujours en toutes lettres, jamais par la couleur seule.
 4. **Mobile d'abord.** Cible tactile de 44 px, champ à 16 px, aucune action accessible seulement au survol.
 5. **On n'affiche que ce qui existe.** Aucune promesse, statistique ou réglage sans effet réel.
-6. **La couleur vive à l'écran est celle du client.** L'orange de BrandID se limite à l'action principale, au repère actif, à la pastille de notification et au logo. Une couleur de marque proposée par défaut est l'encre #1A1A18.
+6. **La couleur vive à l'écran est celle du client.** L'orange de BrandID se limite aux liens, au logo, à la page active, à la pastille de notification et au statut « Brouillon ». Une couleur de marque proposée par défaut est l'encre #1A1A18.
 
 ## 2. Couleurs
 
@@ -28,22 +28,24 @@ Déclarées dans `src/index.css`, exposées dans `tailwind.config.ts`.
 
 | Classe | HEX | Usage |
 | --- | --- | --- |
-| `bg-page` | #FAF9F7 | Fond de page |
+| `bg-page` | #F5F7FA | Fond de page |
 | `bg-white` | #FFFFFF | Cartes |
-| `bg-inset` | #F4F2EF | Champs, zones dans une carte |
+| `bg-inset` | #EFF2F5 | Champs, zones dans une carte |
 | `bg-night` | #1E1E1C | Présentation, blocs sombres |
 | `text-ink` | #1A1A18 | Texte principal |
 | `text-ink-soft` | #575553 | Texte secondaire |
 | `text-ink-faint` | #6B6967 | Légendes, aide |
-| `bg-brand` | #FF5E1F | Action principale, repères |
-| `hover:bg-brand-hover` | #E8480C | Survol, plus foncé pour le texte blanc |
-| `text-brand-ink` | #C23600 | Orange en texte et en lien |
+| `bg-brand` | #1B1B18 | Action principale |
+| `hover:bg-brand-hover` | #33332E | Survol |
+| `text-brand-ink` | #FF5E1F | Lien et action en texte |
 | `bg-brand-soft` | orange à 10 % | Zone de dépôt active |
+| `bg-repere` | #FF5E1F | Logo, barre de la page active |
+| `text-repere-ink` | #C23600 | Orange en texte, pastille de notification |
 | `text-success` `text-warning` `text-danger` | vert, ambre, rouge foncés | États, avec leur fond `-soft` |
 | `border-line` `border-line-strong` | encre à 10 %, noir à 18 % | Séparations, contours |
 | `border-border` | #E7E4E0 | Filets des grilles jointives |
 
-**Texte sur orange : blanc, en 16 px gras au minimum** (`text-on-brand`, décision du fondateur du 28 décembre 2026). Le contraste est de 3,1:1, sous les 4,5:1 recommandés pour cette taille : jamais de petit texte ni de texte long sur l'orange. Survol : 3,9:1. L'orange en texte est #C23600 (5,2:1 sur la page). Ni dégradé ni ombre orange. L'avancement validé est vert.
+**Texte sur les boutons : blanc** (`text-on-brand`) sur #1B1B18. Les liens sont en #FF5E1F (décision du fondateur) : contraste 3,1:1, sous les 4,5:1 recommandés pour du petit texte. Jamais de texte blanc sur l'orange. En mode sombre, les boutons s'inversent. Ni dégradé ni ombre colorée. L'avancement validé est vert.
 
 Sur une couleur choisie par l'agence, `readableOn(hex)` décide du texte blanc ou encre.
 
@@ -63,7 +65,7 @@ Quatre polices, un rôle chacune. Le choix est du fondateur ; la répartition pa
 - La surface est posée sur `<html data-surface>` par `src/lib/surface.ts`. Un composant n'écrit jamais un nom de police : il hérite, ou utilise `font-title` et `font-logo`.
 - Jamais plus de deux polices sur un écran, logo à part.
 - Polices servies par le site (`@fontsource-variable`), sans appel à Google. Le navigateur ne charge que celles de la page.
-- Logo en **Figtree**, « Brand » en 300 et « ID » en 700 orange #FF5E1F, par le composant `Logo` uniquement.
+- Logo en **Figtree**, « Brand » en 300 et « ID » en 700 orange #FF5E1F (`text-repere`), par le composant `Logo` uniquement.
 - Les polices des marques clientes se chargent à la demande (`src/lib/fonts.ts`).
 
 | Classe | Taille | Usage |
@@ -135,6 +137,7 @@ Français, vouvoiement, phrases courtes. On écrit « fichiers », jamais « ass
 
 | Version | Date | Changement |
 | --- | --- | --- |
+| 3.0 | 2027-01-01 | #1B1B18 pour agir, liens et orange en repère, fonds gris clair, cartes à 24 px, lignes « À traiter » en pastilles (décision du fondateur) |
 | 2.1 | 2026-12-28 | Blanc sur orange, un seul bouton orange par écran, nom « BrandID », revue une section à la fois, premiers pas et visite guidée |
 | 2.0 | 2026-12-28 | Orange #FF5E1F, page #FAF9F7, grille jointive, orange réservé à l'action, « Fichiers » remplace « Assets » (décisions du fondateur) |
 | 1.2 | 2026-12-28 | Albert Sans remplace Syne (décision du fondateur) ; grands titres de 40 à 64 px |

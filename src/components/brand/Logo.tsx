@@ -18,7 +18,7 @@ const Logo = ({ to = "/", size = "md", inverse, className }: LogoProps) => {
     inverse ? "text-white" : "text-ink",
     className,
   );
-  const mark = <span>Brand<span className="font-bold text-brand">ID</span></span>;
+  const mark = <span>Brand<span className="font-bold text-repere">ID</span></span>;
   return to ? <Link to={to} aria-label="BrandID, accueil" className={cls}>{mark}</Link> : <span className={cls}>{mark}</span>;
 };
 

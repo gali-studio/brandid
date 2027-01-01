@@ -17,7 +17,7 @@ const BellLink = () => {
       >
         <Bell size={18} aria-hidden />
         {unread > 0 && (
-          <span aria-hidden className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-ink px-1 text-xs font-semibold leading-none text-white">
+          <span aria-hidden className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-repere-ink px-1 text-xs font-semibold leading-none text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

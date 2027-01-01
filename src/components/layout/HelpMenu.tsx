@@ -3,6 +3,7 @@ import { BookText, CircleHelp, ExternalLink, LifeBuoy, Mail, PlayCircle } from "
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PRODUCT_EMAIL } from "@/lib/contact";
 import { replayTour } from "@/lib/tours";
+import Tip from "@/components/onboarding/Tip";
 import { menuBox, menuItem } from "./menuStyles";
 
 /** Toute l'aide au même endroit. La visite n'est proposée que là où elle existe. */
@@ -11,6 +12,7 @@ const HelpMenu = () => {
   const hasTour = pathname === "/dashboard" || /^\/brand\/(?!new$)[^/]+$/.test(pathname);
   return (
     <DropdownMenu>
+      <Tip label="Aide" side="right">
       <DropdownMenuTrigger
         aria-label="Aide"
         data-tour="menu-aide"
@@ -18,6 +20,7 @@ const HelpMenu = () => {
       >
         <CircleHelp size={18} aria-hidden />
       </DropdownMenuTrigger>
+      </Tip>
       <DropdownMenuContent align="end" className={menuBox}>
         {hasTour && (
           <>

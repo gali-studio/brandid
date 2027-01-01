@@ -93,7 +93,7 @@ const ViewerSidebar = ({ chapters, activeSectionId, onSectionClick, onEditStruct
                     aria-current={active ? "true" : undefined}
                     className={cn(
                       "relative flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left text-small transition-colors md:min-h-8",
-                      active ? "bg-inset font-semibold text-ink before:absolute before:left-0 before:h-4 before:w-0.5 before:rounded-full before:bg-brand" : "text-ink-soft hover:bg-line-soft hover:text-ink",
+                      active ? "bg-inset font-semibold text-ink before:absolute before:left-0 before:h-4 before:w-0.5 before:rounded-full before:bg-repere" : "text-ink-soft hover:bg-line-soft hover:text-ink",
                     )}
                   >
                     {sec.approved
