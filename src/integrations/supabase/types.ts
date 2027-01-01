@@ -1297,6 +1297,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      request_account_deletion: { Args: { p_workspace_name: string }; Returns: string }
+      cancel_account_deletion: { Args: Record<PropertyKey, never>; Returns: boolean }
       add_review_comment: {
         Args: { p_body: string; p_section_id: string; p_token: string }
         Returns: Json

@@ -6,6 +6,8 @@ import { useUser } from "@/hooks/useUser";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { settingsHref, type SettingsTab } from "@/lib/settings";
 import Tip from "@/components/onboarding/Tip";
+import ThemeSwitch from "@/components/shared/ThemeSwitch";
+import { APP_VERSION } from "@/lib/version";
 import { menuBox, menuItem } from "./menuStyles";
 
 const ITEMS: { tab: SettingsTab; label: string; icon: typeof User }[] = [
@@ -59,6 +61,11 @@ const AccountMenu = ({ compact = false }: { compact?: boolean }) => {
         )}
         <DropdownMenuSeparator className="bg-line" />
         <DropdownMenuItem className={menuItem} onSelect={signOut}><LogOut size={16} aria-hidden /> Se déconnecter</DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-line" />
+        <div className="flex flex-col items-start gap-1 px-3 py-2">
+          <ThemeSwitch />
+          <span className="text-xs text-ink-faint">Version {APP_VERSION} bêta</span>
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );
