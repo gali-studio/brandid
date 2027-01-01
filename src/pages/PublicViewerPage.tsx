@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo, type CSSProperties } from "react";
+import { useChapterKeys } from "@/hooks/useChapterKeys";
+import ChapterKeyHint from "@/components/viewer/ChapterKeyHint";
 import { numberChapters, withDownloads } from "@/lib/brandFiles";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -247,6 +249,9 @@ const PublicViewerPage = () => {
   const brandName = (brandBook as any)?.name ?? "";
   const displayed = useMemo(() => numberChapters(withDownloads(visible, brandName)), [visible, brandName]);
 
+  const usesPlates = toLayout(new URLSearchParams(window.location.search).get("rendu") ?? config?.layout) === "planches";
+  const typed = useChapterKeys(authenticated && !usesPlates ? displayed.length : 0, (i) => scrollToSection(displayed[i].sections[0].id));
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-page" role="status" aria-label="Chargement">
@@ -367,6 +372,7 @@ const PublicViewerPage = () => {
 
   return (
     <div className="print-flow viewer-themed flex h-[100dvh] flex-col overflow-hidden" style={{ "--marque": brandColor } as CSSProperties}>
+      <ChapterKeyHint typed={typed} />
       <header className="no-print viewer-card flex h-14 shrink-0 items-center gap-3 border-b border-line px-4 md:px-6">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-small font-bold" style={{ background: brandColor, color: onBrand }} aria-hidden>
           {bb.name.charAt(0)}
