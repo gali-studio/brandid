@@ -11,9 +11,11 @@ describe("pied de page du PDF", () => {
     expect(versionCode(doc("a"))).not.toBe(versionCode(doc("b")));
   });
 
-  it("nomme le document, la version, la personne et le moment", () => {
-    const text = footerText("SCOPTIVA", "AB12CD", "Awa Koné", new Date(2027, 0, 1, 14, 32));
-    expect(text).toBe("SCOPTIVA · Brand book · Version AB12CD · Téléchargé par Awa Koné le 1 janvier 2027 à 14:32");
+  it("place le document à gauche et le moment à droite", () => {
+    expect(footerText("SCOPTIVA", "AB12CD", new Date(2027, 0, 1, 5, 56))).toEqual({
+      left: "SCOPTIVA · Brand book · Version AB12CD",
+      right: "1 janvier 2027 · 05:56",
+    });
   });
 });
 

@@ -354,7 +354,6 @@ const BrandViewerPage = () => {
       {presenting && (
         <PresentationMode
           print={presenting === "print"}
-          downloadedBy={user?.user_metadata?.full_name || user?.email}
           chapters={chapters}
           primaryColor={bb.primary_color}
           projectName={bb.name}

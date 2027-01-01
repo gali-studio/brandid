@@ -255,11 +255,8 @@ const PublicViewerPage = () => {
 
   // PDF : le rendu « Planches » imprimé, sans le chapitre des téléchargements.
   const [printing, setPrinting] = useState(false);
-  // Le nom demandé avant le PDF reste dans cette page : il n'est ni envoyé ni conservé.
-  const [asking, setAsking] = useState(false);
-  const [who, setWho] = useState("");
   useEffect(() => {
-    const ask = () => setAsking(true);
+    const ask = () => setPrinting(true);
     window.addEventListener(PDF_EVENT, ask);
     return () => window.removeEventListener(PDF_EVENT, ask);
   }, []);
@@ -373,60 +370,29 @@ const PublicViewerPage = () => {
     </a>
   );
 
-  const askName = asking && (
-        <Dialog open onOpenChange={setAsking}>
-          <DialogContent className="viewer-card no-print">
-            <DialogHeader>
-              <DialogTitle>Télécharger le PDF</DialogTitle>
-              <DialogDescription>Votre nom, la version et la date sont inscrits en pied de chaque page.</DialogDescription>
-            </DialogHeader>
-            <form
-              className="space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!who.trim()) return;
-                setAsking(false);
-                setPrinting(true);
-              }}
-            >
-              <div className="space-y-2">
-                <label htmlFor="downloader" className="block text-small font-medium text-ink">Votre nom</label>
-                <Input id="downloader" autoComplete="name" maxLength={80} value={who} onChange={(e) => setWho(e.target.value)} className="h-11" />
-              </div>
-              <button type="submit" disabled={!who.trim()} className="btn-black w-full justify-center disabled:opacity-50">Préparer le PDF</button>
-            </form>
-          </DialogContent>
-        </Dialog>
-  );
-
   // ?rendu= montre l'autre rendu sans changer le réglage : utilisé par l'aperçu du panneau « Publier ».
   const layout = toLayout(new URLSearchParams(window.location.search).get("rendu") ?? config.layout);
   if (layout === "planches") {
     return (
-      <>
-        <PlanchesView
-          downloadedBy={who.trim()}
-          name={bb.name}
-          description={bb.description}
-          color={brandColor}
-          chapters={displayed}
-          hash
-          actions={<ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />}
-          signature={signature}
-          fallback={(s) => <LegacyContent section={s} />}
-        />
-        {askName}
-      </>
+      <PlanchesView
+        name={bb.name}
+        description={bb.description}
+        color={brandColor}
+        chapters={displayed}
+        hash
+        actions={<ThemeToggle theme={viewerTheme} onChange={setViewerTheme} />}
+        signature={signature}
+        fallback={(s) => <LegacyContent section={s} />}
+      />
     );
   }
 
   return (
     <div className="print-flow viewer-themed flex h-[100dvh] flex-col overflow-hidden" style={{ "--marque": brandColor } as CSSProperties}>
       <ChapterKeyHint typed={typed} />
-      {askName}
       {printing && (
         <div className="print-overlay fixed inset-0 z-[60] bg-page">
-          <PlanchesView name={bb.name} description={bb.description} color={brandColor} downloadedBy={who.trim()} chapters={numberChapters(visible)} fallback={(s) => <LegacyContent section={s} />} />
+          <PlanchesView name={bb.name} description={bb.description} color={brandColor} chapters={numberChapters(visible)} fallback={(s) => <LegacyContent section={s} />} />
         </div>
       )}
       <header className="no-print viewer-card flex h-14 shrink-0 items-center gap-3 border-b border-line px-4 md:px-6">

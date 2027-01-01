@@ -5,7 +5,7 @@ import { footerText, versionCode } from "@/lib/printFooter";
 type Chapters = Parameters<typeof versionCode>[0];
 
 /** Invisible à l'écran, répété en bas de chaque page imprimée. */
-const PrintFooter = ({ title, chapters, by }: { title: string; chapters: Chapters; by?: string | null }) => {
+const PrintFooter = ({ title, chapters }: { title: string; chapters: Chapters }) => {
   const [at, setAt] = useState(() => new Date());
   useEffect(() => {
     const stamp = () => flushSync(() => setAt(new Date()));
@@ -13,7 +13,13 @@ const PrintFooter = ({ title, chapters, by }: { title: string; chapters: Chapter
     return () => window.removeEventListener("beforeprint", stamp);
   }, []);
   const version = useMemo(() => versionCode(chapters), [chapters]);
-  return <p className="print-footer">{footerText(title, version, by, at)}</p>;
+  const { left, right } = footerText(title, version, at);
+  return (
+    <p className="print-footer">
+      <span>{left}</span>
+      <span>{right}</span>
+    </p>
+  );
 };
 
 export default PrintFooter;

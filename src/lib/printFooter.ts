@@ -6,8 +6,9 @@ export function versionCode(chapters: { title: string; sections: { title: string
   return h.toString(16).padStart(8, "0").slice(0, 6).toUpperCase();
 }
 
-/** Pied de page des PDF : quel document, quelle version, par qui et quand. */
-export function footerText(title: string, version: string, by: string | null | undefined, at: Date): string {
-  const when = `${at.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} à ${at.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
-  return [`${title} · Brand book`, `Version ${version}`, `Téléchargé${by ? ` par ${by}` : ""} le ${when}`].join(" · ");
+/** Pied de page des PDF : le document et sa version à gauche, le moment du téléchargement à droite. */
+export function footerText(title: string, version: string, at: Date): { left: string; right: string } {
+  const date = at.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const time = at.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return { left: `${title} · Brand book · Version ${version}`, right: `${date} · ${time}` };
 }

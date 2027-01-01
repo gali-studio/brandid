@@ -18,8 +18,6 @@ interface PresentationModeProps {
   print?: boolean;
   onClose: () => void;
   theme: ViewerTheme;
-  /** Inscrit en pied de page du PDF. */
-  downloadedBy?: string | null;
   onThemeChange: (next: ViewerTheme) => void;
 }
 
@@ -27,7 +25,7 @@ const iconBtn =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-30";
 
 /** Présentation plein écran : le rendu « Planches », avec les seules sections remplies. */
-const PresentationMode = ({ chapters, primaryColor, projectName, description, print, onClose, theme, onThemeChange, downloadedBy }: PresentationModeProps) => {
+const PresentationMode = ({ chapters, primaryColor, projectName, description, print, onClose, theme, onThemeChange }: PresentationModeProps) => {
   const [blocks, setBlocks] = useState<Block[] | null>(null);
 
   useEffect(() => {
@@ -133,7 +131,7 @@ const PresentationMode = ({ chapters, primaryColor, projectName, description, pr
           <button type="button" onClick={onClose} className="btn-black mt-6">Revenir au brand book</button>
         </div>
       ) : (
-        <PlanchesView name={projectName} description={description} color={safeBrandColor(primaryColor)} chapters={plates} actions={actions} downloadedBy={downloadedBy} />
+        <PlanchesView name={projectName} description={description} color={safeBrandColor(primaryColor)} chapters={plates} actions={actions} />
       )}
     </div>
   );
